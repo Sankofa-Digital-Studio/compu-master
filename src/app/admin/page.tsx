@@ -139,11 +139,11 @@ export default function AdminPage() {
     <div className="max-w-7xl mx-auto p-4 sm:p-8 mt-6">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-          Teacher Control Panel
+          Sankofa Digital Edu_Labs Teacher Control Panel
         </h1>
         <p className="text-slate-600 dark:text-slate-400 mt-2">
-          Inspect student progress, leak patterns, and change which gate is
-          released per student.
+          Inspect CAT, N5, and N6 student progress, leak patterns, and change
+          which gate is released per student.
         </p>
       </div>
 

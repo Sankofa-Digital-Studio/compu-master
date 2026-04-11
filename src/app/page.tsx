@@ -24,38 +24,65 @@ function HomeContent() {
   }, [subjectCode]);
 
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-slate-50 dark:bg-zinc-950 px-4 sm:px-6 lg:px-8 py-20">
-      <main className="max-w-5xl mx-auto text-center">
+    <div className="flex flex-col flex-1 items-center justify-center bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.12),transparent_34%),linear-gradient(180deg,#fff7ed_0%,#f8fafc_42%,#eef2ff_100%)] px-4 py-20 sm:px-6 lg:px-8 dark:bg-zinc-950">
+      <main className="mx-auto max-w-6xl">
         <div className="mb-8">
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
         </div>
-        <p className="text-sm font-semibold uppercase tracking-[0.25em] text-amber-600 mb-4">
-          Locked Intervention Mode
-        </p>
-        <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-8">
-          {subject.title} Pressure System
-        </h1>
-        <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 mb-10 max-w-3xl mx-auto leading-relaxed">
-          {subject.description} One gate at a time. Fixed timer. No self-selection.
-          Accuracy, speed, manipulation quality, and instruction control are all tracked.
-        </p>
+        <div className="grid gap-8 lg:grid-cols-[1.4fr,0.9fr] lg:items-start">
+          <section className="rounded-[28px] border border-white/70 bg-white/90 p-8 text-left shadow-xl shadow-amber-100/40 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900">
+            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.25em] text-amber-600">
+              Sankofa Digital Edu_Labs
+            </p>
+            <h1 className="mb-6 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+              Computer Mastery System
+            </h1>
+            <p className="mb-6 max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+              One teacher system for CAT, N5, and N6. Gates are released in sequence,
+              timing stays locked, and the teacher can monitor all three streams from
+              one control layer.
+            </p>
+            <div className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-200">
+              Selected stream: <strong>{subject.title}</strong>. {subject.description}
+            </div>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
-          <Link
-            href={{ pathname: "/exam", query: { subject: subjectCode } }}
-            className="w-full sm:w-auto px-8 py-4 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all text-lg"
-          >
-            Open Active Gate
-          </Link>
-          <Link
-            href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
-            className="w-full sm:w-auto px-8 py-4 bg-white dark:bg-zinc-800 border border-slate-300 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-700 text-slate-900 dark:text-white font-bold rounded-lg shadow-sm transition-all text-lg"
-          >
-            View Dashboard
-          </Link>
+            <div className="flex flex-col gap-4 sm:flex-row">
+              <Link
+                href="/admin"
+                className="w-full rounded-xl bg-amber-600 px-8 py-4 text-center text-lg font-bold text-white shadow-lg transition-all hover:bg-amber-700 sm:w-auto"
+              >
+                Open Teacher Control
+              </Link>
+              <Link
+                href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
+                className="w-full rounded-xl border border-slate-300 bg-white px-8 py-4 text-center text-lg font-bold text-slate-900 transition-all hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700 sm:w-auto"
+              >
+                Open Student Dashboard
+              </Link>
+              <Link
+                href={{ pathname: "/exam", query: { subject: subjectCode } }}
+                className="w-full rounded-xl border border-slate-300 bg-white px-8 py-4 text-center text-lg font-bold text-slate-900 transition-all hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700 sm:w-auto"
+              >
+                Open Active Gate
+              </Link>
+            </div>
+          </section>
+
+          <aside className="rounded-[28px] border border-slate-200 bg-slate-900 p-8 text-left text-slate-100 shadow-xl dark:border-zinc-800">
+            <div className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-amber-300">
+              Teacher Access
+            </div>
+            <h2 className="mb-4 text-2xl font-bold">All Three Sides From One Entry</h2>
+            <div className="space-y-4 text-sm leading-6 text-slate-300">
+              <p>`CAT` stays split by application and theory.</p>
+              <p>`N5` keeps coursework, qualification, and intervention tracking.</p>
+              <p>`N6` keeps the higher practical and communication stream.</p>
+              <p>`Teacher` can release gates, inspect scores, and move between all subjects from one panel.</p>
+            </div>
+          </aside>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-12 text-left">
+        <div className="mt-12 grid grid-cols-1 gap-8 text-left sm:grid-cols-3">
           <div className="bg-white dark:bg-zinc-900 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-zinc-800">
             <h3 className="text-xl font-semibold mb-3 text-slate-900 dark:text-white">
               Single-Gate Release

@@ -21,7 +21,7 @@ export default function Navbar() {
               href={{ pathname: "/", query: { subject: subjectCode } }}
               className="text-xl font-bold tracking-tight text-amber-600 dark:text-amber-400"
             >
-              Computer Pressure System
+              Sankofa Digital Edu_Labs
             </Link>
           </div>
           <div className="hidden sm:flex sm:space-x-8">
@@ -51,7 +51,7 @@ export default function Navbar() {
             </Link>
           </div>
           <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 text-right">
-            Locked intervention for N5, N6, and CAT internal or final exam windows
+            Computer Mastery System for CAT, N5, and N6
           </div>
         </div>
       </div>
