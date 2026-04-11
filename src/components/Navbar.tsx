@@ -1,0 +1,46 @@
+import Link from "next/link";
+
+export default function Navbar() {
+  return (
+    <nav className="border-b border-gray-200 bg-white dark:bg-zinc-950 dark:border-zinc-800">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-16 items-center gap-4">
+          <div className="flex-shrink-0 flex items-center">
+            <Link href="/" className="text-xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
+              N5 Pressure System
+            </Link>
+          </div>
+          <div className="hidden sm:flex sm:space-x-8">
+            <Link
+              href="/dashboard"
+              className="text-gray-900 dark:text-gray-300 inline-flex items-center px-1 pt-1 text-sm font-medium hover:text-amber-600 transition-colors"
+            >
+              Dashboard
+            </Link>
+            <Link
+              href="/practice"
+              className="text-gray-500 dark:text-gray-400 inline-flex items-center px-1 pt-1 text-sm font-medium hover:text-amber-600 transition-colors"
+            >
+              Recovery
+            </Link>
+            <Link
+              href="/exam"
+              className="text-gray-500 dark:text-gray-400 inline-flex items-center px-1 pt-1 text-sm font-medium hover:text-amber-600 transition-colors"
+            >
+              Active Gate
+            </Link>
+            <Link
+              href="/admin"
+              className="text-gray-500 dark:text-gray-400 inline-flex items-center px-1 pt-1 text-sm font-medium hover:text-amber-600 transition-colors"
+            >
+              Teacher
+            </Link>
+          </div>
+          <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 text-right">
+            Locked intervention for the internal exam window
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}

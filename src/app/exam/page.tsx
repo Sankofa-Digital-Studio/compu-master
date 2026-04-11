@@ -1,0 +1,638 @@
+﻿"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  getReadinessLabel,
+  leakGuidance,
+  type InterventionQuestion,
+  n5Assessments,
+  scoreAttempt,
+} from "@/lib/n5Intervention";
+import {
+  type AttemptState,
+  normalizeStudentCode,
+} from "@/lib/interventionAttempt";
+
+const STUDENT_CODE_KEY = "n5-student-code";
+
+type ReleaseState = {
+  studentCode: string;
+  releasedAssessmentId: string;
+  updatedAt: number;
+};
+
+function getNow() {
+  return Date.now();
+}
+
+function readStoredCode() {
+  if (typeof window === "undefined") {
+    return "";
+  }
+
+  return window.localStorage.getItem(STUDENT_CODE_KEY) ?? "";
+}
+
+async function loadRelease(studentCode: string) {
+  const response = await fetch(
+    `/api/intervention/release?studentCode=${encodeURIComponent(studentCode)}`,
+    { cache: "no-store" }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to load release");
+  }
+
+  const data = (await response.json()) as { release: ReleaseState | null };
+  return data.release;
+}
+
+async function loadAttempt(studentCode: string, assessmentId: string) {
+  const response = await fetch(
+    `/api/intervention/attempt?studentCode=${encodeURIComponent(studentCode)}&assessmentId=${encodeURIComponent(assessmentId)}`,
+    { cache: "no-store" }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to load attempt");
+  }
+
+  const data = (await response.json()) as { attempt: AttemptState | null };
+  return data.attempt;
+}
+
+async function saveAttempt(attempt: AttemptState) {
+  const response = await fetch("/api/intervention/attempt", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(attempt),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to save attempt");
+  }
+
+  const data = (await response.json()) as { attempt: AttemptState };
+  return data.attempt;
+}
+
+function getTimeLeft(attempt: AttemptState | null, durationMinutes: number) {
+  if (!attempt || attempt.submittedAt) {
+    return durationMinutes * 60;
+  }
+
+  return Math.max(0, Math.floor((attempt.endTime - getNow()) / 1000));
+}
+
+export default function ExamPage() {
+  const [studentCode, setStudentCode] = useState(() => readStoredCode());
+  const [studentCodeDraft, setStudentCodeDraft] = useState(() => readStoredCode());
+  const [release, setRelease] = useState<ReleaseState | null>(null);
+  const [attempt, setAttempt] = useState<AttemptState | null>(null);
+  const [examStarted, setExamStarted] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [loading, setLoading] = useState(() => Boolean(readStoredCode()));
+  const [syncError, setSyncError] = useState("");
+
+  const activeAssessmentId = release?.releasedAssessmentId ?? n5Assessments[0].id;
+  const activeAssessment =
+    n5Assessments.find((assessment) => assessment.id === activeAssessmentId) ?? n5Assessments[0];
+  const questions = useMemo(() => activeAssessment.questions ?? [], [activeAssessment]);
+  const releasedButNotBuilt = !activeAssessment.questions;
+
+  useEffect(() => {
+    if (!studentCode) {
+      setLoading(false);
+      setRelease(null);
+      setAttempt(null);
+      setExamStarted(false);
+      setIsSubmitted(false);
+      setTimeLeft(0);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function hydrate() {
+      setLoading(true);
+      setSyncError("");
+
+      try {
+        const nextRelease = await loadRelease(studentCode);
+        const releasedAssessmentId = nextRelease?.releasedAssessmentId ?? n5Assessments[0].id;
+        const nextAssessment =
+          n5Assessments.find((assessment) => assessment.id === releasedAssessmentId) ?? n5Assessments[0];
+        const savedAttempt = await loadAttempt(studentCode, nextAssessment.id);
+
+        if (cancelled) {
+          return;
+        }
+
+        setRelease(nextRelease);
+        setAttempt(savedAttempt);
+        setExamStarted(Boolean(savedAttempt));
+        setIsSubmitted(Boolean(savedAttempt?.submittedAt));
+        setCurrentQuestionIndex(0);
+        setTimeLeft(getTimeLeft(savedAttempt, nextAssessment.durationMinutes));
+      } catch {
+        if (!cancelled) {
+          setSyncError("Could not load synced gate data.");
+          setRelease(null);
+          setAttempt(null);
+          setExamStarted(false);
+          setIsSubmitted(false);
+          setTimeLeft(0);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void hydrate();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [studentCode]);
+
+  const persistAttempt = useCallback(async (nextAttempt: AttemptState) => {
+    try {
+      await saveAttempt(nextAttempt);
+      setSyncError("");
+    } catch {
+      setSyncError("Sync failed. Keep this tab open and retry on a stable connection.");
+    }
+  }, []);
+
+  const handleSubmit = useCallback(() => {
+    if (!attempt || releasedButNotBuilt) {
+      return;
+    }
+    const scored = scoreAttempt(activeAssessment, attempt);
+
+    const completedAttempt: AttemptState = {
+      ...attempt,
+      submittedAt: getNow(),
+      score: scored.score,
+      total: scored.total,
+      leakCounts: scored.leakCounts,
+      result: scored.result,
+      updatedAt: getNow(),
+    };
+
+    setAttempt(completedAttempt);
+    setIsSubmitted(true);
+    setTimeLeft(0);
+    void persistAttempt(completedAttempt);
+  }, [activeAssessment, attempt, persistAttempt, releasedButNotBuilt]);
+
+  useEffect(() => {
+    if (!examStarted || !attempt || isSubmitted || releasedButNotBuilt) {
+      return;
+    }
+
+    if (timeLeft <= 0) {
+      const submitTimer = window.setTimeout(() => {
+        handleSubmit();
+      }, 0);
+
+      return () => window.clearTimeout(submitTimer);
+    }
+
+    const timer = window.setInterval(() => {
+      setTimeLeft((prev) => Math.max(prev - 1, 0));
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [attempt, examStarted, handleSubmit, isSubmitted, releasedButNotBuilt, timeLeft]);
+
+  const applyStudentCode = () => {
+    const normalized = normalizeStudentCode(studentCodeDraft);
+    if (!normalized) {
+      return;
+    }
+
+    window.localStorage.setItem(STUDENT_CODE_KEY, normalized);
+    setStudentCode(normalized);
+    setStudentCodeDraft(normalized);
+    setRelease(null);
+    setAttempt(null);
+    setLoading(true);
+    setSyncError("");
+    setExamStarted(false);
+    setIsSubmitted(false);
+    setCurrentQuestionIndex(0);
+    setTimeLeft(0);
+  };
+
+  const startExam = () => {
+    if (!studentCode || releasedButNotBuilt) {
+      return;
+    }
+
+    const startedAt = getNow();
+    const nextAttempt: AttemptState = {
+      assessmentId: activeAssessment.id,
+      studentCode,
+      startedAt,
+      endTime: startedAt + activeAssessment.durationMinutes * 60 * 1000,
+      answers: {},
+      updatedAt: startedAt,
+    };
+
+    setAttempt(nextAttempt);
+    setExamStarted(true);
+    setIsSubmitted(false);
+    setTimeLeft(activeAssessment.durationMinutes * 60);
+    void persistAttempt(nextAttempt);
+  };
+
+  const handleAnswerChange = (questionId: string, optionIndex: number) => {
+    if (!attempt || isSubmitted) {
+      return;
+    }
+
+    const updatedAt = getNow();
+    const nextAttempt: AttemptState = {
+      ...attempt,
+      answers: {
+        ...attempt.answers,
+        [questionId]: optionIndex,
+      },
+      updatedAt,
+    };
+
+    setAttempt(nextAttempt);
+    void persistAttempt(nextAttempt);
+  };
+
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${minutes.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+  };
+
+  if (!studentCode) {
+    return (
+      <div className="mx-auto mt-12 max-w-4xl rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
+          Student Authentication Key
+        </p>
+        <h1 className="mb-6 text-3xl font-bold text-slate-900 dark:text-white">
+          Enter student code to sync this gate
+        </h1>
+        <p className="mb-8 text-slate-600 dark:text-slate-400">
+          The same code must be used in class and at home. That code is the resume key for the
+          locked intervention gate.
+        </p>
+        <div className="flex max-w-xl gap-3">
+          <input
+            value={studentCodeDraft}
+            onChange={(e) => setStudentCodeDraft(e.target.value)}
+            placeholder="Example: N5-THABO-01"
+            className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+          />
+          <button
+            onClick={applyStudentCode}
+            className="rounded-lg bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700"
+          >
+            Continue
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="mx-auto mt-12 max-w-4xl rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mb-4 text-sm text-slate-500">
+          Synced student code: <span className="font-semibold text-slate-800 dark:text-slate-200">{studentCode}</span>
+        </div>
+        <div className="text-slate-500">Loading released gate...</div>
+      </div>
+    );
+  }
+
+  if (isSubmitted) {
+    const sortedLeaks = Object.entries(attempt?.leakCounts ?? {}).sort((a, b) => b[1] - a[1]);
+    const score = attempt?.score ?? 0;
+    const total = attempt?.total ?? questions.length;
+    const percent = attempt?.result?.percent ?? (total > 0 ? Math.round((score / total) * 100) : 0);
+    const readinessLabel = getReadinessLabel(attempt?.result?.readinessBand ?? "critical");
+
+    return (
+      <div className="mx-auto mt-6 max-w-5xl p-4 sm:p-8">
+        <div className="mb-4 text-sm text-slate-500">
+          Synced student code: <span className="font-semibold text-slate-800 dark:text-slate-200">{studentCode}</span>
+        </div>
+        {syncError ? <div className="mb-4 text-red-600">{syncError}</div> : null}
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+            <div>
+              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
+                Locked Result Saved
+              </p>
+              <h2 className="mb-4 text-3xl font-bold text-slate-900 dark:text-white">
+                {activeAssessment.code}: {activeAssessment.title}
+              </h2>
+              <p className="max-w-2xl text-lg text-slate-600 dark:text-slate-400">
+                This gate is closed. The result is saved to the server and the timing cannot be restarted.
+                Use the leak report to decide the next class intervention.
+              </p>
+            </div>
+            <div className="min-w-56 rounded-2xl border border-slate-200 bg-slate-50 p-6 dark:border-zinc-800 dark:bg-zinc-950">
+              <div className="mb-2 text-sm text-slate-500">Score</div>
+              <div className="text-5xl font-black text-slate-900 dark:text-white">{percent}%</div>
+              <div className="mt-2 text-sm text-slate-500">
+                {score} of {total} weighted marks
+              </div>
+              <div className="mt-2 text-sm font-semibold text-amber-600">{readinessLabel}</div>
+            </div>
+          </div>
+
+          <div className="mt-8 grid gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
+              <h3 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+                Dominant Leak Zones
+              </h3>
+              <div className="space-y-3">
+                {sortedLeaks.length > 0 ? (
+                  sortedLeaks.map(([leak, count]) => (
+                    <div
+                      key={leak}
+                      className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 dark:bg-zinc-950"
+                    >
+                      <span className="font-medium text-slate-700 dark:text-slate-300">
+                        {leak.replaceAll("_", " ")}
+                      </span>
+                      <span className="text-sm font-bold text-red-600">
+                        {count} miss{count === 1 ? "" : "es"}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-slate-600 dark:text-slate-400">
+                    No leak zones were triggered in this gate.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
+              <h3 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">Rubric Breakdown</h3>
+              <div className="space-y-3">
+                {(attempt?.result?.rubricScores ?? []).map((item) => {
+                  const itemPercent =
+                    item.available > 0 ? Math.round((item.earned / item.available) * 100) : 0;
+
+                  return (
+                    <div
+                      key={item.code}
+                      className="rounded-xl bg-slate-50 px-4 py-3 dark:bg-zinc-950"
+                    >
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="font-medium text-slate-700 dark:text-slate-300">{item.title}</span>
+                        <span className="text-sm font-bold text-slate-900 dark:text-white">
+                          {item.earned}/{item.available} ({itemPercent}%)
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
+              <h3 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">Applied Deductions</h3>
+              <div className="space-y-3">
+                {(attempt?.result?.deductions ?? []).length > 0 ? (
+                  attempt?.result?.deductions.map((item) => (
+                    <div key={item.code} className="rounded-xl bg-slate-50 px-4 py-3 dark:bg-zinc-950">
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="font-medium text-slate-700 dark:text-slate-300">{item.label}</span>
+                        <span className="text-sm font-bold text-red-600">-{item.points}</span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500">{item.reason}</p>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-slate-600 dark:text-slate-400">No critical deductions were triggered.</p>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
+              <h3 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">Forced Next Focus</h3>
+              <div className="space-y-3">
+                {(attempt?.result?.recommendedFocus ?? []).length > 0 ? (
+                  attempt?.result?.recommendedFocus.map((leak) => (
+                    <div key={leak} className="rounded-xl bg-slate-50 px-4 py-3 dark:bg-zinc-950">
+                      <div className="font-medium text-slate-700 dark:text-slate-300">
+                        {leakGuidance[leak].title}
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500">{leakGuidance[leak].action}</p>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-slate-600 dark:text-slate-400">
+                    Student may progress only after teacher review confirms stable control.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+            <Link
+              href="/dashboard"
+              className="rounded-lg bg-blue-600 px-6 py-3 text-center text-white hover:bg-blue-700"
+            >
+              View Intervention Dashboard
+            </Link>
+            <Link
+              href="/"
+              className="rounded-lg border border-slate-300 px-6 py-3 text-center text-slate-900 hover:bg-slate-50 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-800"
+            >
+              Return Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (releasedButNotBuilt) {
+    return (
+      <div className="mx-auto mt-12 max-w-4xl rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mb-4 text-sm text-slate-500">
+          Synced student code: <span className="font-semibold text-slate-800 dark:text-slate-200">{studentCode}</span>
+        </div>
+        {syncError ? <div className="mb-4 text-red-600">{syncError}</div> : null}
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
+          Teacher Release Active
+        </p>
+        <h1 className="mb-6 text-3xl font-bold text-slate-900 dark:text-white">
+          {activeAssessment.code}: {activeAssessment.title}
+        </h1>
+        <p className="mb-6 text-slate-600 dark:text-slate-400">
+          This gate has been released in the control panel, but the live assessment build is not yet loaded into the app.
+          Students should not receive the next link until this build exists.
+        </p>
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+          Current release is ahead of implementation. Build this gate before using it in class.
+        </div>
+      </div>
+    );
+  }
+
+  if (!examStarted) {
+    return (
+      <div className="mx-auto mt-12 max-w-4xl rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mb-4 text-sm text-slate-500">
+          Synced student code: <span className="font-semibold text-slate-800 dark:text-slate-200">{studentCode}</span>
+        </div>
+        {syncError ? <div className="mb-4 text-red-600">{syncError}</div> : null}
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
+          N5 Intervention Release
+        </p>
+        <h1 className="mb-6 text-3xl font-bold text-slate-900 dark:text-white">
+          {activeAssessment.code}: {activeAssessment.title}
+        </h1>
+        <div className="mb-8 space-y-4 text-slate-700 dark:text-slate-300">
+          <p>
+            <strong>Duration:</strong> {activeAssessment.durationMinutes} minutes
+          </p>
+          <p>
+            <strong>Reading and instruction control:</strong>{" "}
+            {activeAssessment.readingWindowMinutes} minutes included inside the timer
+          </p>
+          <p>
+            <strong>Focus:</strong> {activeAssessment.target}
+          </p>
+          <p className="font-semibold text-red-600 dark:text-red-400">
+            This is a locked intervention gate. Once started, the timer does not restart on refresh,
+            home use, or device pause. Only the released gate is available.
+          </p>
+        </div>
+
+        <div className="mb-8 grid gap-6 md:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
+            <h2 className="mb-3 font-bold text-slate-900 dark:text-white">Rubric Focus</h2>
+            <ul className="space-y-2 text-slate-600 dark:text-slate-400">
+              {activeAssessment.rubricFocus.map((item) => (
+                <li key={item}>- {item}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
+            <h2 className="mb-3 font-bold text-slate-900 dark:text-white">Non-Negotiables</h2>
+            <ul className="space-y-2 text-slate-600 dark:text-slate-400">
+              <li>- Only this released gate is open.</li>
+              <li>- Submission happens at timeout if not done manually.</li>
+              <li>- Result is saved and synced by student code.</li>
+            </ul>
+          </div>
+        </div>
+
+        <button
+          onClick={startExam}
+          className="w-full rounded-lg bg-amber-600 py-4 text-lg font-bold text-white transition-colors hover:bg-amber-700"
+        >
+          Start Locked Gate
+        </button>
+      </div>
+    );
+  }
+
+  const currentQuestion = questions[currentQuestionIndex] as InterventionQuestion;
+  const selectedAnswer = attempt?.answers[currentQuestion.id];
+  const progress = attempt ? Object.keys(attempt.answers).length : 0;
+
+  return (
+    <div className="mx-auto mt-6 max-w-4xl p-4 sm:p-8">
+      <div className="mb-4 flex items-center justify-between gap-4 text-sm text-slate-500">
+        <div>
+          Synced student code: <span className="font-semibold text-slate-800 dark:text-slate-200">{studentCode}</span>
+        </div>
+        {syncError ? <div className="text-red-600">{syncError}</div> : <div>Server sync active</div>}
+      </div>
+      <div className="mb-8 flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-100 p-4 dark:border-zinc-700 dark:bg-zinc-800">
+        <div>
+          <div className="text-lg font-semibold text-slate-900 dark:text-white">
+            {activeAssessment.code} • Question {currentQuestionIndex + 1} of {questions.length}
+          </div>
+          <div className="text-sm text-slate-500">{progress} answered • lock triggers on timeout</div>
+        </div>
+        <div className={`font-mono text-xl font-bold ${timeLeft < 300 ? "animate-pulse text-red-600" : "text-slate-900 dark:text-white"}`}>
+          {formatTime(timeLeft)}
+        </div>
+      </div>
+
+      <div className="mb-8 rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <span className="mb-4 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+          {currentQuestion.leak.replaceAll("_", " ")}
+        </span>
+        <h2 className="mb-6 text-2xl font-medium leading-relaxed text-slate-900 dark:text-white">
+          {currentQuestion.prompt}
+        </h2>
+
+        <div className="space-y-3">
+          {currentQuestion.options.map((option, index) => {
+            const isSelected = selectedAnswer === index;
+            return (
+              <button
+                key={option}
+                type="button"
+                onClick={() => handleAnswerChange(currentQuestion.id, index)}
+                className={`w-full rounded-xl border px-4 py-4 text-left transition-colors ${
+                  isSelected
+                    ? "border-amber-500 bg-amber-50 dark:border-amber-400 dark:bg-amber-950/30"
+                    : "border-slate-200 hover:bg-slate-50 dark:border-zinc-800 dark:hover:bg-zinc-950"
+                }`}
+              >
+                <span className="font-semibold text-slate-900 dark:text-white">{String.fromCharCode(65 + index)}.</span>{" "}
+                <span className="text-slate-700 dark:text-slate-300">{option}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex justify-between gap-4">
+        <button
+          onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
+          disabled={currentQuestionIndex === 0}
+          className="rounded-lg bg-slate-200 px-6 py-3 text-slate-900 transition-colors hover:bg-slate-300 disabled:opacity-50 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700"
+        >
+          Previous
+        </button>
+
+        {currentQuestionIndex === questions.length - 1 ? (
+          <button
+            onClick={handleSubmit}
+            className="rounded-lg bg-green-600 px-8 py-3 font-bold text-white shadow-md transition-colors hover:bg-green-700"
+          >
+            Lock and Submit Gate
+          </button>
+        ) : (
+          <button
+            onClick={() => setCurrentQuestionIndex((prev) => Math.min(questions.length - 1, prev + 1))}
+            className="rounded-lg bg-blue-600 px-6 py-3 text-white transition-colors hover:bg-blue-700"
+          >
+            Next
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
