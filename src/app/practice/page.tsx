@@ -20,19 +20,43 @@ function generatePracticeQuestions(subjectCode: "n5" | "n6" | "cat"): PracticeQu
     return [
       {
         id: 1,
-        topic: "CAT HTML Structure",
-        text: "Write the core HTML tags needed for a basic page with a heading and a paragraph.",
-        correctAnswerKeywords: ["<html", "<body", "<h1", "<p"],
+        topic: "CAT Word Lens",
+        text: "Explain why heading styles must be applied before inserting an automatic table of contents in Word.",
+        correctAnswerKeywords: ["styles", "toc", "automatic", "heading"],
         explanation:
-          "A minimal CAT HTML answer should show the outer structure plus visible content tags, for example: <html><body><h1>Heading</h1><p>Paragraph</p></body></html>.",
+          "CAT memo marking checks method. If the learner formats headings manually instead of using heading styles, the automatic table of contents will not build correctly.",
       },
       {
         id: 2,
-        topic: "CAT Theory Explanation",
-        text: "Explain why screenshot evidence can still matter when the final CAT practical output looks correct.",
-        correctAnswerKeywords: ["method", "evidence", "marks"],
+        topic: "CAT Excel Lens",
+        text: "State why an absolute reference may be needed before copying a formula down a spreadsheet.",
+        correctAnswerKeywords: ["fixed", "lock", "reference", "copy"],
         explanation:
-          "CAT practical marking can reward method evidence, not only the final file. Screenshot evidence proves the student followed the required process and did not guess the output.",
+          "An absolute reference locks the required source cell so the copied formulas do not drift and destroy later answers.",
+      },
+      {
+        id: 3,
+        topic: "CAT Access Lens",
+        text: "What is the difference between setting a field type correctly and simply typing the right-looking value into a database table?",
+        correctAnswerKeywords: ["validation", "field", "type", "structure"],
+        explanation:
+          "CAT database marks reward structure. A correct field type or validation rule controls future data quality; a one-off value does not prove the database is designed properly.",
+      },
+      {
+        id: 4,
+        topic: "CAT HTML Lens",
+        text: "Why should a CAT learner test the page in a browser after editing the HTML file in a text editor?",
+        correctAnswerKeywords: ["browser", "output", "path", "render"],
+        explanation:
+          "HTML is marked as working web output, not only as typed code. Browser checking catches path, layout, and syntax issues before submission.",
+      },
+      {
+        id: 5,
+        topic: "CAT Theory Support",
+        text: "Explain why CAT theory is kept separate from practical, except when the theory helps the learner interpret or execute the practical task better.",
+        correctAnswerKeywords: ["interpret", "execute", "practical", "theory"],
+        explanation:
+          "Theory and practical are separate exam spaces, but theory still supports practical work when it improves question reading, terminology, judgement, and tool choice.",
       },
     ];
   }

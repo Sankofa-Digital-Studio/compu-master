@@ -608,6 +608,25 @@ function ExamPageContent() {
           assessment build is not yet loaded into the app. Students should not
           receive the next link until this build exists.
         </p>
+        {activeAssessment.applicationLabel || activeAssessment.examScopeLabel ? (
+          <div className="mb-6 flex flex-wrap gap-2">
+            {activeAssessment.applicationLabel ? (
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-slate-700 dark:bg-zinc-950 dark:text-slate-300">
+                {activeAssessment.applicationLabel}
+              </span>
+            ) : null}
+            {activeAssessment.examScopeLabel ? (
+              <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-blue-700 dark:bg-blue-950/30 dark:text-blue-300">
+                {activeAssessment.examScopeLabel}
+              </span>
+            ) : null}
+            {activeAssessment.mode ? (
+              <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">
+                {activeAssessment.mode}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
           Current release is ahead of implementation. Build this gate before
           using it in class.
@@ -660,6 +679,26 @@ function ExamPageContent() {
           </p>
         </div>
 
+        {activeAssessment.applicationLabel || activeAssessment.examScopeLabel || activeAssessment.mode ? (
+          <div className="mb-8 flex flex-wrap gap-2">
+            {activeAssessment.applicationLabel ? (
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-slate-700 dark:bg-zinc-950 dark:text-slate-300">
+                {activeAssessment.applicationLabel}
+              </span>
+            ) : null}
+            {activeAssessment.examScopeLabel ? (
+              <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-blue-700 dark:bg-blue-950/30 dark:text-blue-300">
+                {activeAssessment.examScopeLabel}
+              </span>
+            ) : null}
+            {activeAssessment.mode ? (
+              <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">
+                {activeAssessment.mode}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
         <div className="mb-8 grid gap-6 md:grid-cols-2">
           <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
             <h2 className="mb-3 font-bold text-slate-900 dark:text-white">
@@ -682,6 +721,37 @@ function ExamPageContent() {
             </ul>
           </div>
         </div>
+
+        {activeAssessment.examLens || activeAssessment.descriptors?.length || activeAssessment.progressionSteps?.length ? (
+          <div className="mb-8 grid gap-6 md:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
+              <h2 className="mb-3 font-bold text-slate-900 dark:text-white">
+                Exam Lens
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                {activeAssessment.examLens ??
+                  "This gate isolates one application so the student can build independent control before full integration."}
+              </p>
+              {activeAssessment.studyGuideReference?.length ? (
+                <div className="mt-4 text-xs text-slate-500">
+                  Guide reference: {activeAssessment.studyGuideReference.join("; ")}
+                </div>
+              ) : null}
+            </div>
+            <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
+              <h2 className="mb-3 font-bold text-slate-900 dark:text-white">
+                Progressive Build
+              </h2>
+              <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                {(activeAssessment.progressionSteps ?? activeAssessment.descriptors ?? []).map(
+                  (item) => (
+                    <li key={item}>- {item}</li>
+                  )
+                )}
+              </ul>
+            </div>
+          </div>
+        ) : null}
 
         <button
           onClick={startExam}

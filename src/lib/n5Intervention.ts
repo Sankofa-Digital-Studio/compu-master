@@ -19,6 +19,12 @@ export type InterventionQuestion = {
 };
 
 export type AssessmentStatus = "available" | "locked" | "completed";
+export type AssessmentMode = "practical" | "theory" | "hybrid";
+export type AssessmentMasteryRole =
+  | "foundation"
+  | "application_gate"
+  | "application_capstone"
+  | "mastery_exam";
 
 export type InterventionAssessment = {
   id: string;
@@ -32,6 +38,15 @@ export type InterventionAssessment = {
   status: AssessmentStatus;
   totalMarks?: number;
   questions?: InterventionQuestion[];
+  mode?: AssessmentMode;
+  applicationLabel?: string;
+  examScopeLabel?: string;
+  examLens?: string;
+  descriptors?: string[];
+  progressionSteps?: string[];
+  studyGuideReference?: string[];
+  masteryRole?: AssessmentMasteryRole;
+  requiresCompletionOf?: string[];
 };
 
 type RubricDescriptor = {

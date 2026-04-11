@@ -10,6 +10,7 @@ import {
   resolveSubjectCode,
 } from "@/lib/interventionCatalog";
 import { readStoredSubjectCode, writeStoredSubjectCode } from "@/lib/studentSession";
+import { catApplicationDescriptors } from "@/lib/catIntervention";
 
 function HomeContent() {
   const pathname = usePathname();
@@ -98,6 +99,36 @@ function HomeContent() {
             ))}
           </div>
         </div>
+
+        {subjectCode === "cat" ? (
+          <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="mb-4 text-2xl font-bold text-slate-900 dark:text-white">
+              CAT Gate Structure
+            </h2>
+            <p className="mb-6 text-sm text-slate-600 dark:text-slate-400">
+              CAT is split by application. Each gate builds progressively inside one application, and the final task in that gate is a full application combination before the mastery exam unlocks.
+            </p>
+            <div className="grid gap-4 md:grid-cols-2">
+              {catApplicationDescriptors.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-slate-200 p-4 dark:border-zinc-800"
+                >
+                  <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">
+                    {item.label}
+                  </div>
+                  <h3 className="mt-2 font-semibold text-slate-900 dark:text-white">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-500">{item.scope}</p>
+                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
+                    {item.lens}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </main>
     </div>
   );

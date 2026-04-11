@@ -685,9 +685,30 @@ function DashboardPageContent() {
                     return (
                       <div key={assessment.id}>
                         <div className="mb-2 flex items-center justify-between gap-4">
-                          <span className="font-medium text-slate-700 dark:text-slate-300">
-                            {assessment.code}: {assessment.title}
-                          </span>
+                          <div>
+                            <span className="font-medium text-slate-700 dark:text-slate-300">
+                              {assessment.code}: {assessment.title}
+                            </span>
+                            {assessment.applicationLabel || assessment.mode ? (
+                              <div className="mt-2 flex flex-wrap gap-2">
+                                {assessment.applicationLabel ? (
+                                  <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-700 dark:bg-zinc-950 dark:text-slate-300">
+                                    {assessment.applicationLabel}
+                                  </span>
+                                ) : null}
+                                {assessment.mode ? (
+                                  <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-blue-700 dark:bg-blue-950/30 dark:text-blue-300">
+                                    {assessment.mode}
+                                  </span>
+                                ) : null}
+                                {assessment.masteryRole === "mastery_exam" ? (
+                                  <span className="rounded-full bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">
+                                    final unlock
+                                  </span>
+                                ) : null}
+                              </div>
+                            ) : null}
+                          </div>
                           <span
                             className={`text-sm font-bold ${
                               status === "completed"
@@ -703,6 +724,11 @@ function DashboardPageContent() {
                         <p className="mb-2 text-sm text-slate-500">
                           {assessment.description}
                         </p>
+                        {assessment.examLens ? (
+                          <p className="mb-2 text-xs text-slate-500">
+                            Lens: {assessment.examLens}
+                          </p>
+                        ) : null}
                         <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-zinc-800">
                           <div
                             className={`h-2.5 rounded-full ${
@@ -735,6 +761,42 @@ function DashboardPageContent() {
                 <p className="mb-4 text-slate-600 dark:text-slate-400">
                   {activeAssessment.target}
                 </p>
+                {activeAssessment.examScopeLabel || activeAssessment.applicationLabel ? (
+                  <div className="mb-4 flex flex-wrap gap-2">
+                    {activeAssessment.applicationLabel ? (
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-slate-700 dark:bg-zinc-950 dark:text-slate-300">
+                        {activeAssessment.applicationLabel}
+                      </span>
+                    ) : null}
+                    {activeAssessment.examScopeLabel ? (
+                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-blue-700 dark:bg-blue-950/30 dark:text-blue-300">
+                        {activeAssessment.examScopeLabel}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+                {activeAssessment.examLens ? (
+                  <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-slate-300">
+                    {activeAssessment.examLens}
+                  </div>
+                ) : null}
+                {activeAssessment.descriptors?.length ? (
+                  <div className="mb-4">
+                    <div className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                      Exam Scope
+                    </div>
+                    <div className="space-y-2">
+                      {activeAssessment.descriptors.map((item) => (
+                        <div
+                          key={item}
+                          className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-700 dark:bg-zinc-950 dark:text-slate-300"
+                        >
+                          {item}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
                 <div className="space-y-3">
                   {activeAssessment.rubricFocus.map((focus) => (
                     <div
