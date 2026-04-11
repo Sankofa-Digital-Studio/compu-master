@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import {
@@ -107,7 +107,7 @@ function getTimeLeft(attempt: AttemptState | null, durationMinutes: number) {
   return Math.max(0, Math.floor((attempt.endTime - getNow()) / 1000));
 }
 
-export default function ExamPage() {
+function ExamPageContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const subjectCode =
@@ -797,5 +797,13 @@ export default function ExamPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function ExamPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto mt-12 max-w-4xl p-6 text-slate-500">Loading exam...</div>}>
+      <ExamPageContent />
+    </Suspense>
   );
 }

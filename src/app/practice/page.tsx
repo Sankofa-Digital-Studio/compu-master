@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import { getSubjectDefinition, resolveSubjectCode } from "@/lib/interventionCatalog";
@@ -80,7 +80,7 @@ function generatePracticeQuestions(subjectCode: "n5" | "n6" | "cat"): PracticeQu
   ];
 }
 
-export default function PracticePage() {
+function PracticePageContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const subjectCode =
@@ -97,10 +97,6 @@ export default function PracticePage() {
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
-    setCurrentQuestionIndex(0);
-    setAnswer("");
-    setShowFeedback(false);
-    setFeedbackResult(null);
   }, [subjectCode]);
 
   const currentQuestion = questions[currentQuestionIndex];
@@ -227,5 +223,13 @@ export default function PracticePage() {
           ))}
       </div>
     </div>
+  );
+}
+
+export default function PracticePage() {
+  return (
+    <Suspense fallback={<div className="mx-auto mt-12 max-w-4xl p-6 text-slate-500">Loading recovery...</div>}>
+      <PracticePageContent />
+    </Suspense>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import { getReadinessLabel, interventionRubric } from "@/lib/n5Intervention";
@@ -72,7 +72,7 @@ async function fetchAttempt(
   };
 }
 
-export default function DashboardPage() {
+function DashboardPageContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const subjectCode =
@@ -549,5 +549,13 @@ export default function DashboardPage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto mt-12 max-w-4xl p-6 text-slate-500">Loading dashboard...</div>}>
+      <DashboardPageContent />
+    </Suspense>
   );
 }

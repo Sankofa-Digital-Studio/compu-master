@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import {
@@ -11,7 +11,7 @@ import {
 } from "@/lib/interventionCatalog";
 import { readStoredSubjectCode, writeStoredSubjectCode } from "@/lib/studentSession";
 
-export default function Home() {
+function HomeContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const subjectCode =
@@ -100,5 +100,13 @@ export default function Home() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div className="mx-auto mt-12 max-w-4xl p-6 text-slate-500">Loading home...</div>}>
+      <HomeContent />
+    </Suspense>
   );
 }
