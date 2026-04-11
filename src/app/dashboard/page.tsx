@@ -22,6 +22,15 @@ import {
   writeStoredStudentCode,
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
+import {
+  createDefaultAcademicProfile,
+  curateMixedPaper,
+  getCourseworkSummary,
+  getTargetSummary,
+  getWeaknessAreas,
+  supportsAcademicProfile,
+  type StudentAcademicProfile,
+} from "@/lib/studentPerformance";
 
 type ReleaseState = {
   subjectCode: SubjectCode;
@@ -72,6 +81,50 @@ async function fetchAttempt(
   };
 }
 
+async function fetchProfile(studentCode: string, subjectCode: SubjectCode) {
+  const response = await fetch(
+    `/api/intervention/profile?studentCode=${encodeURIComponent(studentCode)}&subjectCode=${encodeURIComponent(subjectCode)}`,
+    { cache: "no-store" }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to load profile");
+  }
+
+  return (await response.json()) as {
+    profile: StudentAcademicProfile | null;
+    storageMode?: StorageMode;
+  };
+}
+
+async function saveProfile(profile: StudentAcademicProfile) {
+  const response = await fetch("/api/intervention/profile", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(profile),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to save profile");
+  }
+
+  return (await response.json()) as {
+    profile: StudentAcademicProfile;
+    storageMode?: StorageMode;
+  };
+}
+
+function parseMarkValue(value: string) {
+  if (!value.trim()) {
+    return null;
+  }
+
+  const parsed = Number(value);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
 function DashboardPageContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -79,14 +132,20 @@ function DashboardPageContent() {
     resolveSubjectCode(searchParams.get("subject"), null) ?? readStoredSubjectCode();
   const subject = getSubjectDefinition(subjectCode);
   const assessments = subject.assessments;
+  const academicEnabled = supportsAcademicProfile(subjectCode);
 
   const [studentCode, setStudentCode] = useState(() => readStoredCode());
   const [studentCodeDraft, setStudentCodeDraft] = useState(() => readStoredCode());
   const [release, setRelease] = useState<ReleaseState | null>(null);
   const [attempt, setAttempt] = useState<AttemptState | null>(null);
+  const [academicProfile, setAcademicProfile] = useState<StudentAcademicProfile | null>(
+    null
+  );
   const [storageMode, setStorageMode] = useState<StorageMode | null>(null);
   const [loading, setLoading] = useState(() => Boolean(readStoredCode()));
   const [error, setError] = useState("");
+  const [profileMessage, setProfileMessage] = useState("");
+  const [profileSaving, setProfileSaving] = useState(false);
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
@@ -97,6 +156,7 @@ function DashboardPageContent() {
       setLoading(false);
       setRelease(null);
       setAttempt(null);
+      setAcademicProfile(null);
       return;
     }
 
@@ -107,7 +167,10 @@ function DashboardPageContent() {
       setError("");
 
       try {
-        const releaseData = await fetchRelease(studentCode, subjectCode);
+        const [releaseData, profileData] = await Promise.all([
+          fetchRelease(studentCode, subjectCode),
+          academicEnabled ? fetchProfile(studentCode, subjectCode) : Promise.resolve(null),
+        ]);
         const nextRelease = releaseData.release;
         const releasedAssessmentId =
           nextRelease?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);
@@ -123,12 +186,28 @@ function DashboardPageContent() {
 
         setRelease(nextRelease);
         setAttempt(attemptData.attempt);
-        setStorageMode(attemptData.storageMode ?? releaseData.storageMode ?? null);
+        setAcademicProfile(
+          academicEnabled
+            ? profileData?.profile ??
+                createDefaultAcademicProfile(subjectCode, studentCode)
+            : null
+        );
+        setStorageMode(
+          attemptData.storageMode ??
+            profileData?.storageMode ??
+            releaseData.storageMode ??
+            null
+        );
       } catch {
         if (!cancelled) {
           setError("Could not load synced intervention data.");
           setRelease(null);
           setAttempt(null);
+          setAcademicProfile(
+            academicEnabled
+              ? createDefaultAcademicProfile(subjectCode, studentCode)
+              : null
+          );
           setStorageMode(null);
         }
       } finally {
@@ -143,7 +222,7 @@ function DashboardPageContent() {
     return () => {
       cancelled = true;
     };
-  }, [studentCode, subjectCode]);
+  }, [academicEnabled, studentCode, subjectCode]);
 
   const applyStudentCode = () => {
     const normalized = normalizeStudentCode(studentCodeDraft);
@@ -156,8 +235,12 @@ function DashboardPageContent() {
     setStudentCodeDraft(normalized);
     setRelease(null);
     setAttempt(null);
+    setAcademicProfile(
+      academicEnabled ? createDefaultAcademicProfile(subjectCode, normalized) : null
+    );
     setLoading(true);
     setError("");
+    setProfileMessage("");
   };
 
   const activeAssessmentId =
@@ -180,6 +263,52 @@ function DashboardPageContent() {
         .slice(0, 3),
     [attempt]
   );
+  const courseworkSummary = useMemo(
+    () => (academicProfile ? getCourseworkSummary(academicProfile) : null),
+    [academicProfile]
+  );
+  const targetSummary = useMemo(
+    () => (academicProfile ? getTargetSummary(academicProfile) : null),
+    [academicProfile]
+  );
+  const weaknessAreas = useMemo(
+    () => (academicProfile ? getWeaknessAreas(attempt?.leakCounts, academicProfile) : []),
+    [academicProfile, attempt]
+  );
+  const mixedPaper = useMemo(
+    () =>
+      academicProfile
+        ? curateMixedPaper(
+            academicProfile.subjectCode,
+            attempt?.leakCounts,
+            academicProfile.desiredFinalMark
+          )
+        : [],
+    [academicProfile, attempt]
+  );
+
+  const saveAcademicProfile = async () => {
+    if (!academicProfile) {
+      return;
+    }
+
+    setProfileSaving(true);
+    setProfileMessage("");
+
+    try {
+      const saved = await saveProfile({
+        ...academicProfile,
+        updatedAt: Date.now(),
+      });
+      setAcademicProfile(saved.profile);
+      setStorageMode(saved.storageMode ?? storageMode);
+      setProfileMessage("Academic marks and target saved.");
+    } catch {
+      setProfileMessage("Could not save academic marks right now.");
+    } finally {
+      setProfileSaving(false);
+    }
+  };
 
   return (
     <div className="mx-auto mt-6 max-w-6xl p-4 sm:p-8">
@@ -289,13 +418,247 @@ function DashboardPageContent() {
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <h3 className="mb-1 text-sm font-medium text-slate-500">
-                    Target Window
+                    Qualification
                   </h3>
                   <div className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-                    Next 2 Weeks
+                    {courseworkSummary
+                      ? courseworkSummary.qualifiesForExternal
+                        ? "Qualified"
+                        : "At Risk"
+                      : "Next 2 Weeks"}
                   </div>
+                  <p className="mt-2 text-xs text-slate-500">
+                    {courseworkSummary
+                      ? `${courseworkSummary.securedWeight}% coursework mark against the 40% DHET entry threshold`
+                      : "Qualification view applies to N5 and N6 once marks are loaded"}
+                  </p>
                 </div>
               </div>
+
+              {academicEnabled && academicProfile && courseworkSummary && targetSummary ? (
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="mb-6 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+                    <div>
+                      <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                        Academic Mark Board
+                      </h2>
+                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                        N5 and N6 students track raw marks, converted coursework weight, the 40% exam-entry threshold, and the final mark target.
+                      </p>
+                    </div>
+                    <div className="text-sm text-slate-500">
+                      Coursework completed: {courseworkSummary.completedWeight}% of 100%
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-500 dark:border-zinc-800">
+                          <th className="py-3 pr-4 font-medium">Assessment</th>
+                          <th className="py-3 pr-4 font-medium">Raw Mark</th>
+                          <th className="py-3 pr-4 font-medium">Converted Weight</th>
+                          <th className="py-3 font-medium">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {courseworkSummary.tasks.map((task) => (
+                          <tr
+                            key={task.code}
+                            className="border-b border-slate-100 dark:border-zinc-900"
+                          >
+                            <td className="py-4 pr-4">
+                              <div className="font-medium text-slate-900 dark:text-white">
+                                {task.title}
+                              </div>
+                              <div className="text-xs text-slate-500">
+                                Weight {task.weightPercent}%
+                              </div>
+                            </td>
+                            <td className="py-4 pr-4">
+                              <input
+                                type="number"
+                                min={0}
+                                max={task.rawTotal}
+                                value={task.rawMark ?? ""}
+                                onChange={(e) =>
+                                  setAcademicProfile((current) =>
+                                    current
+                                      ? {
+                                          ...current,
+                                          rawMarks: {
+                                            ...current.rawMarks,
+                                            [task.code as keyof typeof current.rawMarks]:
+                                              parseMarkValue(e.target.value),
+                                          },
+                                        }
+                                      : current
+                                  )
+                                }
+                                className="w-28 rounded-lg border border-slate-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950"
+                              />
+                              <div className="mt-1 text-xs text-slate-500">
+                                Out of {task.rawTotal}
+                              </div>
+                            </td>
+                            <td className="py-4 pr-4 font-semibold text-slate-900 dark:text-white">
+                              {task.convertedMark.toFixed(1)}%
+                            </td>
+                            <td className="py-4">
+                              <span
+                                className={`rounded-full px-3 py-1 text-xs font-bold ${
+                                  task.status === "completed"
+                                    ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                                    : "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                                }`}
+                              >
+                                {task.status === "completed" ? "Completed" : "Pending"}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div className="rounded-xl bg-slate-50 p-4 dark:bg-zinc-950">
+                      <div className="text-sm text-slate-500">Coursework Total</div>
+                      <div className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+                        {courseworkSummary.securedWeight}%
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 p-4 dark:bg-zinc-950">
+                      <div className="text-sm text-slate-500">Exam Entry</div>
+                      <div className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+                        {courseworkSummary.qualifiesForExternal ? "Qualified" : "Not Yet"}
+                      </div>
+                      <div className="mt-1 text-xs text-slate-500">
+                        Minimum 40% coursework required
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-slate-50 p-4 dark:bg-zinc-950">
+                      <div className="text-sm text-slate-500">Internal Exam Need</div>
+                      <div className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
+                        {courseworkSummary.tasks.find((task) => task.code === "internal_exam")
+                          ?.status === "pending"
+                          ? `${courseworkSummary.marksNeededForQualification}%`
+                          : "Written"}
+                      </div>
+                      <div className="mt-1 text-xs text-slate-500">
+                        Raw mark needed in task 3 to reach 40%, if still pending
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
+                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                        Final Mark Target
+                      </h3>
+                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                        Set the mark the student wants after the external exam. The required external mark below assumes a 40% internal and 60% external final split.
+                      </p>
+                      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <label className="text-sm text-slate-600 dark:text-slate-400">
+                          Desired final mark
+                          <input
+                            type="number"
+                            min={0}
+                            max={100}
+                            value={academicProfile.desiredFinalMark ?? ""}
+                            onChange={(e) =>
+                              setAcademicProfile((current) =>
+                                current
+                                  ? {
+                                      ...current,
+                                      desiredFinalMark: parseMarkValue(e.target.value),
+                                    }
+                                  : current
+                              )
+                            }
+                            className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-100"
+                          />
+                        </label>
+                        <label className="text-sm text-slate-600 dark:text-slate-400">
+                          External exam mark
+                          <input
+                            type="number"
+                            min={0}
+                            max={100}
+                            value={academicProfile.externalExamMark ?? ""}
+                            onChange={(e) =>
+                              setAcademicProfile((current) =>
+                                current
+                                  ? {
+                                      ...current,
+                                      externalExamMark: parseMarkValue(e.target.value),
+                                    }
+                                  : current
+                              )
+                            }
+                            className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-100"
+                          />
+                        </label>
+                      </div>
+                      <div className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                        <p>
+                          Required external exam mark:{" "}
+                          <strong className="text-slate-900 dark:text-white">
+                            {targetSummary.requiredExternalExamMark === null
+                              ? "Set a target first"
+                              : `${targetSummary.requiredExternalExamMark}%`}
+                          </strong>
+                        </p>
+                        <p>
+                          Estimated final mark:{" "}
+                          <strong className="text-slate-900 dark:text-white">
+                            {targetSummary.assumedCurrentFinalMark === null
+                              ? "Waiting for external result"
+                              : `${targetSummary.assumedCurrentFinalMark}%`}
+                          </strong>
+                        </p>
+                      </div>
+                      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <button
+                          onClick={saveAcademicProfile}
+                          disabled={profileSaving}
+                          className="rounded-lg bg-blue-600 px-5 py-3 font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                        >
+                          {profileSaving ? "Saving..." : "Save Academic Plan"}
+                        </button>
+                        {profileMessage ? (
+                          <span className="text-sm text-slate-500">{profileMessage}</span>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
+                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                        Weak / Leak Areas
+                      </h3>
+                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                        The system combines the locked gate leak profile with the academic target so the student sees where marks are actually draining.
+                      </p>
+                      <div className="mt-4 space-y-3">
+                        {weaknessAreas.map((item) => (
+                          <div
+                            key={item.code}
+                            className="rounded-lg bg-slate-50 px-4 py-3 dark:bg-zinc-950"
+                          >
+                            <div className="font-semibold text-slate-900 dark:text-white">
+                              {item.title}
+                            </div>
+                            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                              {item.detail}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
 
               <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <h2 className="mb-6 text-xl font-bold text-slate-900 dark:text-white">
@@ -527,6 +890,43 @@ function DashboardPageContent() {
                         <p className="mt-1 text-xs text-slate-500">
                           {item.reason}
                         </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {academicEnabled && mixedPaper.length > 0 ? (
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                  <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">
+                    Curated Mixed Paper Reality Check
+                  </h2>
+                  <p className="mb-6 text-sm text-slate-600 dark:text-slate-400">
+                    This blended paper is assembled from prior-paper style sections so the student can see whether the target mark is realistic under mixed conditions.
+                  </p>
+                  <div className="space-y-4">
+                    {mixedPaper.map((item) => (
+                      <div
+                        key={item.id}
+                        className="rounded-lg border border-slate-200 p-4 dark:border-zinc-800"
+                      >
+                        <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                          <div>
+                            <div className="font-semibold text-slate-900 dark:text-white">
+                              {item.section}
+                            </div>
+                            <div className="text-xs text-slate-500">
+                              {item.sourceLabel}
+                            </div>
+                          </div>
+                          <div className="text-sm font-bold text-amber-600">
+                            {item.marks} marks
+                          </div>
+                        </div>
+                        <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">
+                          {item.prompt}
+                        </p>
+                        <p className="mt-2 text-xs text-slate-500">{item.reason}</p>
                       </div>
                     ))}
                   </div>

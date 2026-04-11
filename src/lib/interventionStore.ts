@@ -9,6 +9,13 @@ import {
   getDefaultAssessmentId,
   resolveSubjectCode,
 } from "@/lib/interventionCatalog";
+import {
+  createDefaultAcademicProfile,
+  normalizeAcademicProfile,
+  supportsAcademicProfile,
+  type AcademicSubjectCode,
+  type StudentAcademicProfile,
+} from "@/lib/studentPerformance";
 
 export type ReleaseState = {
   subjectCode: SubjectCode;
@@ -20,6 +27,7 @@ export type ReleaseState = {
 type AttemptDatabase = {
   attempts: Record<string, AttemptState>;
   releases: Record<string, ReleaseState>;
+  profiles: Record<string, StudentAcademicProfile>;
 };
 
 type StorageMode = "file" | "memory";
@@ -43,9 +51,13 @@ function buildReleaseKey(studentCode: string, subjectCode: SubjectCode) {
   return `${normalizeStudentCode(studentCode)}::${subjectCode}`;
 }
 
+function buildProfileKey(studentCode: string, subjectCode: AcademicSubjectCode) {
+  return `${normalizeStudentCode(studentCode)}::${subjectCode}`;
+}
+
 function getMemoryDb() {
   if (!globalThis.__interventionDb) {
-    globalThis.__interventionDb = { attempts: {}, releases: {} };
+    globalThis.__interventionDb = { attempts: {}, releases: {}, profiles: {} };
   }
 
   return globalThis.__interventionDb;
@@ -57,7 +69,7 @@ async function ensureFileDb() {
   try {
     await readFile(dbPath, "utf8");
   } catch {
-    const initial: AttemptDatabase = { attempts: {}, releases: {} };
+    const initial: AttemptDatabase = { attempts: {}, releases: {}, profiles: {} };
     await writeFile(dbPath, JSON.stringify(initial, null, 2), "utf8");
   }
 }
@@ -110,7 +122,21 @@ function normalizeDb(db: AttemptDatabase): AttemptDatabase {
     {}
   );
 
-  return { attempts, releases };
+  const profiles = Object.values(db.profiles ?? {}).reduce<
+    Record<string, StudentAcademicProfile>
+  >((accumulator, profile) => {
+    if (!supportsAcademicProfile(profile.subjectCode)) {
+      return accumulator;
+    }
+
+    const normalizedProfile = normalizeAcademicProfile(profile);
+    accumulator[
+      buildProfileKey(normalizedProfile.studentCode, normalizedProfile.subjectCode)
+    ] = normalizedProfile;
+    return accumulator;
+  }, {});
+
+  return { attempts, releases, profiles };
 }
 
 async function readDb(): Promise<{ db: AttemptDatabase; mode: StorageMode }> {
@@ -205,4 +231,44 @@ export async function saveRelease(release: ReleaseState) {
 export async function listReleases() {
   const { db } = await readDb();
   return Object.values(db.releases).map(normalizeRelease);
+}
+
+export async function getStudentProfile(
+  studentCode: string,
+  subjectCode: AcademicSubjectCode
+) {
+  const { db } = await readDb();
+  const normalizedStudentCode = normalizeStudentCode(studentCode);
+  const profile =
+    db.profiles[buildProfileKey(normalizedStudentCode, subjectCode)] ??
+    createDefaultAcademicProfile(subjectCode, normalizedStudentCode);
+
+  return normalizeAcademicProfile({
+    ...profile,
+    studentCode: normalizedStudentCode,
+    subjectCode,
+  });
+}
+
+export async function saveStudentProfile(profile: StudentAcademicProfile) {
+  const { db, mode } = await readDb();
+  const normalizedProfile = normalizeAcademicProfile({
+    ...profile,
+    studentCode: normalizeStudentCode(profile.studentCode),
+  });
+
+  db.profiles[
+    buildProfileKey(normalizedProfile.studentCode, normalizedProfile.subjectCode)
+  ] = normalizedProfile;
+
+  const persistedMode = await writeDb(db);
+  return {
+    profile: normalizedProfile,
+    storageMode: mode === "memory" ? persistedMode : persistedMode,
+  };
+}
+
+export async function listStudentProfiles() {
+  const { db } = await readDb();
+  return Object.values(db.profiles ?? {}).map(normalizeAcademicProfile);
 }
