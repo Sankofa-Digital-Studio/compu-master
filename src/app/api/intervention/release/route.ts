@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   getRelease,
+  getStorageMode,
   listReleases,
   saveRelease,
 } from "@/lib/interventionStore";
@@ -13,11 +14,13 @@ export async function GET(request: NextRequest) {
 
   if (studentCode) {
     const release = await getRelease(studentCode);
-    return NextResponse.json({ release });
+    const storageMode = await getStorageMode();
+    return NextResponse.json({ release, storageMode });
   }
 
   const releases = await listReleases();
-  return NextResponse.json({ releases });
+  const storageMode = await getStorageMode();
+  return NextResponse.json({ releases, storageMode });
 }
 
 export async function POST(request: NextRequest) {
@@ -34,11 +37,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const release = await saveRelease({
+  const saved = await saveRelease({
     studentCode: normalizeStudentCode(payload.studentCode),
     releasedAssessmentId: payload.releasedAssessmentId,
     updatedAt: payload.updatedAt ?? Date.now(),
   });
 
-  return NextResponse.json({ release });
+  return NextResponse.json(saved);
 }

@@ -18,6 +18,8 @@ type ReleaseState = {
   updatedAt: number;
 };
 
+type StorageMode = "file" | "memory";
+
 function readStoredCode() {
   if (typeof window === "undefined") {
     return "";
@@ -36,8 +38,11 @@ async function fetchRelease(studentCode: string) {
     throw new Error("Failed to load release");
   }
 
-  const data = (await response.json()) as { release: ReleaseState | null };
-  return data.release;
+  const data = (await response.json()) as {
+    release: ReleaseState | null;
+    storageMode?: StorageMode;
+  };
+  return data;
 }
 
 async function fetchAttempt(studentCode: string, assessmentId: string) {
@@ -50,8 +55,11 @@ async function fetchAttempt(studentCode: string, assessmentId: string) {
     throw new Error("Failed to load attempt");
   }
 
-  const data = (await response.json()) as { attempt: AttemptState | null };
-  return data.attempt;
+  const data = (await response.json()) as {
+    attempt: AttemptState | null;
+    storageMode?: StorageMode;
+  };
+  return data;
 }
 
 export default function DashboardPage() {
@@ -59,6 +67,7 @@ export default function DashboardPage() {
   const [studentCodeDraft, setStudentCodeDraft] = useState(() => readStoredCode());
   const [release, setRelease] = useState<ReleaseState | null>(null);
   const [attempt, setAttempt] = useState<AttemptState | null>(null);
+  const [storageMode, setStorageMode] = useState<StorageMode | null>(null);
   const [loading, setLoading] = useState(() => Boolean(readStoredCode()));
   const [error, setError] = useState("");
 
@@ -77,21 +86,24 @@ export default function DashboardPage() {
       setError("");
 
       try {
-        const nextRelease = await fetchRelease(studentCode);
+        const releaseData = await fetchRelease(studentCode);
+        const nextRelease = releaseData.release;
         const releasedAssessmentId = nextRelease?.releasedAssessmentId ?? n5Assessments[0].id;
-        const nextAttempt = await fetchAttempt(studentCode, releasedAssessmentId);
+        const attemptData = await fetchAttempt(studentCode, releasedAssessmentId);
 
         if (cancelled) {
           return;
         }
 
         setRelease(nextRelease);
-        setAttempt(nextAttempt);
+        setAttempt(attemptData.attempt);
+        setStorageMode(attemptData.storageMode ?? releaseData.storageMode ?? null);
       } catch {
         if (!cancelled) {
           setError("Could not load synced intervention data.");
           setRelease(null);
           setAttempt(null);
+          setStorageMode(null);
         }
       } finally {
         if (!cancelled) {
@@ -192,6 +204,11 @@ export default function DashboardPage() {
 
           {error ? <div className="mb-6 text-red-600">{error}</div> : null}
           {loading ? <div className="mb-6 text-slate-500">Loading synced intervention state...</div> : null}
+          {storageMode === "memory" ? (
+            <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+              Temporary storage mode is active. Durable managed backend storage is not configured yet.
+            </div>
+          ) : null}
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div className="space-y-8 lg:col-span-2">

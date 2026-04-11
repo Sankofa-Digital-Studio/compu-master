@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAttempt, saveAttempt } from "@/lib/interventionStore";
+import { getAttempt, getStorageMode, saveAttempt } from "@/lib/interventionStore";
 import {
   AttemptState,
   normalizeStudentCode,
@@ -19,7 +19,8 @@ export async function GET(request: NextRequest) {
   }
 
   const attempt = await getAttempt(studentCode, assessmentId);
-  return NextResponse.json({ attempt });
+  const storageMode = await getStorageMode();
+  return NextResponse.json({ attempt, storageMode });
 }
 
 export async function POST(request: NextRequest) {
@@ -39,5 +40,5 @@ export async function POST(request: NextRequest) {
   };
 
   const saved = await saveAttempt(attempt);
-  return NextResponse.json({ attempt: saved });
+  return NextResponse.json(saved);
 }

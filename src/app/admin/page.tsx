@@ -8,6 +8,7 @@ import type { ReleaseState } from "@/lib/interventionStore";
 type AdminPayload = {
   attempts: AttemptState[];
   releases: ReleaseState[];
+  storageMode?: "file" | "memory";
 };
 
 type StudentSummary = {
@@ -124,6 +125,11 @@ export default function AdminPage() {
 
       {error ? <div className="mb-6 text-red-600">{error}</div> : null}
       {loading ? <div className="mb-6 text-slate-500">Loading admin data...</div> : null}
+      {data.storageMode === "memory" ? (
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+          Production fallback mode is active. Data is not yet on a durable managed backend.
+        </div>
+      ) : null}
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
         <table className="min-w-full text-sm">

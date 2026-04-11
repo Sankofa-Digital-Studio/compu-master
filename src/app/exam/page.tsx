@@ -22,6 +22,8 @@ type ReleaseState = {
   updatedAt: number;
 };
 
+type StorageMode = "file" | "memory";
+
 function getNow() {
   return Date.now();
 }
@@ -44,8 +46,11 @@ async function loadRelease(studentCode: string) {
     throw new Error("Failed to load release");
   }
 
-  const data = (await response.json()) as { release: ReleaseState | null };
-  return data.release;
+  const data = (await response.json()) as {
+    release: ReleaseState | null;
+    storageMode?: StorageMode;
+  };
+  return data;
 }
 
 async function loadAttempt(studentCode: string, assessmentId: string) {
@@ -58,8 +63,11 @@ async function loadAttempt(studentCode: string, assessmentId: string) {
     throw new Error("Failed to load attempt");
   }
 
-  const data = (await response.json()) as { attempt: AttemptState | null };
-  return data.attempt;
+  const data = (await response.json()) as {
+    attempt: AttemptState | null;
+    storageMode?: StorageMode;
+  };
+  return data;
 }
 
 async function saveAttempt(attempt: AttemptState) {
@@ -75,8 +83,8 @@ async function saveAttempt(attempt: AttemptState) {
     throw new Error("Failed to save attempt");
   }
 
-  const data = (await response.json()) as { attempt: AttemptState };
-  return data.attempt;
+  const data = (await response.json()) as { attempt: AttemptState; storageMode?: StorageMode };
+  return data;
 }
 
 function getTimeLeft(attempt: AttemptState | null, durationMinutes: number) {
@@ -98,6 +106,7 @@ export default function ExamPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [loading, setLoading] = useState(() => Boolean(readStoredCode()));
   const [syncError, setSyncError] = useState("");
+  const [storageMode, setStorageMode] = useState<StorageMode | null>(null);
 
   const activeAssessmentId = release?.releasedAssessmentId ?? n5Assessments[0].id;
   const activeAssessment =
@@ -123,11 +132,13 @@ export default function ExamPage() {
       setSyncError("");
 
       try {
-        const nextRelease = await loadRelease(studentCode);
+        const releaseData = await loadRelease(studentCode);
+        const nextRelease = releaseData.release;
         const releasedAssessmentId = nextRelease?.releasedAssessmentId ?? n5Assessments[0].id;
         const nextAssessment =
           n5Assessments.find((assessment) => assessment.id === releasedAssessmentId) ?? n5Assessments[0];
-        const savedAttempt = await loadAttempt(studentCode, nextAssessment.id);
+        const attemptData = await loadAttempt(studentCode, nextAssessment.id);
+        const savedAttempt = attemptData.attempt;
 
         if (cancelled) {
           return;
@@ -139,6 +150,7 @@ export default function ExamPage() {
         setIsSubmitted(Boolean(savedAttempt?.submittedAt));
         setCurrentQuestionIndex(0);
         setTimeLeft(getTimeLeft(savedAttempt, nextAssessment.durationMinutes));
+        setStorageMode(attemptData.storageMode ?? releaseData.storageMode ?? null);
       } catch {
         if (!cancelled) {
           setSyncError("Could not load synced gate data.");
@@ -147,6 +159,7 @@ export default function ExamPage() {
           setExamStarted(false);
           setIsSubmitted(false);
           setTimeLeft(0);
+          setStorageMode(null);
         }
       } finally {
         if (!cancelled) {
@@ -164,7 +177,8 @@ export default function ExamPage() {
 
   const persistAttempt = useCallback(async (nextAttempt: AttemptState) => {
     try {
-      await saveAttempt(nextAttempt);
+      const saved = await saveAttempt(nextAttempt);
+      setStorageMode(saved.storageMode ?? null);
       setSyncError("");
     } catch {
       setSyncError("Sync failed. Keep this tab open and retry on a stable connection.");
@@ -334,6 +348,11 @@ export default function ExamPage() {
           Synced student code: <span className="font-semibold text-slate-800 dark:text-slate-200">{studentCode}</span>
         </div>
         {syncError ? <div className="mb-4 text-red-600">{syncError}</div> : null}
+        {storageMode === "memory" ? (
+          <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+            Temporary storage mode is active. Durable managed backend storage is not configured yet.
+          </div>
+        ) : null}
         <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
             <div>
@@ -478,6 +497,11 @@ export default function ExamPage() {
           Synced student code: <span className="font-semibold text-slate-800 dark:text-slate-200">{studentCode}</span>
         </div>
         {syncError ? <div className="mb-4 text-red-600">{syncError}</div> : null}
+        {storageMode === "memory" ? (
+          <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+            Temporary storage mode is active. Durable managed backend storage is not configured yet.
+          </div>
+        ) : null}
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
           Teacher Release Active
         </p>
@@ -502,6 +526,11 @@ export default function ExamPage() {
           Synced student code: <span className="font-semibold text-slate-800 dark:text-slate-200">{studentCode}</span>
         </div>
         {syncError ? <div className="mb-4 text-red-600">{syncError}</div> : null}
+        {storageMode === "memory" ? (
+          <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+            Temporary storage mode is active. Durable managed backend storage is not configured yet.
+          </div>
+        ) : null}
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
           N5 Intervention Release
         </p>
@@ -566,6 +595,11 @@ export default function ExamPage() {
         </div>
         {syncError ? <div className="text-red-600">{syncError}</div> : <div>Server sync active</div>}
       </div>
+      {storageMode === "memory" ? (
+        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+          Temporary storage mode is active. Durable managed backend storage is not configured yet.
+        </div>
+      ) : null}
       <div className="mb-8 flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-100 p-4 dark:border-zinc-700 dark:bg-zinc-800">
         <div>
           <div className="text-lg font-semibold text-slate-900 dark:text-white">
