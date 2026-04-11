@@ -14,8 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "N5 Pressure System | Computer Practice Intervention",
-  description: "Locked Computer Practice N5 intervention for timed gate release, leak exposure, and internal assessment preparation.",
+  title: "Computer Students Pressure System | Locked Intervention",
+  description:
+    "Locked intervention platform for Computer Practice N5, Computer Practice N6, and CAT Grade 12 with timed release, leak exposure, and internal assessment preparation.",
 };
 
 export default function RootLayout({
@@ -32,7 +33,7 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-1 flex flex-col">{children}</main>
         <footer className="border-t border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 py-6 text-center text-sm text-gray-500">
-          <p>Copyright 2026 N5 Pressure System. Internal intervention mode.</p>
+          <p>Copyright 2026 Computer Students Pressure System. Internal intervention mode.</p>
         </footer>
       </body>
     </html>

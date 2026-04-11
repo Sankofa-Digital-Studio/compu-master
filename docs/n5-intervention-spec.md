@@ -193,19 +193,19 @@ Focus:
 - sorting and formatting
 - print setup
 
-### Gate 05: Mail Merge Control
+### Gate 05: Notebook and Integration Control
 
 Purpose:
 
-- remove avoidable Word-process losses
+- mirror the later-model paper structure seen in recent N5 papers
 
 Focus:
 
-- data source
-- merge fields
-- merged output
-- orientation
-- header control
+- notebook organisation
+- cross-task instruction linking
+- integrated output checking
+- evidence transfer between subtasks
+- final verification before lock
 
 ### Gate 06: Integrated Timed Paper
 

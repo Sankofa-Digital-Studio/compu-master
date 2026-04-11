@@ -8,10 +8,10 @@ export default function Home() {
           Locked Intervention Mode
         </p>
         <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-8">
-          Computer Practice N5 Pressure System
+          All Computer Students Pressure System
         </h1>
         <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 mb-10 max-w-3xl mx-auto leading-relaxed">
-          This system is built to force exam discipline before the internal assessment. One gate at a time. Fixed timer. No self-selection. Accuracy, speed, manipulation quality, and instruction control are all tracked.
+          This system is built to force exam discipline before the internal assessment window for Computer Practice N5, Computer Practice N6, and CAT Grade 12. One gate at a time. Fixed timer. No self-selection. Accuracy, speed, manipulation quality, and instruction control are all tracked.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
@@ -47,6 +47,30 @@ export default function Home() {
             <p className="text-slate-600 dark:text-slate-400">
               Results are stored against rubric leaks so remediation can target the exact reason marks are being lost.
             </p>
+          </div>
+        </div>
+
+        <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <h2 className="mb-4 text-2xl font-bold text-slate-900 dark:text-white">Streams Covered</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <h3 className="font-semibold text-slate-900 dark:text-white">Computer Practice N5</h3>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                Theory, Word, spreadsheet control, and later-model notebook or integration exposure.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900 dark:text-white">Computer Practice N6</h3>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                Higher theory load, advanced practical work, notebook workflows, and communication technologies.
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-slate-900 dark:text-white">CAT Grade 12</h3>
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                NSC Paper 1 practical and Paper 2 theory with Word, Excel, Database, HTML, and integration.
+              </p>
+            </div>
           </div>
         </div>
       </main>
