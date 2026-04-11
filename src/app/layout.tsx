@@ -4,9 +4,9 @@ import Navbar from "@/components/Navbar";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Computer Students Pressure System | Locked Intervention",
+  title: "Sankofa Digital Edu_Labs | Computer Mastery System",
   description:
-    "Locked intervention platform for Computer Practice N5, Computer Practice N6, and CAT Grade 12 with timed release, leak exposure, and internal assessment preparation.",
+    "Computer mastery system for CAT, N5, and N6 with teacher-controlled gates, timed intervention, leak tracking, and internal assessment support.",
 };
 
 export default function RootLayout({
@@ -22,7 +22,7 @@ export default function RootLayout({
         </Suspense>
         <main className="flex-1 flex flex-col">{children}</main>
         <footer className="border-t border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 py-6 text-center text-sm text-gray-500">
-          <p>Copyright 2026 Computer Students Pressure System. Internal intervention mode.</p>
+          <p>Copyright 2026 Sankofa Digital Edu_Labs. Computer Mastery System for CAT, N5, and N6.</p>
         </footer>
       </body>
     </html>
