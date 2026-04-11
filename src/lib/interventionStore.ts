@@ -1,8 +1,17 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
-import { AttemptState, normalizeStudentCode } from "@/lib/interventionAttempt";
+import {
+  AttemptState,
+  normalizeStudentCode,
+  type SubjectCode,
+} from "@/lib/interventionAttempt";
+import {
+  getDefaultAssessmentId,
+  resolveSubjectCode,
+} from "@/lib/interventionCatalog";
 
 export type ReleaseState = {
+  subjectCode: SubjectCode;
   studentCode: string;
   releasedAssessmentId: string;
   updatedAt: number;
@@ -22,8 +31,16 @@ declare global {
   var __interventionDb: AttemptDatabase | undefined;
 }
 
-function buildKey(studentCode: string, assessmentId: string) {
-  return `${normalizeStudentCode(studentCode)}::${assessmentId}`;
+function buildAttemptKey(
+  studentCode: string,
+  subjectCode: SubjectCode,
+  assessmentId: string
+) {
+  return `${normalizeStudentCode(studentCode)}::${subjectCode}::${assessmentId}`;
+}
+
+function buildReleaseKey(studentCode: string, subjectCode: SubjectCode) {
+  return `${normalizeStudentCode(studentCode)}::${subjectCode}`;
 }
 
 function getMemoryDb() {
@@ -45,11 +62,62 @@ async function ensureFileDb() {
   }
 }
 
+function normalizeAttempt(attempt: AttemptState): AttemptState {
+  return {
+    ...attempt,
+    subjectCode: resolveSubjectCode(attempt.subjectCode, attempt.assessmentId),
+  };
+}
+
+function normalizeRelease(release: ReleaseState): ReleaseState {
+  const subjectCode = resolveSubjectCode(
+    release.subjectCode,
+    release.releasedAssessmentId
+  );
+
+  return {
+    ...release,
+    subjectCode,
+    releasedAssessmentId:
+      release.releasedAssessmentId || getDefaultAssessmentId(subjectCode),
+  };
+}
+
+function normalizeDb(db: AttemptDatabase): AttemptDatabase {
+  const attempts = Object.values(db.attempts).reduce<Record<string, AttemptState>>(
+    (accumulator, attempt) => {
+      const normalizedAttempt = normalizeAttempt(attempt);
+      accumulator[
+        buildAttemptKey(
+          normalizedAttempt.studentCode,
+          normalizedAttempt.subjectCode ?? "n5",
+          normalizedAttempt.assessmentId
+        )
+      ] = normalizedAttempt;
+      return accumulator;
+    },
+    {}
+  );
+
+  const releases = Object.values(db.releases).reduce<Record<string, ReleaseState>>(
+    (accumulator, release) => {
+      const normalizedRelease = normalizeRelease(release);
+      accumulator[
+        buildReleaseKey(normalizedRelease.studentCode, normalizedRelease.subjectCode)
+      ] = normalizedRelease;
+      return accumulator;
+    },
+    {}
+  );
+
+  return { attempts, releases };
+}
+
 async function readDb(): Promise<{ db: AttemptDatabase; mode: StorageMode }> {
   try {
     await ensureFileDb();
     const raw = await readFile(dbPath, "utf8");
-    const db = JSON.parse(raw) as AttemptDatabase;
+    const db = normalizeDb(JSON.parse(raw) as AttemptDatabase);
     globalThis.__interventionDb = db;
     return { db, mode: "file" };
   } catch {
@@ -75,40 +143,66 @@ export async function getStorageMode() {
 
 export async function getAttempt(studentCode: string, assessmentId: string) {
   const { db } = await readDb();
-  return db.attempts[buildKey(studentCode, assessmentId)] ?? null;
+  const subjectCode = resolveSubjectCode(undefined, assessmentId);
+  const attempt =
+    db.attempts[buildAttemptKey(studentCode, subjectCode, assessmentId)] ??
+    db.attempts[`${normalizeStudentCode(studentCode)}::${assessmentId}`] ??
+    null;
+  return attempt ? normalizeAttempt(attempt) : null;
 }
 
 export async function saveAttempt(attempt: AttemptState) {
   const { db, mode } = await readDb();
-  db.attempts[buildKey(attempt.studentCode, attempt.assessmentId)] = attempt;
+  const subjectCode = resolveSubjectCode(attempt.subjectCode, attempt.assessmentId);
+  const normalizedAttempt: AttemptState = {
+    ...attempt,
+    subjectCode,
+  };
+  db.attempts[
+    buildAttemptKey(normalizedAttempt.studentCode, subjectCode, normalizedAttempt.assessmentId)
+  ] = normalizedAttempt;
   const persistedMode = await writeDb(db);
-  return { attempt, storageMode: mode === "memory" ? persistedMode : persistedMode };
+  return {
+    attempt: normalizedAttempt,
+    storageMode: mode === "memory" ? persistedMode : persistedMode,
+  };
 }
 
 export async function listAttempts() {
   const { db } = await readDb();
-  return Object.values(db.attempts);
+  return Object.values(db.attempts).map(normalizeAttempt);
 }
 
-export async function getRelease(studentCode: string) {
+export async function getRelease(studentCode: string, subjectCode: SubjectCode = "n5") {
   const { db } = await readDb();
-  return db.releases[normalizeStudentCode(studentCode)] ?? null;
+  const release =
+    db.releases[buildReleaseKey(studentCode, subjectCode)] ??
+    db.releases[normalizeStudentCode(studentCode)] ??
+    null;
+  return release ? normalizeRelease(release) : null;
 }
 
 export async function saveRelease(release: ReleaseState) {
   const { db, mode } = await readDb();
-  db.releases[normalizeStudentCode(release.studentCode)] = {
+  const subjectCode = resolveSubjectCode(
+    release.subjectCode,
+    release.releasedAssessmentId
+  );
+  db.releases[buildReleaseKey(release.studentCode, subjectCode)] = {
     ...release,
+    subjectCode,
     studentCode: normalizeStudentCode(release.studentCode),
+    releasedAssessmentId:
+      release.releasedAssessmentId || getDefaultAssessmentId(subjectCode),
   };
   const persistedMode = await writeDb(db);
   return {
-    release: db.releases[normalizeStudentCode(release.studentCode)],
+    release: db.releases[buildReleaseKey(release.studentCode, subjectCode)],
     storageMode: mode === "memory" ? persistedMode : persistedMode,
   };
 }
 
 export async function listReleases() {
   const { db } = await readDb();
-  return Object.values(db.releases);
+  return Object.values(db.releases).map(normalizeRelease);
 }

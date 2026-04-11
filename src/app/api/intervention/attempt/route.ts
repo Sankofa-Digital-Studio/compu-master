@@ -4,6 +4,7 @@ import {
   AttemptState,
   normalizeStudentCode,
 } from "@/lib/interventionAttempt";
+import { resolveSubjectCode } from "@/lib/interventionCatalog";
 
 export async function GET(request: NextRequest) {
   const studentCode = normalizeStudentCode(
@@ -35,6 +36,7 @@ export async function POST(request: NextRequest) {
 
   const attempt: AttemptState = {
     ...payload,
+    subjectCode: resolveSubjectCode(payload.subjectCode, payload.assessmentId),
     studentCode: normalizeStudentCode(payload.studentCode),
     updatedAt: payload.updatedAt ?? Date.now(),
   };

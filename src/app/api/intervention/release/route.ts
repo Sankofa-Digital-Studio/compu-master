@@ -6,14 +6,19 @@ import {
   saveRelease,
 } from "@/lib/interventionStore";
 import { normalizeStudentCode } from "@/lib/interventionAttempt";
+import { resolveSubjectCode } from "@/lib/interventionCatalog";
 
 export async function GET(request: NextRequest) {
   const studentCode = normalizeStudentCode(
     request.nextUrl.searchParams.get("studentCode") ?? ""
   );
+  const subjectCode = resolveSubjectCode(
+    request.nextUrl.searchParams.get("subjectCode"),
+    request.nextUrl.searchParams.get("assessmentId")
+  );
 
   if (studentCode) {
-    const release = await getRelease(studentCode);
+    const release = await getRelease(studentCode, subjectCode);
     const storageMode = await getStorageMode();
     return NextResponse.json({ release, storageMode });
   }
@@ -25,6 +30,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const payload = (await request.json()) as {
+    subjectCode?: string;
     studentCode: string;
     releasedAssessmentId: string;
     updatedAt?: number;
@@ -38,6 +44,7 @@ export async function POST(request: NextRequest) {
   }
 
   const saved = await saveRelease({
+    subjectCode: resolveSubjectCode(payload.subjectCode, payload.releasedAssessmentId),
     studentCode: normalizeStudentCode(payload.studentCode),
     releasedAssessmentId: payload.releasedAssessmentId,
     updatedAt: payload.updatedAt ?? Date.now(),

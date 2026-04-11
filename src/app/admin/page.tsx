@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { n5Assessments } from "@/lib/n5Intervention";
-import type { AttemptState } from "@/lib/interventionAttempt";
+import type { InterventionAssessment } from "@/lib/n5Intervention";
+import type { AttemptState, SubjectCode } from "@/lib/interventionAttempt";
 import type { ReleaseState } from "@/lib/interventionStore";
+import type { InterventionSubjectDefinition } from "@/lib/interventionCatalog";
 
 type AdminPayload = {
   attempts: AttemptState[];
   releases: ReleaseState[];
+  subjects: InterventionSubjectDefinition[];
   storageMode?: "file" | "memory";
 };
 
 type StudentSummary = {
+  subjectCode: SubjectCode;
   studentCode: string;
   latestAttempt: AttemptState | null;
   release: ReleaseState | null;
@@ -25,11 +28,15 @@ async function fetchAdminData() {
   return (await response.json()) as AdminPayload;
 }
 
-async function updateRelease(studentCode: string, releasedAssessmentId: string) {
+async function updateRelease(
+  studentCode: string,
+  subjectCode: SubjectCode,
+  releasedAssessmentId: string
+) {
   const response = await fetch("/api/intervention/release", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ studentCode, releasedAssessmentId }),
+    body: JSON.stringify({ studentCode, subjectCode, releasedAssessmentId }),
   });
 
   if (!response.ok) {
@@ -38,7 +45,11 @@ async function updateRelease(studentCode: string, releasedAssessmentId: string) 
 }
 
 export default function AdminPage() {
-  const [data, setData] = useState<AdminPayload>({ attempts: [], releases: [] });
+  const [data, setData] = useState<AdminPayload>({
+    attempts: [],
+    releases: [],
+    subjects: [],
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -71,7 +82,8 @@ export default function AdminPage() {
     const studentMap = new Map<string, StudentSummary>();
 
     data.releases.forEach((release) => {
-      studentMap.set(release.studentCode, {
+      studentMap.set(`${release.studentCode}::${release.subjectCode}`, {
+        subjectCode: release.subjectCode,
         studentCode: release.studentCode,
         latestAttempt: null,
         release,
@@ -79,9 +91,12 @@ export default function AdminPage() {
     });
 
     data.attempts.forEach((attempt) => {
-      const existing = studentMap.get(attempt.studentCode);
+      const subjectCode = attempt.subjectCode ?? "n5";
+      const key = `${attempt.studentCode}::${subjectCode}`;
+      const existing = studentMap.get(key);
       if (!existing) {
-        studentMap.set(attempt.studentCode, {
+        studentMap.set(key, {
+          subjectCode,
           studentCode: attempt.studentCode,
           latestAttempt: attempt,
           release: null,
@@ -98,18 +113,27 @@ export default function AdminPage() {
     });
 
     return Array.from(studentMap.values()).sort((a, b) =>
-      a.studentCode.localeCompare(b.studentCode)
+      `${a.studentCode}-${a.subjectCode}`.localeCompare(`${b.studentCode}-${b.subjectCode}`)
     );
   }, [data]);
 
   const handleReleaseChange = async (
     studentCode: string,
+    subjectCode: SubjectCode,
     releasedAssessmentId: string
   ) => {
-    await updateRelease(studentCode, releasedAssessmentId);
+    await updateRelease(studentCode, subjectCode, releasedAssessmentId);
     const refreshed = await fetchAdminData();
     setData(refreshed);
   };
+
+  const assessmentsBySubject = useMemo(
+    () =>
+      Object.fromEntries(
+        data.subjects.map((subject) => [subject.code, subject.assessments])
+      ) as Record<SubjectCode, InterventionAssessment[]>,
+    [data.subjects]
+  );
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-8 mt-6">
@@ -136,6 +160,7 @@ export default function AdminPage() {
           <thead className="bg-slate-50 dark:bg-zinc-950">
             <tr>
               <th className="px-4 py-3 text-left">Student</th>
+              <th className="px-4 py-3 text-left">Subject</th>
               <th className="px-4 py-3 text-left">Released Gate</th>
               <th className="px-4 py-3 text-left">Latest Score</th>
               <th className="px-4 py-3 text-left">Latest Leaks</th>
@@ -160,26 +185,35 @@ export default function AdminPage() {
                 .map(([leak, count]) => `${leak.replaceAll("_", " ")} (${count})`)
                 .join(", ");
 
+              const availableAssessments =
+                assessmentsBySubject[student.subjectCode] ?? [];
+              const fallbackAssessmentId = availableAssessments[0]?.id ?? "";
+
               return (
                 <tr
-                  key={student.studentCode}
+                  key={`${student.studentCode}-${student.subjectCode}`}
                   className="border-t border-slate-200 dark:border-zinc-800"
                 >
                   <td className="px-4 py-4 font-semibold">{student.studentCode}</td>
+                  <td className="px-4 py-4 uppercase">{student.subjectCode}</td>
                   <td className="px-4 py-4">
-                    {student.release?.releasedAssessmentId ?? "gate-01"}
+                    {student.release?.releasedAssessmentId ?? fallbackAssessmentId}
                   </td>
                   <td className="px-4 py-4">{score}</td>
                   <td className="px-4 py-4">{topLeak || "No leak data yet"}</td>
                   <td className="px-4 py-4">
                     <select
                       className="rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
-                      value={student.release?.releasedAssessmentId ?? "gate-01"}
+                      value={student.release?.releasedAssessmentId ?? fallbackAssessmentId}
                       onChange={(e) =>
-                        void handleReleaseChange(student.studentCode, e.target.value)
+                        void handleReleaseChange(
+                          student.studentCode,
+                          student.subjectCode,
+                          e.target.value
+                        )
                       }
                     >
-                      {n5Assessments.map((assessment) => (
+                      {availableAssessments.map((assessment) => (
                         <option key={assessment.id} value={assessment.id}>
                           {assessment.code}
                         </option>

@@ -109,7 +109,7 @@ const criticalLeakDeductions: Partial<Record<LeakCode, AttemptDeduction>> = {
 
 export const interventionRubric = rubricDescriptors;
 
-export const leakGuidance: Record<LeakCode, { title: string; action: string }> = {
+export const leakGuidance: Partial<Record<LeakCode, { title: string; action: string }>> = {
   RIBBON_NAV: {
     title: "Ribbon navigation",
     action: "Re-teach command location before practical work. Student must know where to begin before touching the task.",

@@ -1,4 +1,6 @@
-﻿export type LeakCode =
+﻿export type SubjectCode = "n5" | "n6" | "cat";
+
+export type LeakCode =
   | "RIBBON_NAV"
   | "THEORY_RECALL"
   | "FILE_MGMT"
@@ -9,7 +11,15 @@
   | "SORT_FILTER"
   | "PRINT_OUTPUT"
   | "INSTRUCTION_CONTROL"
-  | "TIME_DISCIPLINE";
+  | "TIME_DISCIPLINE"
+  | "NOTEBOOK_WORKFLOW"
+  | "COMMUNICATION_THEORY"
+  | "CLOUD_COLLAB"
+  | "DATABASE_LOGIC"
+  | "HTML_SYNTAX"
+  | "INTEGRATION_CONTROL"
+  | "THEORY_EXPLANATION"
+  | "SCREENSHOT_EVIDENCE";
 
 export type RubricCategoryCode =
   | "ACCURACY"
@@ -43,6 +53,7 @@ export type AttemptResultSummary = {
 };
 
 export type AttemptState = {
+  subjectCode?: SubjectCode;
   assessmentId: string;
   studentCode: string;
   startedAt: number;

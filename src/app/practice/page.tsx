@@ -1,42 +1,115 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import SubjectSwitcher from "@/components/SubjectSwitcher";
+import { getSubjectDefinition, resolveSubjectCode } from "@/lib/interventionCatalog";
+import { readStoredSubjectCode, writeStoredSubjectCode } from "@/lib/studentSession";
 
-function generatePracticeQuestions() {
+type PracticeQuestion = {
+  id: number;
+  topic: string;
+  text: string;
+  correctAnswerKeywords: string[];
+  explanation: string;
+};
+
+function generatePracticeQuestions(subjectCode: "n5" | "n6" | "cat"): PracticeQuestion[] {
+  if (subjectCode === "cat") {
+    return [
+      {
+        id: 1,
+        topic: "CAT HTML Structure",
+        text: "Write the core HTML tags needed for a basic page with a heading and a paragraph.",
+        correctAnswerKeywords: ["<html", "<body", "<h1", "<p"],
+        explanation:
+          "A minimal CAT HTML answer should show the outer structure plus visible content tags, for example: <html><body><h1>Heading</h1><p>Paragraph</p></body></html>.",
+      },
+      {
+        id: 2,
+        topic: "CAT Theory Explanation",
+        text: "Explain why screenshot evidence can still matter when the final CAT practical output looks correct.",
+        correctAnswerKeywords: ["method", "evidence", "marks"],
+        explanation:
+          "CAT practical marking can reward method evidence, not only the final file. Screenshot evidence proves the student followed the required process and did not guess the output.",
+      },
+    ];
+  }
+
+  if (subjectCode === "n6") {
+    return [
+      {
+        id: 1,
+        topic: "N6 Cloud Collaboration",
+        text: "State the first thing a student should verify before sharing a cloud notebook with a class group.",
+        correctAnswerKeywords: ["permission", "access"],
+        explanation:
+          "The first verification step is sharing permissions or access rights. Without correct permissions, the notebook workflow fails even if the content is correct.",
+      },
+      {
+        id: 2,
+        topic: "N6 Communication Theory",
+        text: "Differentiate between synchronous and asynchronous communication in one sentence each.",
+        correctAnswerKeywords: ["real-time", "later"],
+        explanation:
+          "Synchronous communication happens in real time, while asynchronous communication allows responses at different times.",
+      },
+    ];
+  }
+
   const taxRates = [10, 15, 20][Math.floor(Math.random() * 3)];
   const discountThresholds = [5000, 10000, 15000][Math.floor(Math.random() * 3)];
 
   return [
     {
       id: 1,
-      topic: "Advanced Spreadsheets - IF Statements",
+      topic: "N5 Advanced Spreadsheets - IF Statements",
       text: `Create an IF statement that calculates a ${taxRates}% tax on sales if the total sales are greater than R${discountThresholds}, otherwise it calculates a 5% tax. The total sales amount is in cell B2.`,
       correctAnswerKeywords: ["=IF", `B2>${discountThresholds}`, `${taxRates}%`, "5%", "B2*0.05"],
-      explanation: `To solve this, use the IF function. The syntax is =IF(logical_test, value_if_true, value_if_false).\n1. Logical test: Is B2 > ${discountThresholds}?\n2. Value if true: Calculate ${taxRates}% of B2 (B2 * ${taxRates / 100}).\n3. Value if false: Calculate 5% of B2 (B2 * 0.05).\nExample Answer: =IF(B2>${discountThresholds}, B2*${taxRates / 100}, B2*0.05)`,
+      explanation: `Use the IF function with a logical test, a true branch, and a false branch. Example: =IF(B2>${discountThresholds}, B2*${taxRates / 100}, B2*0.05)`,
     },
     {
       id: 2,
-      topic: "Text Manipulation - Mail Merge",
-      text: "List the 3 main documents required to perform a successful Mail Merge in MS Word.",
+      topic: "N5 Mail Merge",
+      text: "List the three main documents required to perform a successful Mail Merge in MS Word.",
       correctAnswerKeywords: ["main document", "data source", "merged document"],
-      explanation: "A Mail Merge requires:\n1. Main Document: The template containing standard text.\n2. Data Source: The list of variable data (for example an Excel spreadsheet with names and addresses).\n3. Merged Document: The final output produced by combining the first two.",
-    }
+      explanation:
+        "A Mail Merge requires a main document, a data source, and the merged output document.",
+    },
   ];
 }
 
 export default function PracticePage() {
-  const [questions] = useState(() => generatePracticeQuestions());
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const subjectCode =
+    resolveSubjectCode(searchParams.get("subject"), null) ?? readStoredSubjectCode();
+  const subject = getSubjectDefinition(subjectCode);
+  const questions = useMemo(
+    () => generatePracticeQuestions(subjectCode),
+    [subjectCode]
+  );
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
   const [feedbackResult, setFeedbackResult] = useState<"correct" | "incorrect" | null>(null);
 
+  useEffect(() => {
+    writeStoredSubjectCode(subjectCode);
+    setCurrentQuestionIndex(0);
+    setAnswer("");
+    setShowFeedback(false);
+    setFeedbackResult(null);
+  }, [subjectCode]);
+
   const currentQuestion = questions[currentQuestionIndex];
 
   const checkAnswer = () => {
     const answerLower = answer.toLowerCase();
-    const isCorrect = currentQuestion.correctAnswerKeywords.some((kw: string) => answerLower.includes(kw.toLowerCase()));
+    const isCorrect = currentQuestion.correctAnswerKeywords.some((kw) =>
+      answerLower.includes(kw.toLowerCase())
+    );
 
     setFeedbackResult(isCorrect ? "correct" : "incorrect");
     setShowFeedback(true);
@@ -54,7 +127,12 @@ export default function PracticePage() {
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-8 mt-6">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">Teacher-Controlled Recovery</h1>
+        <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
+      </div>
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
+          {subject.title} Recovery
+        </h1>
         <p className="text-slate-600 dark:text-slate-400">
           Use this area only for directed remediation after a locked gate exposes a leak. This is not free-choice browsing.
         </p>
@@ -75,7 +153,9 @@ export default function PracticePage() {
         </h2>
 
         <div className="mb-6">
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Your Answer / Formula:</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+            Your Answer / Method:
+          </label>
           <textarea
             className="w-full h-32 p-4 border border-slate-300 dark:border-zinc-700 rounded-lg bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none resize-none"
             placeholder="Type your formula or explanation here..."
@@ -94,12 +174,27 @@ export default function PracticePage() {
             Check Answer
           </button>
         ) : (
-          <div className={`p-6 rounded-lg mb-6 border ${feedbackResult === "correct" ? "bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800" : "bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800"}`}>
-            <h3 className={`text-xl font-bold mb-2 ${feedbackResult === "correct" ? "text-green-800 dark:text-green-300" : "text-red-800 dark:text-red-300"}`}>
-              {feedbackResult === "correct" ? "Correct enough for this drill." : "Not correct yet. Fix the method."}
+          <div
+            className={`p-6 rounded-lg mb-6 border ${
+              feedbackResult === "correct"
+                ? "bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800"
+                : "bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800"
+            }`}
+          >
+            <h3
+              className={`text-xl font-bold mb-2 ${
+                feedbackResult === "correct"
+                  ? "text-green-800 dark:text-green-300"
+                  : "text-red-800 dark:text-red-300"
+              }`}
+            >
+              {feedbackResult === "correct"
+                ? "Correct enough for this drill."
+                : "Not correct yet. Fix the method."}
             </h3>
             <div className="mt-4 text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
-              <strong>Explanation & Method:</strong><br />
+              <strong>Explanation & Method:</strong>
+              <br />
               {currentQuestion.explanation}
             </div>
           </div>
@@ -107,14 +202,17 @@ export default function PracticePage() {
       </div>
 
       <div className="flex justify-between items-center gap-4">
-        <Link href="/dashboard" className="text-sm text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+        <Link
+          href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
+          className="text-sm text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+        >
           Back to dashboard
         </Link>
 
-        {showFeedback && (
-          currentQuestionIndex === questions.length - 1 ? (
+        {showFeedback &&
+          (currentQuestionIndex === questions.length - 1 ? (
             <Link
-              href="/dashboard"
+              href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
               className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-colors shadow-md"
             >
               Finish Recovery
@@ -126,8 +224,7 @@ export default function PracticePage() {
             >
               Next Question
             </button>
-          )
-        )}
+          ))}
       </div>
     </div>
   );
