@@ -528,13 +528,13 @@ export const n5Assessments: InterventionAssessment[] = [
   {
     id: "gate-05",
     code: "Gate 05",
-    title: "Mail Merge Control",
+    title: "Notebook and Integration Control",
     description:
-      "Compulsory Word merge sequence using data source, merge fields, and output instructions.",
+      "Default later-model paper block focused on notebook tasks and cross-application integration under exam pressure.",
     durationMinutes: 50,
     readingWindowMinutes: 10,
-    target: "Stop mail merge confusion and formatting losses.",
-    rubricFocus: ["Manipulation", "Instruction Control", "Verification Discipline"],
+    target: "Mirror the current N5 paper structure where notebook and integration form the final practical block.",
+    rubricFocus: ["Manipulation", "Instruction Control", "Verification Discipline", "Time Control"],
     status: "locked",
   },
   {
@@ -542,10 +542,10 @@ export const n5Assessments: InterventionAssessment[] = [
     code: "Gate 06",
     title: "Integrated Timed Paper",
     description:
-      "Final pre-internal assessment paper with full timing pressure and leak reporting.",
+      "Final pre-internal assessment paper mirror using the selected paper era rather than a generic mixed test.",
     durationMinutes: 50,
     readingWindowMinutes: 10,
-    target: "Force exam-ready behaviour under locked conditions.",
+    target: "Force exam-ready behaviour against the actual historical paper structure being targeted.",
     rubricFocus: ["Accuracy", "Manipulation", "Time Control"],
     status: "locked",
   },

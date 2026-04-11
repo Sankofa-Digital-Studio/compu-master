@@ -1,5 +1,7 @@
 # N5 Locked Intervention System
 
+Paper-driven blueprint reference: [n5-past-paper-mirror.md](C:\Users\thoso\Dev\MTBS\N6_CP_Mastery\computer-master-class\docs\n5-past-paper-mirror.md)
+
 ## Purpose
 
 This system is not open practice. It is a controlled intervention for `Computer Practice N5` built to force:
