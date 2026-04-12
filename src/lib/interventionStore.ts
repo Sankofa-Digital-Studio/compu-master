@@ -16,6 +16,12 @@ import {
   type AcademicSubjectCode,
   type StudentAcademicProfile,
 } from "@/lib/studentPerformance";
+import {
+  buildStudentCode,
+  normalizeAllocatedNumber,
+  normalizePersonName,
+  type StudentIdentity,
+} from "@/lib/studentIdentity";
 
 export type ReleaseState = {
   subjectCode: SubjectCode;
@@ -28,6 +34,7 @@ type AttemptDatabase = {
   attempts: Record<string, AttemptState>;
   releases: Record<string, ReleaseState>;
   profiles: Record<string, StudentAcademicProfile>;
+  identities: Record<string, StudentIdentity>;
 };
 
 type StorageMode = "file" | "memory";
@@ -55,9 +62,18 @@ function buildProfileKey(studentCode: string, subjectCode: AcademicSubjectCode) 
   return `${normalizeStudentCode(studentCode)}::${subjectCode}`;
 }
 
+function buildIdentityKey(studentCode: string, subjectCode: SubjectCode) {
+  return `${normalizeStudentCode(studentCode)}::${subjectCode}`;
+}
+
 function getMemoryDb() {
   if (!globalThis.__interventionDb) {
-    globalThis.__interventionDb = { attempts: {}, releases: {}, profiles: {} };
+    globalThis.__interventionDb = {
+      attempts: {},
+      releases: {},
+      profiles: {},
+      identities: {},
+    };
   }
 
   return globalThis.__interventionDb;
@@ -69,7 +85,12 @@ async function ensureFileDb() {
   try {
     await readFile(dbPath, "utf8");
   } catch {
-    const initial: AttemptDatabase = { attempts: {}, releases: {}, profiles: {} };
+    const initial: AttemptDatabase = {
+      attempts: {},
+      releases: {},
+      profiles: {},
+      identities: {},
+    };
     await writeFile(dbPath, JSON.stringify(initial, null, 2), "utf8");
   }
 }
@@ -136,7 +157,29 @@ function normalizeDb(db: AttemptDatabase): AttemptDatabase {
     return accumulator;
   }, {});
 
-  return { attempts, releases, profiles };
+  const identities = Object.values(db.identities ?? {}).reduce<
+    Record<string, StudentIdentity>
+  >((accumulator, identity) => {
+    const subjectCode = resolveSubjectCode(identity.subjectCode, null);
+    const allocatedNumber = normalizeAllocatedNumber(identity.allocatedNumber);
+    const firstName = normalizePersonName(identity.firstName);
+    const lastName = normalizePersonName(identity.lastName);
+    const studentCode =
+      normalizeStudentCode(identity.studentCode) ||
+      buildStudentCode(subjectCode, allocatedNumber);
+
+    accumulator[buildIdentityKey(studentCode, subjectCode)] = {
+      ...identity,
+      subjectCode,
+      studentCode,
+      allocatedNumber,
+      firstName,
+      lastName,
+    };
+    return accumulator;
+  }, {});
+
+  return { attempts, releases, profiles, identities };
 }
 
 async function readDb(): Promise<{ db: AttemptDatabase; mode: StorageMode }> {
@@ -271,4 +314,96 @@ export async function saveStudentProfile(profile: StudentAcademicProfile) {
 export async function listStudentProfiles() {
   const { db } = await readDb();
   return Object.values(db.profiles ?? {}).map(normalizeAcademicProfile);
+}
+
+export async function listStudentIdentities(subjectCode?: SubjectCode) {
+  const { db } = await readDb();
+  const identities = Object.values(db.identities ?? {});
+
+  return identities
+    .filter((identity) =>
+      subjectCode ? identity.subjectCode === subjectCode : true
+    )
+    .sort((a, b) =>
+      `${a.subjectCode}-${a.allocatedNumber}-${a.lastName}-${a.firstName}`.localeCompare(
+        `${b.subjectCode}-${b.allocatedNumber}-${b.lastName}-${b.firstName}`
+      )
+    );
+}
+
+export async function getStudentIdentity(
+  studentCode: string,
+  subjectCode: SubjectCode
+) {
+  const { db } = await readDb();
+  return (
+    db.identities[buildIdentityKey(studentCode, subjectCode)] ??
+    null
+  );
+}
+
+export async function claimStudentIdentity(payload: {
+  subjectCode: SubjectCode;
+  allocatedNumber: string;
+  firstName?: string;
+  lastName?: string;
+  studentCode?: string;
+  deviceId: string;
+  verificationLastName?: string;
+  verificationAllocatedNumber?: string;
+}) {
+  const { db, mode } = await readDb();
+  const subjectCode = resolveSubjectCode(payload.subjectCode, null);
+  const allocatedNumber = normalizeAllocatedNumber(payload.allocatedNumber);
+  const studentCode =
+    normalizeStudentCode(payload.studentCode ?? "") ||
+    buildStudentCode(subjectCode, allocatedNumber);
+  const existing = db.identities[buildIdentityKey(studentCode, subjectCode)] ?? null;
+
+  if (existing) {
+    const verificationLastName = normalizePersonName(
+      payload.verificationLastName ?? ""
+    ).toLowerCase();
+    const verificationAllocatedNumber = normalizeAllocatedNumber(
+      payload.verificationAllocatedNumber ?? ""
+    );
+    const verificationPassed =
+      verificationLastName === existing.lastName.toLowerCase() &&
+      verificationAllocatedNumber === existing.allocatedNumber;
+
+    if (existing.activeDeviceId && existing.activeDeviceId !== payload.deviceId && !verificationPassed) {
+      throw new Error("verification_required");
+    }
+
+    db.identities[buildIdentityKey(studentCode, subjectCode)] = {
+      ...existing,
+      activeDeviceId: payload.deviceId,
+      lastVerifiedAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+  } else {
+    const firstName = normalizePersonName(payload.firstName ?? "");
+    const lastName = normalizePersonName(payload.lastName ?? "");
+
+    if (!firstName || !lastName || !allocatedNumber) {
+      throw new Error("registration_fields_required");
+    }
+
+    db.identities[buildIdentityKey(studentCode, subjectCode)] = {
+      subjectCode,
+      studentCode,
+      allocatedNumber,
+      firstName,
+      lastName,
+      activeDeviceId: payload.deviceId,
+      lastVerifiedAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+  }
+
+  const persistedMode = await writeDb(db);
+  return {
+    identity: db.identities[buildIdentityKey(studentCode, subjectCode)],
+    storageMode: mode === "memory" ? persistedMode : persistedMode,
+  };
 }

@@ -18,12 +18,12 @@ import {
 import {
   type AttemptState,
   type SubjectCode,
-  normalizeStudentCode,
 } from "@/lib/interventionAttempt";
 import {
+  readStoredAllocatedNumber,
   readStoredStudentCode,
+  readStoredStudentName,
   readStoredSubjectCode,
-  writeStoredStudentCode,
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
 
@@ -115,8 +115,7 @@ function ExamPageContent() {
   const subject = getSubjectDefinition(subjectCode);
   const assessments = subject.assessments;
 
-  const [studentCode, setStudentCode] = useState(() => readStoredCode());
-  const [studentCodeDraft, setStudentCodeDraft] = useState(() => readStoredCode());
+  const [studentCode] = useState(() => readStoredCode());
   const [release, setRelease] = useState<ReleaseState | null>(null);
   const [attempt, setAttempt] = useState<AttemptState | null>(null);
   const [examStarted, setExamStarted] = useState(false);
@@ -258,24 +257,8 @@ function ExamPageContent() {
     return () => window.clearInterval(timer);
   }, [attempt, examStarted, handleSubmit, isSubmitted, releasedButNotBuilt, timeLeft]);
 
-  const applyStudentCode = () => {
-    const normalized = normalizeStudentCode(studentCodeDraft);
-    if (!normalized) {
-      return;
-    }
-
-    writeStoredStudentCode(normalized);
-    setStudentCode(normalized);
-    setStudentCodeDraft(normalized);
-    setRelease(null);
-    setAttempt(null);
-    setLoading(true);
-    setSyncError("");
-    setExamStarted(false);
-    setIsSubmitted(false);
-    setCurrentQuestionIndex(0);
-    setTimeLeft(0);
-  };
+  const studentName = readStoredStudentName();
+  const allocatedNumber = readStoredAllocatedNumber();
 
   const startExam = () => {
     if (!studentCode || releasedButNotBuilt) {
@@ -334,29 +317,21 @@ function ExamPageContent() {
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
         </div>
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
-          Student Authentication Key
+          Student Access Required
         </p>
         <h1 className="mb-6 text-3xl font-bold text-slate-900 dark:text-white">
-          Enter student code to sync this gate
+          Lock the correct student before opening this gate
         </h1>
         <p className="mb-8 text-slate-600 dark:text-slate-400">
-          The same code must be used in class and at home. That code is the
-          resume key for the locked intervention gate.
+          Use Student Access to choose the learner or register the learner name,
+          surname, and allocated number. That identity is then stored for this device.
         </p>
-        <div className="flex max-w-xl gap-3">
-          <input
-            value={studentCodeDraft}
-            onChange={(e) => setStudentCodeDraft(e.target.value)}
-            placeholder={`Example: ${subject.code.toUpperCase()}-THABO-01`}
-            className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-          />
-          <button
-            onClick={applyStudentCode}
-            className="rounded-lg bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700"
-          >
-            Continue
-          </button>
-        </div>
+        <Link
+          href={{ pathname: "/students", query: { subject: subjectCode } }}
+          className="inline-flex rounded-lg bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700"
+        >
+          Open Student Access
+        </Link>
       </div>
     );
   }
@@ -368,10 +343,10 @@ function ExamPageContent() {
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
         </div>
         <div className="mb-4 text-sm text-slate-500">
-          Synced student code:{" "}
-          <span className="font-semibold text-slate-800 dark:text-slate-200">
-            {studentCode}
+          Student: <span className="font-semibold text-slate-800 dark:text-slate-200">
+            {studentName || studentCode}
           </span>
+          {allocatedNumber ? <span className="ml-2">Allocated number: {allocatedNumber}</span> : null}
         </div>
         <div className="text-slate-500">Loading released gate...</div>
       </div>
@@ -397,10 +372,10 @@ function ExamPageContent() {
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
         </div>
         <div className="mb-4 text-sm text-slate-500">
-          Synced student code:{" "}
-          <span className="font-semibold text-slate-800 dark:text-slate-200">
-            {studentCode}
+          Student: <span className="font-semibold text-slate-800 dark:text-slate-200">
+            {studentName || studentCode}
           </span>
+          {allocatedNumber ? <span className="ml-2">Allocated number: {allocatedNumber}</span> : null}
         </div>
         {syncError ? <div className="mb-4 text-red-600">{syncError}</div> : null}
         {storageMode === "memory" ? (
@@ -585,10 +560,10 @@ function ExamPageContent() {
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
         </div>
         <div className="mb-4 text-sm text-slate-500">
-          Synced student code:{" "}
-          <span className="font-semibold text-slate-800 dark:text-slate-200">
-            {studentCode}
+          Student: <span className="font-semibold text-slate-800 dark:text-slate-200">
+            {studentName || studentCode}
           </span>
+          {allocatedNumber ? <span className="ml-2">Allocated number: {allocatedNumber}</span> : null}
         </div>
         {syncError ? <div className="mb-4 text-red-600">{syncError}</div> : null}
         {storageMode === "memory" ? (
@@ -774,10 +749,11 @@ function ExamPageContent() {
       </div>
       <div className="mb-4 flex items-center justify-between gap-4 text-sm text-slate-500">
         <div>
-          Synced student code:{" "}
+          Student:{" "}
           <span className="font-semibold text-slate-800 dark:text-slate-200">
-            {studentCode}
+            {studentName || studentCode}
           </span>
+          {allocatedNumber ? <span className="ml-2">Allocated number: {allocatedNumber}</span> : null}
         </div>
         {syncError ? <div className="text-red-600">{syncError}</div> : <div>Server sync active</div>}
       </div>

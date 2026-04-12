@@ -14,12 +14,12 @@ import {
 import {
   type AttemptState,
   type SubjectCode,
-  normalizeStudentCode,
 } from "@/lib/interventionAttempt";
 import {
+  readStoredAllocatedNumber,
   readStoredStudentCode,
+  readStoredStudentName,
   readStoredSubjectCode,
-  writeStoredStudentCode,
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
 import {
@@ -134,8 +134,7 @@ function DashboardPageContent() {
   const assessments = subject.assessments;
   const academicEnabled = supportsAcademicProfile(subjectCode);
 
-  const [studentCode, setStudentCode] = useState(() => readStoredCode());
-  const [studentCodeDraft, setStudentCodeDraft] = useState(() => readStoredCode());
+  const [studentCode] = useState(() => readStoredCode());
   const [release, setRelease] = useState<ReleaseState | null>(null);
   const [attempt, setAttempt] = useState<AttemptState | null>(null);
   const [academicProfile, setAcademicProfile] = useState<StudentAcademicProfile | null>(
@@ -224,25 +223,6 @@ function DashboardPageContent() {
     };
   }, [academicEnabled, studentCode, subjectCode]);
 
-  const applyStudentCode = () => {
-    const normalized = normalizeStudentCode(studentCodeDraft);
-    if (!normalized) {
-      return;
-    }
-
-    writeStoredStudentCode(normalized);
-    setStudentCode(normalized);
-    setStudentCodeDraft(normalized);
-    setRelease(null);
-    setAttempt(null);
-    setAcademicProfile(
-      academicEnabled ? createDefaultAcademicProfile(subjectCode, normalized) : null
-    );
-    setLoading(true);
-    setError("");
-    setProfileMessage("");
-  };
-
   const activeAssessmentId =
     release?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);
   const activeAssessment =
@@ -286,6 +266,8 @@ function DashboardPageContent() {
         : [],
     [academicProfile, attempt]
   );
+  const studentName = readStoredStudentName();
+  const allocatedNumber = readStoredAllocatedNumber();
 
   const saveAcademicProfile = async () => {
     if (!academicProfile) {
@@ -318,59 +300,46 @@ function DashboardPageContent() {
             {subject.title} Dashboard
           </h1>
           <p className="text-slate-600 dark:text-slate-400">
-            {subject.description}
+            Current results, active gate status, and next actions for this student.
           </p>
         </div>
         <div className="flex w-full flex-col gap-3">
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
-          <div className="flex w-full gap-3 md:w-auto">
-            <input
-              value={studentCodeDraft}
-              onChange={(e) => setStudentCodeDraft(e.target.value)}
-              placeholder="Enter student code"
-              className="min-w-56 rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-            />
-            <button
-              onClick={applyStudentCode}
-              className="rounded-lg bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700"
-            >
-              Load
-            </button>
-          </div>
+          <Link
+            href={{ pathname: "/students", query: { subject: subjectCode } }}
+            className="rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
+          >
+            Change or verify student identity
+          </Link>
         </div>
       </div>
 
       {!studentCode ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <h2 className="mb-3 text-2xl font-bold text-slate-900 dark:text-white">
-            Student code required
+            Student identity required
           </h2>
           <p className="mb-6 text-slate-600 dark:text-slate-400">
-            Each student must use the same code in class and at home. That code
-            is the sync key for release state, timing, and locked results.
+            Open Student Access first, choose the correct subject, and lock the
+            student identity on this device before loading the dashboard.
           </p>
-          <div className="flex max-w-xl gap-3">
-            <input
-              value={studentCodeDraft}
-              onChange={(e) => setStudentCodeDraft(e.target.value)}
-              placeholder={`Example: ${subject.code.toUpperCase()}-THABO-01`}
-              className="flex-1 rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-            />
-            <button
-              onClick={applyStudentCode}
-              className="rounded-lg bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700"
-            >
-              Save Code
-            </button>
-          </div>
+          <Link
+            href={{ pathname: "/students", query: { subject: subjectCode } }}
+            className="inline-flex rounded-lg bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700"
+          >
+            Open Student Access
+          </Link>
         </div>
       ) : (
         <>
-          <div className="mb-6 text-sm text-slate-500">
-            Active student code:{" "}
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
-              {studentCode}
+          <div className="mb-6 rounded-xl border border-slate-200 bg-white px-4 py-4 text-sm text-slate-600 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-300">
+            Student:{" "}
+            <span className="font-semibold text-slate-900 dark:text-white">
+              {studentName || studentCode}
             </span>
+            {allocatedNumber ? (
+              <span className="ml-2 text-slate-500">Allocated number: {allocatedNumber}</span>
+            ) : null}
           </div>
 
           {error ? <div className="mb-6 text-red-600">{error}</div> : null}
