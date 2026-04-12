@@ -300,7 +300,7 @@ function DashboardPageContent() {
             {subject.title} Dashboard
           </h1>
           <p className="text-slate-600 dark:text-slate-400">
-            Current results, active gate status, and next actions for this student.
+            Current marks, active gate status, and the next actions for this student.
           </p>
         </div>
         <div className="flex w-full flex-col gap-3">
@@ -607,7 +607,7 @@ function DashboardPageContent() {
                         Weak / Leak Areas
                       </h3>
                       <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                        The system combines the locked gate leak profile with the academic target so the student sees where marks are actually draining.
+                        These are the places where marks are being lost most often right now.
                       </p>
                       <div className="mt-4 space-y-3">
                         {weaknessAreas.map((item) => (
@@ -842,8 +842,7 @@ function DashboardPageContent() {
                   Leak Report
                 </h2>
                 <p className="mb-6 text-sm text-amber-800 dark:text-amber-300">
-                  The system exposes where marks are leaking. Recovery remains
-                  teacher-directed.
+                  This report shows the patterns behind the mark loss on the current gate.
                 </p>
 
                 <div className="space-y-4">
@@ -886,15 +885,14 @@ function DashboardPageContent() {
 
               <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">
-                  Enforcement Mode
+                  Test Conditions
                 </h2>
                 <div className="space-y-3 text-sm text-slate-600 dark:text-slate-400">
-                  <p>Only the teacher-released gate is active.</p>
+                  <p>Only the released gate is active.</p>
                   <p>The timer does not reset after start.</p>
                   <p>Students do not self-select another exercise.</p>
                   <p>
-                    Critical deductions now reduce readiness even when some
-                    answers are correct.
+                    Critical deductions still reduce readiness even when some answers are correct.
                   </p>
                 </div>
               </div>
@@ -972,7 +970,7 @@ function DashboardPageContent() {
                   href={{ pathname: "/practice", query: { subject: subjectCode } }}
                   className="block w-full rounded-lg border-2 border-slate-200 py-3 text-center font-medium text-slate-700 transition-colors hover:border-slate-300 dark:border-zinc-700 dark:text-slate-300 dark:hover:border-zinc-600"
                 >
-                  View Teacher-Controlled Practice Tracks
+                  View Practice Tracks
                 </Link>
               </div>
             </div>
