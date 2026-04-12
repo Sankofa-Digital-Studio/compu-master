@@ -348,7 +348,7 @@ export async function claimStudentIdentity(payload: {
   firstName?: string;
   lastName?: string;
   studentCode?: string;
-  deviceId: string;
+  deviceId?: string;
   verificationLastName?: string;
   verificationAllocatedNumber?: string;
 }) {
@@ -371,14 +371,19 @@ export async function claimStudentIdentity(payload: {
       verificationLastName === existing.lastName.toLowerCase() &&
       verificationAllocatedNumber === existing.allocatedNumber;
 
-    if (existing.activeDeviceId && existing.activeDeviceId !== payload.deviceId && !verificationPassed) {
+    if (
+      payload.deviceId &&
+      existing.activeDeviceId &&
+      existing.activeDeviceId !== payload.deviceId &&
+      !verificationPassed
+    ) {
       throw new Error("verification_required");
     }
 
     db.identities[buildIdentityKey(studentCode, subjectCode)] = {
       ...existing,
-      activeDeviceId: payload.deviceId,
-      lastVerifiedAt: Date.now(),
+      activeDeviceId: payload.deviceId ?? existing.activeDeviceId,
+      lastVerifiedAt: payload.deviceId ? Date.now() : existing.lastVerifiedAt,
       updatedAt: Date.now(),
     };
   } else {
@@ -396,7 +401,7 @@ export async function claimStudentIdentity(payload: {
       firstName,
       lastName,
       activeDeviceId: payload.deviceId,
-      lastVerifiedAt: Date.now(),
+      lastVerifiedAt: payload.deviceId ? Date.now() : undefined,
       updatedAt: Date.now(),
     };
   }

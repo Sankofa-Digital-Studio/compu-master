@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     firstName?: string;
     lastName?: string;
     studentCode?: string;
-    deviceId: string;
+    deviceId?: string;
     verificationLastName?: string;
     verificationAllocatedNumber?: string;
   };

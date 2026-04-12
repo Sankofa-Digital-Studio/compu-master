@@ -5,10 +5,12 @@ import type { InterventionAssessment } from "@/lib/n5Intervention";
 import type { AttemptState, SubjectCode } from "@/lib/interventionAttempt";
 import type { ReleaseState } from "@/lib/interventionStore";
 import type { InterventionSubjectDefinition } from "@/lib/interventionCatalog";
+import type { StudentIdentity } from "@/lib/studentIdentity";
 
 type AdminPayload = {
   attempts: AttemptState[];
   releases: ReleaseState[];
+  identities: StudentIdentity[];
   subjects: InterventionSubjectDefinition[];
   storageMode?: "file" | "memory";
 };
@@ -16,6 +18,7 @@ type AdminPayload = {
 type StudentSummary = {
   subjectCode: SubjectCode;
   studentCode: string;
+  identity: StudentIdentity | null;
   latestAttempt: AttemptState | null;
   release: ReleaseState | null;
 };
@@ -44,14 +47,38 @@ async function updateRelease(
   }
 }
 
+async function saveRosterStudent(payload: {
+  subjectCode: SubjectCode;
+  allocatedNumber: string;
+  firstName: string;
+  lastName: string;
+}) {
+  const response = await fetch("/api/intervention/students", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to save roster student");
+  }
+}
+
 export default function AdminPage() {
   const [data, setData] = useState<AdminPayload>({
     attempts: [],
     releases: [],
+    identities: [],
     subjects: [],
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [rosterSubject, setRosterSubject] = useState<SubjectCode>("cat");
+  const [rosterFirstName, setRosterFirstName] = useState("");
+  const [rosterLastName, setRosterLastName] = useState("");
+  const [rosterAllocatedNumber, setRosterAllocatedNumber] = useState("");
+  const [rosterMessage, setRosterMessage] = useState("");
+  const [rosterSaving, setRosterSaving] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -81,11 +108,23 @@ export default function AdminPage() {
   const students = useMemo<StudentSummary[]>(() => {
     const studentMap = new Map<string, StudentSummary>();
 
+    data.identities.forEach((identity) => {
+      studentMap.set(`${identity.studentCode}::${identity.subjectCode}`, {
+        subjectCode: identity.subjectCode,
+        studentCode: identity.studentCode,
+        identity,
+        latestAttempt: null,
+        release: null,
+      });
+    });
+
     data.releases.forEach((release) => {
+      const existing = studentMap.get(`${release.studentCode}::${release.subjectCode}`);
       studentMap.set(`${release.studentCode}::${release.subjectCode}`, {
         subjectCode: release.subjectCode,
         studentCode: release.studentCode,
-        latestAttempt: null,
+        identity: existing?.identity ?? null,
+        latestAttempt: existing?.latestAttempt ?? null,
         release,
       });
     });
@@ -98,6 +137,7 @@ export default function AdminPage() {
         studentMap.set(key, {
           subjectCode,
           studentCode: attempt.studentCode,
+          identity: null,
           latestAttempt: attempt,
           release: null,
         });
@@ -127,12 +167,45 @@ export default function AdminPage() {
     setData(refreshed);
   };
 
+  const handleRosterSave = async () => {
+    setRosterSaving(true);
+    setRosterMessage("");
+
+    try {
+      await saveRosterStudent({
+        subjectCode: rosterSubject,
+        allocatedNumber: rosterAllocatedNumber,
+        firstName: rosterFirstName,
+        lastName: rosterLastName,
+      });
+      setRosterFirstName("");
+      setRosterLastName("");
+      setRosterAllocatedNumber("");
+      setRosterMessage("Student saved to roster.");
+      const refreshed = await fetchAdminData();
+      setData(refreshed);
+    } catch {
+      setRosterMessage("Could not save roster student.");
+    } finally {
+      setRosterSaving(false);
+    }
+  };
+
   const assessmentsBySubject = useMemo(
     () =>
       Object.fromEntries(
         data.subjects.map((subject) => [subject.code, subject.assessments])
       ) as Record<SubjectCode, InterventionAssessment[]>,
     [data.subjects]
+  );
+
+  const rosterBySubject = useMemo(
+    () =>
+      (["cat", "n5", "n6"] as SubjectCode[]).map((subjectCode) => ({
+        subjectCode,
+        students: data.identities.filter((identity) => identity.subjectCode === subjectCode),
+      })),
+    [data.identities]
   );
 
   return (
@@ -155,11 +228,99 @@ export default function AdminPage() {
         </div>
       ) : null}
 
+      <div className="mb-8 grid gap-8 lg:grid-cols-[0.9fr,1.1fr]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+            Student Roster Manager
+          </h2>
+          <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
+            Preload CAT, N5, and N6 students here so they select from a teacher-controlled list instead of self-registering first.
+          </p>
+          <div className="space-y-4">
+            <select
+              value={rosterSubject}
+              onChange={(e) => setRosterSubject(e.target.value as SubjectCode)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+            >
+              <option value="cat">CAT</option>
+              <option value="n5">N5</option>
+              <option value="n6">N6</option>
+            </select>
+            <input
+              value={rosterFirstName}
+              onChange={(e) => setRosterFirstName(e.target.value)}
+              placeholder="First name"
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+            />
+            <input
+              value={rosterLastName}
+              onChange={(e) => setRosterLastName(e.target.value)}
+              placeholder="Surname"
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+            />
+            <input
+              value={rosterAllocatedNumber}
+              onChange={(e) => setRosterAllocatedNumber(e.target.value)}
+              placeholder="Allocated number"
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+            />
+            <button
+              type="button"
+              onClick={() => void handleRosterSave()}
+              disabled={rosterSaving}
+              className="w-full rounded-lg bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+            >
+              {rosterSaving ? "Saving..." : "Add To Roster"}
+            </button>
+            {rosterMessage ? (
+              <div className="text-sm text-slate-500">{rosterMessage}</div>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+            Preloaded Students
+          </h2>
+          <div className="grid gap-6 md:grid-cols-3">
+            {rosterBySubject.map((group) => (
+              <div key={group.subjectCode}>
+                <div className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-600">
+                  {group.subjectCode}
+                </div>
+                <div className="space-y-2">
+                  {group.students.length > 0 ? (
+                    group.students.map((student) => (
+                      <div
+                        key={`${student.subjectCode}-${student.studentCode}`}
+                        className="rounded-xl border border-slate-200 px-3 py-3 text-sm dark:border-zinc-800"
+                      >
+                        <div className="font-semibold text-slate-900 dark:text-white">
+                          {student.firstName} {student.lastName}
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          {student.allocatedNumber} / {student.studentCode}
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-slate-300 px-3 py-4 text-sm text-slate-500 dark:border-zinc-700">
+                      No roster entries yet.
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
       <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
         <table className="min-w-full text-sm">
           <thead className="bg-slate-50 dark:bg-zinc-950">
             <tr>
               <th className="px-4 py-3 text-left">Student</th>
+              <th className="px-4 py-3 text-left">Allocated No.</th>
               <th className="px-4 py-3 text-left">Subject</th>
               <th className="px-4 py-3 text-left">Released Gate</th>
               <th className="px-4 py-3 text-left">Latest Score</th>
@@ -194,7 +355,14 @@ export default function AdminPage() {
                   key={`${student.studentCode}-${student.subjectCode}`}
                   className="border-t border-slate-200 dark:border-zinc-800"
                 >
-                  <td className="px-4 py-4 font-semibold">{student.studentCode}</td>
+                  <td className="px-4 py-4 font-semibold">
+                    {student.identity
+                      ? `${student.identity.firstName} ${student.identity.lastName}`
+                      : student.studentCode}
+                  </td>
+                  <td className="px-4 py-4">
+                    {student.identity?.allocatedNumber ?? "Not set"}
+                  </td>
                   <td className="px-4 py-4 uppercase">{student.subjectCode}</td>
                   <td className="px-4 py-4">
                     {student.release?.releasedAssessmentId ?? fallbackAssessmentId}
