@@ -412,3 +412,26 @@ export async function claimStudentIdentity(payload: {
     storageMode: mode === "memory" ? persistedMode : persistedMode,
   };
 }
+
+export async function bulkClaimStudentIdentities(
+  payloads: Array<{
+    subjectCode: SubjectCode;
+    allocatedNumber: string;
+    firstName: string;
+    lastName: string;
+  }>
+) {
+  const results: StudentIdentity[] = [];
+
+  for (const payload of payloads) {
+    const claimed = await claimStudentIdentity({
+      subjectCode: payload.subjectCode,
+      allocatedNumber: payload.allocatedNumber,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+    });
+    results.push(claimed.identity);
+  }
+
+  return results;
+}

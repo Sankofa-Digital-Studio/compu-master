@@ -64,6 +64,47 @@ async function saveRosterStudent(payload: {
   }
 }
 
+async function saveRosterBatch(payload: {
+  students: Array<{
+    subjectCode: SubjectCode;
+    allocatedNumber: string;
+    firstName: string;
+    lastName: string;
+  }>;
+}) {
+  const response = await fetch("/api/intervention/students", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to save roster batch");
+  }
+}
+
+function parseRosterRows(input: string) {
+  return input
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => line.split(",").map((part) => part.trim()))
+    .filter((parts) => parts.length >= 4)
+    .map(([subjectCode, allocatedNumber, firstName, lastName]) => ({
+      subjectCode: subjectCode.toLowerCase() as SubjectCode,
+      allocatedNumber,
+      firstName,
+      lastName,
+    }))
+    .filter(
+      (student) =>
+        ["cat", "n5", "n6"].includes(student.subjectCode) &&
+        student.allocatedNumber &&
+        student.firstName &&
+        student.lastName
+    );
+}
+
 export default function AdminPage() {
   const [data, setData] = useState<AdminPayload>({
     attempts: [],
@@ -77,6 +118,7 @@ export default function AdminPage() {
   const [rosterFirstName, setRosterFirstName] = useState("");
   const [rosterLastName, setRosterLastName] = useState("");
   const [rosterAllocatedNumber, setRosterAllocatedNumber] = useState("");
+  const [rosterBulkInput, setRosterBulkInput] = useState("");
   const [rosterMessage, setRosterMessage] = useState("");
   const [rosterSaving, setRosterSaving] = useState(false);
 
@@ -191,6 +233,29 @@ export default function AdminPage() {
     }
   };
 
+  const handleRosterBatchSave = async () => {
+    setRosterSaving(true);
+    setRosterMessage("");
+
+    try {
+      const students = parseRosterRows(rosterBulkInput);
+      if (!students.length) {
+        setRosterMessage("No valid roster rows found.");
+        return;
+      }
+
+      await saveRosterBatch({ students });
+      setRosterBulkInput("");
+      setRosterMessage(`${students.length} students imported into the roster.`);
+      const refreshed = await fetchAdminData();
+      setData(refreshed);
+    } catch {
+      setRosterMessage("Could not import roster batch.");
+    } finally {
+      setRosterSaving(false);
+    }
+  };
+
   const assessmentsBySubject = useMemo(
     () =>
       Object.fromEntries(
@@ -272,6 +337,38 @@ export default function AdminPage() {
             >
               {rosterSaving ? "Saving..." : "Add To Roster"}
             </button>
+            <div className="rounded-xl border border-dashed border-slate-300 p-4 dark:border-zinc-700">
+              <div className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">
+                Bulk import
+              </div>
+              <p className="mb-3 text-xs text-slate-500">
+                Paste one student per line in this format:
+                <br />
+                <span className="font-mono">subjectCode,allocatedNumber,firstName,lastName</span>
+              </p>
+              <textarea
+                value={rosterBulkInput}
+                onChange={(e) => setRosterBulkInput(e.target.value)}
+                placeholder={"cat,CAT001,Ayanda,Mokoena\nn5,N5001,Lebo,Dlamini\nn6,N6001,Thato,Khumalo"}
+                className="min-h-40 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              />
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <a
+                  href="/templates/student-roster-template.csv"
+                  className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700 hover:text-amber-800"
+                >
+                  Download CSV template
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void handleRosterBatchSave()}
+                  disabled={rosterSaving}
+                  className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                >
+                  {rosterSaving ? "Importing..." : "Import Batch"}
+                </button>
+              </div>
+            </div>
             {rosterMessage ? (
               <div className="text-sm text-slate-500">{rosterMessage}</div>
             ) : null}
