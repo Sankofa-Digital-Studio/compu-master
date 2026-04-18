@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Spreadsheet Visuals and Layout Lab">Lab 06.5 | Visuals & Page Layout Mastery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Slate & Indigo Professional (The "Auditor's Blueprint" Theme) -->
+    
+    <!-- Application Structure Plan: 
+        1. Non-Contiguous Selection Terminal: Interactive grid to teach Ctrl+Selection.
+        2. Chart Architect v2: Specialized focus on Pie Segments (Explosion) and Line Symbols.
+        3. Print Setup Auditor: Simulating Page Setup (Landscape, Scaling, Headings).
+        Choosing this structure because N6 students struggle with the physical act of selecting data that isn't adjacent and formatting it for A4 output.
+    -->
+    
+    <!-- Visualization & Content Choices: 
+        - Non-Contiguous Range: Interactive HTML grid highlighting specific columns.
+        - Pie Charts: Chart.js implementation with 'Exploded' simulation and Data Labels.
+        - Line/Bar Charts: Grid scale and symbol toggles.
+        - Page Setup: Mock dialog box for scaling and orientation logic.
+    -->
+    
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Fira+Code:wght@400;500&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; background: #020617; color: #f8fafc; scroll-behavior: smooth; }
+        .mono { font-family: 'Fira Code', monospace; }
+        
+        .chart-container-viz { 
+            position: relative; 
+            width: 100%; 
+            max-width: 500px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 350px; 
+            max-height: 400px; 
+        }
+
+        .glass { background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+        .grid-cell { border: 1px solid #1e293b; padding: 0.5rem; text-align: center; font-size: 0.7rem; transition: all 0.2s; }
+        .grid-header { background: #1e293b; color: #64748b; font-weight: 800; }
+        .cell-selected { background: rgba(99, 102, 241, 0.3); border: 2px solid #6366f1; color: white; font-weight: bold; }
+        
+        .setup-card { border-left: 4px solid #6366f1; background: rgba(30, 41, 59, 0.6); }
+
+        /* Animation for Explosion */
+        .pie-explode { transform: scale(1.1) rotate(5deg); transition: transform 0.3s ease; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Navigation -->
+    <nav class="p-5 glass sticky top-0 z-50 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center font-black text-white shadow-xl shadow-indigo-500/20" title="Sankofa Digital Identity">SD</div>
+            <h1 class="text-xl font-bold tracking-tighter italic">Visual <span class="text-indigo-500">Architect</span></h1>
+        </div>
+        <div class="hidden md:flex gap-6">
+            <a href="#ranges" class="text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-white transition-colors" title="Jump to Selection Section">01. Selection</a>
+            <a href="#charts" class="text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-white transition-colors" title="Jump to Charts Section">02. Graphics</a>
+            <a href="#setup" class="text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-white transition-colors" title="Jump to Page Setup">03. Output</a>
+        </div>
+        <a href="../index.html" class="text-[10px] font-bold text-slate-500 hover:text-white transition-colors" title="Return to Master Nexus Hub">← Nexus</a>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-24">
+
+        <!-- Intro Section -->
+        <header class="max-w-4xl space-y-6 pt-10">
+            <div class="inline-block px-3 py-1 bg-indigo-500/10 text-indigo-400 text-[10px] font-black uppercase rounded-full tracking-widest border border-indigo-500/20">
+                Module 2.4 & 2.5: Graphic Presentation
+            </div>
+            <h2 class="text-4xl md:text-7xl font-black leading-tight" title="Main Header">VISUAL <span class="text-indigo-500">STORYTELLING.</span></h2>
+            <p class="text-slate-400 text-lg leading-relaxed border-l-2 border-slate-800 pl-6">
+                "In N6, a chart is a data-driven document. If you select the wrong ranges, or fail to fit the page, your audit is invalid. Precision starts with selection."
+            </p>
+        </header>
+
+        <!-- Module 1: Non-Contiguous Selection (LO 2.4.1) -->
+        <section id="ranges" class="space-y-12">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-4">
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold">1. The Non-Contiguous Secret</h3>
+                    <p class="text-sm text-slate-500">How to chart "Name" and "Final %" while skipping "Tests".</p>
+                </div>
+                <div class="bg-indigo-900/20 px-4 py-2 rounded-lg border border-indigo-500/20 text-[10px] font-bold text-indigo-400 uppercase tracking-widest">
+                    Interactive Grid
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-7 bg-slate-900 rounded-[2.5rem] p-8 border border-slate-800 shadow-2xl">
+                    <h4 class="text-[10px] font-bold text-slate-500 uppercase mb-6 tracking-widest text-center">Data Source: Select Col A and Col D</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse" title="Interactive Selection Grid">
+                            <thead>
+                                <tr>
+                                    <th class="grid-cell grid-header">A (Names)</th>
+                                    <th class="grid-cell grid-header bg-slate-800/20 opacity-30">B (Test 1)</th>
+                                    <th class="grid-cell grid-header bg-slate-800/20 opacity-30">C (Test 2)</th>
+                                    <th class="grid-cell grid-header">D (Final %)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="grid-selector">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-6 flex flex-col justify-center">
+                    <div class="p-8 rounded-3xl bg-indigo-600 shadow-2xl shadow-indigo-500/20 text-white space-y-4">
+                        <h4 class="text-xs font-black uppercase tracking-widest">The "Ctrl" Technique:</h4>
+                        <p class="text-sm leading-relaxed">
+                            To select non-contiguous data:
+                        </p>
+                        <div class="space-y-2 text-xs font-bold bg-black/20 p-4 rounded-xl">
+                            <p>1. Highlight Column A.</p>
+                            <p>2. Hold the <kbd class="px-1.5 py-0.5 bg-white text-indigo-600 rounded">Ctrl</kbd> Key.</p>
+                            <p>3. Highlight Column D.</p>
+                        </div>
+                        <p class="text-[10px] text-indigo-100 italic">"If you select the middle columns by mistake, your chart will be cluttered and fail the audit."</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Module 2: The Chart Architect v2 (LO 2.4.2) -->
+        <section id="charts" class="space-y-12 pt-10 border-t border-slate-800">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-4">
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold">2. Advanced Charting: Pie & Line</h3>
+                    <p class="text-sm text-slate-500">Exploding segments, legends, and grid scale settings.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="toggleChartType('pie')" id="btn-pie" class="px-4 py-2 bg-indigo-600 rounded-lg text-[10px] font-bold uppercase transition-all" title="View Pie Chart Audit">Pie Chart</button>
+                    <button onclick="toggleChartType('line')" id="btn-line" class="px-4 py-2 bg-slate-800 rounded-lg text-[10px] font-bold uppercase transition-all" title="View Line Chart Audit">Line Chart</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-6 bg-slate-900/50 p-10 rounded-[3rem] border border-slate-800 flex items-center justify-center">
+                    <div class="chart-container-viz" id="chart-viewport">
+                        <canvas id="masteryChart" title="Exam Simulation Chart Visualization"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 space-y-6">
+                    <div id="chart-controls" class="glass p-8 rounded-3xl space-y-6">
+                        <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-widest" id="control-title">Pie Chart Settings</h4>
+                        
+                        <!-- Pie Controls -->
+                        <div id="pie-options" class="space-y-4">
+                            <div class="flex justify-between items-center text-xs">
+                                <span>Explode Target (Sector 1)</span>
+                                <input type="range" min="0" max="50" value="0" oninput="explodeSegment(this.value)" class="accent-indigo-500" title="Adjust Pie Explosion">
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span>Data Labels (Percentage)</span>
+                                <span class="text-emerald-500 font-bold">ENABLED</span>
+                            </div>
+                        </div>
+
+                        <!-- Line Controls (Hidden by default) -->
+                        <div id="line-options" class="hidden space-y-4">
+                            <div class="flex justify-between items-center text-xs">
+                                <span>Line Symbols (Markers)</span>
+                                <button onclick="toggleMarkers()" class="px-3 py-1 bg-indigo-600 rounded text-[10px] font-bold" title="Toggle Line Markers">Toggle</button>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span>Grid Scale (Y-axis)</span>
+                                <span class="text-slate-500">Auto (0 - 100)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 bg-rose-500/10 border border-rose-500/20 rounded-2xl text-xs italic text-rose-200">
+                        "Audit Note: For Pie Charts, labels must show the PERCENTAGE or VALUE. For Line Charts, symbols are required if printing in grayscale to identify lines."
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Module 3: Page Setup & Output (LO 2.5) -->
+        <section id="setup" class="space-y-12 pt-10 border-t border-slate-800">
+            <h3 class="text-2xl font-bold">3. The Output Auditor: Fitting A4</h3>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="setup-card p-10 rounded-[3rem] space-y-8">
+                    <h4 class="text-xs font-black text-indigo-400 uppercase">Page Setup Logic (The Escape Codes):</h4>
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center font-bold text-slate-900 shrink-0">A</div>
+                            <div>
+                                <p class="text-sm font-bold">Landscape Orientation</p>
+                                <p class="text-[10px] text-slate-500">Wider than it is tall. Essential for 3D references and large audits.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center font-bold text-slate-900 shrink-0">B</div>
+                            <div>
+                                <p class="text-sm font-bold">Fit to 1 page Wide / 1 High</p>
+                                <p class="text-[10px] text-slate-500">Scaling logic. Forces the spreadsheet to shrink until it fits one A4 sheet.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-8 h-8 bg-indigo-500 rounded-lg flex items-center justify-center font-bold text-slate-900 shrink-0">C</div>
+                            <div>
+                                <p class="text-sm font-bold">Gridlines & Headings</p>
+                                <p class="text-[10px] text-slate-500">Check 'Print' under Gridlines and Headings. Without these, the moderator cannot verify your work.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 p-10 rounded-[3rem] border border-slate-800 flex flex-col justify-center space-y-8">
+                    <div class="text-center space-y-4">
+                        <p class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">Final Mastery Checkpoint</p>
+                        <h4 class="text-2xl font-black italic">Ready for Print?</h4>
+                    </div>
+                    <div class="space-y-3 text-xs text-slate-400 leading-relaxed bg-black/40 p-6 rounded-2xl">
+                        <p>1. Select <strong>Non-Contiguous</strong> data (Ctrl + Click).</p>
+                        <p>2. Create a <strong>Pie Chart</strong> on a New Sheet.</p>
+                        <p>3. <strong>Explode</strong> the segment with the largest value.</p>
+                        <p>4. Set <strong>Orientation to Landscape</strong>.</p>
+                        <p>5. Scale to <strong>Fit to 1 Page</strong>.</p>
+                        <p>6. Print <strong>With Headings (A, B, C...)</strong>.</p>
+                    </div>
+                    <button class="w-full py-4 bg-white text-slate-950 font-black rounded-2xl uppercase text-xs hover:bg-emerald-400 transition-all shadow-xl" title="Verify Final Certification Steps">Complete Visual Audit</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="p-16 text-center space-y-4 border-t border-slate-800">
+        <p class="text-slate-600 text-[10px] uppercase tracking-[0.5em]">Sankofa Digital | LoAppxs Elite N6 Systems</p>
+        <p class="text-slate-700 text-[8px] uppercase tracking-widest">Architectural Visualization Module v2.0</p>
+    </footer>
+
+    <script>
+        const studentData = [
+            { n: "Thoso", s: 85 },
+            { n: "Gao", s: 42 },
+            { n: "Lebo", s: 92 },
+            { n: "Mpho", s: 78 }
+        ];
+
+        let masteryChart = null;
+
+        function initGrid() {
+            const body = document.getElementById('grid-selector');
+            studentData.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="grid-cell cell-selected">${row.n}</td>
+                    <td class="grid-cell bg-slate-800/20 opacity-30">${Math.floor(Math.random()*50)}</td>
+                    <td class="grid-cell bg-slate-800/20 opacity-30">${Math.floor(Math.random()*50)}</td>
+                    <td class="grid-cell cell-selected">${row.s}%</td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('masteryChart').getContext('2d');
+            masteryChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: studentData.map(d => d.n),
+                    datasets: [{
+                        label: 'Final Grade',
+                        data: studentData.map(d => d.s),
+                        backgroundColor: ['#6366f1', '#10b981', '#f43f5e', '#f59e0b'],
+                        borderWidth: 2,
+                        borderColor: '#020617'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'bottom', labels: { color: '#94a3b8' } },
+                        tooltip: { enabled: true }
+                    }
+                }
+            });
+        }
+
+        function toggleChartType(type) {
+            const pieOpt = document.getElementById('pie-options');
+            const lineOpt = document.getElementById('line-options');
+            const title = document.getElementById('control-title');
+            const btnPie = document.getElementById('btn-pie');
+            const btnLine = document.getElementById('btn-line');
+
+            if (type === 'line') {
+                masteryChart.config.type = 'line';
+                masteryChart.data.datasets[0].backgroundColor = 'transparent';
+                masteryChart.data.datasets[0].borderColor = '#6366f1';
+                masteryChart.data.datasets[0].pointRadius = 5;
+                masteryChart.data.datasets[0].pointStyle = 'circle';
+                masteryChart.options.scales = {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    x: { grid: { display: false } }
+                };
+                pieOpt.classList.add('hidden');
+                lineOpt.classList.remove('hidden');
+                title.innerText = "Line Chart Settings";
+                btnLine.classList.replace('bg-slate-800', 'bg-indigo-600');
+                btnPie.classList.replace('bg-indigo-600', 'bg-slate-800');
+            } else {
+                masteryChart.config.type = 'pie';
+                masteryChart.data.datasets[0].backgroundColor = ['#6366f1', '#10b981', '#f43f5e', '#f59e0b'];
+                delete masteryChart.options.scales;
+                pieOpt.classList.remove('hidden');
+                lineOpt.classList.add('hidden');
+                title.innerText = "Pie Chart Settings";
+                btnPie.classList.replace('bg-slate-800', 'bg-indigo-600');
+                btnLine.classList.replace('bg-indigo-600', 'bg-slate-800');
+            }
+            masteryChart.update();
+        }
+
+        function explodeSegment(val) {
+            // Simulated visual for explosion
+            const chartDiv = document.getElementById('chart-viewport');
+            const scale = 1 + (val / 100);
+            chartDiv.style.transform = `scale(${scale})`;
+            // In Chart.js 3.0+ we'd use dataset.offset for real pie explosion
+            masteryChart.data.datasets[0].offset = [val, 0, 0, 0];
+            masteryChart.update();
+        }
+
+        function toggleMarkers() {
+            const currentStyle = masteryChart.data.datasets[0].pointStyle;
+            masteryChart.data.datasets[0].pointStyle = currentStyle === 'circle' ? 'rect' : 'circle';
+            masteryChart.update();
+        }
+
+        window.onload = () => {
+            initGrid();
+            initChart();
+        };
+    </script>
+</body>
+</html>

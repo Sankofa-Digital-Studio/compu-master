@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Financial and Lookup Logic Lab">Lab 06.3 | Financial & Lookup Logic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Fira+Code:wght@400;500&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #0f172a; color: #f1f5f9; }
+        .mono { font-family: 'Fira Code', monospace; }
+        .highlight-calc { color: #818cf8; font-weight: bold; background: rgba(99, 102, 241, 0.1); padding: 0 4px; border-radius: 4px; }
+        .trap-card { border-left: 4px solid #f43f5e; background: rgba(244, 63, 94, 0.05); }
+        .success-card { border-left: 4px solid #10b981; background: rgba(16, 185, 129, 0.05); }
+        input[type="range"] { accent-color: #6366f1; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Navigation -->
+    <nav class="p-5 bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center font-black text-white shadow-xl shadow-indigo-500/20">SD</div>
+                <h1 class="text-xl font-bold tracking-tighter">Financial <span class="text-indigo-500">Architect</span></h1>
+            </div>
+            <a href="../index.html" class="text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-white transition-colors" title="Return to Master Nexus">← Nexus</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-20">
+
+        <!-- Intro Section -->
+        <header class="max-w-4xl space-y-4">
+            <h2 class="text-4xl md:text-7xl font-black leading-none" title="Lab Header">LOGIC <span class="text-indigo-500">& FINANCE.</span></h2>
+            <p class="text-slate-400 text-lg leading-relaxed">
+                In N6, financial functions fail because of <strong>Interval Mismatch</strong>. If you pay monthly but use an annual rate, the Auditor will fail your work.
+            </p>
+        </header>
+
+        <!-- Module 1: The PMT Master (Interactive) -->
+        <section class="space-y-8">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-slate-800 pb-6">
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold">1. Financial Function Auditor: PMT / PV / RATE</h3>
+                    <p class="text-sm text-slate-500 italic">"The #1 Mark Leak: Forgetting to divide the Rate by the frequency."</p>
+                </div>
+                <div class="flex p-1 bg-slate-800 rounded-xl" id="interval-switcher">
+                    <button onclick="updateInterval('annual')" class="px-4 py-2 bg-indigo-600 rounded-lg text-[10px] font-bold uppercase transition-all" id="btn-annual" title="Set to Annual Calculation">Annual</button>
+                    <button onclick="updateInterval('monthly')" class="px-4 py-2 rounded-lg text-[10px] font-bold uppercase text-slate-500 hover:text-white transition-all" id="btn-monthly" title="Set to Monthly Calculation">Monthly</button>
+                    <button onclick="updateInterval('weekly')" class="px-4 py-2 rounded-lg text-[10px] font-bold uppercase text-slate-500 hover:text-white transition-all" id="btn-weekly" title="Set to Weekly Calculation">Weekly</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Control Center -->
+                <div class="lg:col-span-5 bg-slate-900 p-8 rounded-[2.5rem] border border-slate-800 space-y-8 shadow-2xl">
+                    <div class="space-y-6">
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">Principal (PV)</label>
+                            <input type="number" id="inp-pv" value="100000" class="w-full bg-slate-800 p-3 rounded-xl border border-slate-700 font-mono text-indigo-400 focus:outline-none focus:border-indigo-500" title="Enter Principal Value">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">Annual Rate (%)</label>
+                            <input type="number" id="inp-rate" value="12" class="w-full bg-slate-800 p-3 rounded-xl border border-slate-700 font-mono text-indigo-400 focus:outline-none focus:border-indigo-500" title="Enter Annual Interest Rate">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">Duration (Years)</label>
+                            <input type="number" id="inp-nper" value="5" class="w-full bg-slate-800 p-3 rounded-xl border border-slate-700 font-mono text-indigo-400 focus:outline-none focus:border-indigo-500" title="Enter Loan Duration in Years">
+                        </div>
+                    </div>
+                    <button onclick="calculateFinance()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl shadow-xl transition-all uppercase text-xs tracking-widest" title="Execute Financial Audit">Audit Formula</button>
+                </div>
+
+                <!-- Analysis Display -->
+                <div class="lg:col-span-7 flex flex-col gap-6">
+                    <div class="bg-indigo-900/10 border border-indigo-500/20 p-8 rounded-[2.5rem] space-y-6">
+                        <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Formula Bar Trace:</h4>
+                        <div class="bg-black/40 p-6 rounded-2xl border border-white/5 font-mono text-lg text-emerald-400 overflow-x-auto whitespace-nowrap" id="formula-display">
+                            =PMT(12%, 5, -100000)
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="args-breakdown">
+                            <!-- Injected Args -->
+                        </div>
+                    </div>
+
+                    <div class="trap-card p-6 rounded-2xl">
+                        <p class="text-[10px] font-bold text-rose-500 uppercase mb-2">The Auditor's Trap Warning:</p>
+                        <p class="text-xs text-rose-200 leading-relaxed italic" id="trap-text">
+                            Annual Pay: Simply use the rate and years as they are. No conversion needed.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Module 2: Lookup Strategy (VLOOKUP vs HLOOKUP) -->
+        <section class="space-y-10 pt-10 border-t border-slate-800">
+            <h3 class="text-2xl font-bold">2. Lookup Strategy: VLOOKUP / HLOOKUP / IF / ROUND</h3>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- VLOOKUP Visualizer -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="px-2 py-1 bg-indigo-600 text-[10px] font-bold rounded">VERTICAL</span>
+                        <h4 class="font-bold text-lg">VLOOKUP Engine</h4>
+                    </div>
+                    <p class="text-slate-400 text-sm italic">"Searches DOWN a column, then looks ACROSS to get the value."</p>
+                    <div class="bg-slate-900 p-6 rounded-3xl border border-slate-800 font-mono text-xs space-y-2">
+                        <p class="text-indigo-400">=VLOOKUP(A1, Table!$A$1:$D$100, 3, 0)</p>
+                        <div class="grid grid-cols-2 gap-4 mt-4 text-slate-500">
+                            <div class="p-3 bg-slate-800 rounded-lg">Arg 1: A1 (Lookup Value)</div>
+                            <div class="p-3 bg-slate-800 rounded-lg">Arg 2: Range (Locked with $)</div>
+                            <div class="p-3 bg-slate-800 rounded-lg">Arg 3: Col 3 (Result)</div>
+                            <div class="p-3 bg-slate-800 rounded-lg">Arg 4: 0 (Exact Match)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HLOOKUP Visualizer -->
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="px-2 py-1 bg-amber-600 text-[10px] font-bold rounded">HORIZONTAL</span>
+                        <h4 class="font-bold text-lg">HLOOKUP Engine</h4>
+                    </div>
+                    <p class="text-slate-400 text-sm italic">"Searches ACROSS a row, then looks DOWN to get the value."</p>
+                    <div class="bg-slate-900 p-6 rounded-3xl border border-slate-800 font-mono text-xs space-y-2">
+                        <p class="text-amber-400">=HLOOKUP(A1, Table!$A$1:$Z$10, 2, 0)</p>
+                        <div class="grid grid-cols-2 gap-4 mt-4 text-slate-500">
+                            <div class="p-3 bg-slate-800 rounded-lg">Arg 1: A1 (Lookup Value)</div>
+                            <div class="p-3 bg-slate-800 rounded-lg">Arg 2: Range (Wide)</div>
+                            <div class="p-3 bg-slate-800 rounded-lg">Arg 3: Row 2 (Result)</div>
+                            <div class="p-3 bg-slate-800 rounded-lg">Arg 4: 0 (Exact Match)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Module 3: Complex IF & ROUND -->
+        <section class="bg-indigo-600 p-10 md:p-16 rounded-[3.5rem] text-white shadow-2xl shadow-indigo-500/30">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <h3 class="text-3xl md:text-5xl font-black tracking-tighter uppercase italic leading-none">The Precision <span class="text-indigo-900">Combo.</span></h3>
+                    <p class="text-indigo-100 text-sm leading-relaxed">
+                        N6 exams rarely ask for a simple calculation. They ask you to <strong>ROUND</strong> the result of an <strong>IF</strong> statement or a <strong>VLOOKUP</strong>.
+                    </p>
+                    <div class="bg-black/30 p-6 rounded-3xl border border-white/10">
+                        <p class="text-[10px] font-bold uppercase text-indigo-200 mb-2">Nested Logic Example:</p>
+                        <code class="text-sm font-bold text-emerald-400 block">
+                            =ROUND( IF(B1 > 5000, B1 * 15%, 0), 2 )
+                        </code>
+                        <p class="text-[10px] text-indigo-100 mt-2 opacity-70">"Calculate 15% tax ONLY if sales > 5000, then round to 2 decimals."</p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="p-6 bg-white/10 rounded-3xl border border-white/20">
+                        <h4 class="text-sm font-bold uppercase mb-4 tracking-widest">Operator Checklist:</h4>
+                        <div class="grid grid-cols-2 gap-4 text-[11px]">
+                            <div class="flex items-center gap-2"><span>&gt;</span> Greater than</div>
+                            <div class="flex items-center gap-2"><span>&lt;</span> Less than</div>
+                            <div class="flex items-center gap-2"><span>&lt;&gt;</span> Not equal to</div>
+                            <div class="flex items-center gap-2"><span>=</span> Equal to</div>
+                        </div>
+                    </div>
+                    <button class="w-full py-4 bg-white text-indigo-900 font-bold rounded-2xl uppercase text-xs hover:bg-indigo-50 transition-all shadow-xl" title="Download Formula Cheat Sheet">Audit Complete</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="p-16 text-center space-y-4 border-t border-slate-800">
+        <p class="text-slate-600 text-[10px] uppercase tracking-[0.5em]">SANKOFA DIGITAL | LOAPPXS ELITE N6 AUDIT</p>
+    </footer>
+
+    <script>
+        let currentInterval = 'annual';
+
+        function updateInterval(mode) {
+            currentInterval = mode;
+            const btns = ['annual', 'monthly', 'weekly'];
+            btns.forEach(b => {
+                const el = document.getElementById('btn-' + b);
+                if(b === mode) {
+                    el.classList.add('bg-indigo-600');
+                    el.classList.remove('text-slate-500');
+                } else {
+                    el.classList.remove('bg-indigo-600');
+                    el.classList.add('text-slate-500');
+                }
+            });
+            
+            const trap = document.getElementById('trap-text');
+            if(mode === 'monthly') trap.innerText = "Monthly Pay: Divide Annual Rate by 12. Multiply Years by 12. Essential for Loans.";
+            else if(mode === 'weekly') trap.innerText = "Weekly Pay: Divide Annual Rate by 52. Multiply Years by 52. Extreme precision required.";
+            else trap.innerText = "Annual Pay: Simply use the rate and years as they are. No conversion needed.";
+            
+            calculateFinance();
+        }
+
+        function calculateFinance() {
+            const pv = parseFloat(document.getElementById('inp-pv').value);
+            const rate = parseFloat(document.getElementById('inp-rate').value) / 100;
+            const years = parseFloat(document.getElementById('inp-nper').value);
+            
+            let displayRate = rate;
+            let displayNper = years;
+            let divisor = 1;
+
+            if(currentInterval === 'monthly') { divisor = 12; displayRate = rate / 12; displayNper = years * 12; }
+            if(currentInterval === 'weekly') { divisor = 52; displayRate = rate / 52; displayNper = years * 52; }
+
+            const formulaEl = document.getElementById('formula-display');
+            formulaEl.innerHTML = `=PMT(<span class="text-indigo-400">${(displayRate*100).toFixed(2)}%</span>, <span class="text-amber-400">${displayNper}</span>, <span class="text-rose-400">-${pv}</span>)`;
+
+            const breakdown = document.getElementById('args-breakdown');
+            breakdown.innerHTML = `
+                <div class="p-3 bg-slate-800 rounded-lg"><p class="text-[8px] uppercase text-slate-500">Rate</p><p class="text-xs font-bold text-indigo-400">${(rate*100).toFixed(1)}% / ${divisor}</p></div>
+                <div class="p-3 bg-slate-800 rounded-lg"><p class="text-[8px] uppercase text-slate-500">Nper</p><p class="text-xs font-bold text-amber-400">${years} * ${divisor}</p></div>
+                <div class="p-3 bg-slate-800 rounded-lg"><p class="text-[8px] uppercase text-slate-500">PV</p><p class="text-xs font-bold text-rose-400">-${pv}</p></div>
+                <div class="p-3 bg-slate-800 rounded-lg"><p class="text-[8px] uppercase text-slate-500">Result</p><p class="text-xs font-bold text-emerald-400">AUDITED</p></div>
+            `;
+        }
+
+        window.onload = () => {
+            calculateFinance();
+        };
+    </script>
+</body>
+</html>

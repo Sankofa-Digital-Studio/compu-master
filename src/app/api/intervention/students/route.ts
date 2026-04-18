@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  bulkClaimStudentIdentities,
   claimStudentIdentity,
   getStorageMode,
   listStudentIdentities,
@@ -27,9 +28,28 @@ export async function POST(request: NextRequest) {
     deviceId?: string;
     verificationLastName?: string;
     verificationAllocatedNumber?: string;
+    students?: Array<{
+      subjectCode: string;
+      allocatedNumber: string;
+      firstName: string;
+      lastName: string;
+    }>;
   };
 
   try {
+    if (payload.students?.length) {
+      const identities = await bulkClaimStudentIdentities(
+        payload.students.map((student) => ({
+          subjectCode: resolveSubjectCode(student.subjectCode, null),
+          allocatedNumber: student.allocatedNumber,
+          firstName: student.firstName,
+          lastName: student.lastName,
+        }))
+      );
+      const storageMode = await getStorageMode();
+      return NextResponse.json({ identities, storageMode });
+    }
+
     const claimed = await claimStudentIdentity({
       subjectCode: resolveSubjectCode(payload.subjectCode, null),
       allocatedNumber: payload.allocatedNumber,

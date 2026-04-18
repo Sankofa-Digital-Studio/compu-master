@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Module 3 Practice Hub">N6 Module 3 Practice Hub</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #5f6368;
+            --success: #1e8e3e;
+            --error: #d93025;
+            --bg: #f8f9fa;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 0; }
+        .header { background: var(--primary); color: white; padding: 1.5rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        
+        /* Mobile Tab System */
+        .tabs { display: flex; background: white; border-bottom: 1px solid #ddd; position: sticky; top: 0; z-index: 100; }
+        .tab { flex: 1; padding: 15px; text-align: center; cursor: pointer; font-weight: bold; color: var(--secondary); transition: 0.3s; }
+        .tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+        
+        .content { padding: 15px; display: none; }
+        .content.active { display: block; }
+
+        /* Card Styles */
+        .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+        h2 { color: var(--primary); font-size: 1.2rem; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+        h3 { color: #444; font-size: 1rem; margin-top: 15px; }
+
+        /* Memo Specific Styles */
+        .memo-item { padding: 8px 0; border-bottom: 1px solid #f1f1f1; font-size: 0.95rem; }
+        .correction { color: var(--error); font-style: italic; display: block; margin-top: 4px; font-size: 0.85rem; }
+        
+        /* Quiz Specific Styles */
+        select, .btn { width: 100%; padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 1rem; }
+        .btn { background: var(--primary); color: white; border: none; font-weight: bold; cursor: pointer; }
+        .feedback { margin-top: 12px; padding: 10px; border-radius: 6px; font-weight: bold; display: none; text-align: center; }
+        .is-correct { background: #e6f4ea; color: var(--success); }
+        .is-wrong { background: #fce8e6; color: var(--error); }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Module 3: Info Systems</h1>
+    <p>Lecturer Practice Hub</p>
+</div>
+
+<div class="tabs">
+    <div class="tab active" onclick="showTab(event, 'memo')">Marking Memo</div>
+    <div class="tab" onclick="showTab(event, 'drill')">Self-Grading Drill</div>
+</div>
+
+<div id="memo" class="content active">
+    <div class="card">
+        <h2>Activity 3.1: True/False Memo</h2>
+        <div class="memo-item">1. <strong>True</strong>: Data expands knowledge beyond senses.</div>
+        <div class="memo-item">2. <strong>True</strong>: Systems combine people, hardware, software, network, and data.</div>
+        <div class="memo-item">3. <strong>False</strong>: <span class="correction">MIS manages 5 primary components for organizations.</span></div>
+        <div class="memo-item">4. <strong>True</strong>: Brain uses info/data to build knowledge.</div>
+        <div class="memo-item">5. <strong>True</strong>: Humans have used knowledge since existence.</div>
+        <div class="memo-item">6. <strong>False</strong>: <span class="correction">DSS supports organizational decision-making.</span></div>
+        <div class="memo-item">7. <strong>False</strong>: <span class="correction">Data = Raw facts; Information = Organized data.</span></div>
+        <div class="memo-item">8. <strong>False</strong>: <span class="correction">Knowledge is currently brain-exclusive in this context.</span></div>
+        <div class="memo-item">9. <strong>False</strong>: <span class="correction">Knowledge is a world map, not limited by indirect experience.</span></div>
+        <div class="memo-item">10. <strong>True</strong>: Humans make decisions based on the real world.</div>
+    </div>
+
+    <div class="card">
+        <h2>Activity 3.2: Matching Memo</h2>
+        <div class="memo-item">1. VHLL → <strong>H (JAVA)</strong></div>
+        <div class="memo-item">2. Translates whole program → <strong>J (Compiler)</strong></div>
+        <div class="memo-item">3. Executable programs/Numeric data → <strong>B (Machine Language)</strong></div>
+        <div class="memo-item">4. Max memory/Processing use → <strong>L (Low Level)</strong></div>
+        <div class="memo-item">5. Advanced/Not limited by computer → <strong>C (High Level)</strong></div>
+        <div class="memo-item">6. One statement at a time → <strong>I (Interpreter)</strong></div>
+        <div class="memo-item">7. Instructions in computer language → <strong>M (Programming Language)</strong></div>
+        <div class="memo-item">8. No math functions available → <strong>D (Machine Language Disadvantage)</strong></div>
+    </div>
+
+    <div class="card">
+        <h2>Activity 3.3: Missing Words</h2>
+        <p><em>Answers for Table 3.5:</em></p>
+        <div class="memo-item">1. Updating</div>
+        <div class="memo-item">2. File</div>
+        <div class="memo-item">3. Uniqueness</div>
+        <div class="memo-item">4. Primary key</div>
+        <div class="memo-item">5. Table files</div>
+        <div class="memo-item">6. Surname (or ID Number)</div>
+        <div class="memo-item">7. Unalterable</div>
+        <div class="memo-item">8. Field</div>
+        <div class="memo-item">9. Master File</div>
+        <div class="memo-item">10. Record</div>
+    </div>
+</div>
+
+<div id="drill" class="content">
+    <div class="card">
+        <h3>1. Which system supports unstructured decision problems?</h3>
+        <select id="quiz1">
+            <option value="">-- Choose --</option>
+            <option value="wrong">MIS</option>
+            <option value="correct">DSS</option>
+            <option value="wrong">TPS</option>
+        </select>
+        <button class="btn" onclick="checkQuiz('quiz1', 'correct')">Grade Answer</button>
+        <div id="quiz1-fb" class="feedback"></div>
+    </div>
+
+    <div class="card">
+        <h3>2. "Average class score" is an example of...</h3>
+        <select id="quiz2">
+            <option value="">-- Choose --</option>
+            <option value="wrong">Data</option>
+            <option value="correct">Information</option>
+            <option value="wrong">Knowledge</option>
+        </select>
+        <button class="btn" onclick="checkQuiz('quiz2', 'correct')">Grade Answer</button>
+        <div id="quiz2-fb" class="feedback"></div>
+    </div>
+
+    <div class="card">
+        <h3>3. Which file is used for periodic updating of the main subjects?</h3>
+        <select id="quiz3">
+            <option value="">-- Choose --</option>
+            <option value="correct">Transaction File</option>
+            <option value="wrong">Master File</option>
+            <option value="wrong">Table File</option>
+        </select>
+        <button class="btn" onclick="checkQuiz('quiz3', 'correct')">Grade Answer</button>
+        <div id="quiz3-fb" class="feedback"></div>
+    </div>
+</div>
+
+<script>
+    function showTab(event, tabId) {
+        document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function checkQuiz(id, correctVal) {
+        const val = document.getElementById(id).value;
+        const fb = document.getElementById(id + '-fb');
+        fb.style.display = 'block';
+        if (val === correctVal) {
+            fb.className = 'feedback is-correct';
+            fb.innerHTML = "✅ Correct! This matches the Exam Memo.";
+        } else {
+            fb.className = 'feedback is-wrong';
+            fb.innerHTML = "❌ Wrong. Check the 'Marking Memo' tab!";
+        }
+    }
+</script>
+
+</body>
+</html>

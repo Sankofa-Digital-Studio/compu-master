@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import SubjectSwitcher from "@/components/SubjectSwitcher";
 import {
   getSubjectCatalog,
   getSubjectDefinition,
@@ -11,6 +10,166 @@ import {
 } from "@/lib/interventionCatalog";
 import { readStoredSubjectCode, writeStoredSubjectCode } from "@/lib/studentSession";
 import { catApplicationDescriptors } from "@/lib/catIntervention";
+import type { SubjectCode } from "@/lib/interventionAttempt";
+
+type ConfidenceBand = "low" | "unstable" | "working" | "strong";
+
+type StreamSection = {
+  id: string;
+  title: string;
+  focus: string;
+  support: string;
+  paperLabel: string;
+};
+
+const streamBlueprints: Record<
+  SubjectCode,
+  {
+    title: string;
+    mantra: string;
+    urgency: string;
+    streamNote: string;
+    sections: StreamSection[];
+  }
+> = {
+  cat: {
+    title: "CAT Grade 12",
+    mantra: "Go back, fetch strength, then move with control.",
+    urgency:
+      "This is the correction phase. CAT cannot be left to luck, half-finished practice, or weak interpretation. Each application must now become deliberate and independent.",
+    streamNote:
+      "Paper 1 is practical control across applications. Paper 2 is theory and decision-making. Final mastery is cross-application integration under pressure.",
+    sections: [
+      {
+        id: "cat-paper1-apps",
+        title: "Paper 1 Applications",
+        focus: "Word, Excel, Access, HTML, screenshots, file control, and practical sequencing.",
+        support: "Low confidence adds more application drills before the full practical combination unlocks.",
+        paperLabel: "Practical",
+      },
+      {
+        id: "cat-paper2-theory",
+        title: "Paper 2 Theory",
+        focus: "Systems, internet, social implications, information management, and integrated scenario reading.",
+        support: "Theory stays separate unless it directly supports practical execution.",
+        paperLabel: "Theory",
+      },
+      {
+        id: "cat-mastery",
+        title: "Cross-Application Mastery",
+        focus: "Final integrated execution when all application gates are complete.",
+        support: "This only opens once the application foundations are no longer leaking.",
+        paperLabel: "Mastery",
+      },
+    ],
+  },
+  n5: {
+    title: "Computer Practice N5",
+    mantra: "Discipline first. Marks follow structure.",
+    urgency:
+      "This is the last intervention window before internal and external pressure closes in. Missing class submissions and weak routine are already costing marks.",
+    streamNote:
+      "Paper structure stays practical and theory-linked. Coursework matters, but entry to the external exam still depends on securing the required threshold.",
+    sections: [
+      {
+        id: "n5-paper1",
+        title: "Paper 1 Practical Control",
+        focus: "Document production, spreadsheet accuracy, interpretation of instructions, and timed execution.",
+        support: "Low confidence means more coached tasks before a full internal-style paper is released.",
+        paperLabel: "Paper 1",
+      },
+      {
+        id: "n5-paper2",
+        title: "Paper 2 Theory and Concepts",
+        focus: "Terminology, system logic, and short-form explanation that supports practical decisions.",
+        support: "Theory remains separate unless the concept is required to fix practical errors.",
+        paperLabel: "Paper 2",
+      },
+      {
+        id: "n5-internal",
+        title: "Internal Exam Readiness",
+        focus: "Full-paper control, timing discipline, and the quality needed to protect the 40% qualification line.",
+        support: "Any weak area below 70% triggers extra lesson pressure.",
+        paperLabel: "Internal",
+      },
+    ],
+  },
+  n6: {
+    title: "Computer Practice N6",
+    mantra: "Precision under pressure is the standard now.",
+    urgency:
+      "By this stage the student should already be moving with independence. If the current results still show drift, hesitation, or missed submissions, the intervention has to become firmer.",
+    streamNote:
+      "N6 demands stronger communication, theory translation, and higher practical control. The student must prove they can sustain that under timed conditions.",
+    sections: [
+      {
+        id: "n6-paper1",
+        title: "Paper 1 Advanced Practical",
+        focus: "Higher-level execution, communication layout, data handling, and more consistent accuracy.",
+        support: "Low confidence expands the practical sequence before full-paper release.",
+        paperLabel: "Paper 1",
+      },
+      {
+        id: "n6-paper2",
+        title: "Paper 2 Theory and Communication",
+        focus: "Communication technologies, theory explanation, and technical interpretation.",
+        support: "Concept weakness here feeds back into practical correction where needed.",
+        paperLabel: "Paper 2",
+      },
+      {
+        id: "n6-internal",
+        title: "Internal Exam Readiness",
+        focus: "Internal exam weighting, qualification control, and sustained timed performance.",
+        support: "Below-70 performance still triggers lesson and reassessment pressure.",
+        paperLabel: "Internal",
+      },
+    ],
+  },
+};
+
+const confidenceLabels: ConfidenceBand[] = ["low", "unstable", "working", "strong"];
+
+function getConfidencePlan(confidence: ConfidenceBand) {
+  switch (confidence) {
+    case "low":
+      return {
+        taskLoad: 4,
+        message: "Heavy intervention. More scaffolded assessments are required before progression.",
+      };
+    case "unstable":
+      return {
+        taskLoad: 3,
+        message: "Confidence is not stable yet. The section stays active until output becomes repeatable.",
+      };
+    case "working":
+      return {
+        taskLoad: 2,
+        message: "Standard task pressure. The student still has to prove consistency under timing.",
+      };
+    case "strong":
+      return {
+        taskLoad: 1,
+        message: "Minimal task load. One strong assessment can be enough before the next release.",
+      };
+  }
+}
+
+function readConfidenceStore(subjectCode: SubjectCode) {
+  if (typeof window === "undefined") {
+    return {} as Record<string, ConfidenceBand>;
+  }
+
+  const raw = window.localStorage.getItem(`subject-confidence-${subjectCode}`);
+  if (!raw) {
+    return {} as Record<string, ConfidenceBand>;
+  }
+
+  try {
+    return JSON.parse(raw) as Record<string, ConfidenceBand>;
+  } catch {
+    return {} as Record<string, ConfidenceBand>;
+  }
+}
 
 function HomeContent() {
   const pathname = usePathname();
@@ -18,144 +177,247 @@ function HomeContent() {
   const subjectCode =
     resolveSubjectCode(searchParams.get("subject"), null) ?? readStoredSubjectCode();
   const subject = getSubjectDefinition(subjectCode);
+  const blueprint = streamBlueprints[subjectCode];
+  const [confidenceMap, setConfidenceMap] = useState<Record<string, ConfidenceBand>>({});
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
   }, [subjectCode]);
 
+  useEffect(() => {
+    setConfidenceMap(readConfidenceStore(subjectCode));
+  }, [subjectCode]);
+
+  const readinessCards = useMemo(
+    () =>
+      blueprint.sections.map((section) => {
+        const confidence = confidenceMap[section.id] ?? "unstable";
+        return {
+          section,
+          confidence,
+          plan: getConfidencePlan(confidence),
+        };
+      }),
+    [blueprint.sections, confidenceMap]
+  );
+
+  function updateConfidence(sectionId: string, value: ConfidenceBand) {
+    setConfidenceMap((current) => {
+      const next = { ...current, [sectionId]: value };
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(
+          `subject-confidence-${subjectCode}`,
+          JSON.stringify(next)
+        );
+      }
+      return next;
+    });
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.12),transparent_34%),linear-gradient(180deg,#fff7ed_0%,#f8fafc_42%,#eef2ff_100%)] px-4 py-20 sm:px-6 lg:px-8 dark:bg-zinc-950">
-      <main className="mx-auto max-w-6xl">
-        <div className="mb-8">
-          <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
-        </div>
-        <div className="grid gap-8 lg:grid-cols-[1.4fr,0.9fr] lg:items-start">
-          <section className="rounded-[28px] border border-white/70 bg-white/90 p-8 text-left shadow-xl shadow-amber-100/40 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.25em] text-amber-600">
+    <div className="flex flex-1 flex-col bg-[radial-gradient(circle_at_top,rgba(217,119,6,0.16),transparent_30%),linear-gradient(180deg,#fff8ef_0%,#f8fafc_34%,#fefce8_100%)] px-4 py-10 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-6xl">
+        <div className="grid gap-8 lg:grid-cols-[1.25fr,0.95fr]">
+          <section className="rounded-[2rem] border border-white/80 bg-white/92 p-8 shadow-2xl shadow-amber-100/50 backdrop-blur">
+            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-amber-600">
               Sankofa Digital Edu_Labs
             </p>
-            <h1 className="mb-6 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl">
+            <h1 className="mb-4 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
               Computer Mastery System
             </h1>
-            <p className="mb-6 max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-              One teacher system for CAT, N5, and N6. Gates are released in sequence,
-              timing stays locked, and the teacher can monitor all three streams from
-              one control layer.
+            <p className="max-w-3xl text-lg leading-relaxed text-slate-700">
+              {blueprint.mantra} This system exists because the class is now at the
+              critical stage. Goals are not being met by hope, late starts, missed
+              class submissions, or weak exam discipline.
             </p>
-            <div className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-200">
-              Selected stream: <strong>{subject.title}</strong>. {subject.description}
+            <div className="mt-6 rounded-[1.5rem] border border-amber-200 bg-amber-50 px-5 py-5 text-sm leading-6 text-amber-950">
+              <strong className="block text-xs uppercase tracking-[0.22em] text-amber-700">
+                Current Stream
+              </strong>
+              <span className="mt-2 block text-lg font-bold text-slate-950">
+                {blueprint.title}
+              </span>
+              <span className="mt-2 block">{blueprint.streamNote}</span>
             </div>
-
-            <div className="flex flex-col gap-4 sm:flex-row">
-              <Link
-                href="/admin"
-                className="w-full rounded-xl bg-amber-600 px-8 py-4 text-center text-lg font-bold text-white shadow-lg transition-all hover:bg-amber-700 sm:w-auto"
-              >
-                Open Teacher Control
-              </Link>
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               <Link
                 href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-8 py-4 text-center text-lg font-bold text-slate-900 transition-all hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700 sm:w-auto"
+                className="w-full rounded-2xl bg-slate-950 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-800 sm:w-auto"
               >
-                Open Student Dashboard
+                Student Dashboard
               </Link>
               <Link
                 href={{ pathname: "/exam", query: { subject: subjectCode } }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-8 py-4 text-center text-lg font-bold text-slate-900 transition-all hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700 sm:w-auto"
+                className="w-full rounded-2xl border border-slate-300 bg-white px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-900 transition hover:bg-slate-50 sm:w-auto"
               >
                 Open Active Gate
               </Link>
             </div>
           </section>
 
-          <aside className="rounded-[28px] border border-slate-200 bg-slate-900 p-8 text-left text-slate-100 shadow-xl dark:border-zinc-800">
+          <aside className="rounded-[2rem] border border-slate-200 bg-slate-950 p-8 text-left text-slate-100 shadow-2xl shadow-slate-300/20">
             <div className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-amber-300">
-              Teacher Access
+              Intervention Notice
             </div>
-            <h2 className="mb-4 text-2xl font-bold">All Three Sides From One Entry</h2>
+            <h2 className="mb-4 text-2xl font-bold">What This Means For Students</h2>
             <div className="space-y-4 text-sm leading-6 text-slate-300">
-              <p>`CAT` stays split by application and theory.</p>
-              <p>`N5` keeps coursework, qualification, and intervention tracking.</p>
-              <p>`N6` keeps the higher practical and communication stream.</p>
-              <p>`Teacher` can release gates, inspect scores, and move between all subjects from one panel.</p>
+              <p>{blueprint.urgency}</p>
+              <p>
+                You are not forced to use the system, but the textbook will not now
+                be walked through line by line for you.
+              </p>
+              <p>
+                Your work has to show punctuality, interpretation, and honest effort.
+                If not, the pressure increases.
+              </p>
             </div>
           </aside>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-8 text-left sm:grid-cols-3">
-          <div className="bg-white dark:bg-zinc-900 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-zinc-800">
-            <h3 className="text-xl font-semibold mb-3 text-slate-900 dark:text-white">
-              Single-Gate Release
-            </h3>
-            <p className="text-slate-600 dark:text-slate-400">
-              Students do not pick the next task. Only one released test is available until it is completed and locked.
+        <div className="mt-10 grid grid-cols-1 gap-4 text-left md:grid-cols-2 xl:grid-cols-4">
+          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-3 text-lg font-bold text-slate-900">Be On Time</h3>
+            <p className="text-sm leading-6 text-slate-600">
+              Late starts are not accepted. The timer starts from the official opening.
             </p>
           </div>
-          <div className="bg-white dark:bg-zinc-900 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-zinc-800">
-            <h3 className="text-xl font-semibold mb-3 text-slate-900 dark:text-white">
-              Non-Restart Timer
-            </h3>
-            <p className="text-slate-600 dark:text-slate-400">
-              Once a gate starts, the timer keeps running. Refreshing or leaving does not reset the attempt.
+          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-3 text-lg font-bold text-slate-900">Timer Means Timer</h3>
+            <p className="text-sm leading-6 text-slate-600">
+              No extra time is created by leaving, refreshing, or asking afterwards.
             </p>
           </div>
-          <div className="bg-white dark:bg-zinc-900 p-6 rounded-xl shadow-sm border border-slate-100 dark:border-zinc-800">
-            <h3 className="text-xl font-semibold mb-3 text-slate-900 dark:text-white">
-              Leak Exposure
-            </h3>
-            <p className="text-slate-600 dark:text-slate-400">
-              Results are stored against rubric leaks so remediation can target the exact reason marks are being lost.
+          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-3 text-lg font-bold text-slate-900">Ask Early</h3>
+            <p className="text-sm leading-6 text-slate-600">
+              If something is unclear, ask immediately. No one will rescue an individual task at the end.
+            </p>
+          </div>
+          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-3 text-lg font-bold text-slate-900">Device Discipline</h3>
+            <p className="text-sm leading-6 text-slate-600">
+              Until the internal exam, phones are for music or research only. No calls. No social media.
             </p>
           </div>
         </div>
 
-        <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <h2 className="mb-4 text-2xl font-bold text-slate-900 dark:text-white">
-            Streams Covered
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {getSubjectCatalog().map((stream) => (
-              <div key={stream.code}>
-                <h3 className="font-semibold text-slate-900 dark:text-white">
-                  {stream.title}
-                </h3>
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                  {stream.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {subjectCode === "cat" ? (
-          <div className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 className="mb-4 text-2xl font-bold text-slate-900 dark:text-white">
-              CAT Gate Structure
-            </h2>
-            <p className="mb-6 text-sm text-slate-600 dark:text-slate-400">
-              CAT is split by application. Each gate builds progressively inside one application, and the final task in that gate is a full application combination before the mastery exam unlocks.
+        <div className="mt-10 grid gap-8 lg:grid-cols-[0.95fr,1.05fr]">
+          <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-2xl font-bold text-slate-900">Readiness Map</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600">
+              Set your confidence honestly. Lower confidence creates more tasks. Any
+              task below 70% triggers an extra lesson within 12 hours, followed by a
+              short difficulty survey and, where needed, another assessment on the same concept.
             </p>
-            <div className="grid gap-4 md:grid-cols-2">
-              {catApplicationDescriptors.map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-xl border border-slate-200 p-4 dark:border-zinc-800"
+            <div className="mt-6 space-y-4">
+              {readinessCards.map(({ section, confidence, plan }) => (
+                <details
+                  key={section.id}
+                  className="group rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5 open:bg-white"
                 >
-                  <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">
-                    {item.label}
+                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4">
+                    <div>
+                      <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-600">
+                        {section.paperLabel}
+                      </div>
+                      <h3 className="mt-2 text-lg font-bold text-slate-900">{section.title}</h3>
+                    </div>
+                    <span className="rounded-full bg-slate-900 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
+                      {confidence}
+                    </span>
+                  </summary>
+                  <p className="mt-4 text-sm leading-6 text-slate-600">{section.focus}</p>
+                  <p className="mt-3 text-sm leading-6 text-slate-500">{section.support}</p>
+                  <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {confidenceLabels.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => updateConfidence(section.id, option)}
+                        className={`rounded-xl px-3 py-3 text-xs font-bold uppercase tracking-[0.18em] transition ${
+                          option === confidence
+                            ? "bg-amber-500 text-white"
+                            : "bg-white text-slate-700 hover:bg-slate-100"
+                        }`}
+                      >
+                        {option}
+                      </button>
+                    ))}
                   </div>
-                  <h3 className="mt-2 font-semibold text-slate-900 dark:text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-slate-500">{item.scope}</p>
-                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
-                    {item.lens}
-                  </p>
-                </div>
+                  <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
+                    <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">
+                      Required Task Load
+                    </div>
+                    <div className="mt-2 text-2xl font-black text-slate-950">
+                      {plan.taskLoad} task{plan.taskLoad === 1 ? "" : "s"}
+                    </div>
+                    <p className="mt-2 text-sm text-slate-700">{plan.message}</p>
+                  </div>
+                </details>
               ))}
             </div>
           </div>
-        ) : null}
+
+          <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-2xl font-bold text-slate-900">Stream Scope</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600">{subject.description}</p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              {getSubjectCatalog().map((stream) => (
+                <Link
+                  key={stream.code}
+                  href={{ pathname: pathname, query: { subject: stream.code } }}
+                  className={`rounded-[1.5rem] border px-4 py-5 transition ${
+                    stream.code === subjectCode
+                      ? "border-amber-400 bg-amber-50"
+                      : "border-slate-200 bg-slate-50 hover:bg-white"
+                  }`}
+                >
+                  <h3 className="font-bold uppercase text-slate-900">{stream.code}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{stream.title}</p>
+                </Link>
+              ))}
+            </div>
+
+            {subjectCode === "cat" ? (
+              <div className="mt-8 rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
+                <h3 className="text-lg font-bold text-slate-900">CAT Application Gates</h3>
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  {catApplicationDescriptors.map((item) => (
+                    <div
+                      key={item.label}
+                      className="rounded-xl border border-slate-200 bg-white p-4"
+                    >
+                      <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">
+                        {item.label}
+                      </div>
+                      <h4 className="mt-2 font-semibold text-slate-900">{item.title}</h4>
+                      <p className="mt-2 text-sm text-slate-500">{item.scope}</p>
+                      <p className="mt-3 text-sm text-slate-600">{item.lens}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="mt-10 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 text-2xl font-bold text-slate-900">Conditions Of Use</h2>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className="rounded-[1.25rem] bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+              Gates do not open because a student is tired of waiting. They open when the previous work is complete.
+            </div>
+            <div className="rounded-[1.25rem] bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+              Notes have already been given. This system is for correction, repetition, timing, and proof.
+            </div>
+            <div className="rounded-[1.25rem] bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+              If effort is shown in the extra lesson, another assessment on the same concept may be released.
+            </div>
+            <div className="rounded-[1.25rem] bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+              The point is not to look busy. The point is to reach the required standard before the real paper does the exposing.
+            </div>
+          </div>
+        </div>
       </main>
     </div>
   );

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="Lab 06.3 Consolidated">Lab 06.3 | Financial Logic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0f172a; color: #f1f5f9; }
+        .tab-active { background: #6366f1; color: white; }
+    </style>
+</head>
+<body class="min-h-screen p-8">
+    <nav class="mb-12"><a href="../index.html" class="text-indigo-400 font-bold uppercase text-xs">← Back to Hub</a></nav>
+    <div class="max-w-4xl mx-auto space-y-12">
+        <h1 class="text-5xl font-black tracking-tighter uppercase italic">Financial <span class="text-indigo-500 underline underline-offset-8 decoration-indigo-500/30">Conversion.</span></h1>
+        <div class="bg-slate-900 p-10 rounded-[3rem] border border-slate-800 space-y-8 shadow-2xl">
+            <div class="flex gap-2">
+                <button onclick="setMode(12)" id="b-mon" class="px-6 py-2 rounded-xl text-xs font-bold tab-active transition-all">Monthly</button>
+                <button onclick="setMode(52)" id="b-wek" class="px-6 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 transition-all">Weekly</button>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-2">
+                    <label class="text-[10px] uppercase font-bold text-slate-500">Principal</label>
+                    <input type="number" id="pv" value="100000" class="w-full bg-slate-800 p-4 rounded-xl text-indigo-400 border border-slate-700 focus:border-indigo-500 outline-none" oninput="calc()" title="PV">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[10px] uppercase font-bold text-slate-500">Annual Rate</label>
+                    <input type="number" id="rate" value="12" class="w-full bg-slate-800 p-4 rounded-xl text-indigo-400 border border-slate-700 focus:border-indigo-500 outline-none" oninput="calc()" title="Rate">
+                </div>
+            </div>
+            <div class="bg-black p-8 rounded-2xl border border-white/5 font-mono text-xl text-emerald-400 shadow-inner" id="trace">=PMT(12%/12, 5*12, -100000)</div>
+        </div>
+    </div>
+    <script>
+        let f = 12;
+        function setMode(num) { 
+            f = num; 
+            document.getElementById('b-mon').className = num === 12 ? 'px-6 py-2 rounded-xl text-xs font-bold tab-active transition-all' : 'px-6 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 transition-all';
+            document.getElementById('b-wek').className = num === 52 ? 'px-6 py-2 rounded-xl text-xs font-bold tab-active transition-all' : 'px-6 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 transition-all';
+            calc(); 
+        }
+        function calc() {
+            const p = document.getElementById('pv').value;
+            const r = document.getElementById('rate').value;
+            document.getElementById('trace').innerHTML = `=PMT(${r}%/${f}, Term*${f}, -${p})`;
+        }
+    </script>
+</body>
+</html>

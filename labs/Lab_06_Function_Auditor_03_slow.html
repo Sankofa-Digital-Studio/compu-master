@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Financial and Lookup Logic Lab - Full Scope">Lab 06.3 | Financial & Lookup Logic (Elite)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Fira+Code:wght@400;500&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #0f172a; color: #f1f5f9; }
+        .mono { font-family: 'Fira Code', monospace; }
+        .trap-card { border-left: 4px solid #f43f5e; background: rgba(244, 63, 94, 0.05); }
+        input[type="number"], select { background: #1e293b; border: 1px solid #334155; color: #818cf8; padding: 0.75rem; border-radius: 0.75rem; width: 100%; outline: none; }
+        input:focus { border-color: #6366f1; }
+        .highlight-name { color: #f59e0b; font-weight: 800; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <nav class="p-5 bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center font-black text-white shadow-xl">SD</div>
+                <h1 class="text-xl font-bold tracking-tighter italic">Elite <span class="text-indigo-500">Financial Audit</span></h1>
+            </div>
+            <a href="index.html" class="text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-white transition-colors" title="Return to Nexus">← Nexus</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-16">
+
+        <header class="max-w-4xl space-y-4">
+            <h2 class="text-4xl md:text-7xl font-black leading-none" title="Lab Header">NAMED <span class="text-indigo-500">INTELLIGENCE.</span></h2>
+            <p class="text-slate-400 text-lg leading-relaxed">
+                N6 Mastery: We replace cryptic cell coordinates with <strong>Defined Names</strong>. This is how you prevent "Broken Formula" errors during file retrieval.
+            </p>
+        </header>
+
+        <!-- Module 1: The PMT Master with Named Range Toggle -->
+        <section class="space-y-8">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-slate-800 pb-6">
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold">1. Financial Engine: Range Name Integration</h3>
+                    <p class="text-sm text-slate-500 italic">"Switch to N6 mode to see how Named Ranges clarify the math."</p>
+                </div>
+                <div class="flex p-1 bg-slate-800 rounded-xl">
+                    <button onclick="setMode('cell')" id="btn-cell" class="px-4 py-2 bg-indigo-600 rounded-lg text-[10px] font-bold uppercase transition-all" title="View Cell Reference Mode">N5: Cells</button>
+                    <button onclick="setMode('name')" id="btn-name" class="px-4 py-2 rounded-lg text-[10px] font-bold uppercase text-slate-500 hover:text-white transition-all" title="View Named Range Mode">N6: Named</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-5 bg-slate-900 p-8 rounded-[2.5rem] border border-slate-800 space-y-6 shadow-2xl">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">Principal (PV)</label>
+                            <input type="number" id="inp-pv" value="250000" oninput="calculateFinance()" title="Principal Value">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">Annual Rate %</label>
+                            <input type="number" id="inp-rate" value="8.5" oninput="calculateFinance()" title="Annual Interest Rate">
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase">Payment Timing</label>
+                        <select id="inp-type" onchange="calculateFinance()" title="Payment timing">
+                            <option value="0">0 - End of Period</option>
+                            <option value="1">1 - Start of Period</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 flex flex-col gap-6">
+                    <div class="bg-black p-8 rounded-[2.5rem] border border-slate-800 space-y-6">
+                        <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Formula Bar Simulation:</h4>
+                        <div class="mono text-lg text-emerald-400 p-6 bg-slate-900/50 rounded-2xl overflow-x-auto border border-white/5" id="formula-display">
+                            =PMT(C2/12, D2*12, -B2)
+                        </div>
+                        <div class="p-6 bg-indigo-500/5 border border-indigo-500/10 rounded-2xl space-y-2">
+                            <p class="text-[10px] font-bold uppercase text-indigo-400">Auditor Insight:</p>
+                            <p class="text-xs text-slate-400 italic" id="audit-desc">
+                                Currently using relative cell references. If you move the data, the formula might break.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mastery Challenge -->
+        <section class="bg-indigo-600 p-10 md:p-16 rounded-[3.5rem] text-white shadow-2xl">
+            <h3 class="text-3xl font-black italic mb-6">LO 2.3.1 Challenge: Range Consolidation</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="space-y-4 text-sm text-indigo-100">
+                    <p>In your Excel Practice file:</p>
+                    <p>1. Name cell B2 as <code class="bg-black/20 px-2 rounded font-bold">Principal_Amt</code>.</p>
+                    <p>2. Name cell C2 as <code class="bg-black/20 px-2 rounded font-bold">Annual_Int</code>.</p>
+                    <p>3. Use these names in a monthly payment formula.</p>
+                </div>
+                <div class="p-6 bg-white/10 border border-white/20 rounded-3xl flex items-center justify-center text-center">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase mb-2">Target N6 Syntax:</p>
+                        <code class="text-lg font-bold text-indigo-900">=PMT(Annual_Int/12, 180, -Principal_Amt)</code>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        let currentMode = 'cell';
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('btn-cell').className = mode === 'cell' ? 'px-4 py-2 bg-indigo-600 rounded-lg text-[10px] font-bold uppercase transition-all' : 'px-4 py-2 rounded-lg text-[10px] font-bold uppercase text-slate-500 hover:text-white transition-all';
+            document.getElementById('btn-name').className = mode === 'name' ? 'px-4 py-2 bg-indigo-600 rounded-lg text-[10px] font-bold uppercase transition-all' : 'px-4 py-2 rounded-lg text-[10px] font-bold uppercase text-slate-500 hover:text-white transition-all';
+            calculateFinance();
+        }
+
+        function calculateFinance() {
+            const pv = document.getElementById('inp-pv').value;
+            const rate = document.getElementById('inp-rate').value;
+            const display = document.getElementById('formula-display');
+            const desc = document.getElementById('audit-desc');
+
+            if(currentMode === 'name') {
+                display.innerHTML = `=PMT(<span class="highlight-name">Annual_Rate</span>/12, Term*12, -<span class="highlight-name">Principal</span>)`;
+                desc.innerText = "Elite Audit Mode: The formula uses Named Ranges. It remains stable even if you insert rows or move the input table.";
+            } else {
+                display.innerHTML = `=PMT(C2/12, D2*12, -B2)`;
+                desc.innerText = "Basic Mode: Using standard cell references. This is susceptible to errors if the spreadsheet structure changes.";
+            }
+        }
+
+        window.onload = calculateFinance;
+    </script>
+</body>
+</html>

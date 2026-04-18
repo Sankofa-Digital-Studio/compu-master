@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAllContentAssets, getSubjectAssets } from "@/lib/contentRegistry";
 import {
   getSubjectCatalog,
   getSubjectDefinition,
@@ -11,8 +12,12 @@ export async function GET(request: NextRequest) {
   if (requestedSubject) {
     const subjectCode = resolveSubjectCode(requestedSubject, null);
     const subject = getSubjectDefinition(subjectCode);
-    return NextResponse.json({ subject });
+    const assets = getSubjectAssets(subjectCode);
+    return NextResponse.json({ subject, assets });
   }
 
-  return NextResponse.json({ subjects: getSubjectCatalog() });
+  return NextResponse.json({
+    subjects: getSubjectCatalog(),
+    assets: getAllContentAssets(),
+  });
 }

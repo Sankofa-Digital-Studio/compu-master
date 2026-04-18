@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="Sankofa Digital Spreadsheet Function Auditor">N5 & N6 Spreadsheet Function Auditor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Slate Background, Indigo Accents, Emerald for Logic Success, Rose for Trap Alerts -->
+    <!-- Application Structure Plan: A single-page interactive guide. Top: Virtual Excel Sheet (A1:D10). Middle: Function Selector (N5 vs N6). Bottom: Detailed Argument Breakdown with Live Trace highlighting the cells used. This provides a mental bridge between the formula and the physical grid. -->
+    <!-- Visualization & Content Choices: 
+        1. Dataset -> Goal: Inform -> Method: HTML Grid (Table) -> Interaction: Highlight on selection -> Justification: Shows cell references A1, B2 etc clearly.
+        2. Functions -> Goal: Organize -> Method: List/Detail SPA -> Interaction: Click to load arguments -> Justification: Allows deep dive into complex N6 VLOOKUPs.
+        3. Logic -> Goal: Change -> Method: Argument Highlighter -> Interaction: Dynamic JS updates -> Justification: Breaks down (range, criteria) for non-technical students.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #0f172a; color: #f1f5f9; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .grid-cell { border: 1px solid #1e293b; padding: 0.5rem; text-align: center; transition: all 0.3s ease; font-size: 0.75rem; }
+        .grid-header { background: #1e293b; color: #94a3b8; font-weight: bold; }
+        .highlight-range { background: rgba(99, 102, 241, 0.2); border: 2px solid #6366f1; color: #fff; }
+        .highlight-criteria { background: rgba(244, 63, 94, 0.2); border: 2px solid #f43f5e; }
+        .highlight-result { background: rgba(16, 185, 129, 0.2); border: 2px solid #10b981; }
+        .arg-box { border-left: 4px solid #6366f1; background: #1e293b; padding: 1rem; border-radius: 0.5rem; }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Navigation -->
+    <nav class="p-4 bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-indigo-600 rounded flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/20">SD</div>
+                <h1 class="text-lg font-bold">Function <span class="text-indigo-500">Auditor</span></h1>
+            </div>
+            <a href="../index.html" class="text-xs font-bold text-slate-500 hover:text-white uppercase tracking-widest transition-colors" title="Return to Master Nexus">← Master Nexus</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-12">
+
+        <!-- Section Intro -->
+        <header class="max-w-3xl space-y-2">
+            <h2 class="text-3xl md:text-5xl font-black tracking-tighter" title="Header">Spreadsheet <span class="text-indigo-500">DNA.</span></h2>
+            <p class="text-slate-400 text-sm md:text-base leading-relaxed">
+                N5 is about doing math. N6 is about programming logic. Use the audit terminal below to trace how functions "look" at the data in your grid.
+            </p>
+        </header>
+
+        <!-- Virtual Dataset Grid -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase text-slate-500 tracking-widest">Audit Sample Dataset (A1:D6)</h3>
+                <span class="text-[10px] text-indigo-400 font-mono italic">Trace Active: <span id="trace-name">None</span></span>
+            </div>
+            <div class="overflow-x-auto bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-2xl">
+                <table class="w-full border-collapse" title="Audit Data Grid">
+                    <thead>
+                        <tr>
+                            <th class="grid-cell grid-header w-12"></th>
+                            <th class="grid-cell grid-header">A (Name)</th>
+                            <th class="grid-cell grid-header">B (Dept)</th>
+                            <th class="grid-cell grid-header">C (Sales)</th>
+                            <th class="grid-cell grid-header">D (Rating)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="grid-body">
+                        <!-- JS will populate this -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Function Selector -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- List -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="space-y-4">
+                    <h4 class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">N5: Basic Calculations</h4>
+                    <div class="flex flex-wrap gap-2" id="n5-btns"></div>
+                </div>
+                <div class="space-y-4 pt-4 border-t border-slate-800">
+                    <h4 class="text-[10px] font-bold text-indigo-500 uppercase tracking-[0.2em]">N6: Advanced Logic</h4>
+                    <div class="flex flex-wrap gap-2" id="n6-btns"></div>
+                </div>
+            </div>
+
+            <!-- Analysis Detail -->
+            <div class="lg:col-span-8 bg-slate-900/50 rounded-3xl p-6 md:p-10 border border-slate-800 min-h-[400px]" id="audit-details">
+                <div class="flex flex-col items-center justify-center h-full text-center space-y-4">
+                    <div class="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center text-2xl">🔍</div>
+                    <p class="text-slate-500 text-sm">Select a function to begin the architectural breakdown.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="p-12 text-center text-slate-700 text-[10px] uppercase tracking-[0.5em]">
+        LoAppxs Elite System | Sankofa Digital &copy; 2026
+    </footer>
+
+    <script>
+        const sampleData = [
+            { row: 1, a: "Thoso", b: "IT", c: 5000, d: 4.5 },
+            { row: 2, a: "Gao", b: "Design", c: 3500, d: 4.2 },
+            { row: 3, a: "Lebo", b: "Admin", c: 2800, d: 3.8 },
+            { row: 4, a: "Mpho", b: "IT", c: 6200, d: 4.8 },
+            { row: 5, a: "Jabu", b: "Design", c: 4100, d: 4.0 },
+            { row: 6, a: "Sizwe", b: "IT", c: 5500, d: 4.6 }
+        ];
+
+        const functions = {
+            SUM: { level: 'N5', syntax: '=SUM(range)', args: ['range'], desc: 'Adds all numbers in a range of cells.', trap: 'Hidden rows might still be summed if not using SUBTOTAL.', highlight: ['C1:C6'] },
+            AVERAGE: { level: 'N5', syntax: '=AVERAGE(range)', args: ['range'], desc: 'Returns the arithmetic mean of arguments.', trap: 'Empty cells are ignored, but zeros are counted in the average.', highlight: ['C1:C6'] },
+            MIN: { level: 'N5', syntax: '=MIN(range)', args: ['range'], desc: 'Returns the smallest number in a set of values.', trap: 'Does not count text or logical values.', highlight: ['C1:C6'] },
+            MAX: { level: 'N5', syntax: '=MAX(range)', args: ['range'], desc: 'Returns the largest number in a set of values.', trap: 'Often used to find peak performance targets.', highlight: ['C1:C6'] },
+            COUNT: { level: 'N5', syntax: '=COUNT(range)', args: ['range'], desc: 'Counts how many cells contain numbers.', trap: 'Will NOT count names (text). Use COUNTA for text.', highlight: ['C1:C6'] },
+            IF: { level: 'N6', syntax: '=IF(condition, value_if_true, value_if_false)', args: ['condition', 'true_val', 'false_val'], desc: 'Checks if a condition is met, and returns one value if TRUE, and another if FALSE.', trap: 'Forgetting the quotes "" for text results like "Pass".', highlight: ['C1', 'D1'] },
+            VLOOKUP: { level: 'N6', syntax: '=VLOOKUP(lookup_val, table_array, col_index, [range])', args: ['lookup', 'table', 'col', 'range'], desc: 'Searches for a value in the first column of a table and returns a value in the same row from a column you specify.', trap: 'The lookup value must ALWAYS be in the first column of your selection.', highlight: ['A1:D6', 'A1'] },
+            COUNTIF: { level: 'N6', syntax: '=COUNTIF(range, criteria)', args: ['range', 'criteria'], desc: 'Counts the number of cells that meet a single criterion.', trap: 'Criteria like ">5000" must be in double quotes.', highlight: ['B1:B6', 'C1:C6'] },
+            ROUND: { level: 'N6', syntax: '=ROUND(number, num_digits)', args: ['number', 'digits'], desc: 'Rounds a number to a specified number of digits.', trap: 'Round to 0 digits to remove all decimals for clean currency.', highlight: ['D1:D6'] },
+            SUMIF: { level: 'N6', syntax: '=SUMIF(range, criteria, [sum_range])', args: ['range', 'criteria', 'sum_range'], desc: 'Adds the cells specified by a given criteria.', trap: 'Range and Sum_Range should be the same size or the logic might shift.', highlight: ['B1:B6', 'C1:C6'] }
+        };
+
+        function initGrid() {
+            const body = document.getElementById('grid-body');
+            sampleData.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="grid-cell grid-header">${row.row}</td>
+                    <td class="grid-cell" id="A${row.row}">${row.a}</td>
+                    <td class="grid-cell" id="B${row.row}">${row.b}</td>
+                    <td class="grid-cell" id="C${row.row}">${row.c}</td>
+                    <td class="grid-cell" id="D${row.row}">${row.d}</td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.grid-cell').forEach(cell => {
+                cell.classList.remove('highlight-range', 'highlight-criteria', 'highlight-result');
+            });
+        }
+
+        function highlightCells(rangeArray) {
+            clearHighlights();
+            rangeArray.forEach(range => {
+                const [start, end] = range.includes(':') ? range.split(':') : [range, range];
+                const colStart = start[0];
+                const rowStart = parseInt(start.slice(1));
+                const colEnd = end ? end[0] : colStart;
+                const rowEnd = end ? parseInt(end.slice(1)) : rowStart;
+
+                for (let r = rowStart; r <= rowEnd; r++) {
+                    const cellId = `${colStart}${r}`;
+                    const el = document.getElementById(cellId);
+                    if (el) el.classList.add('highlight-range');
+                }
+            });
+        }
+
+        function auditFunction(key) {
+            const func = functions[key];
+            const details = document.getElementById('audit-details');
+            document.getElementById('trace-name').innerText = key;
+            
+            highlightCells(func.highlight);
+
+            details.innerHTML = `
+                <div class="space-y-8 animate-in fade-in duration-500">
+                    <div class="flex flex-col md:flex-row justify-between items-start gap-4">
+                        <div>
+                            <span class="px-2 py-1 bg-indigo-500 text-[10px] font-bold rounded uppercase">${func.level} Level</span>
+                            <h3 class="text-4xl font-black mt-2 text-white italic">=${key}</h3>
+                        </div>
+                        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                            <p class="text-[10px] text-slate-500 uppercase font-bold mb-1">Standard Syntax</p>
+                            <code class="text-indigo-400 font-bold">${func.syntax}</code>
+                        </div>
+                    </div>
+
+                    <p class="text-slate-300 leading-relaxed">${func.desc}</p>
+
+                    <div class="space-y-4">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Argument Breakdown:</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${func.args.map(arg => `
+                                <div class="arg-box">
+                                    <p class="text-indigo-400 font-bold text-sm">${arg}</p>
+                                    <p class="text-[10px] text-slate-400 mt-1">Defines the specific ${arg === 'range' ? 'cell boundary' : 'logical rule'} for the calculation.</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="p-6 bg-rose-500/10 border border-rose-500/20 rounded-2xl">
+                        <p class="text-[10px] font-bold text-rose-500 uppercase mb-2">The Auditor's Trap Warning:</p>
+                        <p class="text-xs text-rose-200">${func.trap}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function initButtons() {
+            const n5 = document.getElementById('n5-btns');
+            const n6 = document.getElementById('n6-btns');
+            
+            Object.keys(functions).forEach(key => {
+                const btn = document.createElement('button');
+                btn.innerText = key;
+                btn.className = `px-4 py-2 rounded-lg text-xs font-bold transition-all border ${functions[key].level === 'N5' ? 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700' : 'bg-indigo-900/50 border-indigo-500/30 text-indigo-300 hover:bg-indigo-600 hover:text-white'}`;
+                btn.setAttribute('title', `Audit ${key} function`);
+                btn.onclick = () => auditFunction(key);
+                
+                if (functions[key].level === 'N5') n5.appendChild(btn);
+                else n6.appendChild(btn);
+            });
+        }
+
+        window.onload = () => {
+            initGrid();
+            initButtons();
+        };
+    </script>
+</body>
+</html>

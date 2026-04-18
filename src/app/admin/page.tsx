@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { getSubjectAssets } from "@/lib/contentRegistry";
 import type { InterventionAssessment } from "@/lib/n5Intervention";
 import type { AttemptState, SubjectCode } from "@/lib/interventionAttempt";
 import type { ReleaseState } from "@/lib/interventionStore";
@@ -64,6 +65,47 @@ async function saveRosterStudent(payload: {
   }
 }
 
+async function saveRosterBatch(payload: {
+  students: Array<{
+    subjectCode: SubjectCode;
+    allocatedNumber: string;
+    firstName: string;
+    lastName: string;
+  }>;
+}) {
+  const response = await fetch("/api/intervention/students", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to save roster batch");
+  }
+}
+
+function parseRosterRows(input: string) {
+  return input
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => line.split(",").map((part) => part.trim()))
+    .filter((parts) => parts.length >= 4)
+    .map(([subjectCode, allocatedNumber, firstName, lastName]) => ({
+      subjectCode: subjectCode.toLowerCase() as SubjectCode,
+      allocatedNumber,
+      firstName,
+      lastName,
+    }))
+    .filter(
+      (student) =>
+        ["cat", "n5", "n6"].includes(student.subjectCode) &&
+        student.allocatedNumber &&
+        student.firstName &&
+        student.lastName
+    );
+}
+
 export default function AdminPage() {
   const [data, setData] = useState<AdminPayload>({
     attempts: [],
@@ -77,6 +119,7 @@ export default function AdminPage() {
   const [rosterFirstName, setRosterFirstName] = useState("");
   const [rosterLastName, setRosterLastName] = useState("");
   const [rosterAllocatedNumber, setRosterAllocatedNumber] = useState("");
+  const [rosterBulkInput, setRosterBulkInput] = useState("");
   const [rosterMessage, setRosterMessage] = useState("");
   const [rosterSaving, setRosterSaving] = useState(false);
 
@@ -191,6 +234,29 @@ export default function AdminPage() {
     }
   };
 
+  const handleRosterBatchSave = async () => {
+    setRosterSaving(true);
+    setRosterMessage("");
+
+    try {
+      const students = parseRosterRows(rosterBulkInput);
+      if (!students.length) {
+        setRosterMessage("No valid roster rows found.");
+        return;
+      }
+
+      await saveRosterBatch({ students });
+      setRosterBulkInput("");
+      setRosterMessage(`${students.length} students imported into the roster.`);
+      const refreshed = await fetchAdminData();
+      setData(refreshed);
+    } catch {
+      setRosterMessage("Could not import roster batch.");
+    } finally {
+      setRosterSaving(false);
+    }
+  };
+
   const assessmentsBySubject = useMemo(
     () =>
       Object.fromEntries(
@@ -206,6 +272,21 @@ export default function AdminPage() {
         students: data.identities.filter((identity) => identity.subjectCode === subjectCode),
       })),
     [data.identities]
+  );
+  const assetLibrarySummary = useMemo(
+    () =>
+      (["cat", "n5", "n6"] as SubjectCode[]).map((subjectCode) => {
+        const assets = getSubjectAssets(subjectCode);
+        return {
+          subjectCode,
+          total: assets.length,
+          labs: assets.filter((asset) => asset.kind === "lab").length,
+          papers: assets.filter((asset) => asset.kind === "past_paper").length,
+          guides: assets.filter((asset) => ["guide", "syllabus", "framework"].includes(asset.kind))
+            .length,
+        };
+      }),
+    []
   );
 
   return (
@@ -227,6 +308,37 @@ export default function AdminPage() {
           Production fallback mode is active. Data is not yet on a durable managed backend.
         </div>
       ) : null}
+
+      <div className="mb-8 grid gap-4 md:grid-cols-3">
+        {assetLibrarySummary.map((item) => (
+          <div
+            key={item.subjectCode}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+          >
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-amber-600">
+              {item.subjectCode}
+            </div>
+            <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
+              {item.total}
+            </div>
+            <div className="mt-1 text-sm text-slate-500">Mapped app resources</div>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+              <div className="rounded-lg bg-slate-50 px-2 py-2 dark:bg-zinc-950">
+                <div className="font-bold text-slate-900 dark:text-white">{item.labs}</div>
+                <div className="text-slate-500">Labs</div>
+              </div>
+              <div className="rounded-lg bg-slate-50 px-2 py-2 dark:bg-zinc-950">
+                <div className="font-bold text-slate-900 dark:text-white">{item.papers}</div>
+                <div className="text-slate-500">Papers</div>
+              </div>
+              <div className="rounded-lg bg-slate-50 px-2 py-2 dark:bg-zinc-950">
+                <div className="font-bold text-slate-900 dark:text-white">{item.guides}</div>
+                <div className="text-slate-500">Guides</div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
 
       <div className="mb-8 grid gap-8 lg:grid-cols-[0.9fr,1.1fr]">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -272,6 +384,38 @@ export default function AdminPage() {
             >
               {rosterSaving ? "Saving..." : "Add To Roster"}
             </button>
+            <div className="rounded-xl border border-dashed border-slate-300 p-4 dark:border-zinc-700">
+              <div className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">
+                Bulk import
+              </div>
+              <p className="mb-3 text-xs text-slate-500">
+                Paste one student per line in this format:
+                <br />
+                <span className="font-mono">subjectCode,allocatedNumber,firstName,lastName</span>
+              </p>
+              <textarea
+                value={rosterBulkInput}
+                onChange={(e) => setRosterBulkInput(e.target.value)}
+                placeholder={"cat,CAT001,Ayanda,Mokoena\nn5,N5001,Lebo,Dlamini\nn6,N6001,Thato,Khumalo"}
+                className="min-h-40 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              />
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <a
+                  href="/templates/student-roster-template.csv"
+                  className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700 hover:text-amber-800"
+                >
+                  Download CSV template
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void handleRosterBatchSave()}
+                  disabled={rosterSaving}
+                  className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                >
+                  {rosterSaving ? "Importing..." : "Import Batch"}
+                </button>
+              </div>
+            </div>
             {rosterMessage ? (
               <div className="text-sm text-slate-500">{rosterMessage}</div>
             ) : null}

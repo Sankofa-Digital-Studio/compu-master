@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Automation and Data Integrity Guided Lab">Lab 06.4 | Automation & Named Integrity</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Fira+Code:wght@400;500&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #020617; color: #f8fafc; scroll-behavior: smooth; }
+        .mono { font-family: 'Fira Code', monospace; }
+        .glass { background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+        .cursor-box { width: 14px; height: 14px; background: #6366f1; position: absolute; transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); border-radius: 2px; box-shadow: 0 0 15px #6366f1; }
+        .grid-sim { background-image: radial-gradient(#1e293b 1px, transparent 1px); background-size: 25px 25px; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <nav class="p-5 glass sticky top-0 z-50 flex justify-between items-center border-b border-white/5">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center font-black text-white">AI</div>
+            <h1 class="text-lg font-bold tracking-tighter">Named <span class="text-emerald-500">Automation</span></h1>
+        </div>
+        <a href="index.html" class="text-[10px] font-bold text-slate-500 hover:text-white transition-colors" title="Return to Nexus">← Nexus</a>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-24">
+
+        <header class="max-w-4xl space-y-6 pt-10">
+            <div class="inline-block px-3 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-black uppercase rounded-full tracking-widest border border-emerald-500/20">
+                LO 2.3.4: ADVANCED MACROS
+            </div>
+            <h2 class="text-4xl md:text-7xl font-black leading-tight" title="Automation Header">THE NAMED <span class="text-emerald-500">JUMP.</span></h2>
+            <p class="text-slate-400 text-lg leading-relaxed border-l-2 border-slate-800 pl-6">
+                "In N6, your macros must be intelligent. We don't record 'Go to B5'; we record 'Go to <span class="text-white font-bold">Input_Area</span>'. This is the foundation of professional data integrity."
+            </p>
+        </header>
+
+        <!-- Section: Macro to Named Range Simulation -->
+        <section class="space-y-12">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                <div class="lg:col-span-5 bg-slate-900 rounded-[2.5rem] p-10 border border-white/5 space-y-8 shadow-2xl">
+                    <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-widest text-center">Macro Target Simulator</h4>
+                    <div class="relative w-full h-48 bg-black rounded-3xl border border-slate-700 grid-sim overflow-hidden" title="Cursor Simulation viewport">
+                        <div id="cursor" class="cursor-box" style="top: 20px; left: 20px;"></div>
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none text-[8px] font-mono opacity-20">
+                            VIRTUAL DATA GRID (A1:Z100)
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="macroJump('fixed')" class="py-3 bg-slate-800 rounded-xl text-[10px] font-bold uppercase hover:bg-slate-700 transition-all" title="Run Fixed Jump Macro">Cell B5 Jump</button>
+                        <button onclick="macroJump('named')" class="py-3 bg-indigo-600 rounded-xl text-[10px] font-bold uppercase hover:bg-indigo-500 transition-all shadow-lg" title="Run Named Range Jump Macro">"Input" Name Jump</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 flex flex-col justify-center space-y-8">
+                    <div id="audit-feedback" class="p-8 rounded-[2rem] bg-indigo-900/10 border border-indigo-500/20 space-y-4">
+                        <h4 class="text-sm font-bold text-indigo-400 uppercase tracking-widest" id="feedback-title">Awaiting Retrieval...</h4>
+                        <p class="text-sm text-slate-400 leading-relaxed italic" id="feedback-text">
+                            Try jumping to a fixed cell vs. a named range to see the difference in professional automation.
+                        </p>
+                    </div>
+                    
+                    <div class="p-6 bg-slate-900/50 rounded-2xl border border-white/5 space-y-4">
+                        <h5 class="text-[10px] font-bold text-emerald-500 uppercase">The Zero Suppression Trap (LO 2.3.3):</h5>
+                        <p class="text-xs text-slate-400">
+                            Professional sheets suppress zeros in unused rows. Combine this with <strong>Protect Sheet</strong> to limit movement <em>only</em> to named unprotected cells.
+                        </p>
+                        <div class="flex gap-4">
+                            <span class="px-2 py-1 bg-black rounded text-[10px] border border-white/5">Option > Advanced > Display Zeros</span>
+                            <span class="px-2 py-1 bg-black rounded text-[10px] border border-white/5">Format > Custom: 0;-0;;@</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="p-16 text-center border-t border-white/5 text-slate-700">
+        <p class="text-[10px] uppercase tracking-[0.5em]">Sankofa Digital | LoAppxs Elite N6 Integrity Suite</p>
+    </footer>
+
+    <script>
+        function macroJump(type) {
+            const cursor = document.getElementById('cursor');
+            const title = document.getElementById('feedback-title');
+            const text = document.getElementById('feedback-text');
+
+            if(type === 'fixed') {
+                cursor.style.top = "60px"; cursor.style.left = "40px";
+                title.innerText = "Basic N5 Macro: Fixed Jump";
+                text.innerText = "The macro is hardcoded to cell B5. If you insert a row above B5, the macro will still jump to the old location, missing the new data entry point.";
+            } else {
+                cursor.style.top = "120px"; cursor.style.left = "180px";
+                title.innerText = "Elite N6 Macro: Named Jump";
+                text.innerText = "Success! The macro looks for the range named 'Input_Area'. Even if rows are inserted or moved, the cursor will always find the correct target.";
+            }
+        }
+    </script>
+</body>
+</html>

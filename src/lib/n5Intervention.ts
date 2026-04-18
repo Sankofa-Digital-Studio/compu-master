@@ -6,6 +6,8 @@
   LeakCode,
   RubricCategoryCode,
 } from "@/lib/interventionAttempt";
+import { getAssessmentResourcePlan } from "@/lib/contentRegistry";
+import { getAssessmentEvidencePlan } from "@/lib/contentRegistry";
 
 export type InterventionQuestion = {
   id: string;
@@ -47,6 +49,10 @@ export type InterventionAssessment = {
   studyGuideReference?: string[];
   masteryRole?: AssessmentMasteryRole;
   requiresCompletionOf?: string[];
+  sourceAssetIds?: string[];
+  remediationAssetIds?: string[];
+  sourceRationale?: string;
+  extractedEvidenceIds?: string[];
 };
 
 type RubricDescriptor = {
@@ -185,6 +191,8 @@ export const n5Assessments: InterventionAssessment[] = [
     rubricFocus: ["Accuracy", "Instruction Control", "Time Control"],
     status: "available",
     totalMarks: 100,
+    ...getAssessmentResourcePlan("gate-01"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-01"),
     questions: [
       {
         id: "q1",
@@ -346,6 +354,8 @@ export const n5Assessments: InterventionAssessment[] = [
     rubricFocus: ["Accuracy", "Manipulation", "Instruction Control", "Verification Discipline"],
     status: "locked",
     totalMarks: 100,
+    ...getAssessmentResourcePlan("gate-02"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-02"),
     questions: [
       {
         id: "g2q1",
@@ -527,6 +537,185 @@ export const n5Assessments: InterventionAssessment[] = [
     target: "Expose layout sloppiness before the internal exam.",
     rubricFocus: ["Accuracy", "Manipulation", "Verification Discipline"],
     status: "locked",
+    totalMarks: 100,
+    ...getAssessmentResourcePlan("gate-03"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-03"),
+    mode: "practical",
+    applicationLabel: "WORD_CORE",
+    examScopeLabel: "Word practical",
+    examLens:
+      "This gate is now anchored to Word-layout source material and remediation labs already in the archive.",
+    descriptors: [
+      "styles, columns, tables, headers, footers, and page layout control",
+      "mail-merge-aware output discipline where the practical wording demands it",
+      "formatting methods must follow the correct command path rather than visual shortcuts",
+    ],
+    progressionSteps: [
+      "Review the guide-backed concept first so the learner knows what the paper is actually testing.",
+      "Run the linked Word labs until the layout method is stable without prompting.",
+      "Only then move into the timed gate under fixed output checks.",
+    ],
+    studyGuideReference: [
+      "Computer Practice Lecturer Guide De Villiers N5",
+      "Computer Practice N5 Study Guide",
+    ],
+    questions: [
+      {
+        id: "g3q1",
+        prompt:
+          "A heading must appear automatically in a table of contents later in the document. Which method is correct?",
+        options: [
+          "Apply a heading style to the heading text",
+          "Make the heading bold and larger manually",
+          "Press Enter several times above the heading",
+          "Insert the heading inside a text box",
+        ],
+        correctIndex: 0,
+        leak: "WORD_LAYOUT",
+        rationale: "Automatic document structures depend on styles, not manual appearance only.",
+        rubricCategory: "MANIPULATION",
+        marks: 10,
+      },
+      {
+        id: "g3q2",
+        prompt:
+          "If a Word task requires the page to be split into two newspaper-style columns, where should the student begin?",
+        options: ["Layout tab", "Review tab", "Mailings tab", "View tab"],
+        correctIndex: 0,
+        leak: "WORD_LAYOUT",
+        rationale: "Columns are a page layout control and must be handled from the layout tools.",
+        rubricCategory: "ACCURACY",
+        marks: 8,
+      },
+      {
+        id: "g3q3",
+        prompt:
+          "The paper requires a table with exact row and column borders. Which action best protects the marks?",
+        options: [
+          "Insert a real Word table and format it properly",
+          "Type text and separate it with spaces",
+          "Use repeated tab presses until it looks aligned",
+          "Paste a screenshot of a table",
+        ],
+        correctIndex: 0,
+        leak: "WORD_LAYOUT",
+        rationale: "Word practical marks reward the required structure, not visual approximation.",
+        rubricCategory: "MANIPULATION",
+        marks: 10,
+      },
+      {
+        id: "g3q4",
+        prompt:
+          "A task says 'insert page numbers in the footer'. What is the strongest interpretation of that instruction?",
+        options: [
+          "The number must be placed in the footer area, not typed in the body",
+          "The page number may be typed manually at the bottom",
+          "The page number is optional if pages are in order",
+          "The number belongs in the file name instead",
+        ],
+        correctIndex: 0,
+        leak: "INSTRUCTION_CONTROL",
+        rationale: "The wording names both the action and the correct location for the output.",
+        rubricCategory: "INSTRUCTION_CONTROL",
+        marks: 8,
+      },
+      {
+        id: "g3q5",
+        prompt:
+          "If a picture must remain aligned with surrounding text, which workflow is safest?",
+        options: [
+          "Insert the picture and check text wrapping and position before moving on",
+          "Paste the picture repeatedly until it looks correct",
+          "Ignore the picture because text carries the marks",
+          "Resize it by dragging until it covers the page",
+        ],
+        correctIndex: 0,
+        leak: "WORD_LAYOUT",
+        rationale: "Image placement in Word affects layout marks and should be verified before continuing.",
+        rubricCategory: "VERIFICATION_DISCIPLINE",
+        marks: 8,
+      },
+      {
+        id: "g3q6",
+        prompt:
+          "The document requires mailing labels from a data source. What is the essential merge sequence?",
+        options: [
+          "Connect data source, insert merge fields, preview, then complete the merge",
+          "Type one label and duplicate it by copy and paste",
+          "Insert WordArt before selecting recipients",
+          "Print the blank labels first and fill them by hand",
+        ],
+        correctIndex: 0,
+        leak: "MAIL_MERGE",
+        rationale: "The mark-bearing merge method depends on the proper data-to-output sequence.",
+        rubricCategory: "MANIPULATION",
+        marks: 10,
+      },
+      {
+        id: "g3q7",
+        prompt:
+          "A student finishes the document but has not checked margins, orientation, and page breaks. What is the best next step?",
+        options: [
+          "Verify layout and output before submission",
+          "Submit immediately because content is already typed",
+          "Delete the last page to save time",
+          "Rename the file and skip the check",
+        ],
+        correctIndex: 0,
+        leak: "PRINT_OUTPUT",
+        rationale: "Word marks are lost easily through output errors even when the content is largely correct.",
+        rubricCategory: "VERIFICATION_DISCIPLINE",
+        marks: 10,
+      },
+      {
+        id: "g3q8",
+        prompt:
+          "Which method best avoids alignment errors in a form-like Word document?",
+        options: [
+          "Use tables, tab settings, or the correct layout tool",
+          "Press the spacebar until the text looks lined up",
+          "Insert blank lines everywhere",
+          "Change the zoom percentage",
+        ],
+        correctIndex: 0,
+        leak: "WORD_LAYOUT",
+        rationale: "Manual spacing hides method weakness and often collapses under edits or printing.",
+        rubricCategory: "MANIPULATION",
+        marks: 8,
+      },
+      {
+        id: "g3q9",
+        prompt:
+          "The paper says 'apply 1.5 line spacing to the body text only'. What must the learner control carefully?",
+        options: [
+          "Select the correct text range before changing spacing",
+          "Change the whole document and hope it is accepted",
+          "Use Enter after every line instead",
+          "Insert a page break before the body text",
+        ],
+        correctIndex: 0,
+        leak: "INSTRUCTION_CONTROL",
+        rationale: "The instruction limits the change to a specific part of the document.",
+        rubricCategory: "INSTRUCTION_CONTROL",
+        marks: 8,
+      },
+      {
+        id: "g3q10",
+        prompt:
+          "What does strong time discipline look like in a Word practical gate?",
+        options: [
+          "Read, identify the feature, execute correctly, then verify the output",
+          "Decorate the page first and fix structure later",
+          "Print before checking layout",
+          "Restart the document when one feature feels difficult",
+        ],
+        correctIndex: 0,
+        leak: "TIME_DISCIPLINE",
+        rationale: "The Word block still rewards sequence discipline, not rushed cosmetic changes.",
+        rubricCategory: "VERIFICATION_DISCIPLINE",
+        marks: 20,
+      },
+    ],
   },
   {
     id: "gate-04",
@@ -539,6 +728,165 @@ export const n5Assessments: InterventionAssessment[] = [
     target: "Expose formula leaks and weak verification habits.",
     rubricFocus: ["Accuracy", "Instruction Control", "Time Control"],
     status: "locked",
+    totalMarks: 100,
+    ...getAssessmentResourcePlan("gate-04"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-04"),
+    mode: "practical",
+    applicationLabel: "EXCEL_CORE",
+    examScopeLabel: "Spreadsheet practical",
+    examLens:
+      "This gate is sourced from spreadsheet guide material and function-auditor labs rather than generic formula drills.",
+    descriptors: [
+      "formula reading, function selection, and copy-safe references",
+      "sorting, output control, and checking discipline before submission",
+      "timed spreadsheet work that punishes wrong method choice, not only wrong output",
+    ],
+    progressionSteps: [
+      "Use the linked spreadsheet labs to stabilise function choice and verification before timing begins.",
+      "Rehearse reference logic and print/output steps on source-backed examples.",
+      "Then run the gate as a timed accuracy and discipline check.",
+    ],
+    studyGuideReference: [
+      "Computer Practice Lecturer Guide De Villiers N5",
+      "Computer Practice N5 Study Guide",
+    ],
+    questions: [
+      {
+        id: "g4q1",
+        prompt:
+          "A cell must total the values from B2 to B9. Which formula shows the correct method?",
+        options: ["=SUM(B2:B9)", "=B2+B9", "=TOTAL(B2-B9)", "=COUNT(B2:B9)"],
+        correctIndex: 0,
+        leak: "EXCEL_FUNCTIONS",
+        rationale: "The instruction asks for the standard summation method, not a guess or partial addition.",
+        rubricCategory: "ACCURACY",
+        marks: 8,
+      },
+      {
+        id: "g4q2",
+        prompt:
+          "A copied formula must keep the VAT rate in cell F1 fixed. What should the learner use?",
+        options: ["$F$1", "F:F", "F1:F10", "F$10"],
+        correctIndex: 0,
+        leak: "EXCEL_REFERENCING",
+        rationale: "An absolute reference is needed so the formula does not drift when copied.",
+        rubricCategory: "ACCURACY",
+        marks: 10,
+      },
+      {
+        id: "g4q3",
+        prompt:
+          "The paper says 'count how many learners scored above 50'. Which function is most appropriate?",
+        options: ["COUNTIF", "SUMIF", "AVERAGE", "ROUND"],
+        correctIndex: 0,
+        leak: "EXCEL_FUNCTIONS",
+        rationale: "COUNTIF handles criteria-based counting rather than simple totals.",
+        rubricCategory: "ACCURACY",
+        marks: 10,
+      },
+      {
+        id: "g4q4",
+        prompt:
+          "A question says 'display the answer to 2 decimals'. Which statement is correct?",
+        options: [
+          "Formatting changes appearance; rounding changes the stored value",
+          "Formatting and rounding always do exactly the same thing",
+          "Only charts can display decimals",
+          "Decimals are controlled from the Data tab",
+        ],
+        correctIndex: 0,
+        leak: "INSTRUCTION_CONTROL",
+        rationale: "Spreadsheet marks are lost when students confuse number formatting with real rounding.",
+        rubricCategory: "INSTRUCTION_CONTROL",
+        marks: 8,
+      },
+      {
+        id: "g4q5",
+        prompt:
+          "Where should the learner go first to sort a selected table from highest to lowest?",
+        options: ["Data tab", "Insert tab", "Review tab", "Home > Clipboard"],
+        correctIndex: 0,
+        leak: "SORT_FILTER",
+        rationale: "Sorting and filtering actions belong to the Data tools.",
+        rubricCategory: "ACCURACY",
+        marks: 8,
+      },
+      {
+        id: "g4q6",
+        prompt:
+          "The worksheet must print on one page wide. Which setting best fits the task?",
+        options: ["Scale to Fit width", "Freeze Panes", "Conditional Formatting", "Goal Seek"],
+        correctIndex: 0,
+        leak: "PRINT_OUTPUT",
+        rationale: "Printing one page wide is an output-control task, not a data-analysis task.",
+        rubricCategory: "INSTRUCTION_CONTROL",
+        marks: 8,
+      },
+      {
+        id: "g4q7",
+        prompt:
+          "If the wording says 'use IF to show Pass or Fail', what is the marking risk of typing the answers manually instead?",
+        options: [
+          "The learner can lose method marks because the required function was not used",
+          "There is no risk if the final words look right",
+          "Manual typing is faster and always preferred",
+          "The sheet will automatically convert manual typing into IF",
+        ],
+        correctIndex: 0,
+        leak: "EXCEL_FUNCTIONS",
+        rationale: "The practical paper often rewards method as well as final output.",
+        rubricCategory: "INSTRUCTION_CONTROL",
+        marks: 10,
+      },
+      {
+        id: "g4q8",
+        prompt:
+          "Before copying a formula down a column, what should the learner verify first?",
+        options: [
+          "Whether the references that must stay fixed are locked correctly",
+          "Whether the sheet tab colour looks correct",
+          "Whether the font is decorative enough",
+          "Whether the workbook opens in full screen",
+        ],
+        correctIndex: 0,
+        leak: "EXCEL_REFERENCING",
+        rationale: "A quick reference check prevents cascaded formula failure later in the sheet.",
+        rubricCategory: "TIME_CONTROL",
+        marks: 10,
+      },
+      {
+        id: "g4q9",
+        prompt:
+          "What is the best final check before locking a spreadsheet task?",
+        options: [
+          "Review formulas, ranges, formatting, and print preview",
+          "Close the file immediately to avoid accidental changes",
+          "Delete helper rows without checking output",
+          "Re-enter every formula from memory",
+        ],
+        correctIndex: 0,
+        leak: "PRINT_OUTPUT",
+        rationale: "Spreadsheet marks leak through both formula errors and poor output verification.",
+        rubricCategory: "TIME_CONTROL",
+        marks: 8,
+      },
+      {
+        id: "g4q10",
+        prompt:
+          "Which workflow best matches disciplined spreadsheet execution under time pressure?",
+        options: [
+          "Read the formula demand, build correctly, copy carefully, then verify the output",
+          "Format the worksheet first and leave formulas for the end",
+          "Guess a function and fix it after printing",
+          "Skip preview because formulas matter more than output",
+        ],
+        correctIndex: 0,
+        leak: "TIME_DISCIPLINE",
+        rationale: "The spreadsheet gate rewards controlled sequencing and verification, not panic formatting.",
+        rubricCategory: "TIME_CONTROL",
+        marks: 20,
+      },
+    ],
   },
   {
     id: "gate-05",
@@ -551,6 +899,190 @@ export const n5Assessments: InterventionAssessment[] = [
     target: "Mirror the current N5 paper structure where notebook and integration form the final practical block.",
     rubricFocus: ["Manipulation", "Instruction Control", "Verification Discipline", "Time Control"],
     status: "locked",
+    totalMarks: 100,
+    ...getAssessmentResourcePlan("gate-05"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-05"),
+    mode: "hybrid",
+    applicationLabel: "NOTEBOOK_INTEGRATION",
+    examScopeLabel: "Later-model practical",
+    examLens:
+      "The later-model N5 gate is tied to the paper-mirror analysis so notebook and integration are not treated as optional add-ons.",
+    descriptors: [
+      "notebook organisation and cross-task instruction linking",
+      "integrated output checking and evidence movement between subtasks",
+      "final verification before lock under the later paper model",
+    ],
+    progressionSteps: [
+      "Confirm the target paper era from the mirror notes.",
+      "Use the linked high-pressure spreadsheet/integration labs to expose transfer and checking mistakes.",
+      "Run the hybrid gate only when the learner can sustain the sequence without collapse.",
+    ],
+    studyGuideReference: [
+      "N4-N6 Computer Practice Syllabus",
+      "N5 Past Paper Mirror",
+    ],
+    questions: [
+      {
+        id: "g5q1",
+        prompt:
+          "In the later N5 paper model, what does the notebook block mainly test?",
+        options: [
+          "Organisation, evidence capture, and task-linked note control",
+          "Typing speed only",
+          "Database relationships",
+          "Hardware repairs",
+        ],
+        correctIndex: 0,
+        leak: "NOTEBOOK_WORKFLOW",
+        rationale: "The notebook block is about structured workflow and evidence handling, not free typing alone.",
+        rubricCategory: "MANIPULATION",
+        marks: 10,
+      },
+      {
+        id: "g5q2",
+        prompt:
+          "A student completes one subtask correctly but saves the supporting file in the wrong folder. What kind of failure is this?",
+        options: [
+          "Integration control failure",
+          "A harmless cosmetic issue",
+          "A mail merge issue",
+          "A chart-formatting issue",
+        ],
+        correctIndex: 0,
+        leak: "INTEGRATION_CONTROL",
+        rationale: "Integrated tasks depend on outputs being available in the correct place for the next step.",
+        rubricCategory: "INSTRUCTION_CONTROL",
+        marks: 10,
+      },
+      {
+        id: "g5q3",
+        prompt:
+          "The task says to transfer evidence from one subtask into another. What protects the marks best?",
+        options: [
+          "Verify file names, paths, and the exact required output before moving on",
+          "Rename everything at the end if there is time",
+          "Paste random screenshots to show effort",
+          "Ignore the evidence instruction if the main answer is correct",
+        ],
+        correctIndex: 0,
+        leak: "INTEGRATION_CONTROL",
+        rationale: "Integration marks depend on controlled transfer, not partial completion in isolation.",
+        rubricCategory: "VERIFICATION_DISCIPLINE",
+        marks: 10,
+      },
+      {
+        id: "g5q4",
+        prompt:
+          "Why is notebook work often dangerous for weak students under exam pressure?",
+        options: [
+          "Because organisation errors can cascade across later subtasks",
+          "Because notebook tasks never carry marks",
+          "Because Word automatically fixes notebook mistakes",
+          "Because notebook tasks are only homework",
+        ],
+        correctIndex: 0,
+        leak: "NOTEBOOK_WORKFLOW",
+        rationale: "A weak notebook workflow can distort evidence, links, and later practical outputs.",
+        rubricCategory: "TIME_CONTROL",
+        marks: 8,
+      },
+      {
+        id: "g5q5",
+        prompt:
+          "A paper requires an answer from one application to appear in another output. What is being tested most directly?",
+        options: [
+          "Cross-application integration",
+          "Font decoration",
+          "Password recovery",
+          "Operating system wallpaper settings",
+        ],
+        correctIndex: 0,
+        leak: "INTEGRATION_CONTROL",
+        rationale: "The student must manage links between subtasks rather than treat each item as isolated.",
+        rubricCategory: "MANIPULATION",
+        marks: 8,
+      },
+      {
+        id: "g5q6",
+        prompt:
+          "The best reason to pause and verify the final combined output before submission is that...",
+        options: [
+          "small transfer errors can destroy marks across multiple linked subtasks",
+          "verification only matters in theory papers",
+          "integration marks come from speed only",
+          "the examiner will fix the missing files later",
+        ],
+        correctIndex: 0,
+        leak: "INTEGRATION_CONTROL",
+        rationale: "Integrated practical work often fails through unchecked missing pieces rather than lack of effort.",
+        rubricCategory: "VERIFICATION_DISCIPLINE",
+        marks: 8,
+      },
+      {
+        id: "g5q7",
+        prompt:
+          "What does strong instruction control look like in a notebook-and-integration task?",
+        options: [
+          "Following the required sequence and naming every deliverable exactly as instructed",
+          "Completing the easiest application first and guessing the rest",
+          "Skipping labels and paths if the content seems correct",
+          "Using personal folder names for convenience",
+        ],
+        correctIndex: 0,
+        leak: "INSTRUCTION_CONTROL",
+        rationale: "Later-model papers still punish naming and sequence errors heavily.",
+        rubricCategory: "INSTRUCTION_CONTROL",
+        marks: 10,
+      },
+      {
+        id: "g5q8",
+        prompt:
+          "Which routine best fits the later-model N5 integration block?",
+        options: [
+          "Read the whole chain, complete each deliverable cleanly, verify transfers, then lock",
+          "Finish one part and submit without checking linked outputs",
+          "Use screenshots instead of required files whenever possible",
+          "Treat notebook work as optional if spreadsheet marks are strong",
+        ],
+        correctIndex: 0,
+        leak: "TIME_DISCIPLINE",
+        rationale: "The later-model structure rewards controlled chain execution rather than isolated speed.",
+        rubricCategory: "TIME_CONTROL",
+        marks: 12,
+      },
+      {
+        id: "g5q9",
+        prompt:
+          "A learner forgets to include evidence requested in the practical instructions. Which leak code fits best?",
+        options: [
+          "INSTRUCTION_CONTROL",
+          "EXCEL_FUNCTIONS",
+          "SORT_FILTER",
+          "MAIL_MERGE",
+        ],
+        correctIndex: 0,
+        leak: "INSTRUCTION_CONTROL",
+        rationale: "Evidence requirements are part of the instruction demand, not optional extras.",
+        rubricCategory: "INSTRUCTION_CONTROL",
+        marks: 10,
+      },
+      {
+        id: "g5q10",
+        prompt:
+          "What is the strongest final habit for this gate before submission?",
+        options: [
+          "Open every linked deliverable and confirm the required files and outputs are present",
+          "Assume autosave protected every step",
+          "Rename the main file only and leave the rest unchecked",
+          "Skip the final check to avoid losing time",
+        ],
+        correctIndex: 0,
+        leak: "TIME_DISCIPLINE",
+        rationale: "A short integrated-output check protects marks more effectively than rushed submission.",
+        rubricCategory: "TIME_CONTROL",
+        marks: 14,
+      },
+    ],
   },
   {
     id: "gate-06",
@@ -563,6 +1095,190 @@ export const n5Assessments: InterventionAssessment[] = [
     target: "Force exam-ready behaviour against the actual historical paper structure being targeted.",
     rubricFocus: ["Accuracy", "Manipulation", "Time Control"],
     status: "locked",
+    totalMarks: 100,
+    ...getAssessmentResourcePlan("gate-06"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-06"),
+    mode: "hybrid",
+    applicationLabel: "TIMED_MOCK",
+    examScopeLabel: "Paper mirror",
+    examLens:
+      "The final gate is intended to behave like a paper-backed mirror rather than a generic mixed quiz.",
+    descriptors: [
+      "full-rubric exposure with theory and practical pressure combined",
+      "paper-era-sensitive sequencing where the target structure matters",
+      "read-plan-execute-verify discipline carried across the full attempt",
+    ],
+    progressionSteps: [
+      "Use the archive-backed source pack to brief the learner on what the full paper will demand.",
+      "Assign the linked remediation assets first if the earlier gates still leak heavily.",
+      "Only then release the final timed mirror.",
+    ],
+    studyGuideReference: [
+      "N5 Past Paper Mirror",
+      "N5 Student Exam Readiness Guide",
+    ],
+    questions: [
+      {
+        id: "g6q1",
+        prompt:
+          "Why must the learner know which N5 paper model is being targeted before the final mock begins?",
+        options: [
+          "Because the later model and legacy model do not structure marks exactly the same way",
+          "Because the subject title changes each year",
+          "Because the mock can ignore the paper structure entirely",
+          "Because the rubric is replaced by attendance",
+        ],
+        correctIndex: 0,
+        leak: "THEORY_RECALL",
+        rationale: "The paper mirror matters because section balance and expectations changed across years.",
+        rubricCategory: "ACCURACY",
+        marks: 10,
+      },
+      {
+        id: "g6q2",
+        prompt:
+          "A learner starts the final mock by jumping into the hardest section without reading the full paper. What leak is most likely to follow?",
+        options: [
+          "Time discipline collapse",
+          "Mail merge improvement",
+          "Automatic print correction",
+          "Better integration control",
+        ],
+        correctIndex: 0,
+        leak: "TIME_DISCIPLINE",
+        rationale: "Poor opening sequence often creates later panic and avoidable mark leakage.",
+        rubricCategory: "TIME_CONTROL",
+        marks: 10,
+      },
+      {
+        id: "g6q3",
+        prompt:
+          "In a full mock, what is the value of securing the easy method marks early?",
+        options: [
+          "It reduces later collapse and protects the overall score before fatigue grows",
+          "It is not useful because only the hardest marks count",
+          "It replaces the need for verification",
+          "It allows the learner to skip theory entirely",
+        ],
+        correctIndex: 0,
+        leak: "TIME_DISCIPLINE",
+        rationale: "Exam behaviour should protect easy marks before the paper becomes mentally noisy.",
+        rubricCategory: "TIME_CONTROL",
+        marks: 10,
+      },
+      {
+        id: "g6q4",
+        prompt:
+          "If the learner finishes the Word section but has not checked the final print layout, what should happen next?",
+        options: [
+          "Verify the Word output before moving to the next section",
+          "Ignore it because spreadsheet marks are larger",
+          "Delete the footer to save time",
+          "Restart the whole section immediately",
+        ],
+        correctIndex: 0,
+        leak: "PRINT_OUTPUT",
+        rationale: "A full mock still punishes careless output losses inside each section.",
+        rubricCategory: "MANIPULATION",
+        marks: 8,
+      },
+      {
+        id: "g6q5",
+        prompt:
+          "What is the strongest approach to theory items inside a mixed N5 mock?",
+        options: [
+          "Answer in correct terminology and stay aligned to the command words",
+          "Use one-word guesses if the concept feels familiar",
+          "Skip all explanation and return only if time remains",
+          "Write practical steps instead of the asked concept",
+        ],
+        correctIndex: 0,
+        leak: "INSTRUCTION_CONTROL",
+        rationale: "Theory marks depend on interpretation and exact response framing, not vague familiarity.",
+        rubricCategory: "ACCURACY",
+        marks: 8,
+      },
+      {
+        id: "g6q6",
+        prompt:
+          "The mock includes linked practical subtasks. What habit best protects integration marks?",
+        options: [
+          "Check that each earlier output is available and usable by the later task",
+          "Treat each task as isolated and hope the outputs match",
+          "Rename files only after the paper ends",
+          "Use personal shortcuts instead of required methods",
+        ],
+        correctIndex: 0,
+        leak: "INTEGRATION_CONTROL",
+        rationale: "Linked paper sections can fail through one missing file or unchecked transfer.",
+        rubricCategory: "MANIPULATION",
+        marks: 10,
+      },
+      {
+        id: "g6q7",
+        prompt:
+          "Why should the learner still use the required tool or function in the full mock even under pressure?",
+        options: [
+          "Because method marks still matter, not only the final appearance",
+          "Because the computer awards extra marks automatically",
+          "Because alternative methods are always faster",
+          "Because formatting replaces calculations",
+        ],
+        correctIndex: 0,
+        leak: "EXCEL_FUNCTIONS",
+        rationale: "The full mock should preserve exam method discipline instead of rewarding shortcuts.",
+        rubricCategory: "MANIPULATION",
+        marks: 10,
+      },
+      {
+        id: "g6q8",
+        prompt:
+          "What does a strong end-of-paper verification routine include?",
+        options: [
+          "Check filenames, paths, formulas, layout, and all required outputs before final lock",
+          "Only confirm the first section opened correctly",
+          "Skip verification to protect the timer",
+          "Delete scratch work without checking the results",
+        ],
+        correctIndex: 0,
+        leak: "TIME_DISCIPLINE",
+        rationale: "A final mock should train the learner to protect marks through a disciplined closing routine.",
+        rubricCategory: "TIME_CONTROL",
+        marks: 12,
+      },
+      {
+        id: "g6q9",
+        prompt:
+          "If the selected paper mirror is the later model, which block must not be forgotten?",
+        options: [
+          "Notebook and integration behaviour",
+          "HTML and CSS coding",
+          "Access relationship diagrams only",
+          "Video editing",
+        ],
+        correctIndex: 0,
+        leak: "NOTEBOOK_WORKFLOW",
+        rationale: "The later N5 structure explicitly foregrounds notebook/integration as part of readiness.",
+        rubricCategory: "ACCURACY",
+        marks: 10,
+      },
+      {
+        id: "g6q10",
+        prompt:
+          "What is the real purpose of this final N5 gate?",
+        options: [
+          "To prove paper-ready behaviour under pressure, not just isolated topic recall",
+          "To give the learner an easier alternative to the internal exam",
+          "To replace all earlier remediation work",
+          "To test only ribbon navigation one last time",
+        ],
+        correctIndex: 0,
+        leak: "TIME_DISCIPLINE",
+        rationale: "The final gate is about sustained paper behaviour across the full rubric, not one isolated skill.",
+        rubricCategory: "TIME_CONTROL",
+        marks: 12,
+      },
+    ],
   },
 ];
 

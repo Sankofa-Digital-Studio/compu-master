@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Master Boss Phase 3: Visual Gallery">Boss Phase 3 | The Gallery & Output</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Fira+Code&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #020617; color: #f1f5f9; scroll-behavior: smooth; }
+        .mono { font-family: 'Fira Code', monospace; }
+        .glass { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .blueprint-grid { background-image: linear-gradient(#1e293b 1px, transparent 1px), linear-gradient(90deg, #1e293b 1px, transparent 1px); background-size: 20px 20px; }
+        .cell-selected { background: rgba(99, 102, 241, 0.3); border: 2px solid #6366f1; }
+        .chart-container-viz { position: relative; width: 100%; max-width: 500px; height: 350px; margin: 0 auto; }
+        .btn-elite { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .btn-elite:hover { background: #6366f1; color: white; transform: translateY(-2px); }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <nav class="p-4 bg-slate-950 border-b border-slate-900 sticky top-0 z-50 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 rounded flex items-center justify-center font-black text-white">B3</div>
+            <h1 class="text-sm font-bold tracking-widest uppercase">Phase 03: <span class="text-indigo-500">Gallery</span></h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="Spreadsheet_Final_Boss_P2_Automation.html" class="text-[10px] text-slate-500 hover:text-white" title="Return to Phase 2">← Previous Phase</a>
+            <span class="w-px h-4 bg-slate-800"></span>
+            <span class="text-[10px] font-black text-emerald-500 uppercase tracking-tighter">Final Module</span>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto p-6 md:p-12 space-y-24">
+
+        <header class="space-y-4">
+            <h2 class="text-4xl md:text-7xl font-black italic tracking-tighter" title="Phase 3 Title">VISUAL <span class="text-indigo-500 underline underline-offset-8">IMPACT.</span></h2>
+            <p class="text-slate-400 text-lg leading-relaxed border-l-2 border-slate-800 pl-6">
+                "Logic is invisible. Visuals are the proof. In Phase 3, you must isolate the high-value accounts through non-contiguous selection and prepare the sheet for A4 landscape audit."
+            </p>
+        </header>
+
+        <!-- Selection Simulator: Non-Contiguous (LO 2.4.1) -->
+        <section class="space-y-10">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-4">
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold">05. The Selection Challenge</h3>
+                    <p class="text-sm text-slate-400">Task: Select Column A (Names) and Column E (Payment Type). Skip B, C, and D.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-7 blueprint-grid p-10 rounded-[3rem] border border-slate-800 shadow-2xl overflow-hidden relative">
+                    <div class="absolute top-4 right-6 text-[10px] font-mono text-indigo-500 uppercase">Hold CTRL Key</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-xs" title="Non-Contiguous Selection Table">
+                            <thead>
+                                <tr class="bg-slate-950/80">
+                                    <th class="p-3 border border-slate-800">A (Account)</th>
+                                    <th class="p-3 border border-slate-800 opacity-20">B (Data)</th>
+                                    <th class="p-3 border border-slate-800 opacity-20">C (Data)</th>
+                                    <th class="p-3 border border-slate-800">E (Type)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td class="p-3 border border-slate-800 cell-selected">ACC-101</td><td class="p-3 border border-slate-800 opacity-10">...</td><td class="p-3 border border-slate-800 opacity-10">...</td><td class="p-3 border border-slate-800 cell-selected">0</td></tr>
+                                <tr><td class="p-3 border border-slate-800 cell-selected">ACC-102</td><td class="p-3 border border-slate-800 opacity-10">...</td><td class="p-3 border border-slate-800 opacity-10">...</td><td class="p-3 border border-slate-800 cell-selected">1</td></tr>
+                                <tr><td class="p-3 border border-slate-800 cell-selected">ACC-103</td><td class="p-3 border border-slate-800 opacity-10">...</td><td class="p-3 border border-slate-800 opacity-10">...</td><td class="p-3 border border-slate-800 cell-selected">0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="lg:col-span-5 flex flex-col justify-center space-y-4">
+                    <div class="p-6 bg-indigo-900/10 border border-indigo-500/20 rounded-2xl">
+                        <h4 class="text-xs font-black uppercase text-indigo-400 mb-2">Auditor Walkthrough:</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed italic">
+                            "In Excel, students often lose points for selecting the 'junk' columns in the middle. Highlight A1:A4, press <strong>CTRL</strong>, then highlight E1:E4. This creates a clean dataset for the chart engine."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chart Architect: Pie & Line (LO 2.4.2) -->
+        <section class="space-y-10 pt-10 border-t border-slate-900">
+            <div class="flex justify-between items-end">
+                <h3 class="text-2xl font-bold">06. Graphic Precision</h3>
+                <div class="flex gap-2">
+                    <button onclick="toggleChart('pie')" id="btn-pie" class="px-4 py-2 bg-indigo-600 rounded-lg text-[10px] font-bold uppercase transition-all btn-elite" title="View Exploded Pie Audit">Exploded Pie</button>
+                    <button onclick="toggleChart('line')" id="btn-line" class="px-4 py-2 bg-slate-800 rounded-lg text-[10px] font-bold uppercase transition-all btn-elite" title="View Line Symbol Audit">Line Markers</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="glass p-10 rounded-[3rem] flex items-center justify-center min-h-[400px]">
+                    <div class="chart-container-viz">
+                        <canvas id="bossChart" title="Final Boss Visual Audit Canvas"></canvas>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <div class="p-8 rounded-3xl bg-slate-900 border border-slate-800 space-y-6 shadow-xl">
+                        <h4 class="text-xs font-black uppercase text-slate-400 tracking-widest" id="control-label">Pie Chart Controls</h4>
+                        
+                        <div id="pie-ctrl" class="space-y-4">
+                            <div class="space-y-2">
+                                <label class="flex justify-between text-[10px] font-bold text-slate-500 uppercase">Segment Explosion (Offset)</label>
+                                <input type="range" min="0" max="60" value="0" oninput="explode(this.value)" class="w-full accent-indigo-500" title="Adjust slice explosion">
+                            </div>
+                            <p class="text-[11px] text-slate-400 italic">"Always explode the slice with the highest value to draw the auditor's attention."</p>
+                        </div>
+
+                        <div id="line-ctrl" class="hidden space-y-4">
+                            <div class="flex justify-between items-center bg-black/40 p-4 rounded-xl border border-white/5">
+                                <span class="text-[10px] text-slate-400 font-bold uppercase">Data Line Symbols</span>
+                                <button onclick="toggleSymbols()" class="bg-indigo-600 px-3 py-1 rounded text-[10px] font-bold" title="Toggle Markers">Toggle</button>
+                            </div>
+                            <p class="text-[11px] text-slate-400 italic">"Markers are mandatory in N6. They allow data lines to be identified even in black-and-white printouts."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Boss Output (LO 2.5) -->
+        <section class="space-y-10 pt-10 border-t border-slate-900">
+            <h3 class="text-2xl font-bold">07. The Print Master (Escape Logic)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="p-10 rounded-[3rem] bg-indigo-600 text-white space-y-8 shadow-2xl shadow-indigo-900/40">
+                    <h4 class="text-3xl font-black italic tracking-tighter uppercase">Final A4 Audit Check:</h4>
+                    <ul class="text-xs space-y-5 font-bold">
+                        <li class="flex items-start gap-3">
+                            <div class="bg-white/20 p-2 rounded-lg">📏</div>
+                            <p><strong>Landscape Orientation:</strong> Mandatory for wide financial reports. Set under Page Layout Tab.</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="bg-white/20 p-2 rounded-lg">📄</div>
+                            <p><strong>Fit to 1 Page:</strong> Scale the content so it fits exactly on one sheet of paper. No 'hanging' columns.</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="bg-white/20 p-2 rounded-lg">🆔</div>
+                            <p><strong>Row & Column Headings:</strong> Check 'Print' under Page Setup > Sheet. Moderators need to see A, B, C... and 1, 2, 3...</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-slate-900 p-10 rounded-[3rem] border border-slate-800 flex flex-col justify-center space-y-8">
+                    <div class="text-center">
+                        <p class="text-[10px] font-black text-emerald-500 uppercase tracking-widest mb-2">Simulation Complete</p>
+                        <h4 class="text-4xl font-black tracking-tighter">Ready for Final Audit?</h4>
+                    </div>
+                    <p class="text-xs text-slate-500 text-center leading-relaxed">
+                        If you have completed the core calculations, automated the greeting, protected the vault, and drafted the gallery... you are ready for the Distinction.
+                    </p>
+                    <button onclick="alert('Audit Successful. Distinctions confirmed. Well done, Master Auditor.')" class="w-full py-5 bg-white text-slate-950 font-black rounded-2xl uppercase text-xs hover:bg-emerald-400 transition-all shadow-xl" title="Final Submission">Final Certification Submission</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="p-16 text-center border-t border-slate-900">
+        <p class="text-slate-600 text-[10px] uppercase tracking-[0.5em]">Sankofa Digital | LoAppxs Elite N6 System</p>
+    </footer>
+
+    <script>
+        const ctx = document.getElementById('bossChart').getContext('2d');
+        let currentChart = null;
+
+        function initChart() {
+            currentChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['ACC-101', 'ACC-102', 'ACC-103'],
+                    datasets: [{
+                        data: [450000, 150000, 75000],
+                        backgroundColor: ['#6366f1', '#10b981', '#f43f5e'],
+                        borderWidth: 2,
+                        borderColor: '#020617',
+                        offset: [0, 0, 0]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#94a3b8', font: { weight: 'bold' } } }
+                    }
+                }
+            });
+        }
+
+        function toggleChart(type) {
+            const btnPie = document.getElementById('btn-pie');
+            const btnLine = document.getElementById('btn-line');
+            const pieCtrl = document.getElementById('pie-ctrl');
+            const lineCtrl = document.getElementById('line-ctrl');
+            const label = document.getElementById('control-label');
+
+            if (type === 'line') {
+                currentChart.config.type = 'line';
+                currentChart.data.datasets[0].backgroundColor = 'transparent';
+                currentChart.data.datasets[0].borderColor = '#6366f1';
+                currentChart.data.datasets[0].pointRadius = 6;
+                currentChart.data.datasets[0].pointStyle = 'circle';
+                currentChart.options.scales = {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+                    x: { grid: { display: false }, ticks: { color: '#64748b' } }
+                };
+                btnLine.classList.replace('bg-slate-800', 'bg-indigo-600');
+                btnPie.classList.replace('bg-indigo-600', 'bg-slate-800');
+                pieCtrl.classList.add('hidden');
+                lineCtrl.classList.remove('hidden');
+                label.innerText = "Line Chart Precision";
+            } else {
+                currentChart.config.type = 'pie';
+                currentChart.data.datasets[0].backgroundColor = ['#6366f1', '#10b981', '#f43f5e'];
+                delete currentChart.options.scales;
+                btnPie.classList.replace('bg-slate-800', 'bg-indigo-600');
+                btnLine.classList.replace('bg-indigo-600', 'bg-slate-800');
+                lineCtrl.classList.add('hidden');
+                pieCtrl.classList.remove('hidden');
+                label.innerText = "Pie Chart Explosion";
+            }
+            currentChart.update();
+        }
+
+        function explode(val) {
+            // Exploding the largest segment (ACC-101)
+            currentChart.data.datasets[0].offset = [val, 0, 0];
+            currentChart.update();
+        }
+
+        function toggleSymbols() {
+            const style = currentChart.data.datasets[0].pointStyle;
+            currentChart.data.datasets[0].pointStyle = style === 'circle' ? 'rectRot' : 'circle';
+            currentChart.update();
+        }
+
+        window.onload = initChart;
+    </script>
+</body>
+</html>
