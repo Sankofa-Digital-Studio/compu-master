@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
+import EvidenceCollection from "@/components/EvidenceCollection";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import {
   getReadinessLabel,
@@ -743,6 +744,15 @@ function ExamPageContent() {
             description={activeAssessment.sourceRationale}
             assetIds={activeAssessment.sourceAssetIds ?? []}
             emptyMessage="This gate still needs archive-backed source mapping."
+          />
+        </div>
+
+        <div className="mb-8">
+          <EvidenceCollection
+            title="Extracted Gate Evidence"
+            description="These extracted points explain why this gate exists in its current form."
+            evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
+            emptyMessage="No extracted evidence has been attached to this gate yet."
           />
         </div>
 

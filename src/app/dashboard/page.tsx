@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
+import EvidenceCollection from "@/components/EvidenceCollection";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import { getReadinessLabel, interventionRubric } from "@/lib/n5Intervention";
 import {
@@ -795,6 +796,13 @@ function DashboardPageContent() {
                 description="These are the archive sources now mapped directly to the active gate."
                 assetIds={activeAssessment.sourceAssetIds ?? []}
                 emptyMessage="This gate still needs archive-backed source mapping."
+              />
+
+              <EvidenceCollection
+                title="Extracted Gate Evidence"
+                description="These extracted paper, memo, guide, or lab patterns are the direct basis for the active gate."
+                evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
+                emptyMessage="No extracted evidence has been attached to this gate yet."
               />
 
               <AssetCollection

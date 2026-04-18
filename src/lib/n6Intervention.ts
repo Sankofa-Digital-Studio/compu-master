@@ -1,5 +1,6 @@
 import type { InterventionAssessment } from "@/lib/n5Intervention";
 import { getAssessmentResourcePlan } from "@/lib/contentRegistry";
+import { getAssessmentEvidencePlan } from "@/lib/contentRegistry";
 
 export const n6Assessments: InterventionAssessment[] = [
   {
@@ -16,6 +17,7 @@ export const n6Assessments: InterventionAssessment[] = [
     status: "available",
     totalMarks: 100,
     ...getAssessmentResourcePlan("n6-gate-01"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("n6-gate-01"),
     questions: [
       {
         id: "n6q1",
@@ -81,6 +83,7 @@ export const n6Assessments: InterventionAssessment[] = [
     status: "locked",
     totalMarks: 100,
     ...getAssessmentResourcePlan("n6-gate-02"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("n6-gate-02"),
     mode: "practical",
     applicationLabel: "ADVANCED_PRACTICAL",
     examScopeLabel: "N6 practical",
@@ -244,6 +247,7 @@ export const n6Assessments: InterventionAssessment[] = [
     status: "locked",
     totalMarks: 100,
     ...getAssessmentResourcePlan("n6-gate-03"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("n6-gate-03"),
     mode: "hybrid",
     applicationLabel: "NOTEBOOK_CLOUD",
     examScopeLabel: "Workflow practical",
@@ -402,6 +406,7 @@ export const n6Assessments: InterventionAssessment[] = [
     status: "locked",
     totalMarks: 100,
     ...getAssessmentResourcePlan("n6-gate-04"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("n6-gate-04"),
     mode: "hybrid",
     applicationLabel: "TIMED_MOCK",
     examScopeLabel: "N6 paper mirror",

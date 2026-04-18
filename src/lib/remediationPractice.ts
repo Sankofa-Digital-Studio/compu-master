@@ -14,6 +14,7 @@ export type RemediationPracticeQuestion = {
   text: string;
   answerPoints: RemediationAnswerPoint[];
   explanation: string;
+  extractedEvidenceIds?: string[];
 };
 
 export type RemediationEvaluation = {
@@ -43,6 +44,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "Styles carry structural meaning for items like navigation and automatic tables of contents, while manual formatting only changes appearance.",
+    extractedEvidenceIds: ["ev-n5-word-method"],
   },
   {
     id: "n5-word-merge",
@@ -59,6 +61,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "A stable merge sequence is: prepare the main document, connect the data source, insert merge fields, preview, then complete the merge output.",
+    extractedEvidenceIds: ["ev-n5-lab-labels", "ev-n5-word-method"],
   },
   {
     id: "n5-excel-if",
@@ -73,6 +76,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "COUNTIF is used when the task asks for the number of cells meeting a condition, not the total or average of values.",
+    extractedEvidenceIds: ["ev-n5-spreadsheet-method", "ev-n5-func-auditor"],
   },
   {
     id: "n5-excel-reference",
@@ -87,6 +91,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "An absolute reference locks the source cell so the copied formula keeps using the same rate instead of drifting row by row.",
+    extractedEvidenceIds: ["ev-n5-spreadsheet-method", "ev-n5-func-auditor"],
   },
   {
     id: "n5-sort-filter",
@@ -101,6 +106,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "The Data tab controls sort and filter actions. Knowing the command location reduces wasted time and preventable menu confusion.",
+    extractedEvidenceIds: ["ev-n5-spreadsheet-method"],
   },
   {
     id: "n5-print-output",
@@ -115,6 +121,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "Print Preview should be used to confirm things like orientation, page fit, margins, scaling, and whether the correct content is visible.",
+    extractedEvidenceIds: ["ev-n5-file-print-loss"],
   },
   {
     id: "n5-instruction",
@@ -129,6 +136,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "Rounding changes the stored numeric result, while display formatting changes only how the value appears on screen or paper.",
+    extractedEvidenceIds: ["ev-n5-file-print-loss", "ev-n5-intervention-order"],
   },
   {
     id: "n5-time",
@@ -144,6 +152,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "The routine is read, plan, execute, verify. It exists to stop panic, random clicking, and unverified submission.",
+    extractedEvidenceIds: ["ev-n5-intervention-order"],
   },
   {
     id: "n5-notebook",
@@ -158,6 +167,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "Notebook organisation affects whether the learner can capture, retrieve, and reuse the required evidence and outputs across linked tasks.",
+    extractedEvidenceIds: ["ev-n5-later-model-weights"],
   },
   {
     id: "n5-integration",
@@ -172,6 +182,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "Integration tasks depend on the correct output being available in the correct place for the next instruction in the chain.",
+    extractedEvidenceIds: ["ev-n5-later-model-weights", "ev-n5-legacy-vs-later"],
   },
   {
     id: "n6-comms",
@@ -185,6 +196,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "Synchronous communication happens live in the same session. Asynchronous communication allows replies at different times.",
+    extractedEvidenceIds: ["ev-n6-theory-bank", "ev-n6-module3-pattern"],
   },
   {
     id: "n6-cloud",
@@ -198,6 +210,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "The first check is permissions or access rights. If those are wrong, the collaboration workflow fails immediately.",
+    extractedEvidenceIds: ["ev-n6-practical-guide", "ev-n6-memo-marking"],
   },
   {
     id: "n6-notebook",
@@ -212,6 +225,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "Notebook work affects whether evidence, notes, and later task outputs can be found and reused correctly under pressure.",
+    extractedEvidenceIds: ["ev-n6-practical-guide", "ev-n6-current-paper-baseline"],
   },
   {
     id: "n6-explanation",
@@ -226,6 +240,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "N6 theory often rewards explanation quality, accurate terminology, and complete meaning, not just a familiar word.",
+    extractedEvidenceIds: ["ev-n6-theory-bank"],
   },
   {
     id: "n6-screenshot",
@@ -240,6 +255,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "Evidence is only useful if it can be identified, stored, and reused correctly when the task chain or lecturer review needs it.",
+    extractedEvidenceIds: ["ev-n6-practical-guide", "ev-n6-memo-marking"],
   },
   {
     id: "n6-database-logic",
@@ -254,6 +270,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "Database marks are more stable when the learner understands the criteria and logic behind the output instead of guessing through menus.",
+    extractedEvidenceIds: ["ev-n6-theory-bank"],
   },
   {
     id: "n6-integration",
@@ -268,6 +285,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "Linked tasks can collapse when an earlier output is missing, wrong, or unusable by a later step.",
+    extractedEvidenceIds: ["ev-n6-current-paper-baseline", "ev-n6-memo-marking"],
   },
   {
     id: "n6-output",
@@ -282,6 +300,7 @@ const remediationBank: RemediationPracticeQuestion[] = [
     ],
     explanation:
       "Advanced practical work still loses marks through unreadable output, weak chart presentation, and unchecked print layout.",
+    extractedEvidenceIds: ["ev-n6-current-paper-baseline"],
   },
   {
     id: "cat-html",

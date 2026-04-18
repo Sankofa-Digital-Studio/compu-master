@@ -30,6 +30,20 @@ export type AssessmentResourcePlan = {
   sourceRationale: string;
 };
 
+export type ExtractedEvidence = {
+  id: string;
+  title: string;
+  assetId: string;
+  subjectCodes: SubjectCode[];
+  category:
+    | "paper_structure"
+    | "memo_logic"
+    | "guide_principle"
+    | "lab_pattern"
+    | "syllabus_scope";
+  summary: string;
+};
+
 const contentAssets: ContentAsset[] = [
   {
     id: "syllabus-n4-n6",
@@ -425,6 +439,184 @@ export const assessmentResourcePlans: Record<string, AssessmentResourcePlan> = {
   },
 };
 
+const extractedEvidenceItems: ExtractedEvidence[] = [
+  {
+    id: "ev-n5-legacy-vs-later",
+    title: "N5 paper structure changed across eras",
+    assetId: "n5-paper-mirror",
+    subjectCodes: ["n5"],
+    category: "paper_structure",
+    summary:
+      "The N5 mirror notes distinguish an older model with database emphasis from a later model that foregrounds notebook and integration.",
+  },
+  {
+    id: "ev-n5-later-model-weights",
+    title: "N5 later-model structure foregrounds notebook/integration",
+    assetId: "n5-paper-mirror",
+    subjectCodes: ["n5"],
+    category: "paper_structure",
+    summary:
+      "The mirror notes treat the 2022/2023 structure as the strongest current default: theory plus Word, spreadsheet, notebook, and integration.",
+  },
+  {
+    id: "ev-n5-word-method",
+    title: "N5 Word marks depend on correct tool use",
+    assetId: "n5-lecturer-guide",
+    subjectCodes: ["n5"],
+    category: "guide_principle",
+    summary:
+      "The N5 guide supports method-based Word work such as layout tools, tables, labels, and controlled formatting rather than appearance-only shortcuts.",
+  },
+  {
+    id: "ev-n5-spreadsheet-method",
+    title: "N5 spreadsheet marks depend on formula and verification control",
+    assetId: "n5-study-guide",
+    subjectCodes: ["n5"],
+    category: "guide_principle",
+    summary:
+      "The N5 study material supports formula choice, reference stability, sorting, and output checking as central spreadsheet competencies.",
+  },
+  {
+    id: "ev-n5-file-print-loss",
+    title: "N5 papers repeatedly expose file and print losses",
+    assetId: "n5-paper-mirror",
+    subjectCodes: ["n5"],
+    category: "paper_structure",
+    summary:
+      "The N5 mirror notes repeatedly call out file management, output control, and instruction discipline as stable high-loss areas across papers.",
+  },
+  {
+    id: "ev-n5-intervention-order",
+    title: "N5 intervention model is theory first, then controlled practical",
+    assetId: "n5-framework-spec",
+    subjectCodes: ["n5"],
+    category: "guide_principle",
+    summary:
+      "The N5 intervention framework starts with command and theory control before moving into practical gates under locked timing.",
+  },
+  {
+    id: "ev-n5-lab-columns",
+    title: "Columns lab reinforces Word layout control",
+    assetId: "n5-lab-columns",
+    subjectCodes: ["n5"],
+    category: "lab_pattern",
+    summary:
+      "The columns lab supports column handling and layout control as a remediation pattern before a timed Word gate.",
+  },
+  {
+    id: "ev-n5-lab-tables",
+    title: "Tables lab reinforces structured formatting",
+    assetId: "n5-lab-tables",
+    subjectCodes: ["n5"],
+    category: "lab_pattern",
+    summary:
+      "The tables lab reinforces using real table structure and formatting discipline instead of alignment shortcuts.",
+  },
+  {
+    id: "ev-n5-lab-labels",
+    title: "Labels lab reinforces merge workflow and output",
+    assetId: "n5-lab-labels",
+    subjectCodes: ["n5"],
+    category: "lab_pattern",
+    summary:
+      "The labels lab provides a remediation path for data-source, merge-field, preview, and final output sequencing.",
+  },
+  {
+    id: "ev-n5-func-auditor",
+    title: "Function auditor labs isolate method-choice errors",
+    assetId: "n5-function-auditor-01",
+    subjectCodes: ["n5"],
+    category: "lab_pattern",
+    summary:
+      "The function auditor pattern isolates spreadsheet wording-to-function selection before full timed pressure resumes.",
+  },
+  {
+    id: "ev-n5-final-boss",
+    title: "Final Boss lab is a high-pressure spreadsheet rehearsal",
+    assetId: "n5-final-boss-p1",
+    subjectCodes: ["n5"],
+    category: "lab_pattern",
+    summary:
+      "The Final Boss asset functions as a late-stage pressure rehearsal for spreadsheet accuracy, output, and timing.",
+  },
+  {
+    id: "ev-n6-syllabus-scope",
+    title: "N6 scope sits inside the broader N4-N6 syllabus",
+    assetId: "syllabus-n4-n6",
+    subjectCodes: ["n6"],
+    category: "syllabus_scope",
+    summary:
+      "The N4-N6 syllabus file is the boundary document for N6 topic scope, progression, and paper alignment.",
+  },
+  {
+    id: "ev-n6-theory-bank",
+    title: "N6 theory question bank supports communication and explanation work",
+    assetId: "n6-theory-questions",
+    subjectCodes: ["n6"],
+    category: "guide_principle",
+    summary:
+      "The N6 theory question bank is the main local basis for theory interpretation and explanation-focused remediation.",
+  },
+  {
+    id: "ev-n6-module3-pattern",
+    title: "N6 Module 3 materials support information-systems reasoning",
+    assetId: "n6-module3-self-grade",
+    subjectCodes: ["n6"],
+    category: "lab_pattern",
+    summary:
+      "The Module 3 self-grading materials reinforce information systems, terminology, and lecturer-supported theory correction.",
+  },
+  {
+    id: "ev-n6-current-paper-baseline",
+    title: "Recent N6 papers provide the current mock baseline",
+    assetId: "n6-paper-2023",
+    subjectCodes: ["n6"],
+    category: "paper_structure",
+    summary:
+      "The 2023 N6 paper is being used as the strongest current full-mock baseline for gate release and timing expectations.",
+  },
+  {
+    id: "ev-n6-cross-year-check",
+    title: "Cross-year N6 paper comparison reduces overfitting",
+    assetId: "n6-paper-2022",
+    subjectCodes: ["n6"],
+    category: "paper_structure",
+    summary:
+      "The 2022 N6 paper is kept as a second comparison point so the final mock is not built around one year only.",
+  },
+  {
+    id: "ev-n6-memo-marking",
+    title: "N6 memoranda support method-sensitive marking",
+    assetId: "n6-memo-2023",
+    subjectCodes: ["n6"],
+    category: "memo_logic",
+    summary:
+      "The 2023 N6 memo is the main local basis for method-sensitive marking logic, lecturer commentary, and remediation design.",
+  },
+  {
+    id: "ev-n6-practical-guide",
+    title: "N6 guide supports advanced practical framing",
+    assetId: "n6-guide-doc",
+    subjectCodes: ["n6"],
+    category: "guide_principle",
+    summary:
+      "The N6 guide is the main local lecturer-facing frame for advanced practical, workflow, and communication expectations.",
+  },
+];
+
+export const assessmentEvidencePlans: Record<string, string[]> = {
+  "gate-01": ["ev-n5-intervention-order", "ev-n5-file-print-loss"],
+  "gate-02": ["ev-n5-file-print-loss", "ev-n5-intervention-order"],
+  "gate-03": ["ev-n5-word-method", "ev-n5-lab-columns", "ev-n5-lab-tables", "ev-n5-lab-labels"],
+  "gate-04": ["ev-n5-spreadsheet-method", "ev-n5-func-auditor"],
+  "gate-05": ["ev-n5-legacy-vs-later", "ev-n5-later-model-weights", "ev-n5-final-boss"],
+  "gate-06": ["ev-n5-legacy-vs-later", "ev-n5-later-model-weights", "ev-n5-final-boss"],
+  "n6-gate-01": ["ev-n6-syllabus-scope", "ev-n6-theory-bank", "ev-n6-module3-pattern"],
+  "n6-gate-02": ["ev-n6-practical-guide", "ev-n6-current-paper-baseline"],
+  "n6-gate-03": ["ev-n6-practical-guide", "ev-n6-module3-pattern", "ev-n6-memo-marking"],
+  "n6-gate-04": ["ev-n6-current-paper-baseline", "ev-n6-cross-year-check", "ev-n6-memo-marking"],
+};
+
 export function getAllContentAssets() {
   return contentAssets;
 }
@@ -452,6 +644,20 @@ export function getAssessmentResourcePlan(assessmentId: string): AssessmentResou
         "This gate still needs to be tied to a defined source pack inside the content registry.",
     }
   );
+}
+
+export function getExtractedEvidence(evidenceId: string) {
+  return extractedEvidenceItems.find((item) => item.id === evidenceId) ?? null;
+}
+
+export function getExtractedEvidenceItems(evidenceIds: string[]) {
+  return evidenceIds
+    .map((evidenceId) => getExtractedEvidence(evidenceId))
+    .filter((item): item is ExtractedEvidence => Boolean(item));
+}
+
+export function getAssessmentEvidencePlan(assessmentId: string) {
+  return assessmentEvidencePlans[assessmentId] ?? [];
 }
 
 export function buildContentAssetHref(assetId: string) {

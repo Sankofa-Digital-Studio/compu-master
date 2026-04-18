@@ -7,6 +7,7 @@
   RubricCategoryCode,
 } from "@/lib/interventionAttempt";
 import { getAssessmentResourcePlan } from "@/lib/contentRegistry";
+import { getAssessmentEvidencePlan } from "@/lib/contentRegistry";
 
 export type InterventionQuestion = {
   id: string;
@@ -51,6 +52,7 @@ export type InterventionAssessment = {
   sourceAssetIds?: string[];
   remediationAssetIds?: string[];
   sourceRationale?: string;
+  extractedEvidenceIds?: string[];
 };
 
 type RubricDescriptor = {
@@ -190,6 +192,7 @@ export const n5Assessments: InterventionAssessment[] = [
     status: "available",
     totalMarks: 100,
     ...getAssessmentResourcePlan("gate-01"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-01"),
     questions: [
       {
         id: "q1",
@@ -352,6 +355,7 @@ export const n5Assessments: InterventionAssessment[] = [
     status: "locked",
     totalMarks: 100,
     ...getAssessmentResourcePlan("gate-02"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-02"),
     questions: [
       {
         id: "g2q1",
@@ -535,6 +539,7 @@ export const n5Assessments: InterventionAssessment[] = [
     status: "locked",
     totalMarks: 100,
     ...getAssessmentResourcePlan("gate-03"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-03"),
     mode: "practical",
     applicationLabel: "WORD_CORE",
     examScopeLabel: "Word practical",
@@ -725,6 +730,7 @@ export const n5Assessments: InterventionAssessment[] = [
     status: "locked",
     totalMarks: 100,
     ...getAssessmentResourcePlan("gate-04"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-04"),
     mode: "practical",
     applicationLabel: "EXCEL_CORE",
     examScopeLabel: "Spreadsheet practical",
@@ -895,6 +901,7 @@ export const n5Assessments: InterventionAssessment[] = [
     status: "locked",
     totalMarks: 100,
     ...getAssessmentResourcePlan("gate-05"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-05"),
     mode: "hybrid",
     applicationLabel: "NOTEBOOK_INTEGRATION",
     examScopeLabel: "Later-model practical",
@@ -1090,6 +1097,7 @@ export const n5Assessments: InterventionAssessment[] = [
     status: "locked",
     totalMarks: 100,
     ...getAssessmentResourcePlan("gate-06"),
+    extractedEvidenceIds: getAssessmentEvidencePlan("gate-06"),
     mode: "hybrid",
     applicationLabel: "TIMED_MOCK",
     examScopeLabel: "Paper mirror",

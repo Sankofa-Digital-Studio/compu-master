@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
+import EvidenceCollection from "@/components/EvidenceCollection";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import { getSubjectAssets } from "@/lib/contentRegistry";
 import {
@@ -261,6 +262,15 @@ function PracticePageContent() {
         </div>
       </div>
 
+      <div className="mb-8">
+        <EvidenceCollection
+          title="Extracted Basis For This Recovery Set"
+          description="These extracted points show the paper, memo, or guide patterns behind the active gate."
+          evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
+          emptyMessage="No extracted evidence has been attached to this active gate yet."
+        />
+      </div>
+
       <div className="bg-white dark:bg-zinc-900 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-zinc-800 mb-8">
         <div className="flex justify-between items-center mb-6 gap-4">
           <span className="inline-block px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-xs font-bold rounded-full uppercase tracking-wider">
@@ -344,6 +354,15 @@ function PracticePageContent() {
             </div>
           </div>
         )}
+      </div>
+
+      <div className="mb-8">
+        <EvidenceCollection
+          title="Evidence For This Drill"
+          description="These extracted points explain why this specific recovery drill matters."
+          evidenceIds={currentQuestion.extractedEvidenceIds ?? []}
+          emptyMessage="No extracted evidence has been attached to this drill yet."
+        />
       </div>
 
       <div className="mb-8">
