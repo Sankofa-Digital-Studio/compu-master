@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Computer Practice: Module 3 Information Systems">N6: Module 3 Information Systems</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e67e22;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+            --success: #27ae60;
+            --error: #c0392b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--primary);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            background: var(--primary);
+            color: var(--white);
+            width: 100%;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        main {
+            width: 95%;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+
+        section {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--accent);
+        }
+
+        h2 { color: var(--accent); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h3 { color: var(--primary); margin-top: 20px; }
+
+        .mnemonic {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            font-style: italic;
+            border-left: 4px solid var(--accent);
+            margin: 15px 0;
+        }
+
+        .exam-tip {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .activity {
+            background: #f9f9f9;
+            border: 1px dashed var(--accent);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { background: var(--accent); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th { background: #f2f2f2; }
+
+        @media (max-width: 600px) {
+            section { padding: 15px; }
+            table { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Module 3: Information Systems</h1>
+    <p>N6 Computer Practice Exam Preparation</p>
+</header>
+
+<main>
+
+    <section>
+        <h2>Unit 3.1: Defining the System</h2>
+        <p>An Information System is more than just hardware. It is a combination of <strong>People, Hardware, Software, Procedures, and Data</strong> working together for a specific purpose.</p>
+        
+        <div class="mnemonic">
+            <strong>Mnemonic: P.H.S.P.D</strong><br>
+            <strong>P</strong>eople | <strong>H</strong>ardware | <strong>S</strong>oftware | <strong>P</strong>rocedures | <strong>D</strong>ata
+        </div>
+
+        <div class="exam-tip">
+            Examiner's Note: If you forget 'Procedures' (the rules/manuals), you lose marks. A system cannot function without instructions!
+        </div>
+
+        <h3>The Data Hierarchy</h3>
+        <ul>
+            <li><strong>Data:</strong> Raw, unorganized facts (e.g., student marks).</li>
+            <li><strong>Information:</strong> Data processed into context (e.g., a report card).</li>
+            <li><strong>Knowledge:</strong> Interpreted facts used for decision making.</li>
+        </ul>
+
+        <div class="activity">
+            <h4>⚡ Quick Check</h4>
+            <p>Is "Total Sales for March" Data or Information?</p>
+            <input type="radio" name="q1" value="wrong"> Data<br>
+            <input type="radio" name="q1" value="correct"> Information<br><br>
+            <button onclick="checkAnswer('q1', 'Correct! Since it is a total, the raw numbers have been processed.')">Check Answer</button>
+            <div id="q1-feedback" class="feedback"></div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Unit 3.2: Translators (Compiler vs Interpreter)</h2>
+        <p>Computers only speak <strong>Machine Language</strong> (Binary 0s and 1s). Translators turn our high-level code into machine language.</p>
+
+        
+
+        <table>
+            <tr>
+                <th>Feature</th>
+                <th>Compiler</th>
+                <th>Interpreter</th>
+            </tr>
+            <tr>
+                <td>Method</td>
+                <td>Translates the whole program at once.</td>
+                <td>Translates line-by-line.</td>
+            </tr>
+            <tr>
+                <td>Errors</td>
+                <td>Reported at the end.</td>
+                <td>Stops at the first error.</td>
+            </tr>
+            <tr>
+                <td>Speed</td>
+                <td>Execution is faster.</td>
+                <td>Execution is slower.</td>
+            </tr>
+        </table>
+
+        <div class="activity">
+            <h4>⚡ Exam Scenario</h4>
+            <p>Which translator is best for a student learning to code who wants to see errors immediately?</p>
+            <button onclick="alert('The Interpreter! It stops at the very first error found.')">View Answer</button>
+        </div>
+    </section>
+
+    <section>
+        <h2>Unit 3.3: The Database Hierarchy</h2>
+        <p>Think of it like a building: Characters make Fields, Fields make Records, Records make Files.</p>
+
+        <div class="mnemonic">
+            <strong>Mnemonic: C.F.R.F.D</strong><br>
+            <strong>C</strong>haracter → <strong>F</strong>ield → <strong>R</strong>ecord → <strong>F</strong>ile → <strong>D</strong>atabase
+        </div>
+
+        <h3>The Key Field</h3>
+        <p>A <strong>Key Field</strong> is a unique identifier (e.g., ID Number). It must be unique, unalterable, and required.</p>
+
+        <div class="exam-tip">
+            Exam Question: Differentiate between a Master File and a Transaction File. Master is permanent; Transaction is temporary activity.
+        </div>
+    </section>
+
+    <section>
+        <h2>Unit 3.4: Processing Methods</h2>
+        <p>How the computer handles the data determines the "Processing Method."</p>
+
+        
+
+        <ul>
+            <li><strong>Batch:</strong> Grouped together and processed later (e.g., Payroll, Billing).</li>
+            <li><strong>Online:</strong> Processed as the user interacts with the system (e.g., Booking a flight).</li>
+            <li><strong>Real-Time:</strong> Must respond in milliseconds (e.g., Airbags, Flight Control).</li>
+        </ul>
+
+        <div class="activity">
+            <h4>⚡ Logic Challenge</h4>
+            <p>An Audit Trail is most important in which type of processing?</p>
+            <button onclick="alert('Batch Processing! It ensures individual accountability and event reconstruction.')">Show Logic</button>
+        </div>
+    </section>
+
+    <section>
+        <h2>Unit 3.5: Networking & Hardware</h2>
+        <p>Data must travel from a <strong>Sender</strong> to a <strong>Receiver</strong> via a <strong>Medium</strong> using a <strong>Protocol</strong>.</p>
+
+        <div class="exam-tip">
+            MODEM Definition: Modulator-Demodulator. Converts digital signals to analog and back.
+        </div>
+
+        <h3>LAN vs WAN</h3>
+        <table>
+            <tr>
+                <th>Feature</th>
+                <th>LAN (Local)</th>
+                <th>WAN (Wide)</th>
+            </tr>
+            <tr>
+                <td>Area</td>
+                <td>Office/Building.</td>
+                <td>Global/Countries.</td>
+            </tr>
+            <tr>
+                <td>Speed</td>
+                <td>High speed.</td>
+                <td>Lower speed.</td>
+            </tr>
+            <tr>
+                <td>Control</td>
+                <td>Privately owned.</td>
+                <td>Public networks.</td>
+            </tr>
+        </table>
+    </section>
+
+</main>
+
+<script>
+    function checkAnswer(name, message) {
+        const radios = document.getElementsByName(name);
+        const feedback = document.getElementById(name + '-feedback');
+        let selectedValue = "";
+        for (const radio of radios) {
+            if (radio.checked) {
+                selectedValue = radio.value;
+                break;
+            }
+        }
+
+        feedback.style.display = "block";
+        if (selectedValue === "correct") {
+            feedback.style.color = "var(--success)";
+            feedback.innerHTML = "✅ " + message;
+        } else {
+            feedback.style.color = "var(--error)";
+            feedback.innerHTML = "❌ Try again! Think about whether the data has been grouped or summarized.";
+        }
+    }
+</script>
+
+<footer style="text-align: center; padding: 20px; color: #777;">
+    <p>&copy; 2026 Sankofa Digital Group - Exam Prep Series</p>
+</footer>
+
+</body>
+</html>

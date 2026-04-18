@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="Tipon's N6 Practice">Tipon's N6 Practice Hub</title>
+    <style>
+        body { font-family: sans-serif; padding: 15px; background: #f0f2f5; }
+        .card { background: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #1a73e8; text-align: center; }
+        .btn { background: #1a73e8; color: white; border: none; padding: 10px 20px; border-radius: 5px; width: 100%; margin-top: 10px; }
+        .feedback { margin-top: 10px; font-weight: bold; display: none; padding: 10px; border-radius: 5px; }
+        .correct { background: #d4edda; color: #155724; }
+        .wrong { background: #f8d7da; color: #721c24; }
+        select { width: 100%; padding: 10px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🎯 Module 3 Exam Drill</h1>
+
+    <div class="card">
+        <h3>1. Matching (Unit 3.2)</h3>
+        <p>A translator that takes one statement, translates it, and executes it immediately is a...</p>
+        <select id="q1">
+            <option value="">--Select--</option>
+            <option value="compiler">Compiler</option>
+            <option value="interpreter">Interpreter</option>
+        </select>
+        <button class="btn" onclick="check('q1', 'interpreter')">Submit</button>
+        <div id="q1-f" class="feedback"></div>
+    </div>
+
+    <div class="card">
+        <h3>2. Hierarchy (Unit 3.3)</h3>
+        <p>A relatively permanent collection of records is a...</p>
+        <select id="q2">
+            <option value="">--Select--</option>
+            <option value="transaction">Transaction File</option>
+            <option value="master">Master File</option>
+        </select>
+        <button class="btn" onclick="check('q2', 'master')">Submit</button>
+        <div id="q2-f" class="feedback"></div>
+    </div>
+
+    <div class="card">
+        <h3>3. Processing (Unit 3.4)</h3>
+        <p>Which method is used for flight control systems?</p>
+        <select id="q3">
+            <option value="">--Select--</option>
+            <option value="batch">Batch</option>
+            <option value="realtime">Real-time</option>
+        </select>
+        <button class="btn" onclick="check('q3', 'realtime')">Submit</button>
+        <div id="q3-f" class="feedback"></div>
+    </div>
+
+    <script>
+        function check(id, correct) {
+            const val = document.getElementById(id).value;
+            const f = document.getElementById(id + '-f');
+            f.style.display = 'block';
+            if(val === correct) {
+                f.className = 'feedback correct';
+                f.innerHTML = "✅ Correct! Well done, Tipon.";
+            } else {
+                f.className = 'feedback wrong';
+                f.innerHTML = "❌ Not quite. Refer back to Module 3 images.";
+            }
+        }
+    </script>
+</body>
+</html>

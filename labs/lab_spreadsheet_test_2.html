@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Master Boss Phase 1: Financial Core">Boss Phase 1 | The Financial Core</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Fira+Code&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #0f172a; color: #f1f5f9; }
+        .mono { font-family: 'Fira Code', monospace; }
+        .audit-header { border-left: 8px solid #6366f1; background: rgba(99, 102, 241, 0.1); }
+        .math-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; }
+        .math-table td { border-bottom: 1px solid #334155; padding: 12px; }
+        .term-box { background: #1e293b; border: 1px solid #334155; padding: 15px; border-radius: 12px; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <nav class="p-4 bg-slate-900 border-b border-slate-800 sticky top-0 z-50 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-indigo-600 rounded flex items-center justify-center font-black text-white shadow-lg">B1</div>
+            <h1 class="text-sm font-bold tracking-widest uppercase">Phase 01: <span class="text-indigo-500">Core</span></h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="text-[10px] font-bold text-slate-500 uppercase">Status: Incomplete</span>
+            <a href="../index.html" class="text-[10px] bg-slate-800 px-3 py-1 rounded-full hover:bg-slate-700 transition-all" title="Return to Nexus Hub">Nexus Hub</a>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto p-6 md:p-12 space-y-16">
+        
+        <header class="space-y-4">
+            <h2 class="text-4xl md:text-7xl font-black italic tracking-tighter" title="Main Boss Title">THE <span class="text-indigo-500 underline underline-offset-8">BLUEPRINT.</span></h2>
+            <p class="text-slate-400 text-lg leading-relaxed border-l-2 border-slate-800 pl-6">
+                "Welcome to the Final Boss. Phase 1 targets the financial foundation. Without precise frequency conversion and range naming, your audit will collapse before it begins."
+            </p>
+        </header>
+
+        <!-- Goal 1: Financial Conversion (LO 2.1) -->
+        <section class="space-y-8">
+            <div class="audit-header p-8 rounded-3xl space-y-6 shadow-2xl">
+                <h3 class="text-2xl font-bold flex items-center gap-3">
+                    <span class="text-indigo-500">01.</span> Task: Interval Mismatch
+                </h3>
+                <p class="text-sm text-slate-300">
+                    Calculate the **Weekly Payment** for `ACC-101` at an annual rate of 9.25% for 15 years. The payment occurs at the **Start** of each week.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="term-box space-y-4">
+                        <h4 class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Expected Formula Logic:</h4>
+                        <table class="math-table" title="Financial Argument Table">
+                            <tr><td>Argument 1 (Rate)</td><td class="mono text-indigo-400 text-xs">9.25% / 52</td></tr>
+                            <tr><td>Argument 2 (Nper)</td><td class="mono text-indigo-400 text-xs">15 * 52</td></tr>
+                            <tr><td>Argument 3 (PV)</td><td class="mono text-indigo-400 text-xs">-450000</td></tr>
+                            <tr><td>Argument 5 (Type)</td><td class="mono text-indigo-400 text-xs">1 (Start)</td></tr>
+                        </table>
+                    </div>
+                    <div class="flex flex-col justify-center space-y-4">
+                        <p class="text-xs text-slate-500 italic">"Remember: In N6, if you miss the divisor (52 for weekly), you lose 5 marks for accuracy. Ensure your PV is negative to show cash outflow."</p>
+                        <div class="bg-indigo-600 p-5 rounded-2xl text-center shadow-lg">
+                            <p class="text-[10px] font-bold uppercase mb-1">Target Syntax:</p>
+                            <code class="text-sm font-black">=PMT(C2/52, D2*52, -B2, 0, 1)</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Goal 2: Range Naming (LO 2.3.1) -->
+        <section class="space-y-8">
+            <div class="audit-header p-8 rounded-3xl space-y-6 shadow-2xl">
+                <h3 class="text-2xl font-bold flex items-center gap-3">
+                    <span class="text-indigo-500">02.</span> Task: Named Consolidation
+                </h3>
+                <p class="text-sm text-slate-300">
+                    Instead of cell references, you must now use **Defined Names**. This is mandatory for Phase 2 automation.
+                </p>
+                <div class="bg-slate-900 border border-slate-800 p-8 rounded-[2rem] space-y-4">
+                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-widest">Mastery Walkthrough:</h4>
+                    <div class="space-y-3 text-xs leading-relaxed">
+                        <p><span class="text-indigo-500">Step A:</span> Click Cell B4. In the Name Box (Top Left), type <kbd>ACC_103_Principal</kbd> and press Enter.</p>
+                        <p><span class="text-indigo-500">Step B:</span> Update your PMT formula to use this name.</p>
+                        <p><span class="text-indigo-500">Step C:</span> Verify: `=PMT(C4/12, D4*12, -ACC_103_Principal)`.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center pt-10">
+            <a href="Spreadsheet_Final_Boss_P2_Automation.html" class="inline-block bg-white text-slate-950 px-12 py-4 rounded-full font-black text-xs uppercase hover:bg-indigo-500 hover:text-white transition-all shadow-xl" title="Advance to Phase 2">Proceed to Phase 2: The Vault</a>
+        </footer>
+
+    </main>
+
+    <footer class="p-16 text-center text-slate-700 text-[10px] uppercase tracking-[0.5em] border-t border-slate-900">
+        LoAppxs Elite N6 System | Sankofa Digital &copy; 2026
+    </footer>
+
+</body>
+</html>

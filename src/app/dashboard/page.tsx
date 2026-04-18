@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import AssetCollection from "@/components/AssetCollection";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import { getReadinessLabel, interventionRubric } from "@/lib/n5Intervention";
 import {
@@ -730,6 +731,11 @@ function DashboardPageContent() {
                 <p className="mb-4 text-slate-600 dark:text-slate-400">
                   {activeAssessment.target}
                 </p>
+                {activeAssessment.sourceRationale ? (
+                  <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+                    {activeAssessment.sourceRationale}
+                  </div>
+                ) : null}
                 {activeAssessment.examScopeLabel || activeAssessment.applicationLabel ? (
                   <div className="mb-4 flex flex-wrap gap-2">
                     {activeAssessment.applicationLabel ? (
@@ -783,6 +789,20 @@ function DashboardPageContent() {
                   </div>
                 ) : null}
               </div>
+
+              <AssetCollection
+                title="Gate Source Pack"
+                description="These are the archive sources now mapped directly to the active gate."
+                assetIds={activeAssessment.sourceAssetIds ?? []}
+                emptyMessage="This gate still needs archive-backed source mapping."
+              />
+
+              <AssetCollection
+                title="Assigned Recovery Assets"
+                description="These linked labs and guides are the next correction path before another timed attempt."
+                assetIds={activeAssessment.remediationAssetIds ?? []}
+                emptyMessage="No recovery assets have been assigned to this gate yet."
+              />
 
               <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <h2 className="mb-6 text-xl font-bold text-slate-900 dark:text-white">

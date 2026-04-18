@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Financial and Lookup Logic Lab - Full Scope">Lab 06.3 | Financial & Lookup Logic (Elite)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Fira+Code:wght@400;500&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #0f172a; color: #f1f5f9; }
+        .mono { font-family: 'Fira Code', monospace; }
+        .trap-card { border-left: 4px solid #f43f5e; background: rgba(244, 63, 94, 0.05); }
+        input[type="number"], select { background: #1e293b; border: 1px solid #334155; color: #818cf8; padding: 0.75rem; border-radius: 0.75rem; width: 100%; outline: none; }
+        input:focus { border-color: #6366f1; }
+        .match-exact { color: #10b981; }
+        .match-approx { color: #f59e0b; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <nav class="p-5 bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center font-black text-white shadow-xl shadow-indigo-500/20">SD</div>
+                <h1 class="text-xl font-bold tracking-tighter italic">Sankofa <span class="text-indigo-500">Financial Engine</span></h1>
+            </div>
+            <a href="../index.html" class="text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-white transition-colors" title="Return to Master Nexus">← Nexus</a>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-20">
+
+        <header class="max-w-4xl space-y-4">
+            <h2 class="text-4xl md:text-7xl font-black leading-none" title="Lab Header">LO 2.1: FINANCIAL <span class="text-indigo-500">PROTOTYPING.</span></h2>
+            <p class="text-slate-400 text-lg leading-relaxed">
+                N6 Professional Mastery: We calculate for the future. Includes <strong>Annuity Types</strong> (Start/End) and <strong>Fuzzy Lookup Logic</strong>.
+            </p>
+        </header>
+
+        <!-- Module 1: The PMT Master (Full Scope) -->
+        <section class="space-y-8">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-4 border-b border-slate-800 pb-6">
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold">1. Advanced Financial Auditor (PMT, PV, FV, RATE, NPER)</h3>
+                    <p class="text-sm text-slate-500">Mastering frequency conversions and payment timing.</p>
+                </div>
+                <div class="flex p-1 bg-slate-800 rounded-xl" id="interval-switcher">
+                    <button onclick="updateInterval('annual')" class="px-4 py-2 bg-indigo-600 rounded-lg text-[10px] font-bold uppercase transition-all" id="btn-annual" title="Annual Frequency">Annual</button>
+                    <button onclick="updateInterval('monthly')" class="px-4 py-2 rounded-lg text-[10px] font-bold uppercase text-slate-500 hover:text-white transition-all" id="btn-monthly" title="Monthly Frequency">Monthly</button>
+                    <button onclick="updateInterval('weekly')" class="px-4 py-2 rounded-lg text-[10px] font-bold uppercase text-slate-500 hover:text-white transition-all" id="btn-weekly" title="Weekly Frequency">Weekly</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-5 bg-slate-900 p-8 rounded-[2.5rem] border border-slate-800 space-y-6 shadow-2xl">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">PV (Principal)</label>
+                            <input type="number" id="inp-pv" value="100000" title="Enter Principal Value">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">FV (Future Value)</label>
+                            <input type="number" id="inp-fv" value="0" title="Enter Target Future Value">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">Annual Rate %</label>
+                            <input type="number" id="inp-rate" value="10.5" title="Enter Annual Rate">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase">Years</label>
+                            <input type="number" id="inp-nper" value="20" title="Enter Loan Term">
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase">Payment Type (Timing)</label>
+                        <select id="inp-type" onchange="calculateFinance()" title="Select Payment Timing">
+                            <option value="0">0 - End of Period (Ordinary)</option>
+                            <option value="1">1 - Start of Period (Annuity Due)</option>
+                        </select>
+                    </div>
+                    <button onclick="calculateFinance()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl shadow-xl transition-all uppercase text-xs tracking-widest" title="Execute Audit">Audit Formula</button>
+                </div>
+
+                <div class="lg:col-span-7 flex flex-col gap-6">
+                    <div class="bg-black p-8 rounded-[2.5rem] border border-slate-800 space-y-6">
+                        <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Full Syntax Trace:</h4>
+                        <div class="mono text-lg text-emerald-400 overflow-x-auto whitespace-nowrap p-4 bg-slate-900/50 rounded-xl" id="formula-display">
+                            =PMT(rate, nper, pv, [fv], [type])
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="args-breakdown"></div>
+                    </div>
+                    <div class="trap-card p-6 rounded-2xl text-xs text-rose-200 italic" id="trap-text">
+                        Auditor Tip: Using Type 1 (Start of period) reduces total interest because the principal drops sooner!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Module 2: LO 2.2: Advanced Lookups -->
+        <section class="space-y-10 pt-10 border-t border-slate-800">
+            <div class="flex justify-between items-end">
+                <h3 class="text-2xl font-bold">2. Lookup Intelligence: Exact vs. Approximate</h3>
+                <div class="flex gap-2">
+                    <button onclick="toggleMatch(0)" id="btn-exact" class="px-4 py-2 bg-indigo-600 rounded-lg text-[10px] font-bold uppercase transition-all" title="Exact Match Mode">Exact [0]</button>
+                    <button onclick="toggleMatch(1)" id="btn-approx" class="px-4 py-2 bg-slate-800 rounded-lg text-[10px] font-bold uppercase transition-all" title="Approximate Match Mode">Approx [1]</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="bg-slate-900 p-8 rounded-3xl border border-slate-800 space-y-4">
+                    <h4 class="font-bold text-indigo-400">VLOOKUP (Vertical)</h4>
+                    <p class="text-xs text-slate-500">Perfect for finding a single record in a list.</p>
+                    <code class="block bg-black p-4 rounded-xl text-xs text-indigo-300" id="vlookup-code">
+                        =VLOOKUP(Lookup_Val, Range, Col, 0)
+                    </code>
+                    <div class="p-4 bg-indigo-500/5 rounded-xl border border-indigo-500/20 text-[11px] text-slate-400" id="vlookup-desc">
+                        Exact match enabled. If ID is not found, #N/A is returned.
+                    </div>
+                </div>
+                <div class="bg-slate-900 p-8 rounded-3xl border border-slate-800 space-y-4">
+                    <h4 class="font-bold text-amber-400">HLOOKUP (Horizontal)</h4>
+                    <p class="text-xs text-slate-500">Ideal for tax tables or commission brackets where data spans rows.</p>
+                    <code class="block bg-black p-4 rounded-xl text-xs text-amber-300" id="hlookup-code">
+                        =HLOOKUP(Lookup_Val, Range, Row, 0)
+                    </code>
+                    <div class="p-4 bg-amber-500/5 rounded-xl border border-amber-500/20 text-[11px] text-slate-400" id="hlookup-desc">
+                        Exact match enabled. Best for headers.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        let frequency = 1;
+        let matchMode = 0;
+
+        function updateInterval(mode) {
+            const btnMap = { 'annual': 1, 'monthly': 12, 'weekly': 52 };
+            frequency = btnMap[mode];
+            ['annual', 'monthly', 'weekly'].forEach(m => {
+                document.getElementById('btn-'+m).className = m === mode ? 
+                    'px-4 py-2 bg-indigo-600 rounded-lg text-[10px] font-bold uppercase transition-all' : 
+                    'px-4 py-2 rounded-lg text-[10px] font-bold uppercase text-slate-500 hover:text-white transition-all';
+            });
+            calculateFinance();
+        }
+
+        function toggleMatch(mode) {
+            matchMode = mode;
+            document.getElementById('btn-exact').className = mode === 0 ? 'px-4 py-2 bg-indigo-600 rounded-lg text-[10px] font-bold uppercase transition-all' : 'px-4 py-2 bg-slate-800 rounded-lg text-[10px] font-bold uppercase transition-all';
+            document.getElementById('btn-approx').className = mode === 1 ? 'px-4 py-2 bg-indigo-600 rounded-lg text-[10px] font-bold uppercase transition-all' : 'px-4 py-2 bg-slate-800 rounded-lg text-[10px] font-bold uppercase transition-all';
+            
+            const vCode = document.getElementById('vlookup-code');
+            const vDesc = document.getElementById('vlookup-desc');
+            if(mode === 1) {
+                vCode.innerHTML = `=VLOOKUP(Value, Table, Col, <span class="match-approx">1</span>)`;
+                vDesc.innerText = "Approximate Match enabled. Data MUST be sorted ascending. Finds the closest value without going over. Ideal for Tax Brackets.";
+            } else {
+                vCode.innerHTML = `=VLOOKUP(Value, Table, Col, <span class="match-exact">0</span>)`;
+                vDesc.innerText = "Exact Match enabled. Returns #N/A if ID doesn't exist. Ideal for Inventory or Employees.";
+            }
+        }
+
+        function calculateFinance() {
+            const pv = parseFloat(document.getElementById('inp-pv').value);
+            const fv = parseFloat(document.getElementById('inp-fv').value);
+            const rate = parseFloat(document.getElementById('inp-rate').value) / 100;
+            const years = parseFloat(document.getElementById('inp-nper').value);
+            const type = document.getElementById('inp-type').value;
+            
+            const adjRate = rate / frequency;
+            const adjNper = years * frequency;
+
+            document.getElementById('formula-display').innerHTML = 
+                `=PMT(<span class="text-indigo-400">${(adjRate*100).toFixed(3)}%</span>, <span class="text-amber-400">${adjNper}</span>, <span class="text-rose-400">-${pv}</span>, ${fv}, ${type})`;
+            
+            const breakdown = document.getElementById('args-breakdown');
+            breakdown.innerHTML = `
+                <div class="bg-slate-800 p-3 rounded-lg"><p class="text-[8px] uppercase text-slate-500">Rate (i)</p><p class="text-xs font-bold text-indigo-400">${(rate*100).toFixed(1)}% / ${frequency}</p></div>
+                <div class="bg-slate-800 p-3 rounded-lg"><p class="text-[8px] uppercase text-slate-500">Nper (n)</p><p class="text-xs font-bold text-amber-400">${years} * ${frequency}</p></div>
+                <div class="bg-slate-800 p-3 rounded-lg"><p class="text-[8px] uppercase text-slate-500">Type</p><p class="text-xs font-bold text-white">${type === '0' ? 'End' : 'Start'}</p></div>
+            `;
+        }
+
+        window.onload = () => { calculateFinance(); toggleMatch(0); };
+    </script>
+</body>
+</html>

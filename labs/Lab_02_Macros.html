@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Macro Automation Lab">Lab 02 | Macro Automation & Logic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; background: #020617; color: #f8fafc; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .record-pulse { animation: pulse 1.5s infinite; }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        .step-inactive { opacity: 0.3; filter: grayscale(1); pointer-events: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <nav class="p-6 border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <a href="../index.html" class="flex items-center gap-2 text-indigo-400 hover:text-indigo-300 transition-colors" title="Return to Master Nexus">
+                <span>←</span> <span class="text-xs font-bold uppercase tracking-widest">Back to Nexus</span>
+            </a>
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-amber-500 rounded-full record-pulse"></span>
+                <span class="text-[10px] font-mono text-amber-500 uppercase tracking-tighter">Live Audit Mode</span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-5xl mx-auto p-6 md:p-12 space-y-12 w-full">
+        
+        <header class="space-y-4">
+            <h1 class="text-4xl md:text-6xl font-black tracking-tighter" title="Macro Lab Title">THE <span class="text-amber-500">PAUSE</span> FACILITY</h1>
+            <p class="text-slate-400 max-w-2xl leading-relaxed">
+                In N6, a macro isn't just a recording; it's a conversation. You must tell the computer when to stop, wait for your expertise, and then continue.
+            </p>
+        </header>
+
+        <!-- Interactive Macro Simulator -->
+        <section class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+            <div class="p-4 bg-slate-800/50 border-b border-slate-800 flex items-center justify-between">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">Interactive Sequence Training</span>
+                <div class="flex gap-1.5">
+                    <div class="w-2 h-2 rounded-full bg-slate-700"></div>
+                    <div class="w-2 h-2 rounded-full bg-slate-700"></div>
+                    <div class="w-2 h-2 rounded-full bg-slate-700"></div>
+                </div>
+            </div>
+
+            <div class="p-8 space-y-8">
+                <div id="macro-screen" class="bg-black rounded-xl p-8 min-h-[200px] flex flex-col items-center justify-center text-center space-y-4 border border-slate-800">
+                    <p id="screen-text" class="mono text-amber-500 text-lg">System Ready. Click "Start Recording" to begin the Audit.</p>
+                    <div id="indicator" class="hidden flex items-center gap-2 text-rose-500 font-bold uppercase text-xs">
+                        <span class="w-2 h-2 bg-rose-500 rounded-full record-pulse"></span> Recording...
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <button id="btn-start" onclick="startStep()" class="py-4 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-900/20" title="Start Macro Recording">START RECORDING</button>
+                    <button id="btn-pause" onclick="pauseStep()" class="step-inactive py-4 bg-amber-600 hover:bg-amber-500 rounded-xl font-bold text-sm transition-all shadow-lg shadow-amber-900/20" title="Pause Macro Recording">PAUSE (CRITICAL)</button>
+                    <button id="btn-resume" onclick="resumeStep()" class="step-inactive py-4 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold text-sm transition-all shadow-lg shadow-blue-900/20" title="Resume Macro Recording">RESUME & STOP</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trap & Drill -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="p-8 rounded-3xl bg-rose-950/20 border border-rose-500/20 space-y-4">
+                <h3 class="text-rose-500 font-black uppercase text-xs tracking-widest">The "Dirty Stop" Trap</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Students often record the text, then click "Stop" to do the manual formatting, then record a <em>second</em> macro. This is a 10-mark failure. One macro. One name. One pause.
+                </p>
+            </div>
+            <div class="p-8 rounded-3xl bg-emerald-950/20 border border-emerald-500/20 space-y-4">
+                <h3 class="text-emerald-500 font-black uppercase text-xs tracking-widest">Mastery Drill</h3>
+                <p class="text-sm text-slate-300 leading-relaxed">
+                    Record a macro named <code class="text-emerald-400">Audit_Header</code>. Type the address. Pause. Manually change font to 18pt Bold. Resume. Type the current date. Stop.
+                </p>
+            </div>
+        </section>
+
+        <!-- Exam Task -->
+        <section class="bg-indigo-600 p-10 rounded-3xl shadow-2xl shadow-indigo-500/20 space-y-6">
+            <h2 class="text-2xl font-black uppercase italic">Exam worthy Task: Control Automation</h2>
+            <div class="space-y-4 text-indigo-100 text-sm">
+                <p>1. Open Word 2016-2018. Go to <strong>View > Macros > Record Macro</strong>.</p>
+                <p>2. Name the macro <code class="text-white font-bold">Certification_Stamp</code>.</p>
+                <p>3. Type: "CERTIFIED BY SANKOFA DIGITAL".</p>
+                <p>4. <strong>Action:</strong> Click the <strong>Pause</strong> button on the macro toolbar.</p>
+                <p>5. <strong>Manual:</strong> Insert a <em>Double Line Page Border (1.5pt)</em>.</p>
+                <p>6. <strong>Continue:</strong> Click <strong>Resume</strong> and type "VERSION 1.0".</p>
+                <p>7. Stop recording. Clear the page. Run the macro. If the border doesn't appear, you failed the audit.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="p-8 text-center text-slate-700 text-[10px] uppercase tracking-[0.5em]">
+        LoAppxs Elite N6 System | Sankofa Digital
+    </footer>
+
+    <script>
+        function startStep() {
+            document.getElementById('screen-text').innerText = "Typing: SANKOFA DIGITAL GROUP...";
+            document.getElementById('indicator').classList.remove('hidden');
+            document.getElementById('btn-start').classList.add('step-inactive');
+            document.getElementById('btn-pause').classList.remove('step-inactive');
+            document.getElementById('macro-screen').classList.add('border-emerald-500/50');
+        }
+
+        function pauseStep() {
+            document.getElementById('screen-text').innerText = "RECORDING PAUSED. Waiting for manual formatting (Font: Algerian, 18pt)...";
+            document.getElementById('indicator').innerHTML = '<span class="w-2 h-2 bg-amber-500 rounded-full"></span> PAUSED';
+            document.getElementById('indicator').classList.replace('text-rose-500', 'text-amber-500');
+            document.getElementById('btn-pause').classList.add('step-inactive');
+            document.getElementById('btn-resume').classList.remove('step-inactive');
+            document.getElementById('macro-screen').classList.replace('border-emerald-500/50', 'border-amber-500/50');
+        }
+
+        function resumeStep() {
+            document.getElementById('screen-text').innerText = "RESUMED. Typing: 'ESTABLISHED 2026'... STOPPED.";
+            document.getElementById('indicator').innerHTML = '✅ MACRO COMPLETE';
+            document.getElementById('indicator').classList.replace('text-amber-500', 'text-emerald-500');
+            document.getElementById('btn-resume').classList.add('step-inactive');
+            document.getElementById('macro-screen').classList.replace('border-amber-500/50', 'border-emerald-500/50');
+            
+            setTimeout(() => {
+                alert("Audit Successful! You have successfully simulated the Pause Facility logic. Now execute this in MS Word.");
+            }, 500);
+        }
+    </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Column Structuralism & Data Lab">Lab 03 | Column Structuralism & Data Sourcing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fira+Code:wght@400;500&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; background: #fafafa; color: #1e293b; }
+        .mono { font-family: 'Fira Code', monospace; }
+        
+        .column-preview {
+            display: grid;
+            gap: 1.5rem;
+            transition: all 0.5s ease;
+        }
+        
+        .break-line {
+            border-top: 2px dashed #6366f1;
+            position: relative;
+            margin: 2rem 0;
+        }
+        
+        .break-label {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #6366f1;
+            color: white;
+            padding: 2px 12px;
+            border-radius: 99px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .access-card {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="p-6 bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <a href="../index.html" class="flex items-center gap-2 text-indigo-600 font-bold hover:text-indigo-800 transition-colors" title="Return to Master Nexus Hub">
+                <span>←</span> <span class="text-xs uppercase tracking-widest">Master Nexus</span>
+            </a>
+            <div class="flex items-center gap-4">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">LO 1.1 & 1.2 Integration</span>
+                <div class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold">03</div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-6 md:p-12 space-y-16">
+        
+        <!-- Header Section -->
+        <header class="max-w-3xl space-y-4">
+            <h1 class="text-4xl md:text-6xl font-black text-slate-900 leading-tight" title="Lab Title: Column Structuralism">COLUMN <span class="text-indigo-600">STRUCTURALISM</span></h1>
+            <p class="text-slate-500 text-lg">
+                In N6, columns aren't just about layout—they are about <strong>Section Breaks</strong>. If you use the wrong break, your data sourcing will collapse.
+            </p>
+        </header>
+
+        <!-- Section 1: The Break Comparison -->
+        <section class="space-y-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <h2 class="text-2xl font-bold" title="Comparison Task">1. The Break Battle: Continuous vs Next Page</h2>
+                <div class="flex p-1 bg-slate-200 rounded-xl w-fit">
+                    <button onclick="toggleBreak('continuous')" id="btn-cont" class="px-4 py-2 bg-white rounded-lg shadow-sm text-xs font-bold transition-all" title="View Continuous Break Simulation">Continuous</button>
+                    <button onclick="toggleBreak('next')" id="btn-next" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition-all" title="View Next Page Break Simulation">Next Page</button>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm overflow-hidden">
+                <div id="simulation-viewport" class="space-y-4 transition-all duration-500">
+                    <div class="h-4 bg-slate-100 rounded w-3/4"></div>
+                    <div class="h-4 bg-slate-100 rounded w-1/2"></div>
+                    
+                    <!-- The Interactive Break -->
+                    <div id="break-element" class="break-line">
+                        <span id="break-text" class="break-label">Section Break (Continuous)</span>
+                    </div>
+
+                    <div id="column-grid" class="column-preview grid-cols-2">
+                        <div class="space-y-3 p-4 bg-indigo-50/50 rounded-xl border border-indigo-100">
+                            <div class="h-3 bg-indigo-200 rounded w-full"></div>
+                            <div class="h-3 bg-indigo-200 rounded w-full"></div>
+                            <div class="h-3 bg-indigo-200 rounded w-3/4"></div>
+                        </div>
+                        <div class="space-y-3 p-4 bg-indigo-50/50 rounded-xl border border-indigo-100">
+                            <div class="h-3 bg-indigo-200 rounded w-full"></div>
+                            <div class="h-3 bg-indigo-200 rounded w-full"></div>
+                            <div class="h-3 bg-indigo-200 rounded w-3/4"></div>
+                        </div>
+                    </div>
+
+                    <div id="bottom-text" class="h-4 bg-slate-100 rounded w-2/3 mt-8"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="p-6 bg-slate-100 rounded-2xl space-y-2">
+                    <h4 class="font-bold text-indigo-600 text-sm uppercase">Use Continuous When:</h4>
+                    <p class="text-xs text-slate-600">You need columns on the <strong>same page</strong> as your normal text (Newsletters/Reports). It allows the columns to "balance" automatically.</p>
+                </div>
+                <div class="p-6 bg-slate-100 rounded-2xl space-y-2">
+                    <h4 class="font-bold text-rose-600 text-sm uppercase">Use Next Page When:</h4>
+                    <p class="text-xs text-slate-600">Your columns must start on a <strong>fresh page</strong>. <strong>Trap:</strong> Never use this if the instructions don't explicitly say "new page".</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Data Sourcing (MS Access) -->
+        <section class="space-y-8">
+            <h2 class="text-2xl font-bold" title="Data Sourcing Instructions">2. Data Sourcing: Linking MS Access</h2>
+            
+            <div class="access-card p-8 md:p-12 rounded-[2rem] text-white shadow-2xl relative overflow-hidden">
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div class="space-y-6">
+                        <h3 class="text-3xl font-bold leading-tight">Accessing the <span class="text-indigo-400">Database Engine</span></h3>
+                        <p class="text-indigo-200 text-sm leading-relaxed">
+                            N6 exam papers often provide data in a <code>.accdb</code> or <code>.mdb</code> format. You must link this to your Word document for mail merges or column-based directories.
+                        </p>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-4 bg-white/10 p-4 rounded-xl border border-white/10">
+                                <div class="w-8 h-8 bg-indigo-500 rounded flex items-center justify-center font-bold">1</div>
+                                <p class="text-xs italic">Mailings > Select Recipients > Use an Existing List...</p>
+                            </div>
+                            <div class="flex items-center gap-4 bg-white/10 p-4 rounded-xl border border-white/10">
+                                <div class="w-8 h-8 bg-indigo-500 rounded flex items-center justify-center font-bold">2</div>
+                                <p class="text-xs italic">Select the Access file. Select the Table name (e.g., 'Clients').</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/5 backdrop-blur-md rounded-3xl p-8 border border-white/10 space-y-6">
+                        <h4 class="text-amber-400 font-bold uppercase text-xs tracking-widest">The "Leak" Alert!</h4>
+                        <p class="text-sm text-indigo-100">
+                            If the Access file is <strong>open</strong> on your desktop, Word will throw an "In Use" error. You will lose time and marks panicking. 
+                        </p>
+                        <p class="text-sm font-bold text-white">Rule: ALWAYS close MS Access before linking in MS Word.</p>
+                        <button class="w-full py-4 bg-indigo-500 hover:bg-indigo-400 rounded-xl font-bold text-sm transition-all shadow-lg" title="Download Mock Source Table">
+                            DOWNLOAD SOURCE TABLE (.ACCDB)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Mastery Task -->
+        <section class="bg-slate-900 p-10 rounded-[2rem] text-slate-100 space-y-8">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-black uppercase italic text-emerald-400" title="Final Mastery Challenge">The Mastery Challenge: Structural Audit</h2>
+                <p class="text-slate-400 text-sm">Combine both skills. If you miss one setting, the whole structure fails.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="space-y-4">
+                    <h4 class="text-xs font-bold uppercase text-slate-500 tracking-widest">The Exam Task:</h4>
+                    <ul class="text-sm space-y-3 text-slate-300">
+                        <li>1. Create a 1-page report. Type 2 paragraphs.</li>
+                        <li>2. Insert a <strong>Section Break (Continuous)</strong>.</li>
+                        <li>3. Create <strong>2 uneven columns</strong> (Left: 4cm, Right: Balance).</li>
+                        <li>4. Link to the <code>Source_Table.accdb</code>.</li>
+                        <li>5. Insert merge fields inside the <strong>Right</strong> column only.</li>
+                        <li>6. Balance the columns at the end of the text.</li>
+                    </ul>
+                </div>
+                <div class="p-6 bg-slate-800 rounded-2xl border border-slate-700 flex flex-col items-center justify-center text-center">
+                    <p class="text-xs text-slate-400 mb-4">Did your text jump to a new page unexpectedly?</p>
+                    <span class="px-4 py-2 bg-rose-500/20 text-rose-400 rounded-full text-[10px] font-bold uppercase">If Yes: You used "Next Page" by mistake.</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="p-12 text-center text-slate-400 text-[10px] uppercase tracking-[0.4em]">
+        LoAppxs Elite N6 System | Sankofa Digital
+    </footer>
+
+    <script>
+        function toggleBreak(type) {
+            const viewport = document.getElementById('simulation-viewport');
+            const breakEl = document.getElementById('break-element');
+            const breakText = document.getElementById('break-text');
+            const bottomText = document.getElementById('bottom-text');
+            const btnCont = document.getElementById('btn-cont');
+            const btnNext = document.getElementById('btn-next');
+
+            if (type === 'next') {
+                breakText.innerText = "Section Break (Next Page)";
+                breakEl.style.borderTopStyle = "solid";
+                breakEl.style.borderColor = "#f43f5e";
+                breakText.style.backgroundColor = "#f43f5e";
+                bottomText.style.marginTop = "200px"; // Simulating moving to next page
+                btnNext.classList.add('bg-white', 'shadow-sm', 'text-slate-800');
+                btnNext.classList.remove('text-slate-500');
+                btnCont.classList.remove('bg-white', 'shadow-sm', 'text-slate-800');
+                btnCont.classList.add('text-slate-500');
+            } else {
+                breakText.innerText = "Section Break (Continuous)";
+                breakEl.style.borderTopStyle = "dashed";
+                breakEl.style.borderColor = "#6366f1";
+                breakText.style.backgroundColor = "#6366f1";
+                bottomText.style.marginTop = "32px";
+                btnCont.classList.add('bg-white', 'shadow-sm', 'text-slate-800');
+                btnCont.classList.remove('text-slate-500');
+                btnNext.classList.remove('bg-white', 'shadow-sm', 'text-slate-800');
+                btnNext.classList.add('text-slate-500');
+            }
+        }
+    </script>
+</body>
+</html>

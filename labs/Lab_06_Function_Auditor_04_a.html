@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title title="N6 Automation and Data Integrity Guided Lab">Lab 06.4 | Automation & Data Integrity (Guided)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Fira+Code:wght@400;500&display=swap');
+        
+        :root {
+            --bg-deep: #020617;
+            --emerald-glow: #10b981;
+            --indigo-accent: #6366f1;
+        }
+
+        body { font-family: 'Inter', sans-serif; background: var(--bg-deep); color: #f8fafc; scroll-behavior: smooth; }
+        .mono { font-family: 'Fira Code', monospace; }
+        
+        /* UI Components */
+        .glass { background: rgba(30, 41, 59, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+        .audit-card { border-left: 4px solid var(--emerald-glow); transition: all 0.3s ease; }
+        .audit-card:hover { transform: translateX(5px); background: rgba(16, 185, 129, 0.05); }
+        
+        /* Cursor Simulation */
+        .grid-sim { background-image: radial-gradient(#1e293b 1px, transparent 1px); background-size: 20px 20px; }
+        .cursor-box { width: 14px; height: 14px; background: var(--indigo-accent); position: absolute; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border-radius: 2px; box-shadow: 0 0 10px var(--indigo-accent); }
+        
+        .progress-bar { height: 4px; background: #1e293b; border-radius: 2px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--emerald-glow); width: 0%; transition: width 0.5s ease; }
+
+        /* Mobile First Navigation */
+        .nav-link { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #94a3b8; }
+        .nav-link:hover { color: var(--emerald-glow); }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Header / Navigation -->
+    <nav class="p-5 glass sticky top-0 z-50 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center font-black text-white" title="Sankofa Digital AI Branding">SD</div>
+            <h1 class="text-lg font-bold tracking-tighter">Integrity <span class="text-emerald-500">Architect</span></h1>
+        </div>
+        <div class="hidden md:flex gap-6">
+            <a href="#naming" class="nav-link" title="Scroll to Naming Section">01. Naming</a>
+            <a href="#macros" class="nav-link" title="Scroll to Macros Section">02. Macros</a>
+            <a href="#visuals" class="nav-link" title="Scroll to Visuals Section">03. Visuals</a>
+        </div>
+        <a href="../index.html" class="text-[10px] font-bold text-slate-500 hover:text-white transition-colors" title="Return to Master Nexus">← Nexus</a>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-24">
+
+        <!-- Guided Intro -->
+        <header class="max-w-4xl space-y-6 pt-10">
+            <div class="inline-block px-3 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-black uppercase rounded-full tracking-widest border border-emerald-500/20">
+                Module 1.3: Data Automation
+            </div>
+            <h2 class="text-4xl md:text-7xl font-black leading-tight" title="Guided Walkthrough Header">ELITE DATA <span class="text-emerald-500">INTEGRITY.</span></h2>
+            <p class="text-slate-400 text-lg leading-relaxed border-l-2 border-slate-800 pl-6">
+                "We don't just build spreadsheets; we build <strong>Audit-Proof Engines</strong>. In N6, if your data isn't automated and protected, it isn't finished."
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
+                <div class="p-4 bg-slate-900 rounded-xl border border-slate-800">
+                    <p class="text-emerald-500 font-bold text-xs uppercase">Walkthrough Goal</p>
+                    <p class="text-[10px] text-slate-500 mt-1 italic">Bridge the gap from N5 basic entry to N6 automated retrieval.</p>
+                </div>
+                <div class="p-4 bg-slate-900 rounded-xl border border-slate-800">
+                    <p class="text-emerald-500 font-bold text-xs uppercase">LO Focused</p>
+                    <p class="text-[10px] text-slate-500 mt-1 italic">2.3: Automation commands and range consolidation.</p>
+                </div>
+                <div class="p-4 bg-slate-900 rounded-xl border border-slate-800">
+                    <p class="text-emerald-500 font-bold text-xs uppercase">Audit Target</p>
+                    <p class="text-[10px] text-slate-500 mt-1 italic">Zero mark-leakage in Data Formatting & Protection.</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Section 1: Range Naming (The Foundation) -->
+        <section id="naming" class="space-y-12">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-4">
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold">1. Range Naming Architecture</h3>
+                    <p class="text-sm text-slate-500">Why use <code>=SUM(B2:B20)</code> when you can use <code>=SUM(Total_Sales)</code>?</p>
+                </div>
+                <span class="text-[10px] font-mono text-slate-600">Learning Outcome: LO 2.3.1</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="glass p-8 rounded-3xl space-y-6">
+                    <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-widest">N5 vs N6 Audit Logic:</h4>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-slate-800/50 rounded-xl border-l-4 border-slate-700">
+                            <p class="text-[10px] font-bold text-slate-500 uppercase mb-1">Standard Habit (N5)</p>
+                            <code class="text-xs">=SUM(C4:C50) * D2</code>
+                            <p class="text-[10px] text-slate-600 mt-2">What is C4? What is D2? An auditor has to guess.</p>
+                        </div>
+                        <div class="p-4 bg-emerald-900/10 rounded-xl border-l-4 border-emerald-500">
+                            <p class="text-[10px] font-bold text-emerald-500 uppercase mb-1">Elite Standard (N6)</p>
+                            <code class="text-xs text-emerald-400">=SUM(Gross_Income) * Tax_Rate</code>
+                            <p class="text-[10px] text-slate-400 mt-2">Instant clarity. Robust if rows are moved.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass p-8 rounded-3xl space-y-6 flex flex-col justify-center">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase">The Mastery Drill:</h4>
+                    <div class="bg-black/40 p-5 rounded-2xl border border-white/5 space-y-3">
+                        <p class="text-xs leading-relaxed"><span class="text-emerald-500 font-bold">Step 1:</span> Highlight the data cells <code>B2:B10</code>.</p>
+                        <p class="text-xs leading-relaxed"><span class="text-emerald-500 font-bold">Step 2:</span> Click the <strong>Name Box</strong> (left of formula bar).</p>
+                        <p class="text-xs leading-relaxed"><span class="text-emerald-500 font-bold">Step 3:</span> Type <code>Sales_DeptA</code> and press Enter.</p>
+                    </div>
+                    <div class="p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[10px] text-amber-200">
+                        <strong>Trap:</strong> Never use spaces in Range Names. Use underscores: <code>Sales_Data</code>, not <code>Sales Data</code>.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Automation (Advanced Macros) -->
+        <section id="macros" class="space-y-12 pt-10 border-t border-slate-800">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-4">
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold">2. The Automated Handshake (Auto_Open)</h3>
+                    <p class="text-sm text-slate-500">Macros that trigger upon file retrieval to force cursor placement.</p>
+                </div>
+                <span class="text-[10px] font-mono text-slate-600">Learning Outcome: LO 2.3.4</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                <!-- Visual Walkthrough -->
+                <div class="lg:col-span-5 bg-slate-900 rounded-[2.5rem] p-10 border border-slate-800 space-y-8 shadow-2xl">
+                    <h4 class="text-xs font-bold text-indigo-400 uppercase">Macro Logic Console</h4>
+                    
+                    <div class="relative w-full h-48 bg-black rounded-3xl border border-slate-700 overflow-hidden grid-sim" title="Cursor Movement Simulation Box">
+                        <div id="cursor" class="cursor-box" style="top: 20px; left: 20px;"></div>
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20 text-[10px] font-mono">
+                            VIRTUAL AUDIT GRID
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="progress-bar"><div id="p-bar" class="progress-fill"></div></div>
+                        <div class="grid grid-cols-1 gap-3">
+                            <button id="step-btn" onclick="nextStep()" class="py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl text-[10px] uppercase transition-all shadow-lg" title="Advance Macro Simulation Step">Run Guided Macro Sequence</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explanation Panel -->
+                <div class="lg:col-span-7 flex flex-col justify-center gap-6">
+                    <div id="step-detail" class="p-8 rounded-[2rem] bg-indigo-900/10 border border-indigo-500/20 space-y-4">
+                        <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-widest" id="step-title">Ready for Retrieval</h4>
+                        <p class="text-sm text-slate-400 leading-relaxed" id="step-text">
+                            A professional N6 template should never open to a random cell. It should "greet" the auditor. Click the button to see how <strong>Auto_Open</strong> works.
+                        </p>
+                    </div>
+
+                    <div class="p-6 bg-slate-900 rounded-3xl border border-slate-800">
+                        <h5 class="text-[10px] font-bold text-slate-500 uppercase mb-3">Auditor Code Snippet (VBA):</h5>
+                        <code class="block text-[11px] text-emerald-500 font-mono bg-black/50 p-4 rounded-xl">
+                            Sub Auto_Open()<br>
+                            &nbsp;&nbsp;Range("Input_Start").Select<br>
+                            End Sub
+                        </code>
+                        <p class="text-[10px] text-slate-600 mt-2 italic">Note: In Word/Excel, this places the cursor at the first unprotected cell immediately.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: The "Clean Sheet" (Visual Integrity) -->
+        <section id="visuals" class="space-y-12 pt-10 border-t border-slate-800">
+            <div class="flex flex-col md:flex-row justify-between items-end gap-4">
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold">3. Visual Suppression: The Zero Trap</h3>
+                    <p class="text-sm text-slate-500">Calculated zeros can clutter a report. We hide them for clarity.</p>
+                </div>
+                <span class="text-[10px] font-mono text-slate-600">Learning Outcome: LO 2.3.3</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="p-10 rounded-[3rem] bg-slate-900 border border-slate-800 space-y-8">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest text-center">Standard vs. Audited View</h4>
+                    <div class="flex items-center justify-center gap-10">
+                        <div class="text-center space-y-4">
+                            <p class="text-[10px] font-bold text-rose-500 uppercase tracking-widest">N5: Cluttered</p>
+                            <div class="p-4 bg-black rounded-xl border border-slate-800 font-mono text-xs text-slate-500">
+                                $ 500.00<br>
+                                $ 0.00<br>
+                                $ 250.00<br>
+                                $ 0.00
+                            </div>
+                        </div>
+                        <div class="text-2xl text-slate-800">→</div>
+                        <div class="text-center space-y-4">
+                            <p class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">N6: Suppressed</p>
+                            <div class="p-4 bg-black rounded-xl border border-emerald-900/30 font-mono text-xs text-white">
+                                $ 500.00<br>
+                                <span class="text-emerald-950">-</span><br>
+                                $ 250.00<br>
+                                <span class="text-emerald-950">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-indigo-900/20 p-5 rounded-2xl text-[11px] text-indigo-200 leading-relaxed italic">
+                        "Suppressing zeros makes the <strong>Active Data</strong> stand out. In the exam, if they say 'do not display zeros', go to Options > Advanced > Display."
+                    </div>
+                </div>
+
+                <div class="flex flex-col justify-center space-y-8">
+                    <div class="p-8 rounded-3xl bg-emerald-600 shadow-2xl shadow-emerald-900/30">
+                        <h4 class="text-2xl font-black text-white italic tracking-tighter uppercase mb-4">The Integrity Challenge</h4>
+                        <div class="space-y-4 text-xs text-emerald-100 font-bold">
+                            <p>1. Open your Spreadsheet.</p>
+                            <p>2. Name the range <code>B5:B10</code> as <code class="text-white">Taxable_Income</code>.</p>
+                            <p>3. Record a macro that jumps the cursor to this range.</p>
+                            <p>4. Set the sheet to <strong>Hide all Zeros</strong>.</p>
+                            <p>5. Save the <strong>Current Selection</strong> under the name <code class="text-white">AUDIT_SNAPSHOT</code>.</p>
+                        </div>
+                    </div>
+                    <button class="w-full py-4 bg-white text-emerald-900 font-bold rounded-2xl uppercase text-xs hover:bg-emerald-50 transition-all shadow-xl" title="Final Audit Submission">Certification Checkpoint Complete</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 12-Year-Old Explanation -->
+    <section class="max-w-4xl mx-auto px-6 mb-20">
+        <div class="glass p-10 rounded-[3rem] border-dashed border-slate-700">
+            <h2 class="text-2xl font-black mb-6 text-emerald-400" title="Simplified Logic Title">The "Smart Sheet" Logic (Explained to a 12yo) 🧒</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10 text-slate-300 text-sm">
+                <div class="space-y-4">
+                    <p><strong>1. Giving Things Names:</strong> Instead of telling someone "Look at the box in the 3rd row, 2nd column," you just say "Look at the <strong>LunchBox</strong>." It's much faster and easier to understand!</p>
+                    <p><strong>2. The Magic Welcome (Auto_Open):</strong> Imagine a book that automatically opens to the page you were reading. That's what an Auto_Open macro does—it helps the user find the starting line immediately.</p>
+                </div>
+                <div class="space-y-4">
+                    <p><strong>3. Hiding Zeros:</strong> If you have a list of scores and some people got zero, we hide the zeros so the winners' scores look super clean and clear on the paper.</p>
+                    <p><strong>4. Locking the Results:</strong> After you do the math, we "Freeze" the numbers so they don't change by accident later. It's like taking a photo of your work so it stays perfect forever.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="p-16 text-center space-y-4 border-t border-slate-800">
+        <p class="text-slate-600 text-[10px] uppercase tracking-[0.5em]">Sankofa Digital | LoAppxs Elite N6 Systems</p>
+    </footer>
+
+    <script>
+        let currentStep = 0;
+        const steps = [
+            { 
+                title: "File Retrieval (File Open)", 
+                text: "The student opens the file. The macro is waiting in the background...", 
+                pos: { t: 20, l: 20 },
+                bar: 25
+            },
+            { 
+                title: "Executing Auto_Open", 
+                text: "The 'Workbook_Open' event triggers. The cursor begins its search for the 'Input_Start' named range.", 
+                pos: { t: 80, l: 60 },
+                bar: 50
+            },
+            { 
+                title: "Precision Landing", 
+                text: "Success! The cursor jumps to the specific entry point, bypassing protected cells.", 
+                pos: { t: 140, l: 150 },
+                bar: 100
+            }
+        ];
+
+        function nextStep() {
+            if (currentStep >= steps.length) {
+                currentStep = 0; // Reset
+            }
+            
+            const step = steps[currentStep];
+            const cursor = document.getElementById('cursor');
+            const title = document.getElementById('step-title');
+            const desc = document.getElementById('step-text');
+            const bar = document.getElementById('p-bar');
+
+            cursor.style.top = step.pos.t + "px";
+            cursor.style.left = step.pos.l + "px";
+            title.innerText = step.title;
+            desc.innerText = step.text;
+            bar.style.width = step.bar + "%";
+
+            currentStep++;
+            
+            if (currentStep === steps.length) {
+                document.getElementById('step-btn').innerText = "Restart Macro Walkthrough";
+            } else {
+                document.getElementById('step-btn').innerText = "Next Walkthrough Step";
+            }
+        }
+    </script>
+</body>
+</html>

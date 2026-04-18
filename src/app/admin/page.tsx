@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { getSubjectAssets } from "@/lib/contentRegistry";
 import type { InterventionAssessment } from "@/lib/n5Intervention";
 import type { AttemptState, SubjectCode } from "@/lib/interventionAttempt";
 import type { ReleaseState } from "@/lib/interventionStore";
@@ -272,6 +273,21 @@ export default function AdminPage() {
       })),
     [data.identities]
   );
+  const assetLibrarySummary = useMemo(
+    () =>
+      (["cat", "n5", "n6"] as SubjectCode[]).map((subjectCode) => {
+        const assets = getSubjectAssets(subjectCode);
+        return {
+          subjectCode,
+          total: assets.length,
+          labs: assets.filter((asset) => asset.kind === "lab").length,
+          papers: assets.filter((asset) => asset.kind === "past_paper").length,
+          guides: assets.filter((asset) => ["guide", "syllabus", "framework"].includes(asset.kind))
+            .length,
+        };
+      }),
+    []
+  );
 
   return (
     <div className="max-w-7xl mx-auto p-4 sm:p-8 mt-6">
@@ -292,6 +308,37 @@ export default function AdminPage() {
           Production fallback mode is active. Data is not yet on a durable managed backend.
         </div>
       ) : null}
+
+      <div className="mb-8 grid gap-4 md:grid-cols-3">
+        {assetLibrarySummary.map((item) => (
+          <div
+            key={item.subjectCode}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+          >
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-amber-600">
+              {item.subjectCode}
+            </div>
+            <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
+              {item.total}
+            </div>
+            <div className="mt-1 text-sm text-slate-500">Mapped app resources</div>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+              <div className="rounded-lg bg-slate-50 px-2 py-2 dark:bg-zinc-950">
+                <div className="font-bold text-slate-900 dark:text-white">{item.labs}</div>
+                <div className="text-slate-500">Labs</div>
+              </div>
+              <div className="rounded-lg bg-slate-50 px-2 py-2 dark:bg-zinc-950">
+                <div className="font-bold text-slate-900 dark:text-white">{item.papers}</div>
+                <div className="text-slate-500">Papers</div>
+              </div>
+              <div className="rounded-lg bg-slate-50 px-2 py-2 dark:bg-zinc-950">
+                <div className="font-bold text-slate-900 dark:text-white">{item.guides}</div>
+                <div className="text-slate-500">Guides</div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
 
       <div className="mb-8 grid gap-8 lg:grid-cols-[0.9fr,1.1fr]">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
