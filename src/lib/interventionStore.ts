@@ -114,10 +114,27 @@ const dbPath = path.join(dataDir, "intervention.db");
 const legacyDbPath = path.join(dataDir, "intervention-attempts.json");
 const TEACHER_SESSION_TTL_SECONDS = 60 * 60 * 8;
 const STUDENT_SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
+const DEFAULT_ROSTER_META_KEY = "default_roster_seeded_v1";
+const DEFAULT_ROSTER: Array<{
+  subjectCode: SubjectCode;
+  allocatedNumber: string;
+  firstName: string;
+  lastName: string;
+}> = [
+  { subjectCode: "n5", allocatedNumber: "N5001", firstName: "Bohlokwa", lastName: "" },
+  { subjectCode: "n5", allocatedNumber: "N5002", firstName: "Naledi", lastName: "" },
+  { subjectCode: "n5", allocatedNumber: "N5003", firstName: "Tumelo", lastName: "" },
+  { subjectCode: "n5", allocatedNumber: "N5004", firstName: "Lucky", lastName: "" },
+  { subjectCode: "n6", allocatedNumber: "N6001", firstName: "Nhlapho", lastName: "" },
+  { subjectCode: "n6", allocatedNumber: "N6002", firstName: "Chabedi", lastName: "" },
+  { subjectCode: "cat", allocatedNumber: "CAT001", firstName: "Karabelo", lastName: "" },
+  { subjectCode: "cat", allocatedNumber: "CAT002", firstName: "Tshepang", lastName: "" },
+];
 
 declare global {
   var __interventionSqlDb: DatabaseSync | undefined;
   var __interventionMigrationDone: boolean | undefined;
+  var __interventionDefaultRosterSeedDone: boolean | undefined;
 }
 
 function getNow() {
@@ -446,19 +463,73 @@ function writeSupportAssignmentRow(assignment: SupportAssignmentState) {
   return normalized;
 }
 
+function ensureDefaultRosterSeeded() {
+  if (globalThis.__interventionDefaultRosterSeedDone) {
+    return;
+  }
+
+  if (getMetadataValue(DEFAULT_ROSTER_META_KEY)) {
+    globalThis.__interventionDefaultRosterSeedDone = true;
+    return;
+  }
+
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE TRANSACTION");
+
+  try {
+    for (const student of DEFAULT_ROSTER) {
+      const subjectCode = resolveSubjectCode(student.subjectCode, null);
+      const allocatedNumber = normalizeAllocatedNumber(student.allocatedNumber);
+      const studentCode = buildStudentCode(subjectCode, allocatedNumber);
+      const exists = db
+        .prepare(
+          `
+            SELECT 1
+            FROM identities
+            WHERE student_code = ? AND subject_code = ?
+          `
+        )
+        .get(studentCode, subjectCode) as { 1: number } | undefined;
+
+      if (exists) {
+        continue;
+      }
+
+      writeIdentityRow({
+        studentCode,
+        subjectCode,
+        allocatedNumber,
+        firstName: student.firstName,
+        lastName: student.lastName,
+        updatedAt: getNow(),
+      });
+    }
+
+    setMetadataValue(DEFAULT_ROSTER_META_KEY, String(getNow()));
+    db.exec("COMMIT");
+    globalThis.__interventionDefaultRosterSeedDone = true;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
 async function ensureLegacyMigration() {
   if (globalThis.__interventionMigrationDone) {
+    ensureDefaultRosterSeeded();
     return;
   }
 
   if (getMetadataValue("legacy_json_migrated_at")) {
     globalThis.__interventionMigrationDone = true;
+    ensureDefaultRosterSeeded();
     return;
   }
 
   if (!existsSync(legacyDbPath)) {
     setMetadataValue("legacy_json_migrated_at", String(getNow()));
     globalThis.__interventionMigrationDone = true;
+    ensureDefaultRosterSeeded();
     return;
   }
 
@@ -499,6 +570,7 @@ async function ensureLegacyMigration() {
     setMetadataValue("legacy_json_migrated_at", String(getNow()));
     db.exec("COMMIT");
     globalThis.__interventionMigrationDone = true;
+    ensureDefaultRosterSeeded();
   } catch (error) {
     db.exec("ROLLBACK");
     throw error;
