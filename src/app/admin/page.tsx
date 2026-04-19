@@ -5,6 +5,7 @@ import { getSubjectAssets } from "@/lib/contentRegistry";
 import type { InterventionAssessment } from "@/lib/n5Intervention";
 import type { AttemptState, SubjectCode } from "@/lib/interventionAttempt";
 import type {
+  InterventionEvent,
   ReleaseState,
   SupportAssignmentState,
 } from "@/lib/interventionStore";
@@ -17,6 +18,44 @@ type AdminPayload = {
   identities: StudentIdentity[];
   subjects: InterventionSubjectDefinition[];
   supportAssignments: SupportAssignmentState[];
+  events: InterventionEvent[];
+  contentAudit?: {
+    generatedAt: number;
+    totals: {
+      assessments: number;
+      assets: number;
+      evidenceItems: number;
+      mappedAssessments: number;
+      explicitPlans: number;
+      autoPlans: number;
+      missingMappingAssessments: number;
+      missingFileAssessments: number;
+      orphanAssets: number;
+      orphanEvidence: number;
+    };
+    missingAssetFiles: Array<{
+      assetId: string;
+      path: string;
+    }>;
+    orphanAssetIds: string[];
+    orphanEvidenceIds: string[];
+    assessmentAudits: Array<{
+      subjectCode: SubjectCode;
+      assessmentId: string;
+      assessmentCode: string;
+      assessmentTitle: string;
+      explicitResourcePlan: boolean;
+      explicitEvidencePlan: boolean;
+      sourceAssetIds: string[];
+      remediationAssetIds: string[];
+      evidenceIds: string[];
+      missingSourceAssetIds: string[];
+      missingRemediationAssetIds: string[];
+      missingEvidenceIds: string[];
+      missingAssetFiles: string[];
+      status: "ok" | "missing_mapping" | "missing_file";
+    }>;
+  };
   storageMode?: "file" | "memory";
 };
 
@@ -34,7 +73,8 @@ type ConsolePanel =
   | "roster"
   | "attempts"
   | "leaks"
-  | "support";
+  | "support"
+  | "content";
 
 async function fetchAdminData() {
   const response = await fetch("/api/intervention/admin", { cache: "no-store" });
@@ -56,8 +96,19 @@ async function updateRelease(
     body: JSON.stringify({ studentCode, subjectCode, releasedAssessmentId }),
   });
 
+  const data = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    missingPrerequisites?: string[];
+  };
+
   if (!response.ok) {
-    throw new Error("Failed to update release");
+    if (data.error === "prerequisite_gates_incomplete") {
+      throw new Error(
+        `Prerequisites not completed: ${(data.missingPrerequisites ?? []).join(", ")}`
+      );
+    }
+
+    throw new Error(data.error ?? "Failed to update release");
   }
 }
 
@@ -153,6 +204,23 @@ function getAttemptPercent(attempt: AttemptState | null) {
   return Math.round((attempt.score / attempt.total) * 100);
 }
 
+function getCompletedAssessmentsByStudent(attempts: AttemptState[]) {
+  return attempts.reduce<Record<string, Set<string>>>((accumulator, attempt) => {
+    if (!attempt.submittedAt) {
+      return accumulator;
+    }
+
+    const subjectCode = attempt.subjectCode ?? "n5";
+    const key = `${attempt.studentCode}::${subjectCode}`;
+    if (!accumulator[key]) {
+      accumulator[key] = new Set<string>();
+    }
+
+    accumulator[key].add(attempt.assessmentId);
+    return accumulator;
+  }, {});
+}
+
 export default function AdminPage() {
   const [data, setData] = useState<AdminPayload>({
     attempts: [],
@@ -160,6 +228,7 @@ export default function AdminPage() {
     identities: [],
     subjects: [],
     supportAssignments: [],
+    events: [],
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -187,6 +256,7 @@ export default function AdminPage() {
   const [supportNote, setSupportNote] = useState("");
   const [supportMessage, setSupportMessage] = useState("");
   const [supportSaving, setSupportSaving] = useState(false);
+  const [releaseMessage, setReleaseMessage] = useState("");
 
   const loadAdminData = async () => {
     setRefreshing(true);
@@ -285,6 +355,11 @@ export default function AdminPage() {
       )
     );
   }, [data.attempts, data.identities, data.releases, supportCountsByStudent]);
+
+  const completedAssessmentsByStudent = useMemo(
+    () => getCompletedAssessmentsByStudent(data.attempts),
+    [data.attempts]
+  );
 
   const filteredAttempts = useMemo(() => {
     return data.attempts
@@ -434,11 +509,17 @@ export default function AdminPage() {
     subjectCode: SubjectCode,
     releasedAssessmentId: string
   ) => {
+    setReleaseMessage("");
     try {
       await updateRelease(studentCode, subjectCode, releasedAssessmentId);
       await loadAdminData();
-    } catch {
-      setError("Release update failed. Teacher access may have expired.");
+      setReleaseMessage("Release updated.");
+    } catch (releaseError) {
+      const message =
+        releaseError instanceof Error
+          ? releaseError.message
+          : "Release update blocked. Ensure prerequisites are completed or refresh lecturer access.";
+      setReleaseMessage(message);
     }
   };
 
@@ -542,6 +623,7 @@ export default function AdminPage() {
     }),
     [data]
   );
+  const contentAudit = data.contentAudit;
 
   return (
     <div className="mx-auto mt-6 max-w-7xl p-4 sm:p-8">
@@ -609,6 +691,9 @@ export default function AdminPage() {
         <button className={panelButtonClass("support")} onClick={() => setActivePanel("support")}>
           Support Assignment
         </button>
+        <button className={panelButtonClass("content")} onClick={() => setActivePanel("content")}>
+          Content Traceability
+        </button>
       </div>
 
       {error ? (
@@ -636,6 +721,11 @@ export default function AdminPage() {
 
       {activePanel === "release" ? (
         <section className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+          {releaseMessage ? (
+            <div className="border-b border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-zinc-800 dark:text-slate-300">
+              {releaseMessage}
+            </div>
+          ) : null}
           <table className="min-w-full text-sm">
             <thead className="bg-slate-50 dark:bg-zinc-950">
               <tr>
@@ -653,6 +743,10 @@ export default function AdminPage() {
                 const assessments = assessmentsBySubject[student.subjectCode] ?? [];
                 const currentReleaseId =
                   student.release?.releasedAssessmentId ?? assessments[0]?.id ?? "";
+                const completedAssessmentIds =
+                  completedAssessmentsByStudent[
+                    `${student.studentCode}::${student.subjectCode}`
+                  ] ?? new Set<string>();
                 const percent = getAttemptPercent(student.latestAttempt);
                 const readiness = student.latestAttempt?.result?.readinessBand ?? "not_submitted";
                 const topLeak = Object.entries(student.latestAttempt?.leakCounts ?? {})
@@ -688,11 +782,29 @@ export default function AdminPage() {
                           )
                         }
                       >
-                        {assessments.map((assessment) => (
-                          <option key={assessment.id} value={assessment.id}>
-                            {assessment.code} - {assessment.title}
-                          </option>
-                        ))}
+                        {assessments.map((assessment) => {
+                          const missingPrerequisites =
+                            assessment.requiresCompletionOf?.filter(
+                              (requiredGate) =>
+                                !completedAssessmentIds.has(requiredGate)
+                            ) ?? [];
+                          const isLockedByProgression =
+                            missingPrerequisites.length > 0 &&
+                            assessment.id !== currentReleaseId;
+
+                          return (
+                            <option
+                              key={assessment.id}
+                              value={assessment.id}
+                              disabled={isLockedByProgression}
+                            >
+                              {assessment.code} - {assessment.title}
+                              {isLockedByProgression
+                                ? ` [Locked: ${missingPrerequisites.join(", ")}]`
+                                : ""}
+                            </option>
+                          );
+                        })}
                       </select>
                     </td>
                   </tr>
@@ -1188,6 +1300,157 @@ export default function AdminPage() {
             </div>
             <div className="mt-4 text-xs text-slate-500">
               Selected assets: {supportAssetIds.length}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {activePanel === "content" ? (
+        <section className="mt-6 space-y-6">
+          <div className="grid gap-4 md:grid-cols-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+                Assessments
+              </div>
+              <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
+                {contentAudit?.totals.assessments ?? 0}
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+                Explicit Plans
+              </div>
+              <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
+                {contentAudit?.totals.explicitPlans ?? 0}
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+                Missing Mapping
+              </div>
+              <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
+                {contentAudit?.totals.missingMappingAssessments ?? 0}
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+                Missing Files
+              </div>
+              <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
+                {contentAudit?.totals.missingFileAssessments ?? 0}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-[1.15fr,0.85fr]">
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+              <table className="min-w-full text-sm">
+                <thead className="bg-slate-50 dark:bg-zinc-950">
+                  <tr>
+                    <th className="px-3 py-3 text-left">Assessment</th>
+                    <th className="px-3 py-3 text-left">Subject</th>
+                    <th className="px-3 py-3 text-left">Plan Mode</th>
+                    <th className="px-3 py-3 text-left">Mapped</th>
+                    <th className="px-3 py-3 text-left">Status</th>
+                    <th className="px-3 py-3 text-left">Missing</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(contentAudit?.assessmentAudits ?? []).map((audit) => {
+                    const missingCount =
+                      audit.missingSourceAssetIds.length +
+                      audit.missingRemediationAssetIds.length +
+                      audit.missingEvidenceIds.length +
+                      audit.missingAssetFiles.length;
+                    const mappedCount =
+                      audit.sourceAssetIds.length +
+                      audit.remediationAssetIds.length +
+                      audit.evidenceIds.length;
+
+                    return (
+                      <tr
+                        key={audit.assessmentId}
+                        className="border-t border-slate-200 dark:border-zinc-800"
+                      >
+                        <td className="px-3 py-3">
+                          <div className="font-semibold text-slate-900 dark:text-white">
+                            {audit.assessmentCode}
+                          </div>
+                          <div className="text-xs text-slate-500">{audit.assessmentTitle}</div>
+                        </td>
+                        <td className="px-3 py-3 uppercase">{audit.subjectCode}</td>
+                        <td className="px-3 py-3">
+                          {audit.explicitResourcePlan && audit.explicitEvidencePlan
+                            ? "Explicit"
+                            : "Auto fallback"}
+                        </td>
+                        <td className="px-3 py-3">{mappedCount}</td>
+                        <td className="px-3 py-3">
+                          <span
+                            className={`rounded-full px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] ${
+                              audit.status === "ok"
+                                ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                                : audit.status === "missing_file"
+                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                                  : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                            }`}
+                          >
+                            {audit.status}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3">{missingCount}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-amber-600">
+                  Orphaned Assets
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                  Assets not mapped to any gate source or recovery assignment.
+                </p>
+                <div className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
+                  {contentAudit?.totals.orphanAssets ?? 0}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-amber-600">
+                  Orphaned Evidence
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                  Evidence extracts not mapped into active gate evidence plans.
+                </p>
+                <div className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
+                  {contentAudit?.totals.orphanEvidence ?? 0}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-amber-600">
+                  Missing Asset Files
+                </h3>
+                <div className="mt-3 max-h-48 space-y-2 overflow-y-auto text-xs text-slate-600 dark:text-slate-400">
+                  {(contentAudit?.missingAssetFiles ?? []).length ? (
+                    (contentAudit?.missingAssetFiles ?? []).map((file) => (
+                      <div
+                        key={`${file.assetId}-${file.path}`}
+                        className="rounded-lg border border-dashed border-slate-300 px-3 py-2 dark:border-zinc-700"
+                      >
+                        <div className="font-semibold text-slate-900 dark:text-white">
+                          {file.assetId}
+                        </div>
+                        <div>{file.path}</div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-sm text-slate-500">No missing asset files detected.</div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </section>

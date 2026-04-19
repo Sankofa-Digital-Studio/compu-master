@@ -44,6 +44,18 @@ export type ExtractedEvidence = {
   summary: string;
 };
 
+function inferSubjectCodeFromAssessmentId(assessmentId: string): SubjectCode {
+  if (assessmentId.startsWith("n6-")) {
+    return "n6";
+  }
+
+  if (assessmentId.startsWith("cat-")) {
+    return "cat";
+  }
+
+  return "n5";
+}
+
 const contentAssets: ContentAsset[] = [
   {
     id: "syllabus-n4-n6",
@@ -617,6 +629,40 @@ export const assessmentEvidencePlans: Record<string, string[]> = {
   "n6-gate-04": ["ev-n6-current-paper-baseline", "ev-n6-cross-year-check", "ev-n6-memo-marking"],
 };
 
+function buildAutoResourcePlan(assessmentId: string): AssessmentResourcePlan {
+  const subjectCode = inferSubjectCodeFromAssessmentId(assessmentId);
+  const subjectAssets = getSubjectAssets(subjectCode);
+  const sourceAssetIds = subjectAssets
+    .filter(
+      (asset) =>
+        asset.recommendedUse.includes("gate") ||
+        asset.recommendedUse.includes("teacher_reference")
+    )
+    .slice(0, 4)
+    .map((asset) => asset.id);
+  const remediationAssetIds = subjectAssets
+    .filter((asset) => asset.recommendedUse.includes("recovery"))
+    .slice(0, 5)
+    .map((asset) => asset.id);
+
+  return {
+    sourceAssetIds,
+    remediationAssetIds,
+    sourceRationale:
+      sourceAssetIds.length || remediationAssetIds.length
+        ? "Auto-derived from subject-tagged registry assets to reduce manual gate mapping fragility."
+        : "No subject-tagged assets were found for this gate. Lecturer mapping is still required.",
+  };
+}
+
+function buildAutoEvidencePlan(assessmentId: string) {
+  const subjectCode = inferSubjectCodeFromAssessmentId(assessmentId);
+  return extractedEvidenceItems
+    .filter((item) => item.subjectCodes.includes(subjectCode))
+    .slice(0, 4)
+    .map((item) => item.id);
+}
+
 export function getAllContentAssets() {
   return contentAssets;
 }
@@ -636,14 +682,7 @@ export function getSubjectAssets(subjectCode: SubjectCode) {
 }
 
 export function getAssessmentResourcePlan(assessmentId: string): AssessmentResourcePlan {
-  return (
-    assessmentResourcePlans[assessmentId] ?? {
-      sourceAssetIds: [],
-      remediationAssetIds: [],
-      sourceRationale:
-        "This gate still needs to be tied to a defined source pack inside the content registry.",
-    }
-  );
+  return assessmentResourcePlans[assessmentId] ?? buildAutoResourcePlan(assessmentId);
 }
 
 export function getExtractedEvidence(evidenceId: string) {
@@ -657,7 +696,23 @@ export function getExtractedEvidenceItems(evidenceIds: string[]) {
 }
 
 export function getAssessmentEvidencePlan(assessmentId: string) {
-  return assessmentEvidencePlans[assessmentId] ?? [];
+  return assessmentEvidencePlans[assessmentId] ?? buildAutoEvidencePlan(assessmentId);
+}
+
+export function hasExplicitAssessmentResourcePlan(assessmentId: string) {
+  return Object.hasOwn(assessmentResourcePlans, assessmentId);
+}
+
+export function hasExplicitAssessmentEvidencePlan(assessmentId: string) {
+  return Object.hasOwn(assessmentEvidencePlans, assessmentId);
+}
+
+export function getAllExtractedEvidence() {
+  return extractedEvidenceItems;
+}
+
+export function getInferredSubjectForAssessment(assessmentId: string) {
+  return inferSubjectCodeFromAssessmentId(assessmentId);
 }
 
 export function buildContentAssetHref(assetId: string) {

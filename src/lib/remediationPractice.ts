@@ -26,6 +26,59 @@ export type RemediationEvaluation = {
   missedPoints: string[];
 };
 
+function normalizeTextForMatch(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9$ ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function stemToken(value: string) {
+  return value.replace(/(ing|ed|es|s)$/i, "");
+}
+
+function buildTokenSet(value: string) {
+  const normalized = normalizeTextForMatch(value);
+  const tokens = normalized.split(" ").filter(Boolean);
+  const stems = tokens.map((token) => stemToken(token)).filter(Boolean);
+  return new Set([...tokens, ...stems]);
+}
+
+function keywordAliasVariants(keyword: string) {
+  const normalized = normalizeTextForMatch(keyword);
+  const aliases: Record<string, string[]> = {
+    "table of contents": ["toc", "table contents"],
+    "real-time": ["realtime", "real time", "live"],
+    "one-word": ["one word", "single word"],
+    "copy-down": ["copy down", "fill down"],
+  };
+
+  return [normalized, ...(aliases[normalized] ?? [])];
+}
+
+function matchesKeyword(answer: string, tokenSet: Set<string>, keyword: string) {
+  const variants = keywordAliasVariants(keyword);
+
+  for (const variant of variants) {
+    if (!variant) {
+      continue;
+    }
+
+    if (answer.includes(variant)) {
+      return true;
+    }
+
+    const parts = variant.split(" ").filter(Boolean);
+    if (parts.length === 1) {
+      const token = parts[0];
+      if (tokenSet.has(token) || tokenSet.has(stemToken(token))) {
+        return true;
+      }
+    } else if (parts.every((part) => tokenSet.has(part) || tokenSet.has(stemToken(part)))) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function pt(label: string, keywords: string[]): RemediationAnswerPoint {
   return { label, keywords };
 }
@@ -346,15 +399,21 @@ export function evaluateRemediationAnswer(
   question: RemediationPracticeQuestion,
   answer: string
 ): RemediationEvaluation {
-  const normalizedAnswer = answer.toLowerCase();
+  const normalizedAnswer = normalizeTextForMatch(answer);
+  const tokenSet = buildTokenSet(answer);
+  const tokenCount = normalizedAnswer.split(" ").filter(Boolean).length;
   const matchedPoints = question.answerPoints.filter((point) =>
-    point.keywords.some((keyword) => normalizedAnswer.includes(keyword.toLowerCase()))
+    point.keywords.some((keyword) => matchesKeyword(normalizedAnswer, tokenSet, keyword))
   );
   const earnedPoints = matchedPoints.length;
   const totalPoints = question.answerPoints.length;
   const percent = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0;
   const verdict =
-    percent >= 75 ? "strong" : percent >= 40 ? "partial" : "weak";
+    percent >= 75 && tokenCount >= 8
+      ? "strong"
+      : percent >= 40 || tokenCount >= 4
+        ? "partial"
+        : "weak";
 
   return {
     earnedPoints,

@@ -10,6 +10,7 @@ import {
   listStudentProfiles,
 } from "@/lib/interventionStore";
 import { getSubjectCatalog } from "@/lib/interventionCatalog";
+import { buildContentAuditReport } from "@/lib/contentAudit";
 import {
   hasTeacherAccessFromCookie,
   TEACHER_ACCESS_COOKIE,
@@ -25,15 +26,17 @@ export async function GET() {
     return NextResponse.json({ error: "teacher_access_required" }, { status: 401 });
   }
 
-  const [attempts, releases, profiles, identities, supportAssignments, events] = await Promise.all([
-    listAttempts(),
-    listReleases(),
-    listStudentProfiles(),
-    listStudentIdentities(),
-    listSupportAssignments(),
-    listInterventionEvents({ limit: 200 }),
-  ]);
+  const [attempts, releases, profiles, identities, supportAssignments, events] =
+    await Promise.all([
+      listAttempts(),
+      listReleases(),
+      listStudentProfiles(),
+      listStudentIdentities(),
+      listSupportAssignments(),
+      listInterventionEvents({ limit: 200 }),
+    ]);
   const storageMode = await getStorageMode();
+  const contentAudit = buildContentAuditReport();
   return NextResponse.json({
     attempts,
     releases,
@@ -41,6 +44,7 @@ export async function GET() {
     identities,
     supportAssignments,
     events,
+    contentAudit,
     subjects: getSubjectCatalog(),
     storageMode,
   });

@@ -59,6 +59,27 @@ type SupportAssignment = {
   updatedAt: number;
 };
 
+type StudentEvent = {
+  id: number;
+  eventName: string;
+  actor: "student" | "teacher" | "system";
+  studentCode: string;
+  subjectCode: SubjectCode | null;
+  assessmentId: string | null;
+  metadata: Record<string, string | number | boolean>;
+  createdAt: number;
+};
+
+type RecoveryLoopSignal = {
+  completedAt: number;
+  drillsCompleted: number;
+  strong: number;
+  partial: number;
+  weak: number;
+  percent: number;
+  readinessDelta: number;
+};
+
 function readStoredCode() {
   return readStoredStudentCode();
 }
@@ -156,6 +177,75 @@ async function fetchSupportAssignments(
   };
 }
 
+async function fetchStudentEvents(subjectCode: SubjectCode, assessmentId: string) {
+  const response = await fetch(
+    `/api/intervention/events?subjectCode=${encodeURIComponent(subjectCode)}&assessmentId=${encodeURIComponent(assessmentId)}&limit=100`,
+    { cache: "no-store" }
+  );
+
+  if (response.status === 401 || response.status === 403) {
+    return { events: [] as StudentEvent[] };
+  }
+
+  if (!response.ok) {
+    throw new Error("Failed to load student events");
+  }
+
+  return (await response.json()) as {
+    events: StudentEvent[];
+  };
+}
+
+function toNumber(value: string | number | boolean | undefined, fallback = 0) {
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+
+  if (typeof value === "string") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+
+  return fallback;
+}
+
+function deriveRecoveryLoopSignal(events: StudentEvent[]): RecoveryLoopSignal | null {
+  const latest = events.find((event) => event.eventName === "recovery_completed");
+  if (!latest) {
+    return null;
+  }
+
+  const drillsCompleted = Math.max(1, toNumber(latest.metadata.drillsCompleted, 1));
+  const strong = Math.max(0, toNumber(latest.metadata.strong, 0));
+  const partial = Math.max(0, toNumber(latest.metadata.partial, 0));
+  const weak = Math.max(0, toNumber(latest.metadata.weak, 0));
+  const percent = Math.round(((strong + partial * 0.5) / drillsCompleted) * 100);
+  const readinessDelta = Math.max(-8, Math.min(12, Math.round((percent - 50) / 8)));
+
+  return {
+    completedAt: latest.createdAt,
+    drillsCompleted,
+    strong,
+    partial,
+    weak,
+    percent,
+    readinessDelta,
+  };
+}
+
+function getReadinessBandFromPercent(percent: number) {
+  if (percent >= 80) {
+    return "exam_ready" as const;
+  }
+  if (percent >= 65) {
+    return "developing" as const;
+  }
+  if (percent >= 50) {
+    return "unstable" as const;
+  }
+  return "critical" as const;
+}
+
 function parseMarkValue(value: string) {
   if (!value.trim()) {
     return null;
@@ -180,6 +270,9 @@ function DashboardPageContent() {
   const [supportAssignment, setSupportAssignment] = useState<SupportAssignment | null>(
     null
   );
+  const [recoveryLoopSignal, setRecoveryLoopSignal] = useState<RecoveryLoopSignal | null>(
+    null
+  );
   const [academicProfile, setAcademicProfile] = useState<StudentAcademicProfile | null>(
     null
   );
@@ -200,6 +293,7 @@ function DashboardPageContent() {
       setRelease(null);
       setAttempt(null);
       setSupportAssignment(null);
+      setRecoveryLoopSignal(null);
       setAcademicProfile(null);
       return;
     }
@@ -218,9 +312,10 @@ function DashboardPageContent() {
         const nextRelease = releaseData.release;
         const releasedAssessmentId =
           nextRelease?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);
-        const [attemptData, supportData] = await Promise.all([
+        const [attemptData, supportData, eventsData] = await Promise.all([
           fetchAttempt(studentCode, subjectCode, releasedAssessmentId),
           fetchSupportAssignments(subjectCode, releasedAssessmentId),
+          fetchStudentEvents(subjectCode, releasedAssessmentId),
         ]);
 
         if (cancelled) {
@@ -230,6 +325,7 @@ function DashboardPageContent() {
         setRelease(nextRelease);
         setAttempt(attemptData.attempt);
         setSupportAssignment(supportData.assignments[0] ?? null);
+        setRecoveryLoopSignal(deriveRecoveryLoopSignal(eventsData.events));
         setAcademicProfile(
           academicEnabled
             ? profileData?.profile ??
@@ -248,6 +344,7 @@ function DashboardPageContent() {
           setRelease(null);
           setAttempt(null);
           setSupportAssignment(null);
+          setRecoveryLoopSignal(null);
           setAcademicProfile(
             academicEnabled
               ? createDefaultAcademicProfile(subjectCode, studentCode)
@@ -276,14 +373,20 @@ function DashboardPageContent() {
     assessments[0];
   const score = attempt?.score ?? 0;
   const total = attempt?.total ?? activeAssessment.questions?.length ?? 0;
-  const readiness =
+  const baseReadiness =
     attempt?.result?.percent ??
     (total > 0 ? Math.round((score / total) * 100) : 0);
+  const adjustedReadiness = Math.max(
+    0,
+    Math.min(100, baseReadiness + (recoveryLoopSignal?.readinessDelta ?? 0))
+  );
+  const readiness = adjustedReadiness;
+  const readinessBand = getReadinessBandFromPercent(adjustedReadiness);
   const readinessLabel = getReadinessLabel(
-    attempt?.result?.readinessBand ?? "critical"
+    readinessBand
   );
   const readinessGuidance = getReadinessPlainLanguage(
-    attempt?.result?.readinessBand ?? "critical"
+    readinessBand
   );
   const topLeaks = useMemo(
     () =>
@@ -304,6 +407,39 @@ function DashboardPageContent() {
     [activeAssessment.remediationAssetIds, assignedSupportAssetIds]
   );
   const supportNote = supportAssignment?.note?.trim() ?? "";
+  const progressionDecision = useMemo(() => {
+    if (!attempt?.submittedAt) {
+      return {
+        status: "pending",
+        label: "Complete the active gate first",
+        detail: "Progression remains blocked until the active gate is submitted.",
+      };
+    }
+
+    if (!recoveryLoopSignal) {
+      return {
+        status: "recovery_needed",
+        label: "Recovery completion required",
+        detail: "Complete a recovery cycle so progression is based on corrected leak behaviour.",
+      };
+    }
+
+    if (adjustedReadiness >= 65 && recoveryLoopSignal.percent >= 60) {
+      return {
+        status: "ready_for_release",
+        label: "Ready for lecturer release review",
+        detail:
+          "Current gate + recovery loop indicate controlled readiness for next gate release.",
+      };
+    }
+
+    return {
+      status: "hold_recovery",
+      label: "Hold progression, continue recovery",
+      detail:
+        "Readiness is still unstable. Keep targeting dominant leaks before requesting the next gate.",
+    };
+  }, [adjustedReadiness, attempt?.submittedAt, recoveryLoopSignal]);
   const courseworkSummary = useMemo(
     () => (academicProfile ? getCourseworkSummary(academicProfile) : null),
     [academicProfile]
@@ -356,12 +492,16 @@ function DashboardPageContent() {
         hasSubmittedAttempt: Boolean(attempt?.submittedAt),
         topLeakCount: topLeaks.length,
         assignedSupportAssetCount: assignedSupportAssetIds.length,
+        baseReadiness,
+        adjustedReadiness,
       },
     });
   }, [
     activeAssessmentId,
+    adjustedReadiness,
     assignedSupportAssetIds.length,
     attempt?.submittedAt,
+    baseReadiness,
     studentCode,
     subjectCode,
     topLeaks.length,
@@ -419,9 +559,19 @@ function DashboardPageContent() {
               },
               {
                 label: "Recovery",
-                state: attempt?.submittedAt && topLeaks.length > 0 ? "active" : "pending",
+                state: recoveryLoopSignal
+                  ? "completed"
+                  : attempt?.submittedAt && topLeaks.length > 0
+                    ? "active"
+                    : "pending",
               },
-              { label: "Next release", state: "pending" },
+              {
+                label: "Next release",
+                state:
+                  progressionDecision.status === "ready_for_release"
+                    ? "active"
+                    : "pending",
+              },
             ]}
           />
 
@@ -431,10 +581,10 @@ function DashboardPageContent() {
             allocatedNumber={allocatedNumber}
             summary={
               attempt?.submittedAt
-                ? `The current locked result is ${readiness}% and the next job is to act on the dominant leak zones instead of re-reading the full page. ${readinessGuidance}`
+                ? `Current readiness signal: ${readiness}% (${readinessLabel}). ${progressionDecision.detail} ${readinessGuidance}`
                 : `No locked result exists for ${activeAssessment.code} yet. Start the active gate first, then return here for leak-led correction.`
             }
-            statusLabel="Current Readiness"
+            statusLabel="Readiness Signal"
             statusValue={`${readiness}% • ${readinessLabel}`}
             focusTitle={topLeaks.length > 0 ? "Top 3 Leaks" : "Current Gate"}
             focusItems={
@@ -448,9 +598,15 @@ function DashboardPageContent() {
                 : [activeAssessment.code, activeAssessment.title]
             }
             primaryAction={{
-              label: attempt?.submittedAt ? "Open Recovery" : "Open Active Gate",
+              label: attempt?.submittedAt
+                ? recoveryLoopSignal
+                  ? "Open Recovery Support"
+                  : "Open Recovery"
+                : "Open Active Gate",
               href: attempt?.submittedAt
-                ? `/practice?subject=${subjectCode}`
+                ? recoveryLoopSignal
+                  ? `/practice/support?subject=${subjectCode}`
+                  : `/practice?subject=${subjectCode}`
                 : `/exam?subject=${subjectCode}`,
             }}
             secondaryAction={{
@@ -504,7 +660,7 @@ function DashboardPageContent() {
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div className="space-y-8 lg:col-span-2">
-              <div id="dashboard-overview" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div id="dashboard-overview" className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <h3 className="mb-1 text-sm font-medium text-slate-500">
                     Released Gate
@@ -551,6 +707,23 @@ function DashboardPageContent() {
                       ? `${courseworkSummary.securedWeight}% coursework mark against the 40% DHET entry threshold`
                       : "Qualification view applies to N5 and N6 once marks are loaded"}
                   </p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                  <h3 className="mb-1 text-sm font-medium text-slate-500">
+                    Progression
+                  </h3>
+                  <div className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+                    {progressionDecision.label}
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">
+                    {progressionDecision.detail}
+                  </p>
+                  {recoveryLoopSignal ? (
+                    <p className="mt-2 text-xs font-semibold text-blue-700 dark:text-blue-300">
+                      Recovery loop {recoveryLoopSignal.percent}% ({recoveryLoopSignal.strong}
+                      S/{recoveryLoopSignal.partial} P/{recoveryLoopSignal.weak} W)
+                    </p>
+                  ) : null}
                 </div>
               </div>
 

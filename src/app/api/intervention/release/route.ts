@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   getRelease,
   getStorageMode,
+  listAttempts,
   listReleases,
+  saveInterventionEvent,
   saveRelease,
 } from "@/lib/interventionStore";
 import { normalizeStudentCode } from "@/lib/interventionAttempt";
-import { resolveSubjectCode } from "@/lib/interventionCatalog";
+import { findAssessment, resolveSubjectCode } from "@/lib/interventionCatalog";
 import { getStudentAccessSession, getTeacherAccess } from "@/lib/routeAuth";
 
 export async function GET(request: NextRequest) {
@@ -60,6 +62,7 @@ export async function POST(request: NextRequest) {
     studentCode: string;
     releasedAssessmentId: string;
     updatedAt?: number;
+    forceRelease?: boolean;
   };
 
   if (!payload.studentCode || !payload.releasedAssessmentId) {
@@ -69,11 +72,58 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const subjectCode = resolveSubjectCode(payload.subjectCode, payload.releasedAssessmentId);
+  const studentCode = normalizeStudentCode(payload.studentCode);
+  const assessment = findAssessment(subjectCode, payload.releasedAssessmentId);
+
+  if (!assessment) {
+    return NextResponse.json(
+      { error: "invalid_assessment_for_subject" },
+      { status: 400 }
+    );
+  }
+
+  if (assessment.requiresCompletionOf?.length && !payload.forceRelease) {
+    const attempts = await listAttempts();
+    const completedAssessments = new Set(
+      attempts
+        .filter(
+          (attempt) =>
+            normalizeStudentCode(attempt.studentCode) === studentCode &&
+            resolveSubjectCode(attempt.subjectCode, attempt.assessmentId) === subjectCode &&
+            Boolean(attempt.submittedAt)
+        )
+        .map((attempt) => attempt.assessmentId)
+    );
+    const missingPrerequisites = assessment.requiresCompletionOf.filter(
+      (assessmentId) => !completedAssessments.has(assessmentId)
+    );
+
+    if (missingPrerequisites.length > 0) {
+      return NextResponse.json(
+        { error: "prerequisite_gates_incomplete", missingPrerequisites },
+        { status: 409 }
+      );
+    }
+  }
+
+  const previousRelease = await getRelease(studentCode, subjectCode);
   const saved = await saveRelease({
-    subjectCode: resolveSubjectCode(payload.subjectCode, payload.releasedAssessmentId),
-    studentCode: normalizeStudentCode(payload.studentCode),
+    subjectCode,
+    studentCode,
     releasedAssessmentId: payload.releasedAssessmentId,
     updatedAt: payload.updatedAt ?? Date.now(),
+  });
+  await saveInterventionEvent({
+    eventName: "release_updated",
+    actor: "teacher",
+    studentCode,
+    subjectCode,
+    assessmentId: payload.releasedAssessmentId,
+    metadata: {
+      previousReleaseId: previousRelease?.releasedAssessmentId ?? "none",
+      forceRelease: Boolean(payload.forceRelease),
+    },
   });
 
   return NextResponse.json(saved);
