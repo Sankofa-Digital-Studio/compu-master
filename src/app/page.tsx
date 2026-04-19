@@ -252,6 +252,12 @@ function HomeContent() {
               >
                 Open Active Gate
               </Link>
+              <Link
+                href={{ pathname: "/guide", query: { subject: subjectCode } }}
+                className="w-full rounded-2xl border border-amber-300 bg-amber-50 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-amber-900 transition hover:bg-amber-100 sm:w-auto"
+              >
+                Full App Guide
+              </Link>
             </div>
           </section>
 

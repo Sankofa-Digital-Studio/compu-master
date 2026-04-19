@@ -71,6 +71,10 @@ async function claimStudent(payload: {
   };
 }
 
+function formatStudentName(identity: Pick<StudentIdentity, "firstName" | "lastName">) {
+  return [identity.firstName, identity.lastName].filter(Boolean).join(" ").trim();
+}
+
 function StudentAccessContent() {
   const searchParams = useSearchParams();
   const requestedSubject =
@@ -87,9 +91,6 @@ function StudentAccessContent() {
   const [verificationAllocatedNumber, setVerificationAllocatedNumber] = useState(
     selectedAllocatedNumber
   );
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [allocatedNumber, setAllocatedNumber] = useState("");
   const [claiming, setClaiming] = useState(false);
 
   useEffect(() => {
@@ -154,7 +155,7 @@ function StudentAccessContent() {
   const lockIdentity = (identity: StudentIdentity) => {
     writeStoredStudentCode(identity.studentCode);
     writeStoredSubjectCode(identity.subjectCode);
-    writeStoredStudentName(`${identity.firstName} ${identity.lastName}`);
+    writeStoredStudentName(formatStudentName(identity));
     writeStoredAllocatedNumber(identity.allocatedNumber);
   };
 
@@ -183,33 +184,6 @@ function StudentAccessContent() {
         message === "verification_required"
           ? "This student was used on another device. Enter the surname and allocated number to verify."
           : "Could not verify this student."
-      );
-    } finally {
-      setClaiming(false);
-    }
-  };
-
-  const handleRegister = async () => {
-    setClaiming(true);
-    setError("");
-
-    try {
-      const claimed = await claimStudent({
-        subjectCode,
-        allocatedNumber,
-        firstName,
-        lastName,
-        deviceId: readOrCreateDeviceId(),
-      });
-      lockIdentity(claimed.identity);
-      window.location.href = `/dashboard?subject=${claimed.identity.subjectCode}`;
-    } catch (claimError) {
-      const message =
-        claimError instanceof Error ? claimError.message : "Could not save student";
-      setError(
-        message === "registration_fields_required"
-          ? "Enter name, surname, and allocated number before saving."
-          : "Could not save this student identity."
       );
     } finally {
       setClaiming(false);
@@ -307,7 +281,7 @@ function StudentAccessContent() {
 
             {!grouped.find((group) => group.subject.code === subjectCode)?.students.length ? (
               <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-sm text-slate-500 dark:border-zinc-700">
-                No saved students for this subject yet. Use the manual registration form to create the first identity.
+                No saved students for this subject yet. Ask the lecturer to add the roster entry in teacher control.
               </div>
             ) : null}
           </div>
@@ -322,14 +296,14 @@ function StudentAccessContent() {
               <>
                 <div className="mb-4 rounded-2xl bg-slate-50 px-4 py-4 dark:bg-zinc-950">
                   <div className="font-semibold text-slate-900 dark:text-white">
-                    {selectedIdentity.firstName} {selectedIdentity.lastName}
+                    {formatStudentName(selectedIdentity)}
                   </div>
                   <div className="text-sm text-slate-500">
                     {selectedIdentity.subjectCode.toUpperCase()} / {selectedIdentity.allocatedNumber}
                   </div>
                 </div>
                 <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
-                  If this student has changed devices, verify with surname and allocated number before the system re-locks the identity on this device.
+                  If this student has changed devices, verify with the saved surname when available and the allocated number before the system re-locks the identity on this device.
                 </p>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <input
@@ -363,39 +337,17 @@ function StudentAccessContent() {
 
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-              Register manually
+              Profile Not Listed?
             </h2>
             <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
-              Use this only when the student is not yet in the list. Name, surname, and allocated number are saved and used for future device verification.
+              Students can only continue with lecturer-created profiles. If the correct name is missing, ask the lecturer to open teacher control and add the learner first.
             </p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <input
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                placeholder="Name"
-                className="rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-              />
-              <input
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                placeholder="Surname"
-                className="rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-              />
-              <input
-                value={allocatedNumber}
-                onChange={(e) => setAllocatedNumber(e.target.value)}
-                placeholder="Allocated number"
-                className="rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900 sm:col-span-2"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => void handleRegister()}
-              disabled={claiming}
-              className="mt-4 w-full rounded-xl border border-slate-300 px-5 py-3 font-bold text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-800"
+            <Link
+              href="/teacher-access?next=/admin"
+              className="block w-full rounded-xl border border-dashed border-slate-300 px-5 py-3 text-center font-bold text-slate-900 hover:bg-slate-50 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-800"
             >
-              {claiming ? "Saving..." : "Save and continue"}
-            </button>
+              Lecturer Access For Roster Setup
+            </Link>
           </div>
 
           <Link

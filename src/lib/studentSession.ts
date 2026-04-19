@@ -7,6 +7,32 @@ const SUBJECT_CODE_KEY = "student-subject-code";
 const STUDENT_DEVICE_ID_KEY = "student-device-id";
 const STUDENT_NAME_KEY = "student-full-name";
 const STUDENT_ALLOCATED_NUMBER_KEY = "student-allocated-number";
+const STUDENT_SESSION_EVENT = "student-session-change";
+
+function emitStudentSessionChange() {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.dispatchEvent(new Event(STUDENT_SESSION_EVENT));
+}
+
+export function subscribeToStudentSession(onStoreChange: () => void) {
+  if (typeof window === "undefined") {
+    return () => undefined;
+  }
+
+  const handleStorage = () => onStoreChange();
+  const handleSessionChange = () => onStoreChange();
+
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(STUDENT_SESSION_EVENT, handleSessionChange);
+
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(STUDENT_SESSION_EVENT, handleSessionChange);
+  };
+}
 
 export function readStoredStudentCode() {
   if (typeof window === "undefined") {
@@ -27,6 +53,7 @@ export function writeStoredStudentCode(studentCode: string) {
 
   window.localStorage.setItem(STUDENT_CODE_KEY, studentCode);
   window.localStorage.setItem(LEGACY_N5_STUDENT_CODE_KEY, studentCode);
+  emitStudentSessionChange();
 }
 
 export function clearStoredStudentIdentity() {
@@ -38,6 +65,7 @@ export function clearStoredStudentIdentity() {
   window.localStorage.removeItem(LEGACY_N5_STUDENT_CODE_KEY);
   window.localStorage.removeItem(STUDENT_NAME_KEY);
   window.localStorage.removeItem(STUDENT_ALLOCATED_NUMBER_KEY);
+  emitStudentSessionChange();
 }
 
 export function readStoredSubjectCode(): SubjectCode {
@@ -54,6 +82,7 @@ export function writeStoredSubjectCode(subjectCode: SubjectCode) {
   }
 
   window.localStorage.setItem(SUBJECT_CODE_KEY, subjectCode);
+  emitStudentSessionChange();
 }
 
 export function readStoredStudentName() {
@@ -70,6 +99,7 @@ export function writeStoredStudentName(studentName: string) {
   }
 
   window.localStorage.setItem(STUDENT_NAME_KEY, studentName);
+  emitStudentSessionChange();
 }
 
 export function readStoredAllocatedNumber() {
@@ -86,6 +116,7 @@ export function writeStoredAllocatedNumber(value: string) {
   }
 
   window.localStorage.setItem(STUDENT_ALLOCATED_NUMBER_KEY, value);
+  emitStudentSessionChange();
 }
 
 export function readOrCreateDeviceId() {

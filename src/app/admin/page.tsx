@@ -27,7 +27,8 @@ type StudentSummary = {
 async function fetchAdminData() {
   const response = await fetch("/api/intervention/admin", { cache: "no-store" });
   if (!response.ok) {
-    throw new Error("Failed to load admin data");
+    const payload = (await response.json().catch(() => ({}))) as { error?: string };
+    throw new Error(payload.error ?? "Failed to load admin data");
   }
   return (await response.json()) as AdminPayload;
 }
@@ -52,7 +53,7 @@ async function saveRosterStudent(payload: {
   subjectCode: SubjectCode;
   allocatedNumber: string;
   firstName: string;
-  lastName: string;
+  lastName?: string;
 }) {
   const response = await fetch("/api/intervention/students", {
     method: "POST",
@@ -66,13 +67,13 @@ async function saveRosterStudent(payload: {
 }
 
 async function saveRosterBatch(payload: {
-  students: Array<{
-    subjectCode: SubjectCode;
-    allocatedNumber: string;
-    firstName: string;
-    lastName: string;
-  }>;
-}) {
+    students: Array<{
+      subjectCode: SubjectCode;
+      allocatedNumber: string;
+      firstName: string;
+      lastName?: string;
+    }>;
+  }) {
   const response = await fetch("/api/intervention/students", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -90,8 +91,8 @@ function parseRosterRows(input: string) {
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => line.split(",").map((part) => part.trim()))
-    .filter((parts) => parts.length >= 4)
-    .map(([subjectCode, allocatedNumber, firstName, lastName]) => ({
+    .filter((parts) => parts.length >= 3)
+    .map(([subjectCode, allocatedNumber, firstName, lastName = ""]) => ({
       subjectCode: subjectCode.toLowerCase() as SubjectCode,
       allocatedNumber,
       firstName,
@@ -101,8 +102,7 @@ function parseRosterRows(input: string) {
       (student) =>
         ["cat", "n5", "n6"].includes(student.subjectCode) &&
         student.allocatedNumber &&
-        student.firstName &&
-        student.lastName
+        student.firstName
     );
 }
 
@@ -130,11 +130,20 @@ export default function AdminPage() {
       .then((payload) => {
         if (!cancelled) {
           setData(payload);
+          setError("");
         }
       })
-      .catch(() => {
+      .catch((loadError) => {
         if (!cancelled) {
-          setError("Could not load teacher control data.");
+          const message =
+            loadError instanceof Error ? loadError.message : "Could not load teacher control data.";
+          setError(
+            message === "teacher_access_required"
+              ? "Teacher PIN is required before the control panel can load."
+              : message === "Failed to load admin data"
+                ? "Could not load teacher control data."
+              : message
+          );
         }
       })
       .finally(() => {
@@ -228,7 +237,7 @@ export default function AdminPage() {
       const refreshed = await fetchAdminData();
       setData(refreshed);
     } catch {
-      setRosterMessage("Could not save roster student.");
+      setRosterMessage("Could not save roster student. Teacher access may have expired.");
     } finally {
       setRosterSaving(false);
     }
@@ -251,7 +260,7 @@ export default function AdminPage() {
       const refreshed = await fetchAdminData();
       setData(refreshed);
     } catch {
-      setRosterMessage("Could not import roster batch.");
+      setRosterMessage("Could not import roster batch. Teacher access may have expired.");
     } finally {
       setRosterSaving(false);
     }
@@ -301,7 +310,19 @@ export default function AdminPage() {
         </p>
       </div>
 
-      {error ? <div className="mb-6 text-red-600">{error}</div> : null}
+      {error ? (
+        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+          <div>{error}</div>
+          {error.includes("Teacher PIN") ? (
+            <a
+              href="/teacher-access?next=/admin"
+              className="mt-3 inline-flex rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold hover:bg-red-100 dark:border-red-800 dark:hover:bg-red-900/30"
+            >
+              Open Teacher Access
+            </a>
+          ) : null}
+        </div>
+      ) : null}
       {loading ? <div className="mb-6 text-slate-500">Loading admin data...</div> : null}
       {data.storageMode === "memory" ? (
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
@@ -346,7 +367,7 @@ export default function AdminPage() {
             Student Roster Manager
           </h2>
           <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
-            Preload CAT, N5, and N6 students here so they select from a teacher-controlled list instead of self-registering first.
+            Preload CAT, N5, and N6 students here so they select from a teacher-controlled list instead of self-registering. One reliable name plus an access number is enough; surname is optional.
           </p>
           <div className="space-y-4">
             <select
@@ -361,13 +382,13 @@ export default function AdminPage() {
             <input
               value={rosterFirstName}
               onChange={(e) => setRosterFirstName(e.target.value)}
-              placeholder="First name"
+              placeholder="Name or surname"
               className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
             />
             <input
               value={rosterLastName}
               onChange={(e) => setRosterLastName(e.target.value)}
-              placeholder="Surname"
+              placeholder="Surname (optional)"
               className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
             />
             <input
@@ -391,12 +412,12 @@ export default function AdminPage() {
               <p className="mb-3 text-xs text-slate-500">
                 Paste one student per line in this format:
                 <br />
-                <span className="font-mono">subjectCode,allocatedNumber,firstName,lastName</span>
+                <span className="font-mono">subjectCode,allocatedNumber,name[,surname]</span>
               </p>
               <textarea
                 value={rosterBulkInput}
                 onChange={(e) => setRosterBulkInput(e.target.value)}
-                placeholder={"cat,CAT001,Ayanda,Mokoena\nn5,N5001,Lebo,Dlamini\nn6,N6001,Thato,Khumalo"}
+                placeholder={"cat,CAT001,Ayanda,Mokoena\nn5,N5001,Lebo\nn6,N6001,Thato,Khumalo"}
                 className="min-h-40 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
               />
               <div className="mt-3 flex items-center justify-between gap-3">

@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
 import EvidenceCollection from "@/components/EvidenceCollection";
+import MobilePriorityPanel from "@/components/MobilePriorityPanel";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import { getSubjectAssets } from "@/lib/contentRegistry";
 import {
@@ -208,6 +209,11 @@ function PracticePageContent() {
   const evaluation = showFeedback
     ? evaluateRemediationAnswer(currentQuestion, answer)
     : null;
+  const focusLeakLabels =
+    (focusLeaks.length
+      ? focusLeaks
+      : activeAssessment.questions?.slice(0, 3).map((item) => item.leak) ?? []
+    ).map((leak) => leak.replaceAll("_", " "));
 
   const checkAnswer = () => {
     const result = evaluateRemediationAnswer(currentQuestion, answer);
@@ -240,7 +246,33 @@ function PracticePageContent() {
 
       {syncError ? <div className="mb-6 text-red-600">{syncError}</div> : null}
 
-      <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+      <MobilePriorityPanel
+        eyebrow="Mobile Priority"
+        title={`Recovery • ${currentQuestion.topic}`}
+        summary={
+          showFeedback
+            ? "Read the feedback first, then move to the next drill only after the missing points make sense."
+            : "Start with the active drill, then jump to the evidence only if you need help understanding the leak."
+        }
+        chips={focusLeakLabels}
+        primaryLink={{
+          label: showFeedback && currentQuestionIndex === questions.length - 1
+            ? "Finish Recovery"
+            : "Jump To Drill",
+          href:
+            showFeedback && currentQuestionIndex === questions.length - 1
+              ? `/dashboard?subject=${subjectCode}`
+              : "#practice-drill",
+        }}
+        secondaryLink={{ label: "Back To Dashboard", href: `/dashboard?subject=${subjectCode}` }}
+        jumpLinks={[
+          { label: "Recovery Context", href: "#practice-context" },
+          { label: "Current Drill", href: "#practice-drill" },
+          { label: "Drill Evidence", href: "#practice-evidence" },
+        ]}
+      />
+
+      <div id="practice-context" className="mb-8 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
         <div className="text-xs font-bold uppercase tracking-[0.18em]">
           Active Recovery Context
         </div>
@@ -271,7 +303,7 @@ function PracticePageContent() {
         />
       </div>
 
-      <div className="bg-white dark:bg-zinc-900 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-zinc-800 mb-8">
+      <div id="practice-drill" className="bg-white dark:bg-zinc-900 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-zinc-800 mb-8">
         <div className="flex justify-between items-center mb-6 gap-4">
           <span className="inline-block px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-xs font-bold rounded-full uppercase tracking-wider">
             {currentQuestion.topic}
@@ -356,7 +388,7 @@ function PracticePageContent() {
         )}
       </div>
 
-      <div className="mb-8">
+      <div id="practice-evidence" className="mb-8">
         <EvidenceCollection
           title="Evidence For This Drill"
           description="These extracted points explain why this specific recovery drill matters."

@@ -5,6 +5,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
 import EvidenceCollection from "@/components/EvidenceCollection";
+import MobilePriorityPanel from "@/components/MobilePriorityPanel";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import {
   getReadinessLabel,
@@ -386,6 +387,23 @@ function ExamPageContent() {
             not configured yet.
           </div>
         ) : null}
+        <MobilePriorityPanel
+          eyebrow="Mobile Priority"
+          title={`${percent}% • ${readinessLabel}`}
+          summary="This gate is finished. Read the leak report first, then move straight into recovery instead of rescanning the full result page."
+          chips={
+            sortedLeaks.length > 0
+              ? sortedLeaks.slice(0, 3).map(([leak]) => leak.replaceAll("_", " "))
+              : [activeAssessment.code, "Gate complete"]
+          }
+          primaryLink={{ label: "Open Recovery", href: `/practice?subject=${subjectCode}` }}
+          secondaryLink={{ label: "Open Dashboard", href: `/dashboard?subject=${subjectCode}` }}
+          jumpLinks={[
+            { label: "Leak Zones", href: "#exam-leaks" },
+            { label: "Next Focus", href: "#exam-focus" },
+            { label: "Rubric", href: "#exam-rubric" },
+          ]}
+        />
         <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
             <div>
@@ -416,7 +434,7 @@ function ExamPageContent() {
           </div>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
+            <div id="exam-leaks" className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
               <h3 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
                 Dominant Leak Zones
               </h3>
@@ -443,7 +461,7 @@ function ExamPageContent() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
+            <div id="exam-rubric" className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
               <h3 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
                 Rubric Breakdown
               </h3>
@@ -475,7 +493,7 @@ function ExamPageContent() {
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
+            <div id="exam-focus" className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
               <h3 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
                 Applied Deductions
               </h3>
@@ -574,6 +592,14 @@ function ExamPageContent() {
             not configured yet.
           </div>
         ) : null}
+        <MobilePriorityPanel
+          eyebrow="Mobile Priority"
+          title={`Gate Not Built • ${activeAssessment.code}`}
+          summary="Do not keep scrolling here. This released gate exists in control state but does not yet have a live build, so the student should stop and wait for lecturer correction."
+          chips={[activeAssessment.code, "Release blocked"]}
+          primaryLink={{ label: "Back To Dashboard", href: `/dashboard?subject=${subjectCode}` }}
+          secondaryLink={{ label: "Go Home", href: `/?subject=${subjectCode}` }}
+        />
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
           Teacher Release Active
         </p>
@@ -639,13 +665,26 @@ function ExamPageContent() {
             not configured yet.
           </div>
         ) : null}
+        <MobilePriorityPanel
+          eyebrow="Mobile Priority"
+          title={`Ready To Start • ${activeAssessment.code}`}
+          summary="Start the gate only when you are ready to stay in the timed flow. If you still need help, jump to the source or recovery packs first."
+          chips={[`${activeAssessment.durationMinutes} min`, activeAssessment.code, activeAssessment.title]}
+          primaryLink={{ label: "Start Locked Gate", href: "#exam-start-gate" }}
+          secondaryLink={{ label: "Recovery Pack", href: "#exam-prestart-recovery" }}
+          jumpLinks={[
+            { label: "Gate Focus", href: "#exam-prestart-focus" },
+            { label: "Source Pack", href: "#exam-prestart-assets" },
+            { label: "Recovery Pack", href: "#exam-prestart-recovery" },
+          ]}
+        />
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
           {subject.title} Release
         </p>
         <h1 className="mb-6 text-3xl font-bold text-slate-900 dark:text-white">
           {activeAssessment.code}: {activeAssessment.title}
         </h1>
-        <div className="mb-8 space-y-4 text-slate-700 dark:text-slate-300">
+        <div id="exam-prestart-focus" className="mb-8 space-y-4 text-slate-700 dark:text-slate-300">
           <p>
             <strong>Duration:</strong> {activeAssessment.durationMinutes} minutes
           </p>
@@ -738,7 +777,7 @@ function ExamPageContent() {
           </div>
         ) : null}
 
-        <div className="mb-8">
+        <div id="exam-prestart-assets" className="mb-8">
           <AssetCollection
             title="Gate Source Pack"
             description={activeAssessment.sourceRationale}
@@ -756,7 +795,7 @@ function ExamPageContent() {
           />
         </div>
 
-        <div className="mb-8">
+        <div id="exam-prestart-recovery" className="mb-8">
           <AssetCollection
             title="Recovery Pack Before Start"
             description="Open these linked labs, guides, and papers before starting if this learner still needs correction on the active gate."
@@ -766,6 +805,7 @@ function ExamPageContent() {
         </div>
 
         <button
+          id="exam-start-gate"
           onClick={startExam}
           className="w-full rounded-lg bg-amber-600 py-4 text-lg font-bold text-white transition-colors hover:bg-amber-700"
         >
@@ -800,7 +840,30 @@ function ExamPageContent() {
           configured yet.
         </div>
       ) : null}
-      <div className="mb-8 flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-100 p-4 dark:border-zinc-700 dark:bg-zinc-800">
+      <MobilePriorityPanel
+        eyebrow="Mobile Priority"
+        title={`${activeAssessment.code} • Q${currentQuestionIndex + 1}/${questions.length}`}
+        summary="Answer the current question first. Do not scroll the full page looking for context unless you are moving to the next or previous question."
+        chips={[
+          `${progress} answered`,
+          timeLeft < 300 ? "Less than 5 minutes" : formatTime(timeLeft),
+          currentQuestion.leak.replaceAll("_", " "),
+        ]}
+        primaryLink={{
+          label:
+            currentQuestionIndex === questions.length - 1
+              ? "Submit Gate"
+              : "Jump To Question",
+          href: "#exam-question",
+        }}
+        secondaryLink={{ label: "Jump To Controls", href: "#exam-controls" }}
+        jumpLinks={[
+          { label: "Timer", href: "#exam-status" },
+          { label: "Question", href: "#exam-question" },
+          { label: "Controls", href: "#exam-controls" },
+        ]}
+      />
+      <div id="exam-status" className="mb-8 flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-100 p-4 dark:border-zinc-700 dark:bg-zinc-800">
         <div>
           <div className="text-lg font-semibold text-slate-900 dark:text-white">
             {activeAssessment.code} • Question {currentQuestionIndex + 1} of {questions.length}
@@ -818,7 +881,7 @@ function ExamPageContent() {
         </div>
       </div>
 
-      <div className="mb-8 rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <div id="exam-question" className="mb-8 rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <span className="mb-4 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-800 dark:bg-amber-900 dark:text-amber-200">
           {currentQuestion.leak.replaceAll("_", " ")}
         </span>
@@ -850,7 +913,7 @@ function ExamPageContent() {
         </div>
       </div>
 
-      <div className="flex justify-between gap-4">
+      <div id="exam-controls" className="flex justify-between gap-4">
         <button
           onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
           disabled={currentQuestionIndex === 0}

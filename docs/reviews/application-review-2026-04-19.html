@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Computer Mastery System Review - 2026-04-19</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --line: #e2e8f0;
+        --accent: #d97706;
+        --accent-soft: #fff7ed;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: linear-gradient(180deg, #fff7ed 0%, #f8fafc 35%, #ffffff 100%);
+        color: var(--ink);
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 32px 20px 60px;
+      }
+      .card {
+        background: rgba(255,255,255,0.96);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 18px 60px rgba(15, 23, 42, 0.08);
+      }
+      h1, h2, h3 { margin: 0 0 12px; line-height: 1.15; }
+      h1 { font-size: 2.4rem; }
+      h2 {
+        margin-top: 32px;
+        font-size: 1.45rem;
+        color: var(--ink);
+        border-top: 1px solid var(--line);
+        padding-top: 24px;
+      }
+      h3 {
+        margin-top: 22px;
+        font-size: 1.05rem;
+        color: var(--accent);
+      }
+      p, li {
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 0.98rem;
+      }
+      ul, ol { padding-left: 20px; }
+      .meta {
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: 0.78rem;
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .banner {
+        margin: 18px 0 8px;
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: var(--accent-soft);
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        font-weight: 600;
+      }
+      .grid {
+        display: grid;
+        gap: 18px;
+      }
+      .grid.two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px;
+        background: #fff;
+      }
+      @media (max-width: 720px) {
+        .grid.two { grid-template-columns: 1fr; }
+        .card { padding: 20px; }
+        h1 { font-size: 1.9rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <div class="meta">Computer Mastery System Review</div>
+        <h1>Application Review</h1>
+        <p>Date: 2026-04-19<br />Scope: Backend, UI, UX, role boundaries, mobile-first flow, intervention logic</p>
+
+        <div class="banner">
+          The application is now credible as a real intervention product, but it still needs harder lecturer security, stronger storage, and further mobile simplification.
+        </div>
+
+        <h2>Executive Summary</h2>
+        <p>
+          The product has moved beyond a content shell. It now has real learner identities, persisted releases, persisted attempts, leak-driven recovery, source mapping, and a clearer split between student and lecturer functions.
+        </p>
+        <p>
+          The main remaining weakness is not “missing features” in the abstract. It is operational discipline: route protection, data durability, and small-screen prioritisation.
+        </p>
+
+        <h2>Backend Review</h2>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Successes</h3>
+            <ul>
+              <li>Real persisted identities, releases, and attempts now exist.</li>
+              <li>Leak profiles feed recovery instead of generic practice.</li>
+              <li>Student self-registration has been removed from the public student flow.</li>
+              <li>Roster creation is now teacher-gated at the API layer.</li>
+              <li>Admin data API requires teacher access cookie.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Failures</h3>
+            <ul>
+              <li>File-backed JSON storage is still a major concurrency and durability risk.</li>
+              <li>Teacher authentication is still light for real production.</li>
+              <li>Admin protection is stronger, but route-level hardening still needs work.</li>
+              <li>Student roster reading by subject remains publicly readable.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Backend Improvements Needed</h3>
+        <ol>
+          <li>Move persistence to a real database-backed system.</li>
+          <li>Protect lecturer routes at route level, not only API level.</li>
+          <li>Separate roster creation and student claim actions into different endpoints.</li>
+          <li>Add audit logs for release and roster changes.</li>
+        </ol>
+
+        <h2>UI and UX Review</h2>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Successes</h3>
+            <ul>
+              <li>The student nav now hides cross-stream switching and class-wide roster exposure.</li>
+              <li>The route-aware guide explains the current page instead of using generic help text.</li>
+              <li>Mobile priority panels now surface the most important action on dashboard, exam, and recovery.</li>
+              <li>Recovery is tied to real gate leakage and feels materially more purposeful.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Failures</h3>
+            <ul>
+              <li>Small-screen pages still carry too much long-form content below the fold.</li>
+              <li>Evidence and source sections are still too visually close to urgent student actions.</li>
+              <li>The lecturer UI is functional but not yet optimised for daily classroom speed.</li>
+              <li>The exam page still behaves like a compressed desktop flow rather than a native mobile assessment surface.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>UI and UX Improvements Needed</h3>
+        <ol>
+          <li>Collapse lower-priority evidence sections by default on mobile.</li>
+          <li>Add a compact sticky critical-action footer for student pages.</li>
+          <li>Reduce first-viewport text density on dashboard and recovery.</li>
+          <li>Rebuild lecturer admin around roster, release control, and leak review as the primary actions.</li>
+        </ol>
+
+        <h2>Multiperspective Verdict</h2>
+        <h3>Student Perspective</h3>
+        <p>The flow is substantially better than before, but students still need stronger visual compression on mobile to act before they read too much.</p>
+
+        <h3>Lecturer Perspective</h3>
+        <p>The control model is better aligned with classroom reality, but lecturer operations still need stronger protection and faster routine workflows.</p>
+
+        <h3>Engineering Perspective</h3>
+        <p>The architecture is much better than the earlier prototype stage, but the file-backed store remains the dominant technical debt.</p>
+
+        <h2>Final Verdict</h2>
+        <p>
+          The application is now a serious intervention system with real academic logic. The strongest remaining work is security hardening, data durability, and more aggressive mobile simplification.
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

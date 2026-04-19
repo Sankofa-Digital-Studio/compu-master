@@ -390,7 +390,7 @@ export async function claimStudentIdentity(payload: {
     const firstName = normalizePersonName(payload.firstName ?? "");
     const lastName = normalizePersonName(payload.lastName ?? "");
 
-    if (!firstName || !lastName || !allocatedNumber) {
+    if (!firstName || !allocatedNumber) {
       throw new Error("registration_fields_required");
     }
 

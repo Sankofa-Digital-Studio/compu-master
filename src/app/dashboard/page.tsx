@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
 import EvidenceCollection from "@/components/EvidenceCollection";
+import MobilePriorityPanel from "@/components/MobilePriorityPanel";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import { getReadinessLabel, interventionRubric } from "@/lib/n5Intervention";
 import {
@@ -270,6 +271,13 @@ function DashboardPageContent() {
   );
   const studentName = readStoredStudentName();
   const allocatedNumber = readStoredAllocatedNumber();
+  const mobileLeakChips = topLeaks.length
+    ? topLeaks.map(
+        ([leak]) =>
+          interventionLeakGuidance[leak as keyof typeof interventionLeakGuidance]?.title ??
+          leak.replaceAll("_", " ")
+      )
+    : [readinessLabel, activeAssessment.code];
 
   const saveAcademicProfile = async () => {
     if (!academicProfile) {
@@ -357,9 +365,27 @@ function DashboardPageContent() {
             </div>
           ) : null}
 
+          <MobilePriorityPanel
+            eyebrow="Mobile Priority"
+            title={`${readinessLabel} • ${activeAssessment.code}`}
+            summary={
+              topLeaks.length > 0
+                ? "Do not scroll through the full page first. Check the top leaks, then open recovery if the current gate is already complete."
+                : "Start with the active gate status first. If no leak profile exists yet, complete the released gate before looking for recovery."
+            }
+            chips={mobileLeakChips}
+            primaryLink={{ label: "Open Recovery", href: `/practice?subject=${subjectCode}` }}
+            secondaryLink={{ label: "Open Active Gate", href: `/exam?subject=${subjectCode}` }}
+            jumpLinks={[
+              { label: "Leak Report", href: "#dashboard-leaks" },
+              { label: "Recovery Entry", href: "#dashboard-recovery-entry" },
+              { label: "Gate Assets", href: "#dashboard-gate-assets" },
+            ]}
+          />
+
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div className="space-y-8 lg:col-span-2">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div id="dashboard-overview" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <h3 className="mb-1 text-sm font-medium text-slate-500">
                     Released Gate
@@ -791,26 +817,28 @@ function DashboardPageContent() {
                 ) : null}
               </div>
 
-              <AssetCollection
+              <div id="dashboard-gate-assets">
+                <AssetCollection
                 title="Gate Source Pack"
                 description="These are the archive sources now mapped directly to the active gate."
                 assetIds={activeAssessment.sourceAssetIds ?? []}
                 emptyMessage="This gate still needs archive-backed source mapping."
-              />
+                />
 
-              <EvidenceCollection
-                title="Extracted Gate Evidence"
-                description="These extracted paper, memo, guide, or lab patterns are the direct basis for the active gate."
-                evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
-                emptyMessage="No extracted evidence has been attached to this gate yet."
-              />
+                <EvidenceCollection
+                  title="Extracted Gate Evidence"
+                  description="These extracted paper, memo, guide, or lab patterns are the direct basis for the active gate."
+                  evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
+                  emptyMessage="No extracted evidence has been attached to this gate yet."
+                />
 
-              <AssetCollection
-                title="Assigned Recovery Assets"
-                description="These linked labs and guides are the next correction path before another timed attempt."
-                assetIds={activeAssessment.remediationAssetIds ?? []}
-                emptyMessage="No recovery assets have been assigned to this gate yet."
-              />
+                <AssetCollection
+                  title="Assigned Recovery Assets"
+                  description="These linked labs and guides are the next correction path before another timed attempt."
+                  assetIds={activeAssessment.remediationAssetIds ?? []}
+                  emptyMessage="No recovery assets have been assigned to this gate yet."
+                />
+              </div>
 
               <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <h2 className="mb-6 text-xl font-bold text-slate-900 dark:text-white">
@@ -865,7 +893,7 @@ function DashboardPageContent() {
             </div>
 
             <div className="space-y-8">
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-800 dark:bg-amber-900/20">
+              <div id="dashboard-leaks" className="rounded-xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-800 dark:bg-amber-900/20">
                 <h2 className="mb-2 text-xl font-bold text-amber-900 dark:text-amber-100">
                   Leak Report
                 </h2>
@@ -911,7 +939,7 @@ function DashboardPageContent() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <div id="dashboard-recovery-entry" className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">
                   Test Conditions
                 </h2>

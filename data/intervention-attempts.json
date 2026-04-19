@@ -1,6 +1,154 @@
 {
-  "attempts": {},
-  "releases": {},
+  "attempts": {
+    "N5-N501::n5::gate-01": {
+      "subjectCode": "n5",
+      "assessmentId": "gate-01",
+      "studentCode": "N5-N501",
+      "startedAt": 1776557400000,
+      "endTime": 1776561000000,
+      "answers": {
+        "q1": 1,
+        "q2": 0,
+        "q3": 0,
+        "q4": 1,
+        "q5": 1,
+        "q6": 2,
+        "q7": 0,
+        "q8": 0,
+        "q9": 1,
+        "q10": 0,
+        "q11": 0,
+        "q12": 1
+      },
+      "submittedAt": 1776559920000,
+      "score": 64,
+      "total": 100,
+      "leakCounts": {
+        "MAIL_MERGE": 1,
+        "PRINT_OUTPUT": 1,
+        "EXCEL_FUNCTIONS": 1,
+        "INSTRUCTION_CONTROL": 1
+      },
+      "result": {
+        "percent": 64,
+        "rawScore": 64,
+        "deductionTotal": 0,
+        "readinessBand": "unstable",
+        "rubricScores": [
+          {
+            "code": "ACCURACY",
+            "title": "Accuracy",
+            "earned": 32,
+            "available": 48
+          },
+          {
+            "code": "MANIPULATION",
+            "title": "Manipulation",
+            "earned": 8,
+            "available": 16
+          },
+          {
+            "code": "INSTRUCTION_CONTROL",
+            "title": "Instruction Control",
+            "earned": 8,
+            "available": 18
+          },
+          {
+            "code": "TIME_CONTROL",
+            "title": "Time Control",
+            "earned": 10,
+            "available": 10
+          },
+          {
+            "code": "VERIFICATION_DISCIPLINE",
+            "title": "Verification Discipline",
+            "earned": 6,
+            "available": 8
+          }
+        ],
+        "deductions": [],
+        "recommendedFocus": [
+          "EXCEL_FUNCTIONS",
+          "PRINT_OUTPUT",
+          "INSTRUCTION_CONTROL"
+        ]
+      },
+      "updatedAt": 1776559920000
+    }
+  },
+  "releases": {
+    "N5-N501::n5": {
+      "subjectCode": "n5",
+      "studentCode": "N5-N501",
+      "releasedAssessmentId": "gate-01",
+      "updatedAt": 1776557300000
+    }
+  },
   "profiles": {},
-  "identities": {}
+  "identities": {
+    "N5-N501::n5": {
+      "subjectCode": "n5",
+      "studentCode": "N5-N501",
+      "allocatedNumber": "N501",
+      "firstName": "Bohlokwa",
+      "lastName": "",
+      "updatedAt": 1776556800000
+    },
+    "N5-N502::n5": {
+      "subjectCode": "n5",
+      "studentCode": "N5-N502",
+      "allocatedNumber": "N502",
+      "firstName": "Naledi",
+      "lastName": "",
+      "updatedAt": 1776556801000
+    },
+    "N5-N503::n5": {
+      "subjectCode": "n5",
+      "studentCode": "N5-N503",
+      "allocatedNumber": "N503",
+      "firstName": "Tumelo",
+      "lastName": "",
+      "updatedAt": 1776556802000
+    },
+    "N5-N504::n5": {
+      "subjectCode": "n5",
+      "studentCode": "N5-N504",
+      "allocatedNumber": "N504",
+      "firstName": "Lucky",
+      "lastName": "",
+      "updatedAt": 1776556803000
+    },
+    "N6-N601::n6": {
+      "subjectCode": "n6",
+      "studentCode": "N6-N601",
+      "allocatedNumber": "N601",
+      "firstName": "Nhlapho",
+      "lastName": "",
+      "updatedAt": 1776556804000
+    },
+    "N6-N602::n6": {
+      "subjectCode": "n6",
+      "studentCode": "N6-N602",
+      "allocatedNumber": "N602",
+      "firstName": "Chabedi",
+      "lastName": "",
+      "updatedAt": 1776556805000
+    },
+    "CAT-CAT01::cat": {
+      "subjectCode": "cat",
+      "studentCode": "CAT-CAT01",
+      "allocatedNumber": "CAT01",
+      "firstName": "Karabelo",
+      "lastName": "",
+      "updatedAt": 1776556806000
+    },
+    "CAT-CAT02::cat": {
+      "subjectCode": "cat",
+      "studentCode": "CAT-CAT02",
+      "allocatedNumber": "CAT02",
+      "firstName": "Tshepang",
+      "lastName": "",
+      "updatedAt": 1776556807000
+    }
+  }
 }

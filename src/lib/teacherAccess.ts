@@ -15,3 +15,7 @@ export function createTeacherAccessToken() {
 export function isTeacherAccessTokenValid(token?: string) {
   return Boolean(token) && token === createTeacherAccessToken();
 }
+
+export function hasTeacherAccessFromCookie(cookieValue?: string) {
+  return isTeacherAccessTokenValid(cookieValue);
+}
