@@ -7,8 +7,11 @@ import {
 } from "@/lib/interventionStore";
 import { normalizeStudentCode } from "@/lib/interventionAttempt";
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
+import { getStudentAccessSession, getTeacherAccess } from "@/lib/routeAuth";
 
 export async function GET(request: NextRequest) {
+  const teacherAccess = await getTeacherAccess(request);
+  const studentSession = await getStudentAccessSession(request);
   const studentCode = normalizeStudentCode(
     request.nextUrl.searchParams.get("studentCode") ?? ""
   );
@@ -17,10 +20,27 @@ export async function GET(request: NextRequest) {
     request.nextUrl.searchParams.get("assessmentId")
   );
 
-  if (studentCode) {
-    const release = await getRelease(studentCode, subjectCode);
+  if (studentCode || (!teacherAccess && studentSession)) {
+    if (!teacherAccess) {
+      if (!studentSession) {
+        return NextResponse.json({ error: "student_access_required" }, { status: 401 });
+      }
+
+      if (studentCode && studentSession.studentCode !== studentCode) {
+        return NextResponse.json({ error: "forbidden_student_scope" }, { status: 403 });
+      }
+    }
+
+    const release = await getRelease(
+      teacherAccess ? studentCode : studentSession!.studentCode,
+      teacherAccess ? subjectCode : studentSession!.subjectCode
+    );
     const storageMode = await getStorageMode();
     return NextResponse.json({ release, storageMode });
+  }
+
+  if (!teacherAccess) {
+    return NextResponse.json({ error: "teacher_access_required" }, { status: 401 });
   }
 
   const releases = await listReleases();
@@ -29,6 +49,12 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const teacherAccess = await getTeacherAccess(request);
+
+  if (!teacherAccess) {
+    return NextResponse.json({ error: "teacher_access_required" }, { status: 401 });
+  }
+
   const payload = (await request.json()) as {
     subjectCode?: string;
     studentCode: string;

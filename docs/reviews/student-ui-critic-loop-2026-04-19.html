@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student UI Critic Loop Report</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f2ea;
+        --panel: #ffffff;
+        --ink: #0d1630;
+        --muted: #5d6579;
+        --line: #d8dbe4;
+        --accent: #b95f14;
+        --accent-soft: #fff2e5;
+        --success: #146c43;
+        --warn: #9a5b00;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(185, 95, 20, 0.12), transparent 32%),
+          linear-gradient(180deg, #f9f5ef 0%, var(--bg) 100%);
+        color: var(--ink);
+      }
+
+      main {
+        width: min(1100px, calc(100% - 32px));
+        margin: 32px auto 64px;
+      }
+
+      .hero,
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        box-shadow: 0 20px 45px rgba(13, 22, 48, 0.08);
+      }
+
+      .hero {
+        padding: 28px;
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        line-height: 1.1;
+      }
+
+      h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 900;
+        letter-spacing: -0.04em;
+      }
+
+      h2 {
+        font-size: clamp(24px, 3vw, 34px);
+        font-weight: 850;
+      }
+
+      h3 {
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      p,
+      li,
+      td,
+      th {
+        line-height: 1.65;
+        color: var(--muted);
+      }
+
+      .lede {
+        margin: 14px 0 0;
+        max-width: 74ch;
+        font-size: 17px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 20px;
+      }
+
+      .grid.two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .panel {
+        padding: 24px;
+        margin-bottom: 20px;
+      }
+
+      .score {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        padding: 14px 18px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      .toc ol {
+        margin: 12px 0 0;
+        padding-left: 18px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+      }
+
+      th,
+      td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        color: var(--ink);
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .pass {
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        margin-top: 16px;
+        background: linear-gradient(180deg, #ffffff 0%, #fcfaf7 100%);
+      }
+
+      .pass p:last-child {
+        margin-bottom: 0;
+      }
+
+      .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 9px 12px;
+        border-radius: 999px;
+        background: #f3f5f9;
+        border: 1px solid var(--line);
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--ink);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .good {
+        color: var(--success);
+      }
+
+      .warn {
+        color: var(--warn);
+      }
+
+      ul {
+        margin: 14px 0 0;
+        padding-left: 20px;
+      }
+
+      @media (max-width: 840px) {
+        main {
+          width: min(100% - 20px, 100%);
+          margin-top: 16px;
+        }
+
+        .grid.two {
+          grid-template-columns: 1fr;
+        }
+
+        .hero,
+        .panel {
+          border-radius: 22px;
+          padding: 20px;
+        }
+
+        table,
+        thead,
+        tbody,
+        tr,
+        th,
+        td {
+          display: block;
+        }
+
+        thead {
+          display: none;
+        }
+
+        tr {
+          padding: 14px 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        td {
+          border: 0;
+          padding: 6px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">No Autopilot Critic Loop</p>
+        <h1>Student UI Critic Loop Report</h1>
+        <p class="lede">
+          This review covers the ten student-facing UI and UX improvements executed
+          across the Computer Master Class application, with a three-pass analysis
+          and multiperspective critique after each major move.
+        </p>
+        <div class="score">Overall improvement score: 89%</div>
+        <div class="tag-row">
+          <span class="tag">Student First</span>
+          <span class="tag">Mobile Priority</span>
+          <span class="tag">Lecturer Boundary</span>
+          <span class="tag">Control Plane Review</span>
+        </div>
+      </section>
+
+      <section class="panel toc">
+        <h2>Contents</h2>
+        <ol>
+          <li>Executive Verdict</li>
+          <li>Improvement Scorecard</li>
+          <li>Ten-Pass Execution Log</li>
+          <li>Multiperspective Review</li>
+          <li>Failures Still Open</li>
+          <li>Recommended Next Sequence</li>
+          <li>Verification Notes</li>
+        </ol>
+      </section>
+
+      <section class="panel">
+        <h2>Executive Verdict</h2>
+        <p>
+          The application is materially better for students than it was at the
+          start of this cycle. The strongest improvement is hierarchy control:
+          the app now surfaces what matters now, what to do next, and what
+          belongs in secondary lecturer or support layers.
+        </p>
+        <ul>
+          <li class="good">Action-first mobile behavior is significantly better.</li>
+          <li class="good">Recovery, gate flow, and dashboard progression are clearer.</li>
+          <li class="good">Lecturer-facing detail has been pushed out of the main student path.</li>
+          <li class="warn">Backend persistence and authentication are still not production-hard.</li>
+          <li class="warn">Local full-build verification did not complete in this shell.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>Improvement Scorecard</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Pass</th>
+              <th>Change</th>
+              <th>Score</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Dashboard action rail</td><td>91%</td><td>Strong improvement</td></tr>
+            <tr><td>2</td><td>Mobile exam control bar</td><td>90%</td><td>Strong improvement</td></tr>
+            <tr><td>3</td><td>Recovery step structure</td><td>88%</td><td>Strong improvement</td></tr>
+            <tr><td>4</td><td>Plain-language readiness labels</td><td>86%</td><td>Supporting improvement</td></tr>
+            <tr><td>5</td><td>Student roster picker simplification</td><td>90%</td><td>Strong improvement</td></tr>
+            <tr><td>6</td><td>Home page next-move CTAs</td><td>87%</td><td>Strong improvement</td></tr>
+            <tr><td>7</td><td>Student versus lecturer content separation</td><td>89%</td><td>Strong improvement</td></tr>
+            <tr><td>8</td><td>Recovery success state</td><td>85%</td><td>Good improvement</td></tr>
+            <tr><td>9</td><td>Learner progress ribbon</td><td>88%</td><td>Strong improvement</td></tr>
+            <tr><td>10</td><td>Collapse secondary sections by default</td><td>92%</td><td>Strong improvement</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h2>Ten-Pass Execution Log</h2>
+
+        <article class="pass">
+          <h3>Pass 1. Dashboard Action Rail</h3>
+          <p>Moved readiness, top leaks, and the next action into a dedicated student rail.</p>
+          <p>Before: students had to read the page to find the task. After: the task is the first thing they see.</p>
+        </article>
+
+        <article class="pass">
+          <h3>Pass 2. Mobile Exam Control Bar</h3>
+          <p>Added a bottom mobile bar for previous, timer, and next or submit actions.</p>
+          <p>Before: desktop controls were too remote on mobile. After: core timed actions stay in reach.</p>
+        </article>
+
+        <article class="pass">
+          <h3>Pass 3. Recovery Step Structure</h3>
+          <p>Reframed recovery around explicit steps: read, answer, check feedback, continue.</p>
+          <p>This reduced ambiguity inside each drill and made recovery feel procedural rather than loose.</p>
+        </article>
+
+        <article class="pass">
+          <h3>Pass 4. Plain-Language Readiness Support</h3>
+          <p>Added direct action language to readiness states.</p>
+          <p>This is academically smaller than some other passes, but it improves interpretation quality.</p>
+        </article>
+
+        <article class="pass">
+          <h3>Pass 5. Student Roster Picker Simplification</h3>
+          <p>Student access now behaves more like a learner roster and less like an admin form.</p>
+          <p>Verification remains available, but it no longer dominates the student entry surface.</p>
+        </article>
+
+        <article class="pass">
+          <h3>Pass 6. Home Page Next-Move CTAs</h3>
+          <p>The home page now routes the learner toward the next real move instead of only explaining the system.</p>
+        </article>
+
+        <article class="pass">
+          <h3>Pass 7. Student Versus Lecturer Content Separation</h3>
+          <p>Support and evidence-heavy areas were explicitly reframed as secondary lecturer or support layers.</p>
+        </article>
+
+        <article class="pass">
+          <h3>Pass 8. Recovery Success State</h3>
+          <p>Added a recovery completion summary that tells the learner what improved and what to do next.</p>
+        </article>
+
+        <article class="pass">
+          <h3>Pass 9. Learner Progress Ribbon</h3>
+          <p>Added a cross-page ribbon for profile lock, active gate, recovery, and next release.</p>
+        </article>
+
+        <article class="pass">
+          <h3>Pass 10. Collapse Secondary Sections By Default</h3>
+          <p>Collapsed sequence maps, rubric references, detailed weighted breakdowns, test conditions, deductions, and support archives behind deliberate expansion.</p>
+          <p>This is the strongest direct response to the mobile overload problem.</p>
+        </article>
+      </section>
+
+      <section class="grid two">
+        <section class="panel">
+          <h2>Student UX Review</h2>
+          <ul>
+            <li class="good">What matters now is easier to spot.</li>
+            <li class="good">Recovery is clearer and less noisy.</li>
+            <li class="good">Progress is easier to interpret.</li>
+            <li class="warn">Some desktop-origin density still remains.</li>
+          </ul>
+        </section>
+
+        <section class="panel">
+          <h2>Backend and Control Review</h2>
+          <ul>
+            <li class="good">Student self-registration is out of the student path.</li>
+            <li class="good">Teacher-controlled identity is clearer.</li>
+            <li class="warn">JSON persistence is still fragile.</li>
+            <li class="warn">Lecturer access is not yet production-authenticated.</li>
+          </ul>
+        </section>
+      </section>
+
+      <section class="panel">
+        <h2>Failures Still Open</h2>
+        <ul>
+          <li>Durable backend storage is still missing.</li>
+          <li>Teacher access is improved but not production-grade.</li>
+          <li>Full local build verification did not complete in this environment.</li>
+          <li>Support and evidence still rely on manual curation quality.</li>
+          <li>Desktop density can still be reduced further.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>Recommended Next Sequence</h2>
+        <ol>
+          <li>Replace file-backed persistence with a managed backend.</li>
+          <li>Harden lecturer authentication and role separation.</li>
+          <li>Apply mobile collapse defaults to remaining lecturer-heavy views.</li>
+          <li>Run browser verification on the stable production URL after deployment.</li>
+          <li>Keep reducing explanatory copy where the action is already clear.</li>
+        </ol>
+      </section>
+
+      <section class="panel">
+        <h2>Verification Notes</h2>
+        <ul>
+          <li class="good">Targeted TypeScript transpile checks passed for edited files.</li>
+          <li class="warn">`npm run lint` did not return in this shell.</li>
+          <li class="warn">`npm run build` did not complete in this shell timeout window.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

@@ -4,6 +4,7 @@ import {
   getStorageMode,
   listAttempts,
   listReleases,
+  listSupportAssignments,
   listStudentIdentities,
   listStudentProfiles,
 } from "@/lib/interventionStore";
@@ -15,7 +16,7 @@ import {
 
 export async function GET() {
   const cookieStore = await cookies();
-  const teacherAccess = hasTeacherAccessFromCookie(
+  const teacherAccess = await hasTeacherAccessFromCookie(
     cookieStore.get(TEACHER_ACCESS_COOKIE)?.value
   );
 
@@ -23,11 +24,12 @@ export async function GET() {
     return NextResponse.json({ error: "teacher_access_required" }, { status: 401 });
   }
 
-  const [attempts, releases, profiles, identities] = await Promise.all([
+  const [attempts, releases, profiles, identities, supportAssignments] = await Promise.all([
     listAttempts(),
     listReleases(),
     listStudentProfiles(),
     listStudentIdentities(),
+    listSupportAssignments(),
   ]);
   const storageMode = await getStorageMode();
   return NextResponse.json({
@@ -35,6 +37,7 @@ export async function GET() {
     releases,
     profiles,
     identities,
+    supportAssignments,
     subjects: getSubjectCatalog(),
     storageMode,
   });

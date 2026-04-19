@@ -1,14 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   getSubjectCatalog,
   getSubjectDefinition,
   resolveSubjectCode,
 } from "@/lib/interventionCatalog";
-import { readStoredSubjectCode, writeStoredSubjectCode } from "@/lib/studentSession";
+import {
+  readStoredStudentCode,
+  readStoredStudentName,
+  readStoredSubjectCode,
+  subscribeToStudentSession,
+  writeStoredSubjectCode,
+} from "@/lib/studentSession";
 import { catApplicationDescriptors } from "@/lib/catIntervention";
 import type { SubjectCode } from "@/lib/interventionAttempt";
 
@@ -179,6 +185,16 @@ function HomeContent() {
   const subject = getSubjectDefinition(subjectCode);
   const blueprint = streamBlueprints[subjectCode];
   const [confidenceMap, setConfidenceMap] = useState<Record<string, ConfidenceBand>>({});
+  const lockedStudentCode = useSyncExternalStore(
+    subscribeToStudentSession,
+    readStoredStudentCode,
+    () => ""
+  );
+  const lockedStudentName = useSyncExternalStore(
+    subscribeToStudentSession,
+    readStoredStudentName,
+    () => ""
+  );
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
@@ -241,22 +257,44 @@ function HomeContent() {
             </div>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               <Link
-                href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
+                href={{
+                  pathname: lockedStudentCode ? "/dashboard" : "/students",
+                  query: { subject: subjectCode },
+                }}
                 className="w-full rounded-2xl bg-slate-950 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-800 sm:w-auto"
               >
-                Student Dashboard
+                {lockedStudentCode ? "Open My Dashboard" : "Select My Profile"}
               </Link>
               <Link
-                href={{ pathname: "/exam", query: { subject: subjectCode } }}
+                href={{
+                  pathname: lockedStudentCode ? "/practice" : "/students",
+                  query: { subject: subjectCode },
+                }}
                 className="w-full rounded-2xl border border-slate-300 bg-white px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-900 transition hover:bg-slate-50 sm:w-auto"
               >
-                Open Active Gate
+                {lockedStudentCode ? "Open My Recovery" : "Find My Profile"}
               </Link>
               <Link
-                href={{ pathname: "/guide", query: { subject: subjectCode } }}
+                href={{ pathname: "/students", query: { subject: subjectCode } }}
                 className="w-full rounded-2xl border border-amber-300 bg-amber-50 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-amber-900 transition hover:bg-amber-100 sm:w-auto"
               >
-                Full App Guide
+                Select My Profile
+              </Link>
+            </div>
+            {lockedStudentCode ? (
+              <div className="mt-4 text-sm text-slate-500">
+                Current locked learner:{" "}
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  {lockedStudentName || lockedStudentCode}
+                </span>
+              </div>
+            ) : null}
+            <div className="mt-4">
+              <Link
+                href={{ pathname: "/guide", query: { subject: subjectCode } }}
+                className="text-sm font-semibold text-amber-700 hover:text-amber-800"
+              >
+                Read the full app guide
               </Link>
             </div>
           </section>

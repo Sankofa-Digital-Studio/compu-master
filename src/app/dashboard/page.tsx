@@ -5,7 +5,11 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
 import EvidenceCollection from "@/components/EvidenceCollection";
+import ExpandableSection from "@/components/ExpandableSection";
+import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
 import MobilePriorityPanel from "@/components/MobilePriorityPanel";
+import StudentActionRail from "@/components/StudentActionRail";
+import SupportDetailPanel from "@/components/SupportDetailPanel";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import { getReadinessLabel, interventionRubric } from "@/lib/n5Intervention";
 import {
@@ -34,6 +38,7 @@ import {
   supportsAcademicProfile,
   type StudentAcademicProfile,
 } from "@/lib/studentPerformance";
+import { getReadinessPlainLanguage } from "@/lib/readinessLanguage";
 
 type ReleaseState = {
   subjectCode: SubjectCode;
@@ -239,6 +244,9 @@ function DashboardPageContent() {
   const readinessLabel = getReadinessLabel(
     attempt?.result?.readinessBand ?? "critical"
   );
+  const readinessGuidance = getReadinessPlainLanguage(
+    attempt?.result?.readinessBand ?? "critical"
+  );
   const topLeaks = useMemo(
     () =>
       Object.entries(attempt?.leakCounts ?? {})
@@ -304,26 +312,6 @@ function DashboardPageContent() {
 
   return (
     <div className="mx-auto mt-6 max-w-6xl p-4 sm:p-8">
-      <div className="mb-10 flex flex-col items-start justify-between gap-4">
-        <div>
-          <h1 className="mb-2 text-3xl font-bold text-slate-900 dark:text-white">
-            {subject.title} Dashboard
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400">
-            Current marks, active gate status, and the next actions for this student.
-          </p>
-        </div>
-        <div className="flex w-full flex-col gap-3">
-          <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
-          <Link
-            href={{ pathname: "/students", query: { subject: subjectCode } }}
-            className="rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
-          >
-            Change or verify student identity
-          </Link>
-        </div>
-      </div>
-
       {!studentCode ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <h2 className="mb-3 text-2xl font-bold text-slate-900 dark:text-white">
@@ -342,14 +330,65 @@ function DashboardPageContent() {
         </div>
       ) : (
         <>
-          <div className="mb-6 rounded-xl border border-slate-200 bg-white px-4 py-4 text-sm text-slate-600 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-300">
-            Student:{" "}
-            <span className="font-semibold text-slate-900 dark:text-white">
-              {studentName || studentCode}
-            </span>
-            {allocatedNumber ? (
-              <span className="ml-2 text-slate-500">Allocated number: {allocatedNumber}</span>
-            ) : null}
+          <LearnerProgressRibbon
+            items={[
+              { label: "Profile locked", state: "completed" },
+              {
+                label: "Active gate",
+                state: attempt?.submittedAt ? "completed" : "active",
+              },
+              {
+                label: "Recovery",
+                state: attempt?.submittedAt && topLeaks.length > 0 ? "active" : "pending",
+              },
+              { label: "Next release", state: "pending" },
+            ]}
+          />
+
+          <StudentActionRail
+            title={`${subject.title} Dashboard`}
+            studentName={studentName || studentCode}
+            allocatedNumber={allocatedNumber}
+            summary={
+              attempt?.submittedAt
+                ? `The current locked result is ${readiness}% and the next job is to act on the dominant leak zones instead of re-reading the full page. ${readinessGuidance}`
+                : `No locked result exists for ${activeAssessment.code} yet. Start the active gate first, then return here for leak-led correction.`
+            }
+            statusLabel="Current Readiness"
+            statusValue={`${readiness}% • ${readinessLabel}`}
+            focusTitle={topLeaks.length > 0 ? "Top 3 Leaks" : "Current Gate"}
+            focusItems={
+              topLeaks.length > 0
+                ? topLeaks.map(
+                    ([leak]) =>
+                      interventionLeakGuidance[
+                        leak as keyof typeof interventionLeakGuidance
+                      ]?.title ?? leak.replaceAll("_", " ")
+                  )
+                : [activeAssessment.code, activeAssessment.title]
+            }
+            primaryAction={{
+              label: attempt?.submittedAt ? "Open Recovery" : "Open Active Gate",
+              href: attempt?.submittedAt
+                ? `/practice?subject=${subjectCode}`
+                : `/exam?subject=${subjectCode}`,
+            }}
+            secondaryAction={{
+              label: attempt?.submittedAt ? "View Active Gate" : "Change Student",
+              href: attempt?.submittedAt
+                ? `/exam?subject=${subjectCode}`
+                : `/students?subject=${subjectCode}`,
+            }}
+          />
+
+          <div className="mb-6 flex w-full flex-col gap-3">
+            <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
+            <Link
+              href={{ pathname: "/students", query: { subject: subjectCode } }}
+              className="rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
+            >
+              Change or verify student identity
+            </Link>
           </div>
 
           {error ? <div className="mb-6 text-red-600">{error}</div> : null}
@@ -408,6 +447,9 @@ function DashboardPageContent() {
                     {readinessLabel}
                   </p>
                   <p className="mt-2 text-xs text-slate-500">
+                    {readinessGuidance}
+                  </p>
+                  <p className="mt-2 text-xs text-slate-500">
                     {attempt?.submittedAt
                       ? "Saved from locked submission"
                       : "No completed submission for this gate"}
@@ -433,6 +475,10 @@ function DashboardPageContent() {
               </div>
 
               {academicEnabled && academicProfile && courseworkSummary && targetSummary ? (
+                <ExpandableSection
+                  title="Detailed Academic Mark Board"
+                  description="This is a secondary planning area. Open it when you need the detailed coursework and target breakdown."
+                >
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <div className="mb-6 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
                     <div>
@@ -655,12 +701,13 @@ function DashboardPageContent() {
                     </div>
                   </div>
                 </div>
+                </ExpandableSection>
               ) : null}
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="mb-6 text-xl font-bold text-slate-900 dark:text-white">
-                  Gate Release Sequence
-                </h2>
+              <ExpandableSection
+                title="Gate Release Sequence"
+                description="This sequence map is a secondary orientation view. Open it when you need the full gate ladder, not when you only need the next action."
+              >
                 <div className="space-y-6">
                   {assessments.map((assessment) => {
                     let status: "completed" | "available" | "locked" = "locked";
@@ -749,7 +796,7 @@ function DashboardPageContent() {
                     );
                   })}
                 </div>
-              </div>
+              </ExpandableSection>
 
               <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
@@ -818,32 +865,42 @@ function DashboardPageContent() {
               </div>
 
               <div id="dashboard-gate-assets">
-                <AssetCollection
-                title="Gate Source Pack"
-                description="These are the archive sources now mapped directly to the active gate."
-                assetIds={activeAssessment.sourceAssetIds ?? []}
-                emptyMessage="This gate still needs archive-backed source mapping."
-                />
+                <ExpandableSection
+                  title="Gate Sources and Support"
+                  description="Open this only when you need archive evidence, mapped source packs, or lecturer support material for the active gate."
+                >
+                  <SupportDetailPanel
+                    title="Support and Lecturer Rationale"
+                    description="These source and evidence panels justify the gate design and support lecturer intervention. Students only need them when extra context is necessary."
+                  >
+                    <AssetCollection
+                      title="Gate Source Pack"
+                      description="These are the archive sources now mapped directly to the active gate."
+                      assetIds={activeAssessment.sourceAssetIds ?? []}
+                      emptyMessage="This gate still needs archive-backed source mapping."
+                    />
 
-                <EvidenceCollection
-                  title="Extracted Gate Evidence"
-                  description="These extracted paper, memo, guide, or lab patterns are the direct basis for the active gate."
-                  evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
-                  emptyMessage="No extracted evidence has been attached to this gate yet."
-                />
+                    <EvidenceCollection
+                      title="Extracted Gate Evidence"
+                      description="These extracted paper, memo, guide, or lab patterns are the direct basis for the active gate."
+                      evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
+                      emptyMessage="No extracted evidence has been attached to this gate yet."
+                    />
 
-                <AssetCollection
-                  title="Assigned Recovery Assets"
-                  description="These linked labs and guides are the next correction path before another timed attempt."
-                  assetIds={activeAssessment.remediationAssetIds ?? []}
-                  emptyMessage="No recovery assets have been assigned to this gate yet."
-                />
+                    <AssetCollection
+                      title="Assigned Recovery Assets"
+                      description="These linked labs and guides are the next correction path before another timed attempt."
+                      assetIds={activeAssessment.remediationAssetIds ?? []}
+                      emptyMessage="No recovery assets have been assigned to this gate yet."
+                    />
+                  </SupportDetailPanel>
+                </ExpandableSection>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="mb-6 text-xl font-bold text-slate-900 dark:text-white">
-                  Rubric Control Areas
-                </h2>
+              <ExpandableSection
+                title="Rubric Control Areas"
+                description="This is a secondary marking reference. Open it when you want the full rubric lens behind the current gate."
+              >
                 <div className="space-y-4">
                   {interventionRubric.map((item) => (
                     <div key={item.title}>
@@ -854,13 +911,13 @@ function DashboardPageContent() {
                     </div>
                   ))}
                 </div>
-              </div>
+              </ExpandableSection>
 
               {attempt?.result?.rubricScores?.length ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                  <h2 className="mb-6 text-xl font-bold text-slate-900 dark:text-white">
-                    Weighted Result Breakdown
-                  </h2>
+                <ExpandableSection
+                  title="Weighted Result Breakdown"
+                  description="The detailed weighted scoring is secondary once you already know the readiness result and top leaks."
+                >
                   <div className="space-y-4">
                     {attempt.result.rubricScores.map((item) => {
                       const itemPercent =
@@ -888,7 +945,7 @@ function DashboardPageContent() {
                       );
                     })}
                   </div>
-                </div>
+                </ExpandableSection>
               ) : null}
             </div>
 
@@ -939,10 +996,10 @@ function DashboardPageContent() {
                 </div>
               </div>
 
-              <div id="dashboard-recovery-entry" className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">
-                  Test Conditions
-                </h2>
+              <ExpandableSection
+                title="Test Conditions"
+                description="This is a reference block for the gate rules. Open it if you need to confirm the controlled conditions again."
+              >
                 <div className="space-y-3 text-sm text-slate-600 dark:text-slate-400">
                   <p>Only the released gate is active.</p>
                   <p>The timer does not reset after start.</p>
@@ -951,13 +1008,13 @@ function DashboardPageContent() {
                     Critical deductions still reduce readiness even when some answers are correct.
                   </p>
                 </div>
-              </div>
+              </ExpandableSection>
 
               {attempt?.result?.deductions?.length ? (
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                  <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">
-                    Critical Deductions
-                  </h2>
+                <ExpandableSection
+                  title="Critical Deductions"
+                  description="This is a deeper review layer. Open it when you need the exact deductions that dragged readiness down."
+                >
                   <div className="space-y-3">
                     {attempt.result.deductions.map((item) => (
                       <div
@@ -978,10 +1035,14 @@ function DashboardPageContent() {
                       </div>
                     ))}
                   </div>
-                </div>
+                </ExpandableSection>
               ) : null}
 
               {academicEnabled && mixedPaper.length > 0 ? (
+                <ExpandableSection
+                  title="Curated Mixed Paper Reality Check"
+                  description="Open this only when you need the larger mixed-paper view. It is secondary to the immediate leak report and recovery action."
+                >
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">
                     Curated Mixed Paper Reality Check
@@ -1016,9 +1077,13 @@ function DashboardPageContent() {
                     ))}
                   </div>
                 </div>
+                </ExpandableSection>
               ) : null}
 
-              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <div
+                id="dashboard-recovery-entry"
+                className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+              >
                 <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">
                   Recovery Entry Point
                 </h2>

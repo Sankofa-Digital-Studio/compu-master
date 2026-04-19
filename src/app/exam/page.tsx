@@ -5,13 +5,17 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
 import EvidenceCollection from "@/components/EvidenceCollection";
+import ExpandableSection from "@/components/ExpandableSection";
+import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
 import MobilePriorityPanel from "@/components/MobilePriorityPanel";
+import SupportDetailPanel from "@/components/SupportDetailPanel";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import {
   getReadinessLabel,
   type InterventionQuestion,
   scoreAttempt,
 } from "@/lib/n5Intervention";
+import { getReadinessPlainLanguage } from "@/lib/readinessLanguage";
 import {
   getDefaultAssessmentId,
   getSubjectDefinition,
@@ -345,6 +349,14 @@ function ExamPageContent() {
         <div className="mb-6">
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
         </div>
+        <LearnerProgressRibbon
+          items={[
+            { label: "Profile locked", state: "completed" },
+            { label: "Active gate", state: "active" },
+            { label: "Recovery", state: "pending" },
+            { label: "Next release", state: "pending" },
+          ]}
+        />
         <div className="mb-4 text-sm text-slate-500">
           Student: <span className="font-semibold text-slate-800 dark:text-slate-200">
             {studentName || studentCode}
@@ -368,12 +380,23 @@ function ExamPageContent() {
     const readinessLabel = getReadinessLabel(
       attempt?.result?.readinessBand ?? "critical"
     );
+    const readinessGuidance = getReadinessPlainLanguage(
+      attempt?.result?.readinessBand ?? "critical"
+    );
 
     return (
       <div className="mx-auto mt-6 max-w-5xl p-4 sm:p-8">
         <div className="mb-6">
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
         </div>
+        <LearnerProgressRibbon
+          items={[
+            { label: "Profile locked", state: "completed" },
+            { label: "Active gate", state: "completed" },
+            { label: "Recovery", state: sortedLeaks.length > 0 ? "active" : "pending" },
+            { label: "Next release", state: "pending" },
+          ]}
+        />
         <div className="mb-4 text-sm text-slate-500">
           Student: <span className="font-semibold text-slate-800 dark:text-slate-200">
             {studentName || studentCode}
@@ -390,7 +413,7 @@ function ExamPageContent() {
         <MobilePriorityPanel
           eyebrow="Mobile Priority"
           title={`${percent}% • ${readinessLabel}`}
-          summary="This gate is finished. Read the leak report first, then move straight into recovery instead of rescanning the full result page."
+          summary={`This gate is finished. ${readinessGuidance} Read the leak report first, then move straight into recovery instead of rescanning the full result page.`}
           chips={
             sortedLeaks.length > 0
               ? sortedLeaks.slice(0, 3).map(([leak]) => leak.replaceAll("_", " "))
@@ -429,6 +452,9 @@ function ExamPageContent() {
               </div>
               <div className="mt-2 text-sm font-semibold text-amber-600">
                 {readinessLabel}
+              </div>
+              <div className="mt-2 text-xs text-slate-500">
+                {readinessGuidance}
               </div>
             </div>
           </div>
@@ -493,11 +519,11 @@ function ExamPageContent() {
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <div id="exam-focus" className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
-              <h3 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-                Applied Deductions
-              </h3>
-              <div className="space-y-3">
+            <ExpandableSection
+              title="Applied Deductions"
+              description="This is a deeper result layer. Open it when you need the exact penalties that pulled the score down."
+            >
+              <div id="exam-focus" className="space-y-3">
                 {(attempt?.result?.deductions ?? []).length > 0 ? (
                   attempt?.result?.deductions.map((item) => (
                     <div
@@ -521,7 +547,7 @@ function ExamPageContent() {
                   </p>
                 )}
               </div>
-            </div>
+            </ExpandableSection>
 
             <div className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
               <h3 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
@@ -579,6 +605,14 @@ function ExamPageContent() {
         <div className="mb-6">
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
         </div>
+        <LearnerProgressRibbon
+          items={[
+            { label: "Profile locked", state: "completed" },
+            { label: "Active gate", state: "active" },
+            { label: "Recovery", state: "pending" },
+            { label: "Next release", state: "pending" },
+          ]}
+        />
         <div className="mb-4 text-sm text-slate-500">
           Student: <span className="font-semibold text-slate-800 dark:text-slate-200">
             {studentName || studentCode}
@@ -635,12 +669,17 @@ function ExamPageContent() {
           using it in class.
         </div>
         <div className="mt-6">
-          <AssetCollection
-            title="Released Gate Source Pack"
-            description={activeAssessment.sourceRationale}
-            assetIds={activeAssessment.sourceAssetIds ?? []}
-            emptyMessage="This released gate still needs a mapped source pack."
-          />
+          <SupportDetailPanel
+            title="Support and Lecturer Rationale"
+            description="This release is ahead of implementation. These source links exist for lecturer justification and remediation planning, not as the primary student task."
+          >
+            <AssetCollection
+              title="Released Gate Source Pack"
+              description={activeAssessment.sourceRationale}
+              assetIds={activeAssessment.sourceAssetIds ?? []}
+              emptyMessage="This released gate still needs a mapped source pack."
+            />
+          </SupportDetailPanel>
         </div>
       </div>
     );
@@ -652,6 +691,14 @@ function ExamPageContent() {
         <div className="mb-6">
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
         </div>
+        <LearnerProgressRibbon
+          items={[
+            { label: "Profile locked", state: "completed" },
+            { label: "Active gate", state: "active" },
+            { label: "Recovery", state: "pending" },
+            { label: "Next release", state: "pending" },
+          ]}
+        />
         <div className="mb-4 text-sm text-slate-500">
           Synced student code:{" "}
           <span className="font-semibold text-slate-800 dark:text-slate-200">
@@ -778,30 +825,38 @@ function ExamPageContent() {
         ) : null}
 
         <div id="exam-prestart-assets" className="mb-8">
-          <AssetCollection
-            title="Gate Source Pack"
-            description={activeAssessment.sourceRationale}
-            assetIds={activeAssessment.sourceAssetIds ?? []}
-            emptyMessage="This gate still needs archive-backed source mapping."
-          />
-        </div>
+          <ExpandableSection
+            title="Support Before Start"
+            description="This archive and lecturer support layer is secondary to the start action. Open it only if the learner still needs guided help before the timed gate."
+          >
+            <SupportDetailPanel
+              title="Support and Lecturer Rationale"
+              description="These materials justify the current gate and provide optional support before the timed attempt. They are secondary to the primary student action."
+            >
+              <AssetCollection
+                title="Gate Source Pack"
+                description={activeAssessment.sourceRationale}
+                assetIds={activeAssessment.sourceAssetIds ?? []}
+                emptyMessage="This gate still needs archive-backed source mapping."
+              />
 
-        <div className="mb-8">
-          <EvidenceCollection
-            title="Extracted Gate Evidence"
-            description="These extracted points explain why this gate exists in its current form."
-            evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
-            emptyMessage="No extracted evidence has been attached to this gate yet."
-          />
-        </div>
+              <EvidenceCollection
+                title="Extracted Gate Evidence"
+                description="These extracted points explain why this gate exists in its current form."
+                evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
+                emptyMessage="No extracted evidence has been attached to this gate yet."
+              />
 
-        <div id="exam-prestart-recovery" className="mb-8">
-          <AssetCollection
-            title="Recovery Pack Before Start"
-            description="Open these linked labs, guides, and papers before starting if this learner still needs correction on the active gate."
-            assetIds={activeAssessment.remediationAssetIds ?? []}
-            emptyMessage="No remediation pack has been assigned to this gate yet."
-          />
+              <div id="exam-prestart-recovery">
+                <AssetCollection
+                  title="Recovery Pack Before Start"
+                  description="Open these linked labs, guides, and papers before starting if this learner still needs correction on the active gate."
+                  assetIds={activeAssessment.remediationAssetIds ?? []}
+                  emptyMessage="No remediation pack has been assigned to this gate yet."
+                />
+              </div>
+            </SupportDetailPanel>
+          </ExpandableSection>
         </div>
 
         <button
@@ -820,10 +875,18 @@ function ExamPageContent() {
   const progress = attempt ? Object.keys(attempt.answers).length : 0;
 
   return (
-    <div className="mx-auto mt-6 max-w-4xl p-4 sm:p-8">
+    <div className="mx-auto mt-6 max-w-4xl p-4 pb-28 sm:p-8 sm:pb-8">
       <div className="mb-6">
         <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
       </div>
+      <LearnerProgressRibbon
+        items={[
+          { label: "Profile locked", state: "completed" },
+          { label: "Active gate", state: isSubmitted ? "completed" : "active" },
+          { label: "Recovery", state: "pending" },
+          { label: "Next release", state: "pending" },
+        ]}
+      />
       <div className="mb-4 flex items-center justify-between gap-4 text-sm text-slate-500">
         <div>
           Student:{" "}
@@ -941,6 +1004,43 @@ function ExamPageContent() {
             Next
           </button>
         )}
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-[0_-12px_30px_rgba(15,23,42,0.12)] backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95 lg:hidden">
+        <div className="mx-auto flex max-w-4xl items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
+            disabled={currentQuestionIndex === 0}
+            className="min-w-20 rounded-xl border border-slate-300 px-3 py-3 text-sm font-semibold text-slate-800 disabled:opacity-40 dark:border-zinc-700 dark:text-slate-100"
+          >
+            Prev
+          </button>
+          <div className="rounded-xl bg-slate-950 px-3 py-3 text-center text-xs font-bold uppercase tracking-[0.16em] text-white">
+            {timeLeft < 300 ? "Time low" : "Timer"} {formatTime(timeLeft)}
+          </div>
+          {currentQuestionIndex === questions.length - 1 ? (
+            <button
+              type="button"
+              onClick={handleSubmit}
+              className="flex-1 rounded-xl bg-green-600 px-4 py-3 text-sm font-bold text-white shadow-md"
+            >
+              Submit Gate
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                setCurrentQuestionIndex((prev) =>
+                  Math.min(questions.length - 1, prev + 1)
+                )
+              }
+              className="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-md"
+            >
+              Next Question
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

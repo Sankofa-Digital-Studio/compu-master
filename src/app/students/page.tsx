@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
 import {
   getSubjectCatalog,
   resolveSubjectCode,
@@ -197,11 +198,10 @@ function StudentAccessContent() {
           Student Access
         </p>
         <h1 className="mb-4 text-3xl font-bold text-slate-900 dark:text-white">
-          Select your subject and lock your identity
+          Select your profile and continue
         </h1>
         <p className="max-w-3xl text-slate-600 dark:text-slate-400">
-          Students should not browse other identities. Once a name is claimed on this device,
-          the system stores that identity locally and verifies it again if the student changes devices.
+          Choose the correct learner profile for this stream. Once selected, the device keeps that identity for the student workflow.
         </p>
 
         {lockedStudentCode ? (
@@ -228,6 +228,18 @@ function StudentAccessContent() {
         ) : null}
       </div>
 
+      <LearnerProgressRibbon
+        items={[
+          {
+            label: "Profile locked",
+            state: lockedStudentCode ? "completed" : selectedIdentity ? "active" : "active",
+          },
+          { label: "Active gate", state: "pending" },
+          { label: "Recovery", state: "pending" },
+          { label: "Next release", state: "pending" },
+        ]}
+      />
+
       <div className="mb-8 flex flex-wrap gap-3">
         {getSubjectCatalog().map((subject) => (
           <button
@@ -251,7 +263,7 @@ function StudentAccessContent() {
       <div className="grid gap-8 lg:grid-cols-[1.1fr,0.9fr]">
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-            Students in {subjectCode.toUpperCase()}
+            Choose your profile
           </h2>
           <div className="space-y-3">
             {grouped
@@ -264,17 +276,29 @@ function StudentAccessContent() {
                     setSelectedIdentity(identity);
                     setVerificationAllocatedNumber(identity.allocatedNumber);
                   }}
-                  className={`w-full rounded-2xl border px-4 py-4 text-left transition-colors ${
+                  className={`w-full rounded-[1.75rem] border px-5 py-5 text-left transition-colors ${
                     selectedIdentity?.studentCode === identity.studentCode
-                      ? "border-amber-500 bg-amber-50 dark:border-amber-400 dark:bg-amber-950/20"
+                      ? "border-amber-500 bg-amber-50 shadow-sm dark:border-amber-400 dark:bg-amber-950/20"
                       : "border-slate-200 hover:bg-slate-50 dark:border-zinc-800 dark:hover:bg-zinc-950"
                   }`}
                 >
-                  <div className="font-semibold text-slate-900 dark:text-white">
-                    {identity.firstName} {identity.lastName}
-                  </div>
-                  <div className="mt-1 text-sm text-slate-500">
-                    Allocated number: {identity.allocatedNumber}
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <div className="text-lg font-semibold text-slate-900 dark:text-white">
+                        {formatStudentName(identity)}
+                      </div>
+                      <div className="mt-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                        Access number
+                      </div>
+                      <div className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                        {identity.allocatedNumber}
+                      </div>
+                    </div>
+                    {selectedIdentity?.studentCode === identity.studentCode ? (
+                      <span className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
+                        Selected
+                      </span>
+                    ) : null}
                   </div>
                 </button>
               ))}
@@ -290,7 +314,7 @@ function StudentAccessContent() {
         <section className="space-y-8">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-              Continue as selected student
+              Continue
             </h2>
             {selectedIdentity ? (
               <>
@@ -303,34 +327,42 @@ function StudentAccessContent() {
                   </div>
                 </div>
                 <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
-                  If this student has changed devices, verify with the saved surname when available and the allocated number before the system re-locks the identity on this device.
+                  This is the profile that will be used on this device for dashboard, active gate, and recovery.
                 </p>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <input
-                    value={verificationLastName}
-                    onChange={(e) => setVerificationLastName(e.target.value)}
-                    placeholder="Surname for verification"
-                    className="rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-                  />
-                  <input
-                    value={verificationAllocatedNumber}
-                    onChange={(e) => setVerificationAllocatedNumber(e.target.value)}
-                    placeholder="Allocated number"
-                    className="rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-                  />
-                </div>
                 <button
                   type="button"
                   onClick={() => void handleClaimExisting()}
                   disabled={claiming}
                   className="mt-4 w-full rounded-xl bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
                 >
-                  {claiming ? "Locking..." : "Lock this student on this device"}
+                  {claiming ? "Opening profile..." : "Continue as this student"}
                 </button>
+                <details className="mt-4 rounded-2xl border border-slate-200 px-4 py-4 dark:border-zinc-800">
+                  <summary className="cursor-pointer list-none text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    Used another device?
+                  </summary>
+                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
+                    Only use this if the app asks for verification after selecting the profile.
+                  </p>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <input
+                      value={verificationLastName}
+                      onChange={(e) => setVerificationLastName(e.target.value)}
+                      placeholder="Surname for verification"
+                      className="rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+                    />
+                    <input
+                      value={verificationAllocatedNumber}
+                      onChange={(e) => setVerificationAllocatedNumber(e.target.value)}
+                      placeholder="Allocated number"
+                      className="rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+                    />
+                  </div>
+                </details>
               </>
             ) : (
               <p className="text-sm text-slate-500">
-                Select a student from the list first.
+                Select a profile from the roster first.
               </p>
             )}
           </div>

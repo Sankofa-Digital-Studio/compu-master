@@ -1,5 +1,9 @@
-import { mkdir, readFile, writeFile } from "fs/promises";
+import "server-only";
+import { createHash, randomBytes } from "crypto";
+import { existsSync, mkdirSync } from "fs";
+import { readFile } from "fs/promises";
 import path from "path";
+import { DatabaseSync } from "node:sqlite";
 import {
   AttemptState,
   normalizeStudentCode,
@@ -30,75 +34,68 @@ export type ReleaseState = {
   updatedAt: number;
 };
 
+export type TeacherSession = {
+  token: string;
+  expiresAt: number;
+  createdAt: number;
+  lastSeenAt: number;
+};
+
+export type StudentSession = {
+  token: string;
+  studentCode: string;
+  subjectCode: SubjectCode;
+  allocatedNumber: string;
+  deviceId?: string;
+  expiresAt: number;
+  createdAt: number;
+  lastSeenAt: number;
+};
+
+export type SupportAssignmentState = {
+  studentCode: string;
+  subjectCode: SubjectCode;
+  assessmentId: string;
+  assetIds: string[];
+  note?: string;
+  assignedAt: number;
+  updatedAt: number;
+};
+
 type AttemptDatabase = {
   attempts: Record<string, AttemptState>;
   releases: Record<string, ReleaseState>;
   profiles: Record<string, StudentAcademicProfile>;
   identities: Record<string, StudentIdentity>;
+  supportAssignments?: Record<string, SupportAssignmentState>;
 };
 
 type StorageMode = "file" | "memory";
 
 const dataDir = path.join(process.cwd(), "data");
-const dbPath = path.join(dataDir, "intervention-attempts.json");
+const dbPath = path.join(dataDir, "intervention.db");
+const legacyDbPath = path.join(dataDir, "intervention-attempts.json");
+const TEACHER_SESSION_TTL_SECONDS = 60 * 60 * 8;
+const STUDENT_SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
 
 declare global {
-  var __interventionDb: AttemptDatabase | undefined;
+  var __interventionSqlDb: DatabaseSync | undefined;
+  var __interventionMigrationDone: boolean | undefined;
 }
 
-function buildAttemptKey(
-  studentCode: string,
-  subjectCode: SubjectCode,
-  assessmentId: string
-) {
-  return `${normalizeStudentCode(studentCode)}::${subjectCode}::${assessmentId}`;
+function getNow() {
+  return Date.now();
 }
 
-function buildReleaseKey(studentCode: string, subjectCode: SubjectCode) {
-  return `${normalizeStudentCode(studentCode)}::${subjectCode}`;
-}
-
-function buildProfileKey(studentCode: string, subjectCode: AcademicSubjectCode) {
-  return `${normalizeStudentCode(studentCode)}::${subjectCode}`;
-}
-
-function buildIdentityKey(studentCode: string, subjectCode: SubjectCode) {
-  return `${normalizeStudentCode(studentCode)}::${subjectCode}`;
-}
-
-function getMemoryDb() {
-  if (!globalThis.__interventionDb) {
-    globalThis.__interventionDb = {
-      attempts: {},
-      releases: {},
-      profiles: {},
-      identities: {},
-    };
-  }
-
-  return globalThis.__interventionDb;
-}
-
-async function ensureFileDb() {
-  await mkdir(dataDir, { recursive: true });
-
-  try {
-    await readFile(dbPath, "utf8");
-  } catch {
-    const initial: AttemptDatabase = {
-      attempts: {},
-      releases: {},
-      profiles: {},
-      identities: {},
-    };
-    await writeFile(dbPath, JSON.stringify(initial, null, 2), "utf8");
-  }
+function hashToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
 }
 
 function normalizeAttempt(attempt: AttemptState): AttemptState {
   return {
     ...attempt,
     subjectCode: resolveSubjectCode(attempt.subjectCode, attempt.assessmentId),
+    studentCode: normalizeStudentCode(attempt.studentCode),
   };
 }
 
@@ -111,235 +108,698 @@ function normalizeRelease(release: ReleaseState): ReleaseState {
   return {
     ...release,
     subjectCode,
-    releasedAssessmentId:
-      release.releasedAssessmentId || getDefaultAssessmentId(subjectCode),
-  };
-}
-
-function normalizeDb(db: AttemptDatabase): AttemptDatabase {
-  const attempts = Object.values(db.attempts).reduce<Record<string, AttemptState>>(
-    (accumulator, attempt) => {
-      const normalizedAttempt = normalizeAttempt(attempt);
-      accumulator[
-        buildAttemptKey(
-          normalizedAttempt.studentCode,
-          normalizedAttempt.subjectCode ?? "n5",
-          normalizedAttempt.assessmentId
-        )
-      ] = normalizedAttempt;
-      return accumulator;
-    },
-    {}
-  );
-
-  const releases = Object.values(db.releases).reduce<Record<string, ReleaseState>>(
-    (accumulator, release) => {
-      const normalizedRelease = normalizeRelease(release);
-      accumulator[
-        buildReleaseKey(normalizedRelease.studentCode, normalizedRelease.subjectCode)
-      ] = normalizedRelease;
-      return accumulator;
-    },
-    {}
-  );
-
-  const profiles = Object.values(db.profiles ?? {}).reduce<
-    Record<string, StudentAcademicProfile>
-  >((accumulator, profile) => {
-    if (!supportsAcademicProfile(profile.subjectCode)) {
-      return accumulator;
-    }
-
-    const normalizedProfile = normalizeAcademicProfile(profile);
-    accumulator[
-      buildProfileKey(normalizedProfile.studentCode, normalizedProfile.subjectCode)
-    ] = normalizedProfile;
-    return accumulator;
-  }, {});
-
-  const identities = Object.values(db.identities ?? {}).reduce<
-    Record<string, StudentIdentity>
-  >((accumulator, identity) => {
-    const subjectCode = resolveSubjectCode(identity.subjectCode, null);
-    const allocatedNumber = normalizeAllocatedNumber(identity.allocatedNumber);
-    const firstName = normalizePersonName(identity.firstName);
-    const lastName = normalizePersonName(identity.lastName);
-    const studentCode =
-      normalizeStudentCode(identity.studentCode) ||
-      buildStudentCode(subjectCode, allocatedNumber);
-
-    accumulator[buildIdentityKey(studentCode, subjectCode)] = {
-      ...identity,
-      subjectCode,
-      studentCode,
-      allocatedNumber,
-      firstName,
-      lastName,
-    };
-    return accumulator;
-  }, {});
-
-  return { attempts, releases, profiles, identities };
-}
-
-async function readDb(): Promise<{ db: AttemptDatabase; mode: StorageMode }> {
-  try {
-    await ensureFileDb();
-    const raw = await readFile(dbPath, "utf8");
-    const db = normalizeDb(JSON.parse(raw) as AttemptDatabase);
-    globalThis.__interventionDb = db;
-    return { db, mode: "file" };
-  } catch {
-    return { db: getMemoryDb(), mode: "memory" };
-  }
-}
-
-async function writeDb(db: AttemptDatabase) {
-  globalThis.__interventionDb = db;
-
-  try {
-    await writeFile(dbPath, JSON.stringify(db, null, 2), "utf8");
-    return "file" as const;
-  } catch {
-    return "memory" as const;
-  }
-}
-
-export async function getStorageMode() {
-  const { mode } = await readDb();
-  return mode;
-}
-
-export async function getAttempt(studentCode: string, assessmentId: string) {
-  const { db } = await readDb();
-  const subjectCode = resolveSubjectCode(undefined, assessmentId);
-  const attempt =
-    db.attempts[buildAttemptKey(studentCode, subjectCode, assessmentId)] ??
-    db.attempts[`${normalizeStudentCode(studentCode)}::${assessmentId}`] ??
-    null;
-  return attempt ? normalizeAttempt(attempt) : null;
-}
-
-export async function saveAttempt(attempt: AttemptState) {
-  const { db, mode } = await readDb();
-  const subjectCode = resolveSubjectCode(attempt.subjectCode, attempt.assessmentId);
-  const normalizedAttempt: AttemptState = {
-    ...attempt,
-    subjectCode,
-  };
-  db.attempts[
-    buildAttemptKey(normalizedAttempt.studentCode, subjectCode, normalizedAttempt.assessmentId)
-  ] = normalizedAttempt;
-  const persistedMode = await writeDb(db);
-  return {
-    attempt: normalizedAttempt,
-    storageMode: mode === "memory" ? persistedMode : persistedMode,
-  };
-}
-
-export async function listAttempts() {
-  const { db } = await readDb();
-  return Object.values(db.attempts).map(normalizeAttempt);
-}
-
-export async function getRelease(studentCode: string, subjectCode: SubjectCode = "n5") {
-  const { db } = await readDb();
-  const release =
-    db.releases[buildReleaseKey(studentCode, subjectCode)] ??
-    db.releases[normalizeStudentCode(studentCode)] ??
-    null;
-  return release ? normalizeRelease(release) : null;
-}
-
-export async function saveRelease(release: ReleaseState) {
-  const { db, mode } = await readDb();
-  const subjectCode = resolveSubjectCode(
-    release.subjectCode,
-    release.releasedAssessmentId
-  );
-  db.releases[buildReleaseKey(release.studentCode, subjectCode)] = {
-    ...release,
-    subjectCode,
     studentCode: normalizeStudentCode(release.studentCode),
     releasedAssessmentId:
       release.releasedAssessmentId || getDefaultAssessmentId(subjectCode),
   };
-  const persistedMode = await writeDb(db);
+}
+
+function normalizeIdentity(identity: StudentIdentity): StudentIdentity {
+  const subjectCode = resolveSubjectCode(identity.subjectCode, null);
+  const allocatedNumber = normalizeAllocatedNumber(identity.allocatedNumber);
+  const firstName = normalizePersonName(identity.firstName);
+  const lastName = normalizePersonName(identity.lastName);
+  const studentCode =
+    normalizeStudentCode(identity.studentCode) ||
+    buildStudentCode(subjectCode, allocatedNumber);
+
   return {
-    release: db.releases[buildReleaseKey(release.studentCode, subjectCode)],
-    storageMode: mode === "memory" ? persistedMode : persistedMode,
+    ...identity,
+    subjectCode,
+    studentCode,
+    allocatedNumber,
+    firstName,
+    lastName,
   };
 }
 
+function getDb() {
+  if (globalThis.__interventionSqlDb) {
+    return globalThis.__interventionSqlDb;
+  }
+
+  mkdirSync(dataDir, { recursive: true });
+  const db = new DatabaseSync(dbPath);
+
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA foreign_keys = ON;
+
+    CREATE TABLE IF NOT EXISTS attempts (
+      student_code TEXT NOT NULL,
+      subject_code TEXT NOT NULL,
+      assessment_id TEXT NOT NULL,
+      payload_json TEXT NOT NULL,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (student_code, subject_code, assessment_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS releases (
+      student_code TEXT NOT NULL,
+      subject_code TEXT NOT NULL,
+      payload_json TEXT NOT NULL,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (student_code, subject_code)
+    );
+
+    CREATE TABLE IF NOT EXISTS profiles (
+      student_code TEXT NOT NULL,
+      subject_code TEXT NOT NULL,
+      payload_json TEXT NOT NULL,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (student_code, subject_code)
+    );
+
+    CREATE TABLE IF NOT EXISTS identities (
+      student_code TEXT NOT NULL,
+      subject_code TEXT NOT NULL,
+      allocated_number TEXT NOT NULL,
+      first_name TEXT NOT NULL,
+      last_name TEXT NOT NULL,
+      active_device_id TEXT,
+      last_verified_at INTEGER,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (student_code, subject_code)
+    );
+
+    CREATE TABLE IF NOT EXISTS teacher_sessions (
+      token_hash TEXT PRIMARY KEY,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      last_seen_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS student_sessions (
+      token_hash TEXT PRIMARY KEY,
+      student_code TEXT NOT NULL,
+      subject_code TEXT NOT NULL,
+      allocated_number TEXT NOT NULL,
+      device_id TEXT,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      last_seen_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS support_assignments (
+      student_code TEXT NOT NULL,
+      subject_code TEXT NOT NULL,
+      assessment_id TEXT NOT NULL,
+      payload_json TEXT NOT NULL,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (student_code, subject_code, assessment_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS metadata (
+      meta_key TEXT PRIMARY KEY,
+      meta_value TEXT NOT NULL
+    );
+  `);
+
+  globalThis.__interventionSqlDb = db;
+  return db;
+}
+
+function getMetadataValue(metaKey: string) {
+  const db = getDb();
+  const row = db
+    .prepare("SELECT meta_value FROM metadata WHERE meta_key = ?")
+    .get(metaKey) as { meta_value: string } | undefined;
+  return row?.meta_value ?? null;
+}
+
+function setMetadataValue(metaKey: string, metaValue: string) {
+  const db = getDb();
+  db.prepare(
+    `
+      INSERT INTO metadata (meta_key, meta_value)
+      VALUES (?, ?)
+      ON CONFLICT(meta_key)
+      DO UPDATE SET meta_value = excluded.meta_value
+    `
+  ).run(metaKey, metaValue);
+}
+
+function writeAttemptRow(attempt: AttemptState) {
+  const db = getDb();
+  const normalized = normalizeAttempt(attempt);
+
+  db.prepare(
+    `
+      INSERT INTO attempts (student_code, subject_code, assessment_id, payload_json, updated_at)
+      VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(student_code, subject_code, assessment_id)
+      DO UPDATE SET payload_json = excluded.payload_json, updated_at = excluded.updated_at
+    `
+  ).run(
+    normalized.studentCode,
+    normalized.subjectCode,
+    normalized.assessmentId,
+    JSON.stringify(normalized),
+    normalized.updatedAt ?? getNow()
+  );
+
+  return normalized;
+}
+
+function writeReleaseRow(release: ReleaseState) {
+  const db = getDb();
+  const normalized = normalizeRelease(release);
+
+  db.prepare(
+    `
+      INSERT INTO releases (student_code, subject_code, payload_json, updated_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(student_code, subject_code)
+      DO UPDATE SET payload_json = excluded.payload_json, updated_at = excluded.updated_at
+    `
+  ).run(
+    normalized.studentCode,
+    normalized.subjectCode,
+    JSON.stringify(normalized),
+    normalized.updatedAt ?? getNow()
+  );
+
+  return normalized;
+}
+
+function writeProfileRow(profile: StudentAcademicProfile) {
+  const db = getDb();
+  const normalized = normalizeAcademicProfile({
+    ...profile,
+    studentCode: normalizeStudentCode(profile.studentCode),
+  });
+
+  db.prepare(
+    `
+      INSERT INTO profiles (student_code, subject_code, payload_json, updated_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(student_code, subject_code)
+      DO UPDATE SET payload_json = excluded.payload_json, updated_at = excluded.updated_at
+    `
+  ).run(
+    normalized.studentCode,
+    normalized.subjectCode,
+    JSON.stringify(normalized),
+    normalized.updatedAt ?? getNow()
+  );
+
+  return normalized;
+}
+
+function writeIdentityRow(identity: StudentIdentity) {
+  const db = getDb();
+  const normalized = normalizeIdentity(identity);
+
+  db.prepare(
+    `
+      INSERT INTO identities (
+        student_code,
+        subject_code,
+        allocated_number,
+        first_name,
+        last_name,
+        active_device_id,
+        last_verified_at,
+        updated_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(student_code, subject_code)
+      DO UPDATE SET
+        allocated_number = excluded.allocated_number,
+        first_name = excluded.first_name,
+        last_name = excluded.last_name,
+        active_device_id = excluded.active_device_id,
+        last_verified_at = excluded.last_verified_at,
+        updated_at = excluded.updated_at
+    `
+  ).run(
+    normalized.studentCode,
+    normalized.subjectCode,
+    normalized.allocatedNumber,
+    normalized.firstName,
+    normalized.lastName,
+    normalized.activeDeviceId ?? null,
+    normalized.lastVerifiedAt ?? null,
+    normalized.updatedAt ?? getNow()
+  );
+
+  return normalized;
+}
+
+function normalizeSupportAssignment(
+  assignment: SupportAssignmentState
+): SupportAssignmentState {
+  return {
+    ...assignment,
+    studentCode: normalizeStudentCode(assignment.studentCode),
+    subjectCode: resolveSubjectCode(assignment.subjectCode, assignment.assessmentId),
+    assetIds: Array.from(
+      new Set(
+        (assignment.assetIds ?? [])
+          .map((assetId) => assetId.trim())
+          .filter(Boolean)
+      )
+    ),
+    note: assignment.note?.trim() ?? "",
+  };
+}
+
+function writeSupportAssignmentRow(assignment: SupportAssignmentState) {
+  const db = getDb();
+  const normalized = normalizeSupportAssignment(assignment);
+
+  db.prepare(
+    `
+      INSERT INTO support_assignments (
+        student_code,
+        subject_code,
+        assessment_id,
+        payload_json,
+        updated_at
+      )
+      VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(student_code, subject_code, assessment_id)
+      DO UPDATE SET payload_json = excluded.payload_json, updated_at = excluded.updated_at
+    `
+  ).run(
+    normalized.studentCode,
+    normalized.subjectCode,
+    normalized.assessmentId,
+    JSON.stringify(normalized),
+    normalized.updatedAt ?? getNow()
+  );
+
+  return normalized;
+}
+
+async function ensureLegacyMigration() {
+  if (globalThis.__interventionMigrationDone) {
+    return;
+  }
+
+  if (getMetadataValue("legacy_json_migrated_at")) {
+    globalThis.__interventionMigrationDone = true;
+    return;
+  }
+
+  if (!existsSync(legacyDbPath)) {
+    setMetadataValue("legacy_json_migrated_at", String(getNow()));
+    globalThis.__interventionMigrationDone = true;
+    return;
+  }
+
+  const raw = await readFile(legacyDbPath, "utf8");
+  const payload = JSON.parse(raw) as Partial<AttemptDatabase>;
+  const attempts = Object.values(payload.attempts ?? {});
+  const releases = Object.values(payload.releases ?? {});
+  const profiles = Object.values(payload.profiles ?? {});
+  const identities = Object.values(payload.identities ?? {});
+  const supportAssignments = Object.values(payload.supportAssignments ?? {});
+
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE TRANSACTION");
+
+  try {
+    for (const attempt of attempts) {
+      writeAttemptRow(attempt);
+    }
+
+    for (const release of releases) {
+      writeReleaseRow(release);
+    }
+
+    for (const profile of profiles) {
+      if (supportsAcademicProfile(resolveSubjectCode(profile.subjectCode, null))) {
+        writeProfileRow(profile);
+      }
+    }
+
+    for (const identity of identities) {
+      writeIdentityRow(identity);
+    }
+
+    for (const assignment of supportAssignments) {
+      writeSupportAssignmentRow(assignment);
+    }
+
+    setMetadataValue("legacy_json_migrated_at", String(getNow()));
+    db.exec("COMMIT");
+    globalThis.__interventionMigrationDone = true;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+function clearExpiredSessions() {
+  const db = getDb();
+  const now = getNow();
+  db.prepare("DELETE FROM teacher_sessions WHERE expires_at <= ?").run(now);
+  db.prepare("DELETE FROM student_sessions WHERE expires_at <= ?").run(now);
+}
+
+export async function getStorageMode(): Promise<StorageMode> {
+  await ensureLegacyMigration();
+  return "file";
+}
+
+export async function getAttempt(studentCode: string, assessmentId: string) {
+  await ensureLegacyMigration();
+  const db = getDb();
+  const normalizedStudentCode = normalizeStudentCode(studentCode);
+  const subjectCode = resolveSubjectCode(undefined, assessmentId);
+
+  const row = db
+    .prepare(
+      `
+        SELECT payload_json
+        FROM attempts
+        WHERE student_code = ? AND subject_code = ? AND assessment_id = ?
+      `
+    )
+    .get(normalizedStudentCode, subjectCode, assessmentId) as
+    | { payload_json: string }
+    | undefined;
+
+  if (!row) {
+    return null;
+  }
+
+  return normalizeAttempt(JSON.parse(row.payload_json) as AttemptState);
+}
+
+export async function saveAttempt(attempt: AttemptState) {
+  await ensureLegacyMigration();
+  const normalized = writeAttemptRow(attempt);
+  return { attempt: normalized, storageMode: "file" as const };
+}
+
+export async function listAttempts() {
+  await ensureLegacyMigration();
+  const db = getDb();
+  const rows = db
+    .prepare("SELECT payload_json FROM attempts ORDER BY updated_at DESC")
+    .all() as Array<{ payload_json: string }>;
+  return rows.map((row) => normalizeAttempt(JSON.parse(row.payload_json) as AttemptState));
+}
+
+export async function getRelease(studentCode: string, subjectCode: SubjectCode = "n5") {
+  await ensureLegacyMigration();
+  const db = getDb();
+  const normalizedStudentCode = normalizeStudentCode(studentCode);
+  const normalizedSubject = resolveSubjectCode(subjectCode, null);
+
+  const row = db
+    .prepare(
+      `
+        SELECT payload_json
+        FROM releases
+        WHERE student_code = ? AND subject_code = ?
+      `
+    )
+    .get(normalizedStudentCode, normalizedSubject) as
+    | { payload_json: string }
+    | undefined;
+
+  if (!row) {
+    return null;
+  }
+
+  return normalizeRelease(JSON.parse(row.payload_json) as ReleaseState);
+}
+
+export async function saveRelease(release: ReleaseState) {
+  await ensureLegacyMigration();
+  const normalized = writeReleaseRow(release);
+  return { release: normalized, storageMode: "file" as const };
+}
+
 export async function listReleases() {
-  const { db } = await readDb();
-  return Object.values(db.releases).map(normalizeRelease);
+  await ensureLegacyMigration();
+  const db = getDb();
+  const rows = db
+    .prepare("SELECT payload_json FROM releases ORDER BY updated_at DESC")
+    .all() as Array<{ payload_json: string }>;
+  return rows.map((row) => normalizeRelease(JSON.parse(row.payload_json) as ReleaseState));
+}
+
+export async function listSupportAssignments(filters?: {
+  studentCode?: string;
+  subjectCode?: SubjectCode;
+  assessmentId?: string;
+}) {
+  await ensureLegacyMigration();
+  const db = getDb();
+
+  const whereClauses: string[] = [];
+  const values: Array<string> = [];
+
+  if (filters?.studentCode) {
+    whereClauses.push("student_code = ?");
+    values.push(normalizeStudentCode(filters.studentCode));
+  }
+
+  if (filters?.subjectCode) {
+    whereClauses.push("subject_code = ?");
+    values.push(resolveSubjectCode(filters.subjectCode, filters.assessmentId ?? null));
+  }
+
+  if (filters?.assessmentId) {
+    whereClauses.push("assessment_id = ?");
+    values.push(filters.assessmentId);
+  }
+
+  const whereSql = whereClauses.length ? `WHERE ${whereClauses.join(" AND ")}` : "";
+  const query = `
+    SELECT payload_json
+    FROM support_assignments
+    ${whereSql}
+    ORDER BY updated_at DESC
+  `;
+
+  const rows = db.prepare(query).all(...values) as Array<{ payload_json: string }>;
+  return rows.map((row) =>
+    normalizeSupportAssignment(JSON.parse(row.payload_json) as SupportAssignmentState)
+  );
+}
+
+export async function getSupportAssignment(
+  studentCode: string,
+  subjectCode: SubjectCode,
+  assessmentId: string
+) {
+  const items = await listSupportAssignments({
+    studentCode,
+    subjectCode,
+    assessmentId,
+  });
+
+  return items[0] ?? null;
+}
+
+export async function saveSupportAssignment(assignment: SupportAssignmentState) {
+  await ensureLegacyMigration();
+  const normalized = writeSupportAssignmentRow(assignment);
+  return { assignment: normalized, storageMode: "file" as const };
+}
+
+export async function deleteSupportAssignment(
+  studentCode: string,
+  subjectCode: SubjectCode,
+  assessmentId: string
+) {
+  await ensureLegacyMigration();
+  const db = getDb();
+
+  db.prepare(
+    `
+      DELETE FROM support_assignments
+      WHERE student_code = ? AND subject_code = ? AND assessment_id = ?
+    `
+  ).run(
+    normalizeStudentCode(studentCode),
+    resolveSubjectCode(subjectCode, assessmentId),
+    assessmentId
+  );
+
+  return { storageMode: "file" as const };
 }
 
 export async function getStudentProfile(
   studentCode: string,
   subjectCode: AcademicSubjectCode
 ) {
-  const { db } = await readDb();
+  await ensureLegacyMigration();
+  const db = getDb();
   const normalizedStudentCode = normalizeStudentCode(studentCode);
-  const profile =
-    db.profiles[buildProfileKey(normalizedStudentCode, subjectCode)] ??
-    createDefaultAcademicProfile(subjectCode, normalizedStudentCode);
+  const normalizedSubject = resolveSubjectCode(subjectCode, null) as AcademicSubjectCode;
 
-  return normalizeAcademicProfile({
-    ...profile,
-    studentCode: normalizedStudentCode,
-    subjectCode,
-  });
+  const row = db
+    .prepare(
+      `
+        SELECT payload_json
+        FROM profiles
+        WHERE student_code = ? AND subject_code = ?
+      `
+    )
+    .get(normalizedStudentCode, normalizedSubject) as
+    | { payload_json: string }
+    | undefined;
+
+  if (!row) {
+    return normalizeAcademicProfile(
+      createDefaultAcademicProfile(normalizedSubject, normalizedStudentCode)
+    );
+  }
+
+  return normalizeAcademicProfile(
+    JSON.parse(row.payload_json) as StudentAcademicProfile
+  );
 }
 
 export async function saveStudentProfile(profile: StudentAcademicProfile) {
-  const { db, mode } = await readDb();
-  const normalizedProfile = normalizeAcademicProfile({
-    ...profile,
-    studentCode: normalizeStudentCode(profile.studentCode),
-  });
-
-  db.profiles[
-    buildProfileKey(normalizedProfile.studentCode, normalizedProfile.subjectCode)
-  ] = normalizedProfile;
-
-  const persistedMode = await writeDb(db);
-  return {
-    profile: normalizedProfile,
-    storageMode: mode === "memory" ? persistedMode : persistedMode,
-  };
+  await ensureLegacyMigration();
+  const normalized = writeProfileRow(profile);
+  return { profile: normalized, storageMode: "file" as const };
 }
 
 export async function listStudentProfiles() {
-  const { db } = await readDb();
-  return Object.values(db.profiles ?? {}).map(normalizeAcademicProfile);
+  await ensureLegacyMigration();
+  const db = getDb();
+  const rows = db
+    .prepare("SELECT payload_json FROM profiles ORDER BY updated_at DESC")
+    .all() as Array<{ payload_json: string }>;
+  return rows.map((row) =>
+    normalizeAcademicProfile(JSON.parse(row.payload_json) as StudentAcademicProfile)
+  );
 }
 
 export async function listStudentIdentities(subjectCode?: SubjectCode) {
-  const { db } = await readDb();
-  const identities = Object.values(db.identities ?? {});
+  await ensureLegacyMigration();
+  const db = getDb();
+  const normalizedSubject = subjectCode
+    ? resolveSubjectCode(subjectCode, null)
+    : undefined;
 
-  return identities
-    .filter((identity) =>
-      subjectCode ? identity.subjectCode === subjectCode : true
-    )
-    .sort((a, b) =>
-      `${a.subjectCode}-${a.allocatedNumber}-${a.lastName}-${a.firstName}`.localeCompare(
-        `${b.subjectCode}-${b.allocatedNumber}-${b.lastName}-${b.firstName}`
-      )
-    );
+  const rows = normalizedSubject
+    ? (db
+        .prepare(
+          `
+            SELECT
+              student_code,
+              subject_code,
+              allocated_number,
+              first_name,
+              last_name,
+              active_device_id,
+              last_verified_at,
+              updated_at
+            FROM identities
+            WHERE subject_code = ?
+            ORDER BY subject_code, allocated_number, last_name, first_name
+          `
+        )
+        .all(normalizedSubject) as Array<{
+        student_code: string;
+        subject_code: SubjectCode;
+        allocated_number: string;
+        first_name: string;
+        last_name: string;
+        active_device_id: string | null;
+        last_verified_at: number | null;
+        updated_at: number;
+      }>)
+    : (db
+        .prepare(
+          `
+            SELECT
+              student_code,
+              subject_code,
+              allocated_number,
+              first_name,
+              last_name,
+              active_device_id,
+              last_verified_at,
+              updated_at
+            FROM identities
+            ORDER BY subject_code, allocated_number, last_name, first_name
+          `
+        )
+        .all() as Array<{
+        student_code: string;
+        subject_code: SubjectCode;
+        allocated_number: string;
+        first_name: string;
+        last_name: string;
+        active_device_id: string | null;
+        last_verified_at: number | null;
+        updated_at: number;
+      }>);
+
+  return rows.map((row) => ({
+    subjectCode: resolveSubjectCode(row.subject_code, null),
+    studentCode: normalizeStudentCode(row.student_code),
+    allocatedNumber: normalizeAllocatedNumber(row.allocated_number),
+    firstName: normalizePersonName(row.first_name),
+    lastName: normalizePersonName(row.last_name),
+    activeDeviceId: row.active_device_id ?? undefined,
+    lastVerifiedAt: row.last_verified_at ?? undefined,
+    updatedAt: row.updated_at,
+  }));
 }
 
 export async function getStudentIdentity(
   studentCode: string,
   subjectCode: SubjectCode
 ) {
-  const { db } = await readDb();
-  return (
-    db.identities[buildIdentityKey(studentCode, subjectCode)] ??
-    null
-  );
+  await ensureLegacyMigration();
+  const db = getDb();
+  const normalizedStudentCode = normalizeStudentCode(studentCode);
+  const normalizedSubjectCode = resolveSubjectCode(subjectCode, null);
+
+  const row = db
+    .prepare(
+      `
+        SELECT
+          student_code,
+          subject_code,
+          allocated_number,
+          first_name,
+          last_name,
+          active_device_id,
+          last_verified_at,
+          updated_at
+        FROM identities
+        WHERE student_code = ? AND subject_code = ?
+      `
+    )
+    .get(normalizedStudentCode, normalizedSubjectCode) as
+    | {
+        student_code: string;
+        subject_code: SubjectCode;
+        allocated_number: string;
+        first_name: string;
+        last_name: string;
+        active_device_id: string | null;
+        last_verified_at: number | null;
+        updated_at: number;
+      }
+    | undefined;
+
+  if (!row) {
+    return null;
+  }
+
+  return {
+    subjectCode: resolveSubjectCode(row.subject_code, null),
+    studentCode: normalizeStudentCode(row.student_code),
+    allocatedNumber: normalizeAllocatedNumber(row.allocated_number),
+    firstName: normalizePersonName(row.first_name),
+    lastName: normalizePersonName(row.last_name),
+    activeDeviceId: row.active_device_id ?? undefined,
+    lastVerifiedAt: row.last_verified_at ?? undefined,
+    updatedAt: row.updated_at,
+  };
 }
 
 export async function claimStudentIdentity(payload: {
@@ -352,13 +812,15 @@ export async function claimStudentIdentity(payload: {
   verificationLastName?: string;
   verificationAllocatedNumber?: string;
 }) {
-  const { db, mode } = await readDb();
+  await ensureLegacyMigration();
+
   const subjectCode = resolveSubjectCode(payload.subjectCode, null);
   const allocatedNumber = normalizeAllocatedNumber(payload.allocatedNumber);
   const studentCode =
     normalizeStudentCode(payload.studentCode ?? "") ||
     buildStudentCode(subjectCode, allocatedNumber);
-  const existing = db.identities[buildIdentityKey(studentCode, subjectCode)] ?? null;
+  const now = getNow();
+  const existing = await getStudentIdentity(studentCode, subjectCode);
 
   if (existing) {
     const verificationLastName = normalizePersonName(
@@ -380,37 +842,35 @@ export async function claimStudentIdentity(payload: {
       throw new Error("verification_required");
     }
 
-    db.identities[buildIdentityKey(studentCode, subjectCode)] = {
+    const identity = writeIdentityRow({
       ...existing,
       activeDeviceId: payload.deviceId ?? existing.activeDeviceId,
-      lastVerifiedAt: payload.deviceId ? Date.now() : existing.lastVerifiedAt,
-      updatedAt: Date.now(),
-    };
-  } else {
-    const firstName = normalizePersonName(payload.firstName ?? "");
-    const lastName = normalizePersonName(payload.lastName ?? "");
+      lastVerifiedAt: payload.deviceId ? now : existing.lastVerifiedAt,
+      updatedAt: now,
+    });
 
-    if (!firstName || !allocatedNumber) {
-      throw new Error("registration_fields_required");
-    }
-
-    db.identities[buildIdentityKey(studentCode, subjectCode)] = {
-      subjectCode,
-      studentCode,
-      allocatedNumber,
-      firstName,
-      lastName,
-      activeDeviceId: payload.deviceId,
-      lastVerifiedAt: payload.deviceId ? Date.now() : undefined,
-      updatedAt: Date.now(),
-    };
+    return { identity, storageMode: "file" as const };
   }
 
-  const persistedMode = await writeDb(db);
-  return {
-    identity: db.identities[buildIdentityKey(studentCode, subjectCode)],
-    storageMode: mode === "memory" ? persistedMode : persistedMode,
-  };
+  const firstName = normalizePersonName(payload.firstName ?? "");
+  const lastName = normalizePersonName(payload.lastName ?? "");
+
+  if (!firstName || !allocatedNumber) {
+    throw new Error("registration_fields_required");
+  }
+
+  const created = writeIdentityRow({
+    subjectCode,
+    studentCode,
+    allocatedNumber,
+    firstName,
+    lastName,
+    activeDeviceId: payload.deviceId,
+    lastVerifiedAt: payload.deviceId ? now : undefined,
+    updatedAt: now,
+  });
+
+  return { identity: created, storageMode: "file" as const };
 }
 
 export async function bulkClaimStudentIdentities(
@@ -434,4 +894,167 @@ export async function bulkClaimStudentIdentities(
   }
 
   return results;
+}
+
+export async function createTeacherSession(
+  ttlSeconds = TEACHER_SESSION_TTL_SECONDS
+): Promise<TeacherSession> {
+  await ensureLegacyMigration();
+  clearExpiredSessions();
+
+  const token = randomBytes(32).toString("hex");
+  const now = getNow();
+  const expiresAt = now + ttlSeconds * 1000;
+  const tokenHash = hashToken(token);
+  const db = getDb();
+
+  db.prepare(
+    `
+      INSERT INTO teacher_sessions (token_hash, created_at, expires_at, last_seen_at)
+      VALUES (?, ?, ?, ?)
+    `
+  ).run(tokenHash, now, expiresAt, now);
+
+  return { token, createdAt: now, expiresAt, lastSeenAt: now };
+}
+
+export async function isTeacherSessionValid(token?: string) {
+  if (!token) {
+    return false;
+  }
+
+  await ensureLegacyMigration();
+  clearExpiredSessions();
+  const db = getDb();
+  const tokenHash = hashToken(token);
+
+  const row = db
+    .prepare(
+      `
+        SELECT expires_at
+        FROM teacher_sessions
+        WHERE token_hash = ?
+      `
+    )
+    .get(tokenHash) as { expires_at: number } | undefined;
+
+  if (!row || row.expires_at <= getNow()) {
+    return false;
+  }
+
+  db.prepare("UPDATE teacher_sessions SET last_seen_at = ? WHERE token_hash = ?").run(
+    getNow(),
+    tokenHash
+  );
+  return true;
+}
+
+export async function createStudentSession(
+  identity: Pick<StudentIdentity, "studentCode" | "subjectCode" | "allocatedNumber">,
+  deviceId?: string,
+  ttlSeconds = STUDENT_SESSION_TTL_SECONDS
+): Promise<StudentSession> {
+  await ensureLegacyMigration();
+  clearExpiredSessions();
+
+  const token = randomBytes(32).toString("hex");
+  const now = getNow();
+  const expiresAt = now + ttlSeconds * 1000;
+  const tokenHash = hashToken(token);
+  const db = getDb();
+
+  db.prepare(
+    `
+      INSERT INTO student_sessions (
+        token_hash,
+        student_code,
+        subject_code,
+        allocated_number,
+        device_id,
+        created_at,
+        expires_at,
+        last_seen_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `
+  ).run(
+    tokenHash,
+    normalizeStudentCode(identity.studentCode),
+    resolveSubjectCode(identity.subjectCode, null),
+    normalizeAllocatedNumber(identity.allocatedNumber),
+    deviceId ?? null,
+    now,
+    expiresAt,
+    now
+  );
+
+  return {
+    token,
+    studentCode: normalizeStudentCode(identity.studentCode),
+    subjectCode: resolveSubjectCode(identity.subjectCode, null),
+    allocatedNumber: normalizeAllocatedNumber(identity.allocatedNumber),
+    deviceId,
+    createdAt: now,
+    expiresAt,
+    lastSeenAt: now,
+  };
+}
+
+export async function getStudentSession(token?: string): Promise<StudentSession | null> {
+  if (!token) {
+    return null;
+  }
+
+  await ensureLegacyMigration();
+  clearExpiredSessions();
+  const db = getDb();
+  const tokenHash = hashToken(token);
+  const now = getNow();
+
+  const row = db
+    .prepare(
+      `
+        SELECT
+          student_code,
+          subject_code,
+          allocated_number,
+          device_id,
+          created_at,
+          expires_at,
+          last_seen_at
+        FROM student_sessions
+        WHERE token_hash = ?
+      `
+    )
+    .get(tokenHash) as
+    | {
+        student_code: string;
+        subject_code: SubjectCode;
+        allocated_number: string;
+        device_id: string | null;
+        created_at: number;
+        expires_at: number;
+        last_seen_at: number;
+      }
+    | undefined;
+
+  if (!row || row.expires_at <= now) {
+    return null;
+  }
+
+  db.prepare("UPDATE student_sessions SET last_seen_at = ? WHERE token_hash = ?").run(
+    now,
+    tokenHash
+  );
+
+  return {
+    token,
+    studentCode: normalizeStudentCode(row.student_code),
+    subjectCode: resolveSubjectCode(row.subject_code, null),
+    allocatedNumber: normalizeAllocatedNumber(row.allocated_number),
+    deviceId: row.device_id ?? undefined,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+    lastSeenAt: now,
+  };
 }

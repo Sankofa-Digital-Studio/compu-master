@@ -4,7 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { getSubjectAssets } from "@/lib/contentRegistry";
 import type { InterventionAssessment } from "@/lib/n5Intervention";
 import type { AttemptState, SubjectCode } from "@/lib/interventionAttempt";
-import type { ReleaseState } from "@/lib/interventionStore";
+import type {
+  ReleaseState,
+  SupportAssignmentState,
+} from "@/lib/interventionStore";
 import type { InterventionSubjectDefinition } from "@/lib/interventionCatalog";
 import type { StudentIdentity } from "@/lib/studentIdentity";
 
@@ -13,6 +16,7 @@ type AdminPayload = {
   releases: ReleaseState[];
   identities: StudentIdentity[];
   subjects: InterventionSubjectDefinition[];
+  supportAssignments: SupportAssignmentState[];
   storageMode?: "file" | "memory";
 };
 
@@ -22,7 +26,15 @@ type StudentSummary = {
   identity: StudentIdentity | null;
   latestAttempt: AttemptState | null;
   release: ReleaseState | null;
+  supportCount: number;
 };
+
+type ConsolePanel =
+  | "release"
+  | "roster"
+  | "attempts"
+  | "leaks"
+  | "support";
 
 async function fetchAdminData() {
   const response = await fetch("/api/intervention/admin", { cache: "no-store" });
@@ -67,13 +79,13 @@ async function saveRosterStudent(payload: {
 }
 
 async function saveRosterBatch(payload: {
-    students: Array<{
-      subjectCode: SubjectCode;
-      allocatedNumber: string;
-      firstName: string;
-      lastName?: string;
-    }>;
-  }) {
+  students: Array<{
+    subjectCode: SubjectCode;
+    allocatedNumber: string;
+    firstName: string;
+    lastName?: string;
+  }>;
+}) {
   const response = await fetch("/api/intervention/students", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -82,6 +94,24 @@ async function saveRosterBatch(payload: {
 
   if (!response.ok) {
     throw new Error("Failed to save roster batch");
+  }
+}
+
+async function saveSupportAssignment(payload: {
+  studentCode: string;
+  subjectCode: SubjectCode;
+  assessmentId: string;
+  assetIds: string[];
+  note: string;
+}) {
+  const response = await fetch("/api/intervention/support", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to save support assignment");
   }
 }
 
@@ -106,15 +136,36 @@ function parseRosterRows(input: string) {
     );
 }
 
+function getStudentDisplayName(identity: StudentIdentity | null, studentCode: string) {
+  if (!identity) {
+    return studentCode;
+  }
+
+  const name = [identity.firstName, identity.lastName].filter(Boolean).join(" ").trim();
+  return name || studentCode;
+}
+
+function getAttemptPercent(attempt: AttemptState | null) {
+  if (!attempt?.total || typeof attempt.score !== "number") {
+    return null;
+  }
+
+  return Math.round((attempt.score / attempt.total) * 100);
+}
+
 export default function AdminPage() {
   const [data, setData] = useState<AdminPayload>({
     attempts: [],
     releases: [],
     identities: [],
     subjects: [],
+    supportAssignments: [],
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [activePanel, setActivePanel] = useState<ConsolePanel>("release");
+
   const [rosterSubject, setRosterSubject] = useState<SubjectCode>("cat");
   const [rosterFirstName, setRosterFirstName] = useState("");
   const [rosterLastName, setRosterLastName] = useState("");
@@ -123,61 +174,86 @@ export default function AdminPage() {
   const [rosterMessage, setRosterMessage] = useState("");
   const [rosterSaving, setRosterSaving] = useState(false);
 
+  const [attemptSubjectFilter, setAttemptSubjectFilter] = useState<SubjectCode | "all">("all");
+  const [attemptStudentFilter, setAttemptStudentFilter] = useState("");
+  const [selectedAttemptKey, setSelectedAttemptKey] = useState("");
+
+  const [leakSubjectFilter, setLeakSubjectFilter] = useState<SubjectCode | "all">("all");
+
+  const [supportSubject, setSupportSubject] = useState<SubjectCode>("n5");
+  const [supportStudentCode, setSupportStudentCode] = useState("");
+  const [supportAssessmentId, setSupportAssessmentId] = useState("");
+  const [supportAssetIds, setSupportAssetIds] = useState<string[]>([]);
+  const [supportNote, setSupportNote] = useState("");
+  const [supportMessage, setSupportMessage] = useState("");
+  const [supportSaving, setSupportSaving] = useState(false);
+
+  const loadAdminData = async () => {
+    setRefreshing(true);
+    try {
+      const payload = await fetchAdminData();
+      setData(payload);
+      setError("");
+    } catch (loadError) {
+      const message =
+        loadError instanceof Error ? loadError.message : "Could not load lecturer console data.";
+      setError(
+        message === "teacher_access_required"
+          ? "Teacher PIN is required before the console can load."
+          : message
+      );
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
   useEffect(() => {
-    let cancelled = false;
-
-    fetchAdminData()
-      .then((payload) => {
-        if (!cancelled) {
-          setData(payload);
-          setError("");
-        }
-      })
-      .catch((loadError) => {
-        if (!cancelled) {
-          const message =
-            loadError instanceof Error ? loadError.message : "Could not load teacher control data.";
-          setError(
-            message === "teacher_access_required"
-              ? "Teacher PIN is required before the control panel can load."
-              : message === "Failed to load admin data"
-                ? "Could not load teacher control data."
-              : message
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
+    void loadAdminData();
   }, []);
+
+  const subjects = data.subjects;
+  const assessmentsBySubject = useMemo(
+    () =>
+      Object.fromEntries(
+        subjects.map((subject) => [subject.code, subject.assessments])
+      ) as Record<SubjectCode, InterventionAssessment[]>,
+    [subjects]
+  );
+
+  const supportCountsByStudent = useMemo(() => {
+    return data.supportAssignments.reduce<Record<string, number>>((accumulator, item) => {
+      const key = `${item.studentCode}::${item.subjectCode}`;
+      accumulator[key] = (accumulator[key] ?? 0) + 1;
+      return accumulator;
+    }, {});
+  }, [data.supportAssignments]);
 
   const students = useMemo<StudentSummary[]>(() => {
     const studentMap = new Map<string, StudentSummary>();
 
     data.identities.forEach((identity) => {
-      studentMap.set(`${identity.studentCode}::${identity.subjectCode}`, {
+      const key = `${identity.studentCode}::${identity.subjectCode}`;
+      studentMap.set(key, {
         subjectCode: identity.subjectCode,
         studentCode: identity.studentCode,
         identity,
         latestAttempt: null,
         release: null,
+        supportCount: supportCountsByStudent[key] ?? 0,
       });
     });
 
     data.releases.forEach((release) => {
-      const existing = studentMap.get(`${release.studentCode}::${release.subjectCode}`);
-      studentMap.set(`${release.studentCode}::${release.subjectCode}`, {
+      const key = `${release.studentCode}::${release.subjectCode}`;
+      const existing = studentMap.get(key);
+      studentMap.set(key, {
         subjectCode: release.subjectCode,
         studentCode: release.studentCode,
         identity: existing?.identity ?? null,
         latestAttempt: existing?.latestAttempt ?? null,
         release,
+        supportCount: supportCountsByStudent[key] ?? 0,
       });
     });
 
@@ -185,6 +261,7 @@ export default function AdminPage() {
       const subjectCode = attempt.subjectCode ?? "n5";
       const key = `${attempt.studentCode}::${subjectCode}`;
       const existing = studentMap.get(key);
+
       if (!existing) {
         studentMap.set(key, {
           subjectCode,
@@ -192,31 +269,177 @@ export default function AdminPage() {
           identity: null,
           latestAttempt: attempt,
           release: null,
+          supportCount: supportCountsByStudent[key] ?? 0,
         });
         return;
       }
 
-      if (
-        !existing.latestAttempt ||
-        attempt.updatedAt > existing.latestAttempt.updatedAt
-      ) {
+      if (!existing.latestAttempt || attempt.updatedAt > existing.latestAttempt.updatedAt) {
         existing.latestAttempt = attempt;
       }
     });
 
-    return Array.from(studentMap.values()).sort((a, b) =>
-      `${a.studentCode}-${a.subjectCode}`.localeCompare(`${b.studentCode}-${b.subjectCode}`)
+    return Array.from(studentMap.values()).sort((left, right) =>
+      `${left.subjectCode}-${left.studentCode}`.localeCompare(
+        `${right.subjectCode}-${right.studentCode}`
+      )
     );
-  }, [data]);
+  }, [data.attempts, data.identities, data.releases, supportCountsByStudent]);
+
+  const filteredAttempts = useMemo(() => {
+    return data.attempts
+      .filter((attempt) => {
+        const subjectCode = attempt.subjectCode ?? "n5";
+        if (attemptSubjectFilter !== "all" && subjectCode !== attemptSubjectFilter) {
+          return false;
+        }
+
+        if (!attemptStudentFilter.trim()) {
+          return true;
+        }
+
+        const identity = data.identities.find(
+          (item) => item.studentCode === attempt.studentCode && item.subjectCode === subjectCode
+        );
+        const studentLabel = `${attempt.studentCode} ${getStudentDisplayName(
+          identity ?? null,
+          attempt.studentCode
+        )}`.toLowerCase();
+        return studentLabel.includes(attemptStudentFilter.trim().toLowerCase());
+      })
+      .sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+  }, [attemptStudentFilter, attemptSubjectFilter, data.attempts, data.identities]);
+
+  const selectedAttempt = useMemo(() => {
+    if (!selectedAttemptKey) {
+      return null;
+    }
+
+    return (
+      filteredAttempts.find(
+        (attempt) =>
+          `${attempt.studentCode}::${attempt.subjectCode ?? "n5"}::${attempt.assessmentId}::${attempt.updatedAt}` ===
+          selectedAttemptKey
+      ) ?? null
+    );
+  }, [filteredAttempts, selectedAttemptKey]);
+
+  const leakTotals = useMemo(() => {
+    const totals = new Map<string, number>();
+    const readiness = new Map<string, number>();
+
+    data.attempts.forEach((attempt) => {
+      const subjectCode = attempt.subjectCode ?? "n5";
+      if (leakSubjectFilter !== "all" && subjectCode !== leakSubjectFilter) {
+        return;
+      }
+
+      Object.entries(attempt.leakCounts ?? {}).forEach(([leak, count]) => {
+        if (!count) {
+          return;
+        }
+        totals.set(leak, (totals.get(leak) ?? 0) + count);
+      });
+
+      const band = attempt.result?.readinessBand ?? "unknown";
+      readiness.set(band, (readiness.get(band) ?? 0) + 1);
+    });
+
+    return {
+      leaks: Array.from(totals.entries()).sort((a, b) => b[1] - a[1]),
+      readiness: Array.from(readiness.entries()).sort((a, b) => b[1] - a[1]),
+    };
+  }, [data.attempts, leakSubjectFilter]);
+
+  const supportAssets = useMemo(
+    () => getSubjectAssets(supportSubject),
+    [supportSubject]
+  );
+
+  const supportStudents = useMemo(
+    () =>
+      data.identities
+        .filter((identity) => identity.subjectCode === supportSubject)
+        .sort((a, b) =>
+          `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
+        ),
+    [data.identities, supportSubject]
+  );
+
+  const supportAssessments = useMemo(
+    () => assessmentsBySubject[supportSubject] ?? [],
+    [assessmentsBySubject, supportSubject]
+  );
+  const supportAssignmentsForSubject = useMemo(
+    () =>
+      data.supportAssignments
+        .filter((assignment) => assignment.subjectCode === supportSubject)
+        .sort((left, right) => right.updatedAt - left.updatedAt),
+    [data.supportAssignments, supportSubject]
+  );
+
+  useEffect(() => {
+    if (!supportStudents.length) {
+      setSupportStudentCode("");
+      return;
+    }
+
+    setSupportStudentCode((current) =>
+      current && supportStudents.some((student) => student.studentCode === current)
+        ? current
+        : supportStudents[0].studentCode
+    );
+  }, [supportStudents]);
+
+  useEffect(() => {
+    if (!supportAssessments.length) {
+      setSupportAssessmentId("");
+      return;
+    }
+
+    setSupportAssessmentId((current) =>
+      current && supportAssessments.some((assessment) => assessment.id === current)
+        ? current
+        : supportAssessments[0].id
+    );
+  }, [supportAssessments]);
+
+  useEffect(() => {
+    if (!supportStudentCode || !supportAssessmentId) {
+      setSupportAssetIds([]);
+      setSupportNote("");
+      return;
+    }
+
+    const existing =
+      data.supportAssignments.find(
+        (assignment) =>
+          assignment.studentCode === supportStudentCode &&
+          assignment.subjectCode === supportSubject &&
+          assignment.assessmentId === supportAssessmentId
+      ) ?? null;
+
+    if (!existing) {
+      setSupportAssetIds([]);
+      setSupportNote("");
+      return;
+    }
+
+    setSupportAssetIds(existing.assetIds);
+    setSupportNote(existing.note ?? "");
+  }, [data.supportAssignments, supportAssessmentId, supportStudentCode, supportSubject]);
 
   const handleReleaseChange = async (
     studentCode: string,
     subjectCode: SubjectCode,
     releasedAssessmentId: string
   ) => {
-    await updateRelease(studentCode, subjectCode, releasedAssessmentId);
-    const refreshed = await fetchAdminData();
-    setData(refreshed);
+    try {
+      await updateRelease(studentCode, subjectCode, releasedAssessmentId);
+      await loadAdminData();
+    } catch {
+      setError("Release update failed. Teacher access may have expired.");
+    }
   };
 
   const handleRosterSave = async () => {
@@ -233,9 +456,8 @@ export default function AdminPage() {
       setRosterFirstName("");
       setRosterLastName("");
       setRosterAllocatedNumber("");
-      setRosterMessage("Student saved to roster.");
-      const refreshed = await fetchAdminData();
-      setData(refreshed);
+      setRosterMessage("Roster student saved.");
+      await loadAdminData();
     } catch {
       setRosterMessage("Could not save roster student. Teacher access may have expired.");
     } finally {
@@ -248,17 +470,16 @@ export default function AdminPage() {
     setRosterMessage("");
 
     try {
-      const students = parseRosterRows(rosterBulkInput);
-      if (!students.length) {
+      const studentsBatch = parseRosterRows(rosterBulkInput);
+      if (!studentsBatch.length) {
         setRosterMessage("No valid roster rows found.");
         return;
       }
 
-      await saveRosterBatch({ students });
+      await saveRosterBatch({ students: studentsBatch });
       setRosterBulkInput("");
-      setRosterMessage(`${students.length} students imported into the roster.`);
-      const refreshed = await fetchAdminData();
-      setData(refreshed);
+      setRosterMessage(`${studentsBatch.length} students imported.`);
+      await loadAdminData();
     } catch {
       setRosterMessage("Could not import roster batch. Teacher access may have expired.");
     } finally {
@@ -266,13 +487,42 @@ export default function AdminPage() {
     }
   };
 
-  const assessmentsBySubject = useMemo(
-    () =>
-      Object.fromEntries(
-        data.subjects.map((subject) => [subject.code, subject.assessments])
-      ) as Record<SubjectCode, InterventionAssessment[]>,
-    [data.subjects]
-  );
+  const handleSupportSave = async () => {
+    if (!supportStudentCode || !supportAssessmentId) {
+      setSupportMessage("Select a student and assessment first.");
+      return;
+    }
+
+    setSupportSaving(true);
+    setSupportMessage("");
+
+    try {
+      await saveSupportAssignment({
+        studentCode: supportStudentCode,
+        subjectCode: supportSubject,
+        assessmentId: supportAssessmentId,
+        assetIds: supportAssetIds,
+        note: supportNote,
+      });
+      setSupportMessage(
+        supportAssetIds.length
+          ? "Support assignment saved."
+          : "Support assignment cleared for this gate."
+      );
+      await loadAdminData();
+    } catch {
+      setSupportMessage("Could not save support assignment.");
+    } finally {
+      setSupportSaving(false);
+    }
+  };
+
+  const panelButtonClass = (panel: ConsolePanel) =>
+    `rounded-full px-4 py-2 text-sm font-semibold ${
+      activePanel === panel
+        ? "bg-slate-900 text-white"
+        : "bg-white text-slate-700 border border-slate-200 dark:bg-zinc-900 dark:text-slate-300 dark:border-zinc-700"
+    }`;
 
   const rosterBySubject = useMemo(
     () =>
@@ -282,36 +532,87 @@ export default function AdminPage() {
       })),
     [data.identities]
   );
-  const assetLibrarySummary = useMemo(
-    () =>
-      (["cat", "n5", "n6"] as SubjectCode[]).map((subjectCode) => {
-        const assets = getSubjectAssets(subjectCode);
-        return {
-          subjectCode,
-          total: assets.length,
-          labs: assets.filter((asset) => asset.kind === "lab").length,
-          papers: assets.filter((asset) => asset.kind === "past_paper").length,
-          guides: assets.filter((asset) => ["guide", "syllabus", "framework"].includes(asset.kind))
-            .length,
-        };
-      }),
-    []
+
+  const kpis = useMemo(
+    () => ({
+      students: data.identities.length,
+      attempts: data.attempts.length,
+      activeReleases: data.releases.length,
+      supportAssignments: data.supportAssignments.length,
+    }),
+    [data]
   );
 
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-8 mt-6">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-          Sankofa Digital Edu_Labs Teacher Control Panel
+    <div className="mx-auto mt-6 max-w-7xl p-4 sm:p-8">
+      <div className="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-600">
+          Lecturer Console
+        </p>
+        <h1 className="mt-3 text-3xl font-black text-slate-900 dark:text-white">
+          Release Control and Intervention Operations
         </h1>
-        <p className="text-slate-600 dark:text-slate-400 mt-2">
-          Inspect CAT, N5, and N6 student progress, leak patterns, and change
-          which gate is released per student.
+        <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600 dark:text-slate-400">
+          This workspace is lecturer-only. Student surfaces do not expose release control,
+          roster management, attempt forensics, or support assignment controls.
         </p>
       </div>
 
+      <div className="mt-6 grid gap-4 md:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+            Students
+          </div>
+          <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
+            {kpis.students}
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+            Attempts
+          </div>
+          <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
+            {kpis.attempts}
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+            Active Releases
+          </div>
+          <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
+            {kpis.activeReleases}
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+            Support Assignments
+          </div>
+          <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
+            {kpis.supportAssignments}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <button className={panelButtonClass("release")} onClick={() => setActivePanel("release")}>
+          Release Control
+        </button>
+        <button className={panelButtonClass("roster")} onClick={() => setActivePanel("roster")}>
+          Roster Review
+        </button>
+        <button className={panelButtonClass("attempts")} onClick={() => setActivePanel("attempts")}>
+          Attempt Inspection
+        </button>
+        <button className={panelButtonClass("leaks")} onClick={() => setActivePanel("leaks")}>
+          Leak Analysis
+        </button>
+        <button className={panelButtonClass("support")} onClick={() => setActivePanel("support")}>
+          Support Assignment
+        </button>
+      </div>
+
       {error ? (
-        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+        <div className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
           <div>{error}</div>
           {error.includes("Teacher PIN") ? (
             <a
@@ -323,242 +624,574 @@ export default function AdminPage() {
           ) : null}
         </div>
       ) : null}
-      {loading ? <div className="mb-6 text-slate-500">Loading admin data...</div> : null}
+      {loading ? <div className="mt-6 text-slate-500">Loading lecturer console...</div> : null}
+      {refreshing && !loading ? (
+        <div className="mt-2 text-xs font-medium text-slate-500">Refreshing console data...</div>
+      ) : null}
       {data.storageMode === "memory" ? (
-        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
-          Production fallback mode is active. Data is not yet on a durable managed backend.
+        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+          Durable backend persistence is not active. Console data is running in memory fallback mode.
         </div>
       ) : null}
 
-      <div className="mb-8 grid gap-4 md:grid-cols-3">
-        {assetLibrarySummary.map((item) => (
-          <div
-            key={item.subjectCode}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
-          >
-            <div className="text-xs font-bold uppercase tracking-[0.2em] text-amber-600">
-              {item.subjectCode}
-            </div>
-            <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
-              {item.total}
-            </div>
-            <div className="mt-1 text-sm text-slate-500">Mapped app resources</div>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="rounded-lg bg-slate-50 px-2 py-2 dark:bg-zinc-950">
-                <div className="font-bold text-slate-900 dark:text-white">{item.labs}</div>
-                <div className="text-slate-500">Labs</div>
-              </div>
-              <div className="rounded-lg bg-slate-50 px-2 py-2 dark:bg-zinc-950">
-                <div className="font-bold text-slate-900 dark:text-white">{item.papers}</div>
-                <div className="text-slate-500">Papers</div>
-              </div>
-              <div className="rounded-lg bg-slate-50 px-2 py-2 dark:bg-zinc-950">
-                <div className="font-bold text-slate-900 dark:text-white">{item.guides}</div>
-                <div className="text-slate-500">Guides</div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      {activePanel === "release" ? (
+        <section className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+          <table className="min-w-full text-sm">
+            <thead className="bg-slate-50 dark:bg-zinc-950">
+              <tr>
+                <th className="px-4 py-3 text-left">Student</th>
+                <th className="px-4 py-3 text-left">Subject</th>
+                <th className="px-4 py-3 text-left">Current Release</th>
+                <th className="px-4 py-3 text-left">Latest Readiness</th>
+                <th className="px-4 py-3 text-left">Top Leaks</th>
+                <th className="px-4 py-3 text-left">Support</th>
+                <th className="px-4 py-3 text-left">Change Gate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {students.map((student) => {
+                const assessments = assessmentsBySubject[student.subjectCode] ?? [];
+                const currentReleaseId =
+                  student.release?.releasedAssessmentId ?? assessments[0]?.id ?? "";
+                const percent = getAttemptPercent(student.latestAttempt);
+                const readiness = student.latestAttempt?.result?.readinessBand ?? "not_submitted";
+                const topLeak = Object.entries(student.latestAttempt?.leakCounts ?? {})
+                  .sort((a, b) => b[1] - a[1])
+                  .slice(0, 2)
+                  .map(([leak, count]) => `${leak.replaceAll("_", " ")} (${count})`)
+                  .join(", ");
 
-      <div className="mb-8 grid gap-8 lg:grid-cols-[0.9fr,1.1fr]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-            Student Roster Manager
-          </h2>
-          <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
-            Preload CAT, N5, and N6 students here so they select from a teacher-controlled list instead of self-registering. One reliable name plus an access number is enough; surname is optional.
-          </p>
-          <div className="space-y-4">
-            <select
-              value={rosterSubject}
-              onChange={(e) => setRosterSubject(e.target.value as SubjectCode)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-            >
-              <option value="cat">CAT</option>
-              <option value="n5">N5</option>
-              <option value="n6">N6</option>
-            </select>
-            <input
-              value={rosterFirstName}
-              onChange={(e) => setRosterFirstName(e.target.value)}
-              placeholder="Name or surname"
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-            />
-            <input
-              value={rosterLastName}
-              onChange={(e) => setRosterLastName(e.target.value)}
-              placeholder="Surname (optional)"
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-            />
-            <input
-              value={rosterAllocatedNumber}
-              onChange={(e) => setRosterAllocatedNumber(e.target.value)}
-              placeholder="Allocated number"
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-            />
-            <button
-              type="button"
-              onClick={() => void handleRosterSave()}
-              disabled={rosterSaving}
-              className="w-full rounded-lg bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
-            >
-              {rosterSaving ? "Saving..." : "Add To Roster"}
-            </button>
-            <div className="rounded-xl border border-dashed border-slate-300 p-4 dark:border-zinc-700">
-              <div className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">
-                Bulk import
-              </div>
-              <p className="mb-3 text-xs text-slate-500">
-                Paste one student per line in this format:
-                <br />
-                <span className="font-mono">subjectCode,allocatedNumber,name[,surname]</span>
-              </p>
-              <textarea
-                value={rosterBulkInput}
-                onChange={(e) => setRosterBulkInput(e.target.value)}
-                placeholder={"cat,CAT001,Ayanda,Mokoena\nn5,N5001,Lebo\nn6,N6001,Thato,Khumalo"}
-                className="min-h-40 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                return (
+                  <tr
+                    key={`${student.studentCode}-${student.subjectCode}`}
+                    className="border-t border-slate-200 dark:border-zinc-800"
+                  >
+                    <td className="px-4 py-4 font-semibold text-slate-900 dark:text-white">
+                      {getStudentDisplayName(student.identity, student.studentCode)}
+                    </td>
+                    <td className="px-4 py-4 uppercase">{student.subjectCode}</td>
+                    <td className="px-4 py-4">{currentReleaseId || "Not set"}</td>
+                    <td className="px-4 py-4">
+                      {percent === null ? "No submission" : `${percent}% (${readiness})`}
+                    </td>
+                    <td className="px-4 py-4">{topLeak || "No leak data"}</td>
+                    <td className="px-4 py-4">{student.supportCount || 0}</td>
+                    <td className="px-4 py-4">
+                      <select
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+                        value={currentReleaseId}
+                        onChange={(event) =>
+                          void handleReleaseChange(
+                            student.studentCode,
+                            student.subjectCode,
+                            event.target.value
+                          )
+                        }
+                      >
+                        {assessments.map((assessment) => (
+                          <option key={assessment.id} value={assessment.id}>
+                            {assessment.code} - {assessment.title}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+      ) : null}
+
+      {activePanel === "roster" ? (
+        <section className="mt-6 grid gap-8 lg:grid-cols-[0.9fr,1.1fr]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+              Roster Manager
+            </h2>
+            <div className="space-y-4">
+              <select
+                value={rosterSubject}
+                onChange={(event) => setRosterSubject(event.target.value as SubjectCode)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                <option value="cat">CAT</option>
+                <option value="n5">N5</option>
+                <option value="n6">N6</option>
+              </select>
+              <input
+                value={rosterFirstName}
+                onChange={(event) => setRosterFirstName(event.target.value)}
+                placeholder="Name or surname"
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
               />
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <a
-                  href="/templates/student-roster-template.csv"
-                  className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700 hover:text-amber-800"
-                >
-                  Download CSV template
-                </a>
+              <input
+                value={rosterLastName}
+                onChange={(event) => setRosterLastName(event.target.value)}
+                placeholder="Surname (optional)"
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+              />
+              <input
+                value={rosterAllocatedNumber}
+                onChange={(event) => setRosterAllocatedNumber(event.target.value)}
+                placeholder="Allocated number"
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+              />
+              <button
+                type="button"
+                onClick={() => void handleRosterSave()}
+                disabled={rosterSaving}
+                className="w-full rounded-lg bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+              >
+                {rosterSaving ? "Saving..." : "Add To Roster"}
+              </button>
+              <div className="rounded-xl border border-dashed border-slate-300 p-4 dark:border-zinc-700">
+                <div className="mb-2 text-sm font-semibold text-slate-900 dark:text-white">
+                  Batch import
+                </div>
+                <p className="mb-3 text-xs text-slate-500">
+                  One line per student:
+                  <br />
+                  <span className="font-mono">subjectCode,allocatedNumber,name[,surname]</span>
+                </p>
+                <textarea
+                  value={rosterBulkInput}
+                  onChange={(event) => setRosterBulkInput(event.target.value)}
+                  placeholder={"cat,CAT01,Karabelo\nn5,N501,Bohlokwa\nn6,N601,Nhlapho"}
+                  className="min-h-40 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                />
                 <button
                   type="button"
                   onClick={() => void handleRosterBatchSave()}
                   disabled={rosterSaving}
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                  className="mt-3 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-50"
                 >
                   {rosterSaving ? "Importing..." : "Import Batch"}
                 </button>
               </div>
+              {rosterMessage ? (
+                <div className="text-sm text-slate-500">{rosterMessage}</div>
+              ) : null}
             </div>
-            {rosterMessage ? (
-              <div className="text-sm text-slate-500">{rosterMessage}</div>
-            ) : null}
           </div>
-        </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-            Preloaded Students
-          </h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            {rosterBySubject.map((group) => (
-              <div key={group.subjectCode}>
-                <div className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-600">
-                  {group.subjectCode}
-                </div>
-                <div className="space-y-2">
-                  {group.students.length > 0 ? (
-                    group.students.map((student) => (
-                      <div
-                        key={`${student.subjectCode}-${student.studentCode}`}
-                        className="rounded-xl border border-slate-200 px-3 py-3 text-sm dark:border-zinc-800"
-                      >
-                        <div className="font-semibold text-slate-900 dark:text-white">
-                          {student.firstName} {student.lastName}
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+              Roster by Subject
+            </h2>
+            <div className="grid gap-6 md:grid-cols-3">
+              {rosterBySubject.map((group) => (
+                <div key={group.subjectCode}>
+                  <div className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-amber-600">
+                    {group.subjectCode}
+                  </div>
+                  <div className="space-y-2">
+                    {group.students.length > 0 ? (
+                      group.students.map((student) => (
+                        <div
+                          key={`${student.subjectCode}-${student.studentCode}`}
+                          className="rounded-xl border border-slate-200 px-3 py-3 text-sm dark:border-zinc-800"
+                        >
+                          <div className="font-semibold text-slate-900 dark:text-white">
+                            {getStudentDisplayName(student, student.studentCode)}
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            {student.allocatedNumber} / {student.studentCode}
+                          </div>
                         </div>
-                        <div className="text-xs text-slate-500">
-                          {student.allocatedNumber} / {student.studentCode}
-                        </div>
+                      ))
+                    ) : (
+                      <div className="rounded-xl border border-dashed border-slate-300 px-3 py-4 text-sm text-slate-500 dark:border-zinc-700">
+                        No roster entries.
                       </div>
-                    ))
-                  ) : (
-                    <div className="rounded-xl border border-dashed border-slate-300 px-3 py-4 text-sm text-slate-500 dark:border-zinc-700">
-                      No roster entries yet.
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {activePanel === "attempts" ? (
+        <section className="mt-6 grid gap-8 lg:grid-cols-[1.05fr,0.95fr]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="mb-4 grid gap-3 md:grid-cols-2">
+              <select
+                value={attemptSubjectFilter}
+                onChange={(event) =>
+                  setAttemptSubjectFilter(event.target.value as SubjectCode | "all")
+                }
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                <option value="all">All subjects</option>
+                <option value="cat">CAT</option>
+                <option value="n5">N5</option>
+                <option value="n6">N6</option>
+              </select>
+              <input
+                value={attemptStudentFilter}
+                onChange={(event) => setAttemptStudentFilter(event.target.value)}
+                placeholder="Filter by student code or name"
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+              />
+            </div>
+
+            <div className="max-h-[34rem] overflow-y-auto">
+              <table className="min-w-full text-sm">
+                <thead className="sticky top-0 bg-slate-50 dark:bg-zinc-950">
+                  <tr>
+                    <th className="px-3 py-2 text-left">Student</th>
+                    <th className="px-3 py-2 text-left">Gate</th>
+                    <th className="px-3 py-2 text-left">Readiness</th>
+                    <th className="px-3 py-2 text-left">Updated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredAttempts.map((attempt) => {
+                    const subjectCode = attempt.subjectCode ?? "n5";
+                    const identity =
+                      data.identities.find(
+                        (item) =>
+                          item.studentCode === attempt.studentCode &&
+                          item.subjectCode === subjectCode
+                      ) ?? null;
+                    const key = `${attempt.studentCode}::${subjectCode}::${attempt.assessmentId}::${attempt.updatedAt}`;
+                    const percent = getAttemptPercent(attempt);
+
+                    return (
+                      <tr
+                        key={key}
+                        className={`cursor-pointer border-t border-slate-200 dark:border-zinc-800 ${
+                          selectedAttemptKey === key ? "bg-amber-50 dark:bg-amber-950/20" : ""
+                        }`}
+                        onClick={() => setSelectedAttemptKey(key)}
+                      >
+                        <td className="px-3 py-3">
+                          <div className="font-semibold text-slate-900 dark:text-white">
+                            {getStudentDisplayName(identity, attempt.studentCode)}
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            {subjectCode.toUpperCase()} / {attempt.studentCode}
+                          </div>
+                        </td>
+                        <td className="px-3 py-3">{attempt.assessmentId}</td>
+                        <td className="px-3 py-3">
+                          {percent === null
+                            ? "Not submitted"
+                            : `${percent}% (${attempt.result?.readinessBand ?? "unknown"})`}
+                        </td>
+                        <td className="px-3 py-3 text-xs text-slate-500">
+                          {new Date(attempt.updatedAt).toLocaleString()}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+              Attempt Detail
+            </h2>
+            {selectedAttempt ? (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-slate-200 p-4 dark:border-zinc-800">
+                  <div className="text-sm text-slate-500">Assessment</div>
+                  <div className="font-semibold text-slate-900 dark:text-white">
+                    {selectedAttempt.assessmentId}
+                  </div>
+                  <div className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                    {selectedAttempt.studentCode} / {(selectedAttempt.subjectCode ?? "n5").toUpperCase()}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200 p-4 dark:border-zinc-800">
+                  <div className="text-sm text-slate-500">Readiness</div>
+                  <div className="font-semibold text-slate-900 dark:text-white">
+                    {selectedAttempt.result?.readinessBand ?? "unknown"}
+                  </div>
+                  <div className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                    Score {selectedAttempt.score ?? 0} / {selectedAttempt.total ?? 0}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200 p-4 dark:border-zinc-800">
+                  <div className="mb-2 text-sm text-slate-500">Top leaks</div>
+                  <div className="space-y-2">
+                    {Object.entries(selectedAttempt.leakCounts ?? {})
+                      .sort((a, b) => b[1] - a[1])
+                      .slice(0, 5)
+                      .map(([leak, count]) => (
+                        <div
+                          key={leak}
+                          className="rounded-lg bg-slate-50 px-3 py-2 text-sm dark:bg-zinc-950"
+                        >
+                          <span className="font-semibold">{leak.replaceAll("_", " ")}</span>{" "}
+                          ({count})
+                        </div>
+                      ))}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200 p-4 dark:border-zinc-800">
+                  <div className="mb-2 text-sm text-slate-500">Deductions</div>
+                  {(selectedAttempt.result?.deductions ?? []).length ? (
+                    <div className="space-y-2">
+                      {selectedAttempt.result?.deductions.map((item) => (
+                        <div
+                          key={item.code}
+                          className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950/20 dark:text-red-300"
+                        >
+                          {item.label}: -{item.points}
+                        </div>
+                      ))}
                     </div>
+                  ) : (
+                    <div className="text-sm text-slate-500">No deduction entries.</div>
                   )}
                 </div>
               </div>
-            ))}
+            ) : (
+              <div className="text-sm text-slate-500">
+                Select an attempt from the table to inspect leak and readiness details.
+              </div>
+            )}
           </div>
-        </div>
-      </div>
+        </section>
+      ) : null}
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
-        <table className="min-w-full text-sm">
-          <thead className="bg-slate-50 dark:bg-zinc-950">
-            <tr>
-              <th className="px-4 py-3 text-left">Student</th>
-              <th className="px-4 py-3 text-left">Allocated No.</th>
-              <th className="px-4 py-3 text-left">Subject</th>
-              <th className="px-4 py-3 text-left">Released Gate</th>
-              <th className="px-4 py-3 text-left">Latest Score</th>
-              <th className="px-4 py-3 text-left">Latest Leaks</th>
-              <th className="px-4 py-3 text-left">Change Release</th>
-            </tr>
-          </thead>
-          <tbody>
-            {students.map((student) => {
-              const score =
-                student.latestAttempt?.score !== undefined &&
-                student.latestAttempt?.total
-                  ? `${Math.round(
-                      (student.latestAttempt.score / student.latestAttempt.total) * 100
-                    )}%`
-                  : "No submission";
+      {activePanel === "leaks" ? (
+        <section className="mt-6 grid gap-8 lg:grid-cols-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                Leak Density
+              </h2>
+              <select
+                value={leakSubjectFilter}
+                onChange={(event) =>
+                  setLeakSubjectFilter(event.target.value as SubjectCode | "all")
+                }
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                <option value="all">All subjects</option>
+                <option value="cat">CAT</option>
+                <option value="n5">N5</option>
+                <option value="n6">N6</option>
+              </select>
+            </div>
+            <div className="space-y-3">
+              {leakTotals.leaks.length ? (
+                leakTotals.leaks.slice(0, 12).map(([leak, total]) => (
+                  <div key={leak}>
+                    <div className="mb-1 flex items-center justify-between text-sm">
+                      <span className="font-medium text-slate-700 dark:text-slate-300">
+                        {leak.replaceAll("_", " ")}
+                      </span>
+                      <span className="text-slate-500">{total}</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-200 dark:bg-zinc-800">
+                      <div
+                        className="h-2 rounded-full bg-amber-500"
+                        style={{
+                          width: `${Math.max(
+                            6,
+                            Math.round((total / (leakTotals.leaks[0]?.[1] ?? 1)) * 100)
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-sm text-slate-500">No leak data available.</div>
+              )}
+            </div>
+          </div>
 
-              const topLeak = Object.entries(
-                student.latestAttempt?.leakCounts ?? {}
-              )
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 2)
-                .map(([leak, count]) => `${leak.replaceAll("_", " ")} (${count})`)
-                .join(", ");
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+              Readiness Distribution
+            </h2>
+            <div className="space-y-3">
+              {leakTotals.readiness.length ? (
+                leakTotals.readiness.map(([band, count]) => (
+                  <div
+                    key={band}
+                    className="rounded-xl border border-slate-200 px-4 py-3 dark:border-zinc-800"
+                  >
+                    <div className="text-xs font-bold uppercase tracking-[0.14em] text-amber-600">
+                      {band}
+                    </div>
+                    <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+                      {count}
+                    </div>
+                    <div className="text-xs text-slate-500">attempts</div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-sm text-slate-500">No readiness data available.</div>
+              )}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
-              const availableAssessments =
-                assessmentsBySubject[student.subjectCode] ?? [];
-              const fallbackAssessmentId = availableAssessments[0]?.id ?? "";
+      {activePanel === "support" ? (
+        <section className="mt-6 grid gap-8 lg:grid-cols-[0.9fr,1.1fr]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+              Assign Support Pack
+            </h2>
+            <div className="space-y-4">
+              <select
+                value={supportSubject}
+                onChange={(event) => setSupportSubject(event.target.value as SubjectCode)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                <option value="cat">CAT</option>
+                <option value="n5">N5</option>
+                <option value="n6">N6</option>
+              </select>
 
-              return (
-                <tr
-                  key={`${student.studentCode}-${student.subjectCode}`}
-                  className="border-t border-slate-200 dark:border-zinc-800"
-                >
-                  <td className="px-4 py-4 font-semibold">
-                    {student.identity
-                      ? `${student.identity.firstName} ${student.identity.lastName}`
-                      : student.studentCode}
-                  </td>
-                  <td className="px-4 py-4">
-                    {student.identity?.allocatedNumber ?? "Not set"}
-                  </td>
-                  <td className="px-4 py-4 uppercase">{student.subjectCode}</td>
-                  <td className="px-4 py-4">
-                    {student.release?.releasedAssessmentId ?? fallbackAssessmentId}
-                  </td>
-                  <td className="px-4 py-4">{score}</td>
-                  <td className="px-4 py-4">{topLeak || "No leak data yet"}</td>
-                  <td className="px-4 py-4">
-                    <select
-                      className="rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
-                      value={student.release?.releasedAssessmentId ?? fallbackAssessmentId}
-                      onChange={(e) =>
-                        void handleReleaseChange(
-                          student.studentCode,
-                          student.subjectCode,
-                          e.target.value
-                        )
-                      }
-                    >
-                      {availableAssessments.map((assessment) => (
-                        <option key={assessment.id} value={assessment.id}>
-                          {assessment.code}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+              <select
+                value={supportStudentCode}
+                onChange={(event) => setSupportStudentCode(event.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                {supportStudents.map((student) => (
+                  <option key={student.studentCode} value={student.studentCode}>
+                    {getStudentDisplayName(student, student.studentCode)} ({student.allocatedNumber})
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={supportAssessmentId}
+                onChange={(event) => setSupportAssessmentId(event.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                {supportAssessments.map((assessment) => (
+                  <option key={assessment.id} value={assessment.id}>
+                    {assessment.code} - {assessment.title}
+                  </option>
+                ))}
+              </select>
+
+              <textarea
+                value={supportNote}
+                onChange={(event) => setSupportNote(event.target.value)}
+                placeholder="Lecturer note for this support assignment."
+                className="min-h-32 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              />
+              <button
+                type="button"
+                onClick={() => void handleSupportSave()}
+                disabled={supportSaving}
+                className="w-full rounded-lg bg-slate-900 px-5 py-3 font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+              >
+                {supportSaving ? "Saving..." : "Save Support Assignment"}
+              </button>
+              {supportMessage ? <div className="text-sm text-slate-500">{supportMessage}</div> : null}
+            </div>
+
+            <div className="mt-6">
+              <h3 className="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-amber-600">
+                Current Assignments ({supportAssignmentsForSubject.length})
+              </h3>
+              <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+                {supportAssignmentsForSubject.length ? (
+                  supportAssignmentsForSubject.map((assignment) => {
+                    const identity =
+                      data.identities.find(
+                        (item) =>
+                          item.studentCode === assignment.studentCode &&
+                          item.subjectCode === assignment.subjectCode
+                      ) ?? null;
+
+                    return (
+                      <button
+                        type="button"
+                        key={`${assignment.studentCode}::${assignment.subjectCode}::${assignment.assessmentId}`}
+                        onClick={() => {
+                          setSupportSubject(assignment.subjectCode);
+                          setSupportStudentCode(assignment.studentCode);
+                          setSupportAssessmentId(assignment.assessmentId);
+                          setSupportAssetIds(assignment.assetIds);
+                          setSupportNote(assignment.note ?? "");
+                        }}
+                        className="w-full rounded-xl border border-slate-200 px-3 py-3 text-left text-sm hover:bg-slate-50 dark:border-zinc-800 dark:hover:bg-zinc-950"
+                      >
+                        <div className="font-semibold text-slate-900 dark:text-white">
+                          {getStudentDisplayName(identity, assignment.studentCode)}
+                        </div>
+                        <div className="mt-1 text-xs text-slate-500">
+                          {assignment.assessmentId} · {assignment.assetIds.length} assets
+                        </div>
+                      </button>
+                    );
+                  })
+                ) : (
+                  <div className="rounded-xl border border-dashed border-slate-300 px-3 py-4 text-sm text-slate-500 dark:border-zinc-700">
+                    No support assignments for this subject yet.
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+              Subject Resource Picks
+            </h2>
+            <div className="max-h-[34rem] space-y-3 overflow-y-auto pr-1">
+              {supportAssets.map((asset) => {
+                const checked = supportAssetIds.includes(asset.id);
+                return (
+                  <label
+                    key={asset.id}
+                    className={`block rounded-xl border px-4 py-3 text-sm ${
+                      checked
+                        ? "border-amber-400 bg-amber-50 dark:border-amber-500 dark:bg-amber-950/20"
+                        : "border-slate-200 dark:border-zinc-800"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(event) => {
+                          setSupportAssetIds((current) => {
+                            if (event.target.checked) {
+                              return Array.from(new Set([...current, asset.id]));
+                            }
+                            return current.filter((item) => item !== asset.id);
+                          });
+                        }}
+                        className="mt-1 h-4 w-4 rounded border-slate-300"
+                      />
+                      <div>
+                        <div className="font-semibold text-slate-900 dark:text-white">
+                          {asset.shortLabel}
+                        </div>
+                        <div className="mt-1 text-xs text-slate-500">
+                          {asset.kind.toUpperCase()} - {asset.format.toUpperCase()}
+                        </div>
+                        <div className="mt-2 text-xs text-slate-600 dark:text-slate-400">
+                          {asset.description}
+                        </div>
+                      </div>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+            <div className="mt-4 text-xs text-slate-500">
+              Selected assets: {supportAssetIds.length}
+            </div>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

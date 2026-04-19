@@ -3,11 +3,9 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import AssetCollection from "@/components/AssetCollection";
-import EvidenceCollection from "@/components/EvidenceCollection";
 import MobilePriorityPanel from "@/components/MobilePriorityPanel";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
-import { getSubjectAssets } from "@/lib/contentRegistry";
+import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
 import {
   getDefaultAssessmentId,
   getSubjectDefinition,
@@ -80,17 +78,13 @@ function PracticePageContent() {
   const [attempt, setAttempt] = useState<AttemptState | null>(null);
   const [loading, setLoading] = useState(Boolean(studentCode));
   const [syncError, setSyncError] = useState("");
-  const recoveryAssetIds = useMemo(
-    () =>
-      getSubjectAssets(subjectCode)
-        .filter((asset) => asset.recommendedUse.includes("recovery"))
-        .map((asset) => asset.id),
-    [subjectCode]
-  );
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
   const [feedbackResult, setFeedbackResult] = useState<"strong" | "partial" | "weak" | null>(null);
+  const [completedVerdicts, setCompletedVerdicts] = useState<
+    Record<string, "strong" | "partial" | "weak">
+  >({});
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
@@ -171,6 +165,7 @@ function PracticePageContent() {
     setAnswer("");
     setShowFeedback(false);
     setFeedbackResult(null);
+    setCompletedVerdicts({});
   }, [subjectCode, activeAssessmentId]);
 
   if (!studentCode) {
@@ -219,6 +214,10 @@ function PracticePageContent() {
     const result = evaluateRemediationAnswer(currentQuestion, answer);
     setFeedbackResult(result.verdict);
     setShowFeedback(true);
+    setCompletedVerdicts((current) => ({
+      ...current,
+      [currentQuestion.id]: result.verdict,
+    }));
   };
 
   const nextQuestion = () => {
@@ -229,12 +228,27 @@ function PracticePageContent() {
       setFeedbackResult(null);
     }
   };
+  const verdictSummary = Object.values(completedVerdicts).reduce(
+    (summary, verdict) => {
+      summary[verdict] += 1;
+      return summary;
+    },
+    { strong: 0, partial: 0, weak: 0 }
+  );
 
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-8 mt-6">
       <div className="mb-8">
         <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
       </div>
+      <LearnerProgressRibbon
+        items={[
+          { label: "Profile locked", state: "completed" },
+          { label: "Active gate", state: attempt?.submittedAt ? "completed" : "active" },
+          { label: "Recovery", state: "active" },
+          { label: "Next release", state: "pending" },
+        ]}
+      />
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
           {subject.title} Recovery
@@ -268,7 +282,7 @@ function PracticePageContent() {
         jumpLinks={[
           { label: "Recovery Context", href: "#practice-context" },
           { label: "Current Drill", href: "#practice-drill" },
-          { label: "Drill Evidence", href: "#practice-evidence" },
+          { label: "Support Page", href: `/practice/support?subject=${subjectCode}` },
         ]}
       />
 
@@ -292,18 +306,40 @@ function PracticePageContent() {
             )
           )}
         </div>
-      </div>
-
-      <div className="mb-8">
-        <EvidenceCollection
-          title="Extracted Basis For This Recovery Set"
-          description="These extracted points show the paper, memo, or guide patterns behind the active gate."
-          evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
-          emptyMessage="No extracted evidence has been attached to this active gate yet."
-        />
+        <div className="mt-4">
+          <Link
+            href={{ pathname: "/practice/support", query: { subject: subjectCode } }}
+            className="inline-flex rounded-lg border border-amber-300 bg-white px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-zinc-950 dark:text-amber-200 dark:hover:bg-amber-950/40"
+          >
+            Open support materials and lecturer rationale
+          </Link>
+        </div>
       </div>
 
       <div id="practice-drill" className="bg-white dark:bg-zinc-900 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-zinc-800 mb-8">
+        <div className="mb-6 grid gap-2 sm:grid-cols-4">
+          {[
+            { label: "Step 1", text: "Read the drill", active: true },
+            { label: "Step 2", text: "Write your answer", active: true },
+            { label: "Step 3", text: "Check feedback", active: showFeedback },
+            { label: "Step 4", text: "Continue", active: showFeedback },
+          ].map((step) => (
+            <div
+              key={step.label}
+              className={`rounded-xl px-3 py-3 text-sm ${
+                step.active
+                  ? "bg-amber-50 text-amber-950 ring-1 ring-amber-200 dark:bg-amber-950/30 dark:text-amber-100 dark:ring-amber-900/40"
+                  : "bg-slate-50 text-slate-500 ring-1 ring-slate-200 dark:bg-zinc-950 dark:text-slate-400 dark:ring-zinc-800"
+              }`}
+            >
+              <div className="text-[11px] font-bold uppercase tracking-[0.16em]">
+                {step.label}
+              </div>
+              <div className="mt-1 font-semibold">{step.text}</div>
+            </div>
+          ))}
+        </div>
+
         <div className="flex justify-between items-center mb-6 gap-4">
           <span className="inline-block px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-xs font-bold rounded-full uppercase tracking-wider">
             {currentQuestion.topic}
@@ -317,12 +353,12 @@ function PracticePageContent() {
           {currentQuestion.text}
         </h2>
 
-        <div className="mb-6">
+        <div className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-zinc-800 dark:bg-zinc-950">
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-            Your Answer / Method:
+            Step 2: Your answer or method
           </label>
           <textarea
-            className="w-full h-32 p-4 border border-slate-300 dark:border-zinc-700 rounded-lg bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none resize-none"
+            className="w-full h-32 p-4 border border-slate-300 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-900 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none resize-none"
             placeholder="Type your formula or explanation here..."
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
@@ -348,6 +384,9 @@ function PracticePageContent() {
                 : "bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800"
             }`}
           >
+            <div className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+              Step 3: Feedback
+            </div>
             <h3
               className={`text-xl font-bold mb-2 ${
                 feedbackResult === "strong"
@@ -388,23 +427,23 @@ function PracticePageContent() {
         )}
       </div>
 
-      <div id="practice-evidence" className="mb-8">
-        <EvidenceCollection
-          title="Evidence For This Drill"
-          description="These extracted points explain why this specific recovery drill matters."
-          evidenceIds={currentQuestion.extractedEvidenceIds ?? []}
-          emptyMessage="No extracted evidence has been attached to this drill yet."
-        />
-      </div>
-
-      <div className="mb-8">
-        <AssetCollection
-          title="Source-Backed Recovery Pack"
-          description="These archive resources are now linked into the app as the remediation layer for this subject."
-          assetIds={recoveryAssetIds}
-          emptyMessage="No recovery pack has been mapped for this subject yet."
-        />
-      </div>
+      {showFeedback && currentQuestionIndex === questions.length - 1 ? (
+        <div className="mb-8 rounded-[1.75rem] border border-green-200 bg-green-50 p-6 text-green-950 shadow-sm dark:border-green-900/40 dark:bg-green-950/20 dark:text-green-100">
+          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-green-700 dark:text-green-300">
+            Recovery Summary
+          </div>
+          <h3 className="mt-2 text-2xl font-black tracking-tight">
+            Targeted recovery completed
+          </h3>
+          <p className="mt-3 text-sm leading-7">
+            You completed {Object.keys(completedVerdicts).length} of {questions.length} drills.
+            Strong: {verdictSummary.strong}. Partial: {verdictSummary.partial}. Weak: {verdictSummary.weak}.
+          </p>
+          <p className="mt-3 text-sm leading-7">
+            Next move: return to the dashboard, check whether the dominant leaks now make sense, and only then reopen the next gate or support material if needed.
+          </p>
+        </div>
+      ) : null}
 
       <div className="flex justify-between items-center gap-4">
         <Link
@@ -420,14 +459,14 @@ function PracticePageContent() {
               href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
               className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-colors shadow-md"
             >
-              Finish Targeted Recovery
+              Step 4: Finish Recovery
             </Link>
           ) : (
             <button
               onClick={nextQuestion}
               className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-colors"
             >
-              Next Question
+              Step 4: Next Drill
             </button>
           ))}
       </div>

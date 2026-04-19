@@ -2,17 +2,30 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   bulkClaimStudentIdentities,
   claimStudentIdentity,
+  createStudentSession,
   getStorageMode,
   listStudentIdentities,
 } from "@/lib/interventionStore";
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
 import {
-  hasTeacherAccessFromCookie,
+  STUDENT_ACCESS_COOKIE,
   TEACHER_ACCESS_COOKIE,
+  hasTeacherAccessFromCookie,
 } from "@/lib/teacherAccess";
 
 export async function GET(request: NextRequest) {
   const subjectCodeParam = request.nextUrl.searchParams.get("subjectCode");
+  const teacherAccess = await hasTeacherAccessFromCookie(
+    request.cookies.get(TEACHER_ACCESS_COOKIE)?.value
+  );
+
+  if (!teacherAccess && !subjectCodeParam) {
+    return NextResponse.json(
+      { error: "subjectCode is required for student access list" },
+      { status: 400 }
+    );
+  }
+
   const subjectCode = subjectCodeParam
     ? resolveSubjectCode(subjectCodeParam, null)
     : undefined;
@@ -40,7 +53,7 @@ export async function POST(request: NextRequest) {
     }>;
   };
 
-  const teacherAccess = hasTeacherAccessFromCookie(
+  const teacherAccess = await hasTeacherAccessFromCookie(
     request.cookies.get(TEACHER_ACCESS_COOKIE)?.value
   );
 
@@ -77,7 +90,25 @@ export async function POST(request: NextRequest) {
       verificationAllocatedNumber: payload.verificationAllocatedNumber,
     });
 
-    return NextResponse.json(claimed);
+    const response = NextResponse.json(claimed);
+    const studentSession = await createStudentSession(
+      {
+        studentCode: claimed.identity.studentCode,
+        subjectCode: claimed.identity.subjectCode,
+        allocatedNumber: claimed.identity.allocatedNumber,
+      },
+      payload.deviceId
+    );
+
+    response.cookies.set(STUDENT_ACCESS_COOKIE, studentSession.token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 14,
+    });
+
+    return response;
   } catch (error) {
     const code = error instanceof Error ? error.message : "student_claim_failed";
     const status =
