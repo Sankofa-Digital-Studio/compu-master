@@ -1,7 +1,8 @@
 import "server-only";
 import { createHash, randomBytes } from "crypto";
-import { existsSync, mkdirSync } from "fs";
+import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "fs";
 import { readFile } from "fs/promises";
+import os from "os";
 import path from "path";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -85,7 +86,30 @@ type AttemptDatabase = {
 
 type StorageMode = "file" | "memory";
 
-const dataDir = path.join(process.cwd(), "data");
+function resolveWritableDataDir() {
+  const configured = process.env.INTERVENTION_DATA_DIR?.trim();
+  const candidates = [
+    configured || "",
+    path.join(process.cwd(), "data"),
+    path.join(os.tmpdir(), "computer-master-class"),
+  ].filter(Boolean);
+
+  for (const candidate of candidates) {
+    try {
+      mkdirSync(candidate, { recursive: true });
+      const probeFile = path.join(candidate, ".write-probe");
+      writeFileSync(probeFile, "ok", "utf8");
+      unlinkSync(probeFile);
+      return candidate;
+    } catch {
+      continue;
+    }
+  }
+
+  throw new Error("No writable data directory available for intervention store.");
+}
+
+const dataDir = resolveWritableDataDir();
 const dbPath = path.join(dataDir, "intervention.db");
 const legacyDbPath = path.join(dataDir, "intervention-attempts.json");
 const TEACHER_SESSION_TTL_SECONDS = 60 * 60 * 8;
