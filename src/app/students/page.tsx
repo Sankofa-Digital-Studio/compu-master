@@ -72,6 +72,16 @@ async function claimStudent(payload: {
   };
 }
 
+async function clearServerStudentSession() {
+  const response = await fetch("/api/intervention/student-session", {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to clear student session");
+  }
+}
+
 function formatStudentName(identity: Pick<StudentIdentity, "firstName" | "lastName">) {
   return [identity.firstName, identity.lastName].filter(Boolean).join(" ").trim();
 }
@@ -93,6 +103,7 @@ function StudentAccessContent() {
     selectedAllocatedNumber
   );
   const [claiming, setClaiming] = useState(false);
+  const [clearingLock, setClearingLock] = useState(false);
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
@@ -211,12 +222,21 @@ function StudentAccessContent() {
             <button
               type="button"
               onClick={() => {
-                clearStoredStudentIdentity();
-                window.location.reload();
+                setClearingLock(true);
+                setError("");
+                clearServerStudentSession()
+                  .catch(() => {
+                    setError("Could not clear server lock right now. Local lock will still be cleared.");
+                  })
+                  .finally(() => {
+                    clearStoredStudentIdentity();
+                    window.location.reload();
+                  });
               }}
+              disabled={clearingLock}
               className="ml-4 rounded-lg border border-green-300 px-3 py-1 text-xs font-semibold hover:bg-green-100 dark:border-green-700 dark:hover:bg-green-900/30"
             >
-              Clear local lock
+              {clearingLock ? "Clearing..." : "Clear local lock"}
             </button>
           </div>
         ) : null}

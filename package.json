@@ -9,7 +9,8 @@
     "lint": "eslint",
     "deploy:preview": "vercel deploy --yes",
     "deploy:prod": "vercel deploy --prod --yes",
-    "release": "node scripts/release.mjs"
+    "release": "node scripts/release.mjs",
+    "verify:journey": "node scripts/verify-student-journeys.mjs"
   },
   "dependencies": {
     "next": "16.2.2",

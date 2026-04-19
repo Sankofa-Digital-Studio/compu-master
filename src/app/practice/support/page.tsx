@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
 import EvidenceCollection from "@/components/EvidenceCollection";
@@ -17,6 +17,7 @@ import {
 import type { AttemptState, LeakCode, SubjectCode } from "@/lib/interventionAttempt";
 import { getRemediationQuestions } from "@/lib/remediationPractice";
 import { readStoredStudentCode, readStoredSubjectCode } from "@/lib/studentSession";
+import { trackStudentEvent } from "@/lib/studentEventClient";
 
 type ReleaseState = {
   subjectCode: SubjectCode;
@@ -26,6 +27,15 @@ type ReleaseState = {
 };
 
 type StorageMode = "file" | "memory";
+type SupportAssignment = {
+  studentCode: string;
+  subjectCode: SubjectCode;
+  assessmentId: string;
+  assetIds: string[];
+  note?: string;
+  assignedAt: number;
+  updatedAt: number;
+};
 
 async function loadRelease(studentCode: string, subjectCode: SubjectCode) {
   const response = await fetch(
@@ -63,6 +73,28 @@ async function loadAttempt(
   };
 }
 
+async function loadSupportAssignments(
+  subjectCode: SubjectCode,
+  assessmentId: string
+) {
+  const response = await fetch(
+    `/api/intervention/support?subjectCode=${encodeURIComponent(subjectCode)}&assessmentId=${encodeURIComponent(assessmentId)}`,
+    { cache: "no-store" }
+  );
+
+  if (response.status === 401 || response.status === 403) {
+    return { assignments: [] as SupportAssignment[] };
+  }
+
+  if (!response.ok) {
+    throw new Error("Failed to load support assignments");
+  }
+
+  return (await response.json()) as {
+    assignments: SupportAssignment[];
+  };
+}
+
 function PracticeSupportContent() {
   const searchParams = useSearchParams();
   const subjectCode =
@@ -71,14 +103,19 @@ function PracticeSupportContent() {
   const studentCode = readStoredStudentCode();
   const [release, setRelease] = useState<ReleaseState | null>(null);
   const [attempt, setAttempt] = useState<AttemptState | null>(null);
+  const [supportAssignment, setSupportAssignment] = useState<SupportAssignment | null>(
+    null
+  );
   const [loading, setLoading] = useState(Boolean(studentCode));
   const [error, setError] = useState("");
+  const trackedOpenEventKey = useRef("");
 
   useEffect(() => {
     if (!studentCode) {
       setLoading(false);
       setRelease(null);
       setAttempt(null);
+      setSupportAssignment(null);
       return;
     }
 
@@ -92,15 +129,20 @@ function PracticeSupportContent() {
         const releaseData = await loadRelease(studentCode, subjectCode);
         const activeAssessmentId =
           releaseData.release?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);
-        const attemptData = await loadAttempt(studentCode, subjectCode, activeAssessmentId);
+        const [attemptData, supportData] = await Promise.all([
+          loadAttempt(studentCode, subjectCode, activeAssessmentId),
+          loadSupportAssignments(subjectCode, activeAssessmentId),
+        ]);
 
         if (!cancelled) {
           setRelease(releaseData.release);
           setAttempt(attemptData.attempt);
+          setSupportAssignment(supportData.assignments[0] ?? null);
         }
       } catch {
         if (!cancelled) {
           setError("Could not load support materials for the active recovery set.");
+          setSupportAssignment(null);
         }
       } finally {
         if (!cancelled) {
@@ -146,6 +188,22 @@ function PracticeSupportContent() {
         .map((asset) => asset.id),
     [subjectCode]
   );
+  const assignedSupportAssetIds = useMemo(
+    () => supportAssignment?.assetIds ?? [],
+    [supportAssignment]
+  );
+  const assignedSupportNote = supportAssignment?.note?.trim() ?? "";
+  const effectiveRecoveryAssetIds = useMemo(
+    () =>
+      Array.from(
+        new Set([
+          ...(activeAssessment.remediationAssetIds ?? []),
+          ...assignedSupportAssetIds,
+          ...recoveryAssetIds,
+        ])
+      ),
+    [activeAssessment.remediationAssetIds, assignedSupportAssetIds, recoveryAssetIds]
+  );
   const drillEvidenceIds = useMemo(
     () =>
       Array.from(
@@ -156,6 +214,34 @@ function PracticeSupportContent() {
     [recoveryQuestions]
   );
   const evidenceCount = getExtractedEvidenceItems(drillEvidenceIds).length;
+
+  useEffect(() => {
+    if (!studentCode) {
+      return;
+    }
+
+    const eventKey = `${studentCode}::${subjectCode}::${activeAssessmentId}`;
+    if (trackedOpenEventKey.current === eventKey) {
+      return;
+    }
+
+    trackedOpenEventKey.current = eventKey;
+    void trackStudentEvent({
+      eventName: "support_pack_opened",
+      subjectCode,
+      assessmentId: activeAssessmentId,
+      metadata: {
+        assignedSupportAssetCount: assignedSupportAssetIds.length,
+        evidenceCount,
+      },
+    });
+  }, [
+    activeAssessmentId,
+    assignedSupportAssetIds.length,
+    evidenceCount,
+    studentCode,
+    subjectCode,
+  ]);
 
   if (!studentCode) {
     return (
@@ -203,6 +289,13 @@ function PracticeSupportContent() {
             {evidenceCount} evidence items
           </span>
         </div>
+        {assignedSupportAssetIds.length > 0 || assignedSupportNote ? (
+          <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200">
+            Lecturer assignment for this gate: {assignedSupportAssetIds.length} asset
+            {assignedSupportAssetIds.length === 1 ? "" : "s"}.
+            {assignedSupportNote ? ` ${assignedSupportNote}` : ""}
+          </div>
+        ) : null}
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link
             href={{ pathname: "/practice", query: { subject: subjectCode } }}
@@ -246,10 +339,8 @@ function PracticeSupportContent() {
       <div className="mb-8">
         <AssetCollection
           title="Recovery Resource Pack"
-          description="These linked labs and guides support the current recovery set."
-          assetIds={Array.from(
-            new Set([...(activeAssessment.remediationAssetIds ?? []), ...recoveryAssetIds])
-          )}
+          description="These linked labs and guides support the current recovery set, including lecturer-assigned assets for this student and gate."
+          assetIds={effectiveRecoveryAssetIds}
           emptyMessage="No recovery resources have been mapped for this subject yet."
         />
       </div>

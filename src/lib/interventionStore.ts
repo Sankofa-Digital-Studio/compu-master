@@ -62,6 +62,19 @@ export type SupportAssignmentState = {
   updatedAt: number;
 };
 
+export type InterventionEventActor = "student" | "teacher" | "system";
+
+export type InterventionEvent = {
+  id: number;
+  eventName: string;
+  actor: InterventionEventActor;
+  studentCode: string;
+  subjectCode: SubjectCode | null;
+  assessmentId: string | null;
+  metadata: Record<string, string | number | boolean>;
+  createdAt: number;
+};
+
 type AttemptDatabase = {
   attempts: Record<string, AttemptState>;
   releases: Record<string, ReleaseState>;
@@ -208,6 +221,23 @@ function getDb() {
       updated_at INTEGER NOT NULL,
       PRIMARY KEY (student_code, subject_code, assessment_id)
     );
+
+    CREATE TABLE IF NOT EXISTS intervention_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      event_name TEXT NOT NULL,
+      actor TEXT NOT NULL,
+      student_code TEXT NOT NULL,
+      subject_code TEXT,
+      assessment_id TEXT,
+      metadata_json TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_intervention_events_student_scope
+      ON intervention_events (student_code, subject_code, created_at DESC);
+
+    CREATE INDEX IF NOT EXISTS idx_intervention_events_created_at
+      ON intervention_events (created_at DESC);
 
     CREATE TABLE IF NOT EXISTS metadata (
       meta_key TEXT PRIMARY KEY,
@@ -456,6 +486,33 @@ function clearExpiredSessions() {
   const now = getNow();
   db.prepare("DELETE FROM teacher_sessions WHERE expires_at <= ?").run(now);
   db.prepare("DELETE FROM student_sessions WHERE expires_at <= ?").run(now);
+}
+
+function normalizeEventMetadata(
+  value: Record<string, unknown> | undefined
+): Record<string, string | number | boolean> {
+  if (!value) {
+    return {};
+  }
+
+  return Object.entries(value).reduce<Record<string, string | number | boolean>>(
+    (accumulator, [key, item]) => {
+      if (
+        typeof item === "string" ||
+        typeof item === "number" ||
+        typeof item === "boolean"
+      ) {
+        accumulator[key] = item;
+      }
+
+      return accumulator;
+    },
+    {}
+  );
+}
+
+function normalizeEventName(eventName: string) {
+  return eventName.trim().slice(0, 120);
 }
 
 export async function getStorageMode(): Promise<StorageMode> {
@@ -1057,4 +1114,157 @@ export async function getStudentSession(token?: string): Promise<StudentSession 
     expiresAt: row.expires_at,
     lastSeenAt: now,
   };
+}
+
+export async function revokeStudentSession(token?: string) {
+  if (!token) {
+    return false;
+  }
+
+  await ensureLegacyMigration();
+  const db = getDb();
+  const tokenHash = hashToken(token);
+  const result = db
+    .prepare("DELETE FROM student_sessions WHERE token_hash = ?")
+    .run(tokenHash);
+  return result.changes > 0;
+}
+
+export async function saveInterventionEvent(event: {
+  eventName: string;
+  actor: InterventionEventActor;
+  studentCode: string;
+  subjectCode?: SubjectCode | null;
+  assessmentId?: string | null;
+  metadata?: Record<string, unknown>;
+  createdAt?: number;
+}) {
+  await ensureLegacyMigration();
+  const db = getDb();
+  const eventName = normalizeEventName(event.eventName);
+  const studentCode = normalizeStudentCode(event.studentCode);
+
+  if (!eventName || !studentCode) {
+    throw new Error("event_name_and_student_code_required");
+  }
+
+  const subjectCode =
+    event.subjectCode === null || typeof event.subjectCode === "undefined"
+      ? null
+      : resolveSubjectCode(event.subjectCode, event.assessmentId ?? null);
+  const assessmentId = event.assessmentId?.trim() ? event.assessmentId.trim() : null;
+  const metadata = normalizeEventMetadata(event.metadata);
+  const createdAt = event.createdAt ?? getNow();
+
+  const result = db
+    .prepare(
+      `
+        INSERT INTO intervention_events (
+          event_name,
+          actor,
+          student_code,
+          subject_code,
+          assessment_id,
+          metadata_json,
+          created_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `
+    )
+    .run(
+      eventName,
+      event.actor,
+      studentCode,
+      subjectCode,
+      assessmentId,
+      JSON.stringify(metadata),
+      createdAt
+    );
+
+  return {
+    id: Number(result.lastInsertRowid),
+    eventName,
+    actor: event.actor,
+    studentCode,
+    subjectCode,
+    assessmentId,
+    metadata,
+    createdAt,
+  } satisfies InterventionEvent;
+}
+
+export async function listInterventionEvents(filters?: {
+  studentCode?: string;
+  subjectCode?: SubjectCode;
+  assessmentId?: string;
+  limit?: number;
+}) {
+  await ensureLegacyMigration();
+  const db = getDb();
+  const whereClauses: string[] = [];
+  const values: Array<string | number> = [];
+
+  if (filters?.studentCode) {
+    whereClauses.push("student_code = ?");
+    values.push(normalizeStudentCode(filters.studentCode));
+  }
+
+  if (filters?.subjectCode) {
+    whereClauses.push("subject_code = ?");
+    values.push(resolveSubjectCode(filters.subjectCode, filters.assessmentId ?? null));
+  }
+
+  if (filters?.assessmentId) {
+    whereClauses.push("assessment_id = ?");
+    values.push(filters.assessmentId);
+  }
+
+  const limit =
+    typeof filters?.limit === "number" && Number.isFinite(filters.limit)
+      ? Math.max(1, Math.min(500, Math.floor(filters.limit)))
+      : 200;
+
+  const whereSql = whereClauses.length ? `WHERE ${whereClauses.join(" AND ")}` : "";
+  const query = `
+    SELECT
+      id,
+      event_name,
+      actor,
+      student_code,
+      subject_code,
+      assessment_id,
+      metadata_json,
+      created_at
+    FROM intervention_events
+    ${whereSql}
+    ORDER BY created_at DESC
+    LIMIT ?
+  `;
+
+  values.push(limit);
+  const rows = db.prepare(query).all(...values) as Array<{
+    id: number;
+    event_name: string;
+    actor: InterventionEventActor;
+    student_code: string;
+    subject_code: SubjectCode | null;
+    assessment_id: string | null;
+    metadata_json: string;
+    created_at: number;
+  }>;
+
+  return rows.map((row) => ({
+    id: row.id,
+    eventName: row.event_name,
+    actor: row.actor,
+    studentCode: normalizeStudentCode(row.student_code),
+    subjectCode: row.subject_code
+      ? resolveSubjectCode(row.subject_code, row.assessment_id ?? null)
+      : null,
+    assessmentId: row.assessment_id,
+    metadata: normalizeEventMetadata(
+      JSON.parse(row.metadata_json) as Record<string, unknown>
+    ),
+    createdAt: row.created_at,
+  }));
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { isTeacherAccessTokenValid, TEACHER_ACCESS_COOKIE } from "@/lib/teacherAccess";
+
+const TEACHER_ACCESS_COOKIE = "sankofa-teacher-access";
 
 export function middleware(request: NextRequest) {
   if (!request.nextUrl.pathname.startsWith("/admin")) {
@@ -8,7 +9,7 @@ export function middleware(request: NextRequest) {
   }
 
   const token = request.cookies.get(TEACHER_ACCESS_COOKIE)?.value;
-  if (isTeacherAccessTokenValid(token)) {
+  if (token) {
     return NextResponse.next();
   }
 

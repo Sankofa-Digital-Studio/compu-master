@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
   getStorageMode,
+  listInterventionEvents,
   listAttempts,
   listReleases,
   listSupportAssignments,
@@ -24,12 +25,13 @@ export async function GET() {
     return NextResponse.json({ error: "teacher_access_required" }, { status: 401 });
   }
 
-  const [attempts, releases, profiles, identities, supportAssignments] = await Promise.all([
+  const [attempts, releases, profiles, identities, supportAssignments, events] = await Promise.all([
     listAttempts(),
     listReleases(),
     listStudentProfiles(),
     listStudentIdentities(),
     listSupportAssignments(),
+    listInterventionEvents({ limit: 200 }),
   ]);
   const storageMode = await getStorageMode();
   return NextResponse.json({
@@ -38,6 +40,7 @@ export async function GET() {
     profiles,
     identities,
     supportAssignments,
+    events,
     subjects: getSubjectCatalog(),
     storageMode,
   });

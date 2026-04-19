@@ -5,6 +5,7 @@ import {
   createStudentSession,
   getStorageMode,
   listStudentIdentities,
+  saveInterventionEvent,
 } from "@/lib/interventionStore";
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
 import {
@@ -99,6 +100,17 @@ export async function POST(request: NextRequest) {
       },
       payload.deviceId
     );
+
+    await saveInterventionEvent({
+      eventName: "student_profile_locked",
+      actor: "student",
+      studentCode: claimed.identity.studentCode,
+      subjectCode: claimed.identity.subjectCode,
+      metadata: {
+        allocatedNumber: claimed.identity.allocatedNumber,
+        deviceId: payload.deviceId ?? "",
+      },
+    });
 
     response.cookies.set(STUDENT_ACCESS_COOKIE, studentSession.token, {
       httpOnly: true,

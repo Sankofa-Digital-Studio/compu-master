@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAttempt, getStorageMode, saveAttempt } from "@/lib/interventionStore";
+import {
+  getAttempt,
+  getStorageMode,
+  saveAttempt,
+  saveInterventionEvent,
+} from "@/lib/interventionStore";
 import {
   AttemptState,
   normalizeStudentCode,
@@ -86,6 +91,37 @@ export async function POST(request: NextRequest) {
     updatedAt: payload.updatedAt ?? Date.now(),
   };
 
+  const previousAttempt = await getAttempt(scopedStudentCode, payload.assessmentId);
   const saved = await saveAttempt(attempt);
+
+  if (!previousAttempt && attempt.startedAt && !attempt.submittedAt) {
+    await saveInterventionEvent({
+      eventName: "gate_started",
+      actor: teacherAccess ? "teacher" : "student",
+      studentCode: scopedStudentCode,
+      subjectCode: resolvedSubject,
+      assessmentId: payload.assessmentId,
+      metadata: {
+        startedAt: attempt.startedAt,
+      },
+    });
+  }
+
+  if (attempt.submittedAt && !previousAttempt?.submittedAt) {
+    await saveInterventionEvent({
+      eventName: "gate_submitted",
+      actor: teacherAccess ? "teacher" : "student",
+      studentCode: scopedStudentCode,
+      subjectCode: resolvedSubject,
+      assessmentId: payload.assessmentId,
+      metadata: {
+        score: attempt.score ?? 0,
+        total: attempt.total ?? 0,
+        readinessPercent: attempt.result?.percent ?? 0,
+        readinessBand: attempt.result?.readinessBand ?? "unknown",
+      },
+    });
+  }
+
   return NextResponse.json(saved);
 }

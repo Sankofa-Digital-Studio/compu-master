@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
 import EvidenceCollection from "@/components/EvidenceCollection";
@@ -29,6 +29,7 @@ import {
   readStoredSubjectCode,
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
+import { trackStudentEvent } from "@/lib/studentEventClient";
 import {
   createDefaultAcademicProfile,
   curateMixedPaper,
@@ -48,6 +49,15 @@ type ReleaseState = {
 };
 
 type StorageMode = "file" | "memory";
+type SupportAssignment = {
+  studentCode: string;
+  subjectCode: SubjectCode;
+  assessmentId: string;
+  assetIds: string[];
+  note?: string;
+  assignedAt: number;
+  updatedAt: number;
+};
 
 function readStoredCode() {
   return readStoredStudentCode();
@@ -124,6 +134,28 @@ async function saveProfile(profile: StudentAcademicProfile) {
   };
 }
 
+async function fetchSupportAssignments(
+  subjectCode: SubjectCode,
+  assessmentId: string
+) {
+  const response = await fetch(
+    `/api/intervention/support?subjectCode=${encodeURIComponent(subjectCode)}&assessmentId=${encodeURIComponent(assessmentId)}`,
+    { cache: "no-store" }
+  );
+
+  if (response.status === 401 || response.status === 403) {
+    return { assignments: [] as SupportAssignment[] };
+  }
+
+  if (!response.ok) {
+    throw new Error("Failed to load support assignment");
+  }
+
+  return (await response.json()) as {
+    assignments: SupportAssignment[];
+  };
+}
+
 function parseMarkValue(value: string) {
   if (!value.trim()) {
     return null;
@@ -145,6 +177,9 @@ function DashboardPageContent() {
   const [studentCode] = useState(() => readStoredCode());
   const [release, setRelease] = useState<ReleaseState | null>(null);
   const [attempt, setAttempt] = useState<AttemptState | null>(null);
+  const [supportAssignment, setSupportAssignment] = useState<SupportAssignment | null>(
+    null
+  );
   const [academicProfile, setAcademicProfile] = useState<StudentAcademicProfile | null>(
     null
   );
@@ -153,6 +188,7 @@ function DashboardPageContent() {
   const [error, setError] = useState("");
   const [profileMessage, setProfileMessage] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
+  const trackedDashboardEventKey = useRef("");
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
@@ -163,6 +199,7 @@ function DashboardPageContent() {
       setLoading(false);
       setRelease(null);
       setAttempt(null);
+      setSupportAssignment(null);
       setAcademicProfile(null);
       return;
     }
@@ -181,11 +218,10 @@ function DashboardPageContent() {
         const nextRelease = releaseData.release;
         const releasedAssessmentId =
           nextRelease?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);
-        const attemptData = await fetchAttempt(
-          studentCode,
-          subjectCode,
-          releasedAssessmentId
-        );
+        const [attemptData, supportData] = await Promise.all([
+          fetchAttempt(studentCode, subjectCode, releasedAssessmentId),
+          fetchSupportAssignments(subjectCode, releasedAssessmentId),
+        ]);
 
         if (cancelled) {
           return;
@@ -193,6 +229,7 @@ function DashboardPageContent() {
 
         setRelease(nextRelease);
         setAttempt(attemptData.attempt);
+        setSupportAssignment(supportData.assignments[0] ?? null);
         setAcademicProfile(
           academicEnabled
             ? profileData?.profile ??
@@ -210,6 +247,7 @@ function DashboardPageContent() {
           setError("Could not load synced intervention data.");
           setRelease(null);
           setAttempt(null);
+          setSupportAssignment(null);
           setAcademicProfile(
             academicEnabled
               ? createDefaultAcademicProfile(subjectCode, studentCode)
@@ -254,6 +292,18 @@ function DashboardPageContent() {
         .slice(0, 3),
     [attempt]
   );
+  const assignedSupportAssetIds = useMemo(
+    () => supportAssignment?.assetIds ?? [],
+    [supportAssignment]
+  );
+  const effectiveRecoveryAssetIds = useMemo(
+    () =>
+      Array.from(
+        new Set([...(activeAssessment.remediationAssetIds ?? []), ...assignedSupportAssetIds])
+      ),
+    [activeAssessment.remediationAssetIds, assignedSupportAssetIds]
+  );
+  const supportNote = supportAssignment?.note?.trim() ?? "";
   const courseworkSummary = useMemo(
     () => (academicProfile ? getCourseworkSummary(academicProfile) : null),
     [academicProfile]
@@ -286,6 +336,36 @@ function DashboardPageContent() {
           leak.replaceAll("_", " ")
       )
     : [readinessLabel, activeAssessment.code];
+
+  useEffect(() => {
+    if (!studentCode) {
+      return;
+    }
+
+    const eventKey = `${studentCode}::${subjectCode}::${activeAssessmentId}`;
+    if (trackedDashboardEventKey.current === eventKey) {
+      return;
+    }
+
+    trackedDashboardEventKey.current = eventKey;
+    void trackStudentEvent({
+      eventName: "dashboard_opened",
+      subjectCode,
+      assessmentId: activeAssessmentId,
+      metadata: {
+        hasSubmittedAttempt: Boolean(attempt?.submittedAt),
+        topLeakCount: topLeaks.length,
+        assignedSupportAssetCount: assignedSupportAssetIds.length,
+      },
+    });
+  }, [
+    activeAssessmentId,
+    assignedSupportAssetIds.length,
+    attempt?.submittedAt,
+    studentCode,
+    subjectCode,
+    topLeaks.length,
+  ]);
 
   const saveAcademicProfile = async () => {
     if (!academicProfile) {
@@ -890,7 +970,7 @@ function DashboardPageContent() {
                     <AssetCollection
                       title="Assigned Recovery Assets"
                       description="These linked labs and guides are the next correction path before another timed attempt."
-                      assetIds={activeAssessment.remediationAssetIds ?? []}
+                      assetIds={effectiveRecoveryAssetIds}
                       emptyMessage="No recovery assets have been assigned to this gate yet."
                     />
                   </SupportDetailPanel>
@@ -1078,6 +1158,30 @@ function DashboardPageContent() {
                   </div>
                 </div>
                 </ExpandableSection>
+              ) : null}
+
+              {assignedSupportAssetIds.length > 0 || supportNote ? (
+                <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200">
+                  <div className="text-xs font-bold uppercase tracking-[0.18em]">
+                    Lecturer Support Assignment
+                  </div>
+                  <p className="mt-2">
+                    {assignedSupportAssetIds.length} support asset
+                    {assignedSupportAssetIds.length === 1 ? "" : "s"} assigned for{" "}
+                    {activeAssessment.code}.
+                  </p>
+                  {supportNote ? (
+                    <p className="mt-3 rounded-lg border border-blue-200 bg-white px-3 py-3 text-sm text-blue-900 dark:border-blue-800 dark:bg-zinc-950 dark:text-blue-200">
+                      {supportNote}
+                    </p>
+                  ) : null}
+                  <Link
+                    href={{ pathname: "/practice/support", query: { subject: subjectCode } }}
+                    className="mt-4 inline-flex rounded-lg border border-blue-300 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-900 hover:bg-blue-100 dark:border-blue-700 dark:bg-zinc-950 dark:text-blue-200 dark:hover:bg-blue-950/40"
+                  >
+                    Open Assigned Support Pack
+                  </Link>
+                </div>
               ) : null}
 
               <div

@@ -21,6 +21,7 @@ import {
   readStoredSubjectCode,
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
+import { trackStudentEvent } from "@/lib/studentEventClient";
 
 type ReleaseState = {
   subjectCode: SubjectCode;
@@ -30,6 +31,15 @@ type ReleaseState = {
 };
 
 type StorageMode = "file" | "memory";
+type SupportAssignment = {
+  studentCode: string;
+  subjectCode: SubjectCode;
+  assessmentId: string;
+  assetIds: string[];
+  note?: string;
+  assignedAt: number;
+  updatedAt: number;
+};
 
 async function loadRelease(studentCode: string, subjectCode: SubjectCode) {
   const response = await fetch(
@@ -67,6 +77,28 @@ async function loadAttempt(
   };
 }
 
+async function loadSupportAssignments(
+  subjectCode: SubjectCode,
+  assessmentId: string
+) {
+  const response = await fetch(
+    `/api/intervention/support?subjectCode=${encodeURIComponent(subjectCode)}&assessmentId=${encodeURIComponent(assessmentId)}`,
+    { cache: "no-store" }
+  );
+
+  if (response.status === 401 || response.status === 403) {
+    return { assignments: [] as SupportAssignment[] };
+  }
+
+  if (!response.ok) {
+    throw new Error("Failed to load support assignments");
+  }
+
+  return (await response.json()) as {
+    assignments: SupportAssignment[];
+  };
+}
+
 function PracticePageContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -76,6 +108,9 @@ function PracticePageContent() {
   const studentCode = readStoredStudentCode();
   const [release, setRelease] = useState<ReleaseState | null>(null);
   const [attempt, setAttempt] = useState<AttemptState | null>(null);
+  const [supportAssignment, setSupportAssignment] = useState<SupportAssignment | null>(
+    null
+  );
   const [loading, setLoading] = useState(Boolean(studentCode));
   const [syncError, setSyncError] = useState("");
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -95,6 +130,7 @@ function PracticePageContent() {
       setLoading(false);
       setRelease(null);
       setAttempt(null);
+      setSupportAssignment(null);
       return;
     }
 
@@ -108,7 +144,10 @@ function PracticePageContent() {
         const releaseData = await loadRelease(studentCode, subjectCode);
         const activeAssessmentId =
           releaseData.release?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);
-        const attemptData = await loadAttempt(studentCode, subjectCode, activeAssessmentId);
+        const [attemptData, supportData] = await Promise.all([
+          loadAttempt(studentCode, subjectCode, activeAssessmentId),
+          loadSupportAssignments(subjectCode, activeAssessmentId),
+        ]);
 
         if (cancelled) {
           return;
@@ -116,11 +155,24 @@ function PracticePageContent() {
 
         setRelease(releaseData.release);
         setAttempt(attemptData.attempt);
+        setSupportAssignment(supportData.assignments[0] ?? null);
+
+        void trackStudentEvent({
+          eventName: "recovery_opened",
+          subjectCode,
+          assessmentId: activeAssessmentId,
+          metadata: {
+            topLeakCount: Object.keys(attemptData.attempt?.leakCounts ?? {}).length,
+            assignedSupportAssetCount:
+              (supportData.assignments[0]?.assetIds.length ?? 0),
+          },
+        });
       } catch {
         if (!cancelled) {
           setSyncError("Could not load recovery context from the active gate.");
           setRelease(null);
           setAttempt(null);
+          setSupportAssignment(null);
         }
       } finally {
         if (!cancelled) {
@@ -209,9 +261,32 @@ function PracticePageContent() {
       ? focusLeaks
       : activeAssessment.questions?.slice(0, 3).map((item) => item.leak) ?? []
     ).map((leak) => leak.replaceAll("_", " "));
+  const assignedSupportAssetCount = supportAssignment?.assetIds.length ?? 0;
+  const supportNote = supportAssignment?.note?.trim() ?? "";
 
   const checkAnswer = () => {
     const result = evaluateRemediationAnswer(currentQuestion, answer);
+    const nextCompletedCount = Object.keys(completedVerdicts).length + 1;
+    if (currentQuestionIndex === questions.length - 1) {
+      const nextVerdictSummary = {
+        strong: verdictSummary.strong + (result.verdict === "strong" ? 1 : 0),
+        partial: verdictSummary.partial + (result.verdict === "partial" ? 1 : 0),
+        weak: verdictSummary.weak + (result.verdict === "weak" ? 1 : 0),
+      };
+
+      void trackStudentEvent({
+        eventName: "recovery_completed",
+        subjectCode,
+        assessmentId: activeAssessmentId,
+        metadata: {
+          drillsCompleted: nextCompletedCount,
+          strong: nextVerdictSummary.strong,
+          partial: nextVerdictSummary.partial,
+          weak: nextVerdictSummary.weak,
+        },
+      });
+    }
+
     setFeedbackResult(result.verdict);
     setShowFeedback(true);
     setCompletedVerdicts((current) => ({
@@ -307,11 +382,20 @@ function PracticePageContent() {
           )}
         </div>
         <div className="mt-4">
+          {assignedSupportAssetCount > 0 || supportNote ? (
+            <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200">
+              Lecturer assigned support: {assignedSupportAssetCount} asset
+              {assignedSupportAssetCount === 1 ? "" : "s"} for this gate.
+              {supportNote ? ` ${supportNote}` : ""}
+            </div>
+          ) : null}
           <Link
             href={{ pathname: "/practice/support", query: { subject: subjectCode } }}
             className="inline-flex rounded-lg border border-amber-300 bg-white px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-zinc-950 dark:text-amber-200 dark:hover:bg-amber-950/40"
           >
-            Open support materials and lecturer rationale
+            {assignedSupportAssetCount > 0
+              ? "Open assigned support pack"
+              : "Open support materials and lecturer rationale"}
           </Link>
         </div>
       </div>
