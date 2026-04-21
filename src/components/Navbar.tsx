@@ -206,6 +206,14 @@ export default function Navbar() {
                 </Link>
 
                 <Link
+                  href={{ pathname: "/support", query: { subject: subjectCode } }}
+                  onClick={closeMenu}
+                  className="block rounded-xl border border-slate-300 px-3 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-950"
+                >
+                  Report Issue
+                </Link>
+
+                <Link
                   href="/teacher-access"
                   onClick={closeMenu}
                   className="block rounded-xl border border-dashed border-slate-300 px-3 py-3 text-center text-sm font-semibold text-slate-600 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-950"

@@ -23,6 +23,11 @@
 # misc
 .DS_Store
 *.pem
+data/*.db
+data/*.db-shm
+data/*.db-wal
+dev-server*.log
+output/backups/
 
 # debug
 npm-debug.log*
