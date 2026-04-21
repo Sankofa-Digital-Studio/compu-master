@@ -88,10 +88,12 @@ async function loadAttempt(
 }
 
 async function saveAttempt(attempt: AttemptState) {
+  const idempotencyKey = `${attempt.assessmentId}:${attempt.studentCode}:${attempt.updatedAt}`;
   const response = await fetch("/api/intervention/attempt", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey,
     },
     body: JSON.stringify(attempt),
   });
@@ -131,6 +133,7 @@ function ExamPageContent() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [loading, setLoading] = useState(() => Boolean(readStoredCode()));
   const [syncError, setSyncError] = useState("");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "synced" | "failed">("idle");
   const [storageMode, setStorageMode] = useState<StorageMode | null>(null);
 
   useEffect(() => {
@@ -213,12 +216,15 @@ function ExamPageContent() {
   }, [assessments, studentCode, subjectCode]);
 
   const persistAttempt = useCallback(async (nextAttempt: AttemptState) => {
+    setSaveState("saving");
     try {
       const saved = await saveAttempt(nextAttempt);
       setStorageMode(saved.storageMode ?? null);
       setSyncError("");
+      setSaveState("synced");
     } catch {
       setSyncError("Sync failed. Keep this tab open and retry on a stable connection.");
+      setSaveState("failed");
     }
   }, []);
 
@@ -895,7 +901,28 @@ function ExamPageContent() {
           </span>
           {allocatedNumber ? <span className="ml-2">Allocated number: {allocatedNumber}</span> : null}
         </div>
-        {syncError ? <div className="text-red-600">{syncError}</div> : <div>Server sync active</div>}
+        {syncError ? (
+          <div className="flex items-center gap-3 text-red-600">
+            <span>{syncError}</span>
+            {attempt ? (
+              <button
+                type="button"
+                onClick={() => void persistAttempt({ ...attempt, updatedAt: Date.now() })}
+                className="rounded-lg border border-red-300 px-2 py-1 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950/40"
+              >
+                Retry Sync
+              </button>
+            ) : null}
+          </div>
+        ) : (
+          <div>
+            {saveState === "saving"
+              ? "Saving draft..."
+              : saveState === "synced"
+                ? "Draft synced"
+                : "Server sync active"}
+          </div>
+        )}
       </div>
       {storageMode === "memory" ? (
         <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
