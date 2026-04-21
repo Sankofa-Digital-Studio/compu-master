@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import {
   bulkClaimStudentIdentities,
   claimStudentIdentity,
@@ -13,18 +13,19 @@ import {
   TEACHER_ACCESS_COOKIE,
   hasTeacherAccessFromCookie,
 } from "@/lib/teacherAccess";
+import { checkRateLimit } from "@/lib/rateLimit";
+import { getApiMeta, isSameOriginWrite, jsonError, jsonOk } from "@/lib/apiRuntime";
+import { isPilotAllowed } from "@/lib/pilotCohort";
 
 export async function GET(request: NextRequest) {
+  const meta = getApiMeta(request);
   const subjectCodeParam = request.nextUrl.searchParams.get("subjectCode");
   const teacherAccess = await hasTeacherAccessFromCookie(
     request.cookies.get(TEACHER_ACCESS_COOKIE)?.value
   );
 
   if (!teacherAccess && !subjectCodeParam) {
-    return NextResponse.json(
-      { error: "subjectCode is required for student access list" },
-      { status: 400 }
-    );
+    return jsonError(request, meta, 400, "subjectCode is required for student access list");
   }
 
   const subjectCode = subjectCodeParam
@@ -33,10 +34,26 @@ export async function GET(request: NextRequest) {
   const identities = await listStudentIdentities(subjectCode);
   const storageMode = await getStorageMode();
 
-  return NextResponse.json({ identities, storageMode });
+  return jsonOk({ identities, storageMode }, request, meta);
+}
+
+export async function OPTIONS(request: NextRequest) {
+  return jsonOk({ ok: true }, request, getApiMeta(request));
 }
 
 export async function POST(request: NextRequest) {
+  const meta = getApiMeta(request);
+  if (!isSameOriginWrite(request)) {
+    return jsonError(request, meta, 403, "csrf_origin_rejected");
+  }
+
+  const rateLimit = checkRateLimit(request, "intervention:students:post", 30, 60_000);
+  if (!rateLimit.allowed) {
+    return jsonError(request, meta, 429, "rate_limited", {
+      retryAfterSeconds: rateLimit.retryAfterSeconds,
+    });
+  }
+
   const payload = (await request.json()) as {
     subjectCode: string;
     allocatedNumber: string;
@@ -61,7 +78,7 @@ export async function POST(request: NextRequest) {
   try {
     if (payload.students?.length) {
       if (!teacherAccess) {
-        return NextResponse.json({ error: "teacher_access_required" }, { status: 401 });
+        return jsonError(request, meta, 401, "teacher_access_required");
       }
 
       const identities = await bulkClaimStudentIdentities(
@@ -73,11 +90,11 @@ export async function POST(request: NextRequest) {
         }))
       );
       const storageMode = await getStorageMode();
-      return NextResponse.json({ identities, storageMode });
+      return jsonOk({ identities, storageMode }, request, meta);
     }
 
     if ((payload.firstName || payload.lastName) && !teacherAccess) {
-      return NextResponse.json({ error: "teacher_access_required" }, { status: 401 });
+      return jsonError(request, meta, 401, "teacher_access_required");
     }
 
     const claimed = await claimStudentIdentity({
@@ -91,7 +108,17 @@ export async function POST(request: NextRequest) {
       verificationAllocatedNumber: payload.verificationAllocatedNumber,
     });
 
-    const response = NextResponse.json(claimed);
+    if (
+      !teacherAccess &&
+      !isPilotAllowed({
+        studentCode: claimed.identity.studentCode,
+        allocatedNumber: claimed.identity.allocatedNumber,
+      })
+    ) {
+      return jsonError(request, meta, 403, "pilot_cohort_restricted");
+    }
+
+    const response = jsonOk(claimed, request, meta);
     const studentSession = await createStudentSession(
       {
         studentCode: claimed.identity.studentCode,
@@ -128,6 +155,6 @@ export async function POST(request: NextRequest) {
         ? 400
         : 500;
 
-    return NextResponse.json({ error: code }, { status });
+    return jsonError(request, meta, status, code);
   }
 }

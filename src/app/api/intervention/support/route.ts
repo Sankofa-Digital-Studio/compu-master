@@ -8,8 +8,14 @@ import {
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
 import { normalizeStudentCode } from "@/lib/interventionAttempt";
 import { getStudentAccessSession, getTeacherAccess } from "@/lib/routeAuth";
+import { getFeatureFlags } from "@/lib/featureFlags";
 
 export async function GET(request: NextRequest) {
+  const flags = getFeatureFlags();
+  if (!flags.supportAssignmentsEnabled) {
+    return NextResponse.json({ assignments: [], disabled: true });
+  }
+
   const teacherAccess = await getTeacherAccess(request);
   const studentSession = await getStudentAccessSession(request);
   const studentCode = normalizeStudentCode(
@@ -53,6 +59,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const flags = getFeatureFlags();
+  if (!flags.supportAssignmentsEnabled) {
+    return NextResponse.json({ error: "feature_disabled" }, { status: 503 });
+  }
+
   const teacherAccess = await getTeacherAccess(request);
 
   if (!teacherAccess) {
@@ -109,6 +120,11 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const flags = getFeatureFlags();
+  if (!flags.supportAssignmentsEnabled) {
+    return NextResponse.json({ error: "feature_disabled" }, { status: 503 });
+  }
+
   const teacherAccess = await getTeacherAccess(request);
 
   if (!teacherAccess) {
