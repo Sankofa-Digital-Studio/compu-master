@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import {
   getAttempt,
   getStorageMode,
@@ -11,8 +11,25 @@ import {
 } from "@/lib/interventionAttempt";
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
 import { getStudentAccessSession, getTeacherAccess } from "@/lib/routeAuth";
+import { checkRateLimit } from "@/lib/rateLimit";
+import { getApiMeta, isSameOriginWrite, jsonError, jsonOk } from "@/lib/apiRuntime";
+import { withIdempotency } from "@/lib/idempotency";
+import { logRequest } from "@/lib/requestLog";
+
+function getAttemptMaxSeconds() {
+  const raw = Number(process.env.STUDENT_ATTEMPT_MAX_SECONDS ?? "5400");
+  if (!Number.isFinite(raw)) {
+    return 5400;
+  }
+  return Math.max(120, Math.floor(raw));
+}
+
+function isResultDraftMode() {
+  return (process.env.RESULTS_PUBLISH_MODE ?? "live").trim().toLowerCase() === "draft";
+}
 
 export async function GET(request: NextRequest) {
+  const meta = getApiMeta(request);
   const teacherAccess = await getTeacherAccess(request);
   const studentSession = await getStudentAccessSession(request);
   const requestedStudentCode = normalizeStudentCode(
@@ -21,25 +38,19 @@ export async function GET(request: NextRequest) {
   const assessmentId = request.nextUrl.searchParams.get("assessmentId") ?? "";
 
   if (!assessmentId) {
-    return NextResponse.json(
-      { error: "assessmentId is required" },
-      { status: 400 }
-    );
+    return jsonError(request, meta, 400, "assessmentId is required");
   }
 
   if (!teacherAccess && !studentSession) {
-    return NextResponse.json({ error: "student_access_required" }, { status: 401 });
+    return jsonError(request, meta, 401, "student_access_required");
   }
 
   if (teacherAccess && !requestedStudentCode) {
-    return NextResponse.json(
-      { error: "studentCode is required for teacher access" },
-      { status: 400 }
-    );
+    return jsonError(request, meta, 400, "studentCode is required for teacher access");
   }
 
   if (!teacherAccess && requestedStudentCode && requestedStudentCode !== studentSession!.studentCode) {
-    return NextResponse.json({ error: "forbidden_student_scope" }, { status: 403 });
+    return jsonError(request, meta, 403, "forbidden_student_scope");
   }
 
   const studentCode = teacherAccess
@@ -48,31 +59,51 @@ export async function GET(request: NextRequest) {
 
   const attempt = await getAttempt(studentCode, assessmentId);
   const storageMode = await getStorageMode();
-  return NextResponse.json({ attempt, storageMode });
+  const scopedAttempt =
+    !teacherAccess && attempt && attempt.submittedAt && isResultDraftMode()
+      ? {
+          ...attempt,
+          score: undefined,
+          total: undefined,
+          leakCounts: {},
+          result: undefined,
+        }
+      : attempt;
+  return jsonOk({ attempt: scopedAttempt, storageMode }, request, meta);
+}
+
+export async function OPTIONS(request: NextRequest) {
+  return jsonOk({ ok: true }, request, getApiMeta(request));
 }
 
 export async function POST(request: NextRequest) {
+  const meta = getApiMeta(request);
+  if (!isSameOriginWrite(request)) {
+    return jsonError(request, meta, 403, "csrf_origin_rejected");
+  }
+
+  const rateLimit = checkRateLimit(request, "intervention:attempt:post", 80, 60_000);
+  if (!rateLimit.allowed) {
+    return jsonError(request, meta, 429, "rate_limited", {
+      retryAfterSeconds: rateLimit.retryAfterSeconds,
+    });
+  }
+
   const teacherAccess = await getTeacherAccess(request);
   const studentSession = await getStudentAccessSession(request);
 
   if (!teacherAccess && !studentSession) {
-    return NextResponse.json({ error: "student_access_required" }, { status: 401 });
+    return jsonError(request, meta, 401, "student_access_required");
   }
 
   const payload = (await request.json()) as AttemptState;
 
   if (!payload.assessmentId) {
-    return NextResponse.json(
-      { error: "assessmentId is required" },
-      { status: 400 }
-    );
+    return jsonError(request, meta, 400, "assessmentId is required");
   }
 
   if (teacherAccess && !payload.studentCode) {
-    return NextResponse.json(
-      { error: "studentCode is required for teacher access" },
-      { status: 400 }
-    );
+    return jsonError(request, meta, 400, "studentCode is required for teacher access");
   }
 
   const resolvedSubject = resolveSubjectCode(payload.subjectCode, payload.assessmentId);
@@ -81,7 +112,7 @@ export async function POST(request: NextRequest) {
     : studentSession!.studentCode;
 
   if (!teacherAccess && resolvedSubject !== studentSession!.subjectCode) {
-    return NextResponse.json({ error: "forbidden_subject_scope" }, { status: 403 });
+    return jsonError(request, meta, 403, "forbidden_subject_scope");
   }
 
   const attempt: AttemptState = {
@@ -91,37 +122,107 @@ export async function POST(request: NextRequest) {
     updatedAt: payload.updatedAt ?? Date.now(),
   };
 
-  const previousAttempt = await getAttempt(scopedStudentCode, payload.assessmentId);
-  const saved = await saveAttempt(attempt);
-
-  if (!previousAttempt && attempt.startedAt && !attempt.submittedAt) {
-    await saveInterventionEvent({
-      eventName: "gate_started",
-      actor: teacherAccess ? "teacher" : "student",
-      studentCode: scopedStudentCode,
-      subjectCode: resolvedSubject,
-      assessmentId: payload.assessmentId,
-      metadata: {
-        startedAt: attempt.startedAt,
-      },
+  const elapsedMs = Math.max(0, (attempt.submittedAt ?? Date.now()) - attempt.startedAt);
+  const maxDurationMs = getAttemptMaxSeconds() * 1000;
+  if (attempt.submittedAt && elapsedMs > maxDurationMs) {
+    return jsonError(request, meta, 408, "expired_attempt_window", {
+      maxSeconds: getAttemptMaxSeconds(),
+      elapsedSeconds: Math.floor(elapsedMs / 1000),
     });
   }
 
-  if (attempt.submittedAt && !previousAttempt?.submittedAt) {
-    await saveInterventionEvent({
-      eventName: "gate_submitted",
-      actor: teacherAccess ? "teacher" : "student",
+  const idempotencyKey = request.headers.get("idempotency-key")?.trim();
+
+  const saveOperation = async () => {
+    const previousAttempt = await getAttempt(scopedStudentCode, payload.assessmentId);
+    const saved = await saveAttempt(attempt);
+
+    if (!previousAttempt && attempt.startedAt && !attempt.submittedAt) {
+      await saveInterventionEvent({
+        eventName: "gate_started",
+        actor: teacherAccess ? "teacher" : "student",
+        studentCode: scopedStudentCode,
+        subjectCode: resolvedSubject,
+        assessmentId: payload.assessmentId,
+        metadata: {
+          startedAt: attempt.startedAt,
+        },
+      });
+    }
+
+    if (attempt.submittedAt && !previousAttempt?.submittedAt) {
+      const elapsedSeconds = Math.floor(
+        Math.max(0, attempt.submittedAt - attempt.startedAt) / 1000
+      );
+      const leakIdentifier = `LEAK-${scopedStudentCode}-${attempt.assessmentId}-${attempt.submittedAt}`;
+      const suspiciouslyFast = elapsedSeconds < 45;
+      const lowAnswerCoverage =
+        Object.keys(attempt.answers ?? {}).length <= 1 && (attempt.total ?? 0) >= 5;
+      await saveInterventionEvent({
+        eventName: "gate_submitted",
+        actor: teacherAccess ? "teacher" : "student",
+        studentCode: scopedStudentCode,
+        subjectCode: resolvedSubject,
+        assessmentId: payload.assessmentId,
+        metadata: {
+          score: attempt.score ?? 0,
+          total: attempt.total ?? 0,
+          readinessPercent: attempt.result?.percent ?? 0,
+          readinessBand: attempt.result?.readinessBand ?? "unknown",
+          leakIdentifier,
+          elapsedSeconds,
+          suspiciouslyFast,
+          lowAnswerCoverage,
+        },
+      });
+
+      if (suspiciouslyFast || lowAnswerCoverage) {
+        await saveInterventionEvent({
+          eventName: "attempt_anomaly_flagged",
+          actor: "system",
+          studentCode: scopedStudentCode,
+          subjectCode: resolvedSubject,
+          assessmentId: payload.assessmentId,
+          metadata: {
+            leakIdentifier,
+            suspiciouslyFast,
+            lowAnswerCoverage,
+          },
+        });
+      }
+    } else if (attempt.submittedAt && previousAttempt?.submittedAt) {
+      await saveInterventionEvent({
+        eventName: "gate_submit_duplicate_blocked",
+        actor: teacherAccess ? "teacher" : "student",
+        studentCode: scopedStudentCode,
+        subjectCode: resolvedSubject,
+        assessmentId: payload.assessmentId,
+        metadata: {
+          requestId: meta.requestId,
+        },
+      });
+    }
+
+    return { saved, previousAttempt };
+  };
+
+  const result = idempotencyKey
+    ? await withIdempotency(
+        `attempt:${scopedStudentCode}:${attempt.assessmentId}`,
+        idempotencyKey,
+        saveOperation
+      )
+    : { value: await saveOperation(), replayed: false };
+
+  if (result.replayed) {
+    logRequest("info", {
+      requestId: meta.requestId,
+      route: "/api/intervention/attempt",
+      event: "idempotent_replay",
       studentCode: scopedStudentCode,
-      subjectCode: resolvedSubject,
-      assessmentId: payload.assessmentId,
-      metadata: {
-        score: attempt.score ?? 0,
-        total: attempt.total ?? 0,
-        readinessPercent: attempt.result?.percent ?? 0,
-        readinessBand: attempt.result?.readinessBand ?? "unknown",
-      },
+      assessmentId: attempt.assessmentId,
     });
   }
 
-  return NextResponse.json(saved);
+  return jsonOk(result.value.saved, request, meta);
 }
