@@ -169,7 +169,7 @@ async function fetchSupportAssignments(
   }
 
   if (!response.ok) {
-    throw new Error("Failed to load support assignment");
+    return { assignments: [] as SupportAssignment[] };
   }
 
   return (await response.json()) as {
@@ -188,7 +188,7 @@ async function fetchStudentEvents(subjectCode: SubjectCode, assessmentId: string
   }
 
   if (!response.ok) {
-    throw new Error("Failed to load student events");
+    return { events: [] as StudentEvent[] };
   }
 
   return (await response.json()) as {
@@ -305,15 +305,20 @@ function DashboardPageContent() {
       setError("");
 
       try {
-        const [releaseData, profileData] = await Promise.all([
+        const [releaseData, profileResult] = await Promise.all([
           fetchRelease(studentCode, subjectCode),
-          academicEnabled ? fetchProfile(studentCode, subjectCode) : Promise.resolve(null),
+          academicEnabled
+            ? fetchProfile(studentCode, subjectCode).then((value) => ({
+                ok: true as const,
+                value,
+              })).catch(() => ({ ok: false as const, value: null }))
+            : Promise.resolve({ ok: true as const, value: null }),
         ]);
         const nextRelease = releaseData.release;
         const releasedAssessmentId =
           nextRelease?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);
-        const [attemptData, supportData, eventsData] = await Promise.all([
-          fetchAttempt(studentCode, subjectCode, releasedAssessmentId),
+        const attemptData = await fetchAttempt(studentCode, subjectCode, releasedAssessmentId);
+        const [supportData, eventsData] = await Promise.all([
           fetchSupportAssignments(subjectCode, releasedAssessmentId),
           fetchStudentEvents(subjectCode, releasedAssessmentId),
         ]);
@@ -328,16 +333,19 @@ function DashboardPageContent() {
         setRecoveryLoopSignal(deriveRecoveryLoopSignal(eventsData.events));
         setAcademicProfile(
           academicEnabled
-            ? profileData?.profile ??
+            ? profileResult.value?.profile ??
                 createDefaultAcademicProfile(subjectCode, studentCode)
             : null
         );
         setStorageMode(
           attemptData.storageMode ??
-            profileData?.storageMode ??
+            profileResult.value?.storageMode ??
             releaseData.storageMode ??
             null
         );
+        if (academicEnabled && !profileResult.ok) {
+          setError("Synced core gate data; academic profile sync is temporarily unavailable.");
+        }
       } catch {
         if (!cancelled) {
           setError("Could not load synced intervention data.");
@@ -416,6 +424,15 @@ function DashboardPageContent() {
       };
     }
 
+    if (baseReadiness >= 80 && topLeaks.length === 0) {
+      return {
+        status: "ready_for_release",
+        label: "Ready for lecturer release review",
+        detail:
+          "Gate completion is stable with no dominant leaks. Recovery is optional, not required, before release review.",
+      };
+    }
+
     if (!recoveryLoopSignal) {
       return {
         status: "recovery_needed",
@@ -439,7 +456,7 @@ function DashboardPageContent() {
       detail:
         "Readiness is still unstable. Keep targeting dominant leaks before requesting the next gate.",
     };
-  }, [adjustedReadiness, attempt?.submittedAt, recoveryLoopSignal]);
+  }, [adjustedReadiness, attempt?.submittedAt, baseReadiness, recoveryLoopSignal, topLeaks.length]);
   const courseworkSummary = useMemo(
     () => (academicProfile ? getCourseworkSummary(academicProfile) : null),
     [academicProfile]
@@ -599,14 +616,18 @@ function DashboardPageContent() {
             }
             primaryAction={{
               label: attempt?.submittedAt
-                ? recoveryLoopSignal
-                  ? "Open Recovery Support"
-                  : "Open Recovery"
+                ? progressionDecision.status === "ready_for_release"
+                  ? "Gate Complete"
+                  : recoveryLoopSignal
+                    ? "Open Recovery Support"
+                    : "Open Recovery"
                 : "Open Active Gate",
               href: attempt?.submittedAt
-                ? recoveryLoopSignal
-                  ? `/practice/support?subject=${subjectCode}`
-                  : `/practice?subject=${subjectCode}`
+                ? progressionDecision.status === "ready_for_release"
+                  ? `/exam?subject=${subjectCode}`
+                  : recoveryLoopSignal
+                    ? `/practice/support?subject=${subjectCode}`
+                    : `/practice?subject=${subjectCode}`
                 : `/exam?subject=${subjectCode}`,
             }}
             secondaryAction={{
@@ -649,7 +670,11 @@ function DashboardPageContent() {
                 : "Start with the active gate status first. If no leak profile exists yet, complete the released gate before looking for recovery."
             }
             chips={mobileLeakChips}
-            primaryLink={{ label: "Open Recovery", href: `/practice?subject=${subjectCode}` }}
+            primaryLink={
+              progressionDecision.status === "ready_for_release"
+                ? { label: "Gate Complete", href: `/exam?subject=${subjectCode}` }
+                : { label: "Open Recovery", href: `/practice?subject=${subjectCode}` }
+            }
             secondaryLink={{ label: "Open Active Gate", href: `/exam?subject=${subjectCode}` }}
             jumpLinks={[
               { label: "Leak Report", href: "#dashboard-leaks" },

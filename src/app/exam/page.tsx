@@ -323,6 +323,17 @@ function ExamPageContent() {
       .padStart(2, "0")}`;
   };
 
+  const scrollToId = (id: string) => {
+    if (typeof document === "undefined") {
+      return;
+    }
+    const target = document.getElementById(id);
+    if (!target) {
+      return;
+    }
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   if (!studentCode) {
     return (
       <div className="mx-auto mt-12 max-w-4xl rounded-xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -383,6 +394,7 @@ function ExamPageContent() {
     const percent =
       attempt?.result?.percent ??
       (total > 0 ? Math.round((score / total) * 100) : 0);
+    const shouldOpenRecoveryFirst = sortedLeaks.length > 0 && percent < 85;
     const readinessLabel = getReadinessLabel(
       attempt?.result?.readinessBand ?? "critical"
     );
@@ -425,12 +437,20 @@ function ExamPageContent() {
               ? sortedLeaks.slice(0, 3).map(([leak]) => leak.replaceAll("_", " "))
               : [activeAssessment.code, "Gate complete"]
           }
-          primaryLink={{ label: "Open Recovery", href: `/practice?subject=${subjectCode}` }}
-          secondaryLink={{ label: "Open Dashboard", href: `/dashboard?subject=${subjectCode}` }}
+          primaryLink={
+            shouldOpenRecoveryFirst
+              ? { label: "Open Recovery", href: `/practice?subject=${subjectCode}` }
+              : { label: "Open Dashboard", href: `/dashboard?subject=${subjectCode}` }
+          }
+          secondaryLink={
+            shouldOpenRecoveryFirst
+              ? { label: "Open Dashboard", href: `/dashboard?subject=${subjectCode}` }
+              : { label: "Open Active Gate", href: `/exam?subject=${subjectCode}` }
+          }
           jumpLinks={[
-            { label: "Leak Zones", href: "#exam-leaks" },
-            { label: "Next Focus", href: "#exam-focus" },
-            { label: "Rubric", href: "#exam-rubric" },
+            { label: "Leak Zones", onClick: () => scrollToId("exam-leaks") },
+            { label: "Next Focus", onClick: () => scrollToId("exam-focus") },
+            { label: "Rubric", onClick: () => scrollToId("exam-rubric") },
           ]}
         />
         <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -723,12 +743,12 @@ function ExamPageContent() {
           title={`Ready To Start • ${activeAssessment.code}`}
           summary="Start the gate only when you are ready to stay in the timed flow. If you still need help, jump to the source or recovery packs first."
           chips={[`${activeAssessment.durationMinutes} min`, activeAssessment.code, activeAssessment.title]}
-          primaryLink={{ label: "Start Locked Gate", href: "#exam-start-gate" }}
-          secondaryLink={{ label: "Recovery Pack", href: "#exam-prestart-recovery" }}
+          primaryLink={{ label: "Start Locked Gate", onClick: startExam }}
+          secondaryLink={{ label: "Recovery Pack", onClick: () => scrollToId("exam-prestart-recovery") }}
           jumpLinks={[
-            { label: "Gate Focus", href: "#exam-prestart-focus" },
-            { label: "Source Pack", href: "#exam-prestart-assets" },
-            { label: "Recovery Pack", href: "#exam-prestart-recovery" },
+            { label: "Gate Focus", onClick: () => scrollToId("exam-prestart-focus") },
+            { label: "Source Pack", onClick: () => scrollToId("exam-prestart-assets") },
+            { label: "Recovery Pack", onClick: () => scrollToId("exam-prestart-recovery") },
           ]}
         />
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
@@ -776,28 +796,33 @@ function ExamPageContent() {
           </div>
         ) : null}
 
-        <div className="mb-8 grid gap-6 md:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
-            <h2 className="mb-3 font-bold text-slate-900 dark:text-white">
-              Rubric Focus
-            </h2>
-            <ul className="space-y-2 text-slate-600 dark:text-slate-400">
-              {activeAssessment.rubricFocus.map((item) => (
-                <li key={item}>- {item}</li>
-              ))}
-            </ul>
+        <ExpandableSection
+          title="Optional Briefing Details"
+          description="These are secondary details. Keep them collapsed unless you need extra context before starting."
+        >
+          <div className="mb-8 grid gap-6 md:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
+              <h2 className="mb-3 font-bold text-slate-900 dark:text-white">
+                Rubric Focus
+              </h2>
+              <ul className="space-y-2 text-slate-600 dark:text-slate-400">
+                {activeAssessment.rubricFocus.map((item) => (
+                  <li key={item}>- {item}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
+              <h2 className="mb-3 font-bold text-slate-900 dark:text-white">
+                Non-Negotiables
+              </h2>
+              <ul className="space-y-2 text-slate-600 dark:text-slate-400">
+                <li>- Only this released gate is open.</li>
+                <li>- Submission happens at timeout if not done manually.</li>
+                <li>- Result is saved and synced by student code.</li>
+              </ul>
+            </div>
           </div>
-          <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
-            <h2 className="mb-3 font-bold text-slate-900 dark:text-white">
-              Non-Negotiables
-            </h2>
-            <ul className="space-y-2 text-slate-600 dark:text-slate-400">
-              <li>- Only this released gate is open.</li>
-              <li>- Submission happens at timeout if not done manually.</li>
-              <li>- Result is saved and synced by student code.</li>
-            </ul>
-          </div>
-        </div>
+        </ExpandableSection>
 
         {activeAssessment.examLens || activeAssessment.descriptors?.length || activeAssessment.progressionSteps?.length ? (
           <div className="mb-8 grid gap-6 md:grid-cols-2">
@@ -944,13 +969,16 @@ function ExamPageContent() {
             currentQuestionIndex === questions.length - 1
               ? "Submit Gate"
               : "Jump To Question",
-          href: "#exam-question",
+          onClick:
+            currentQuestionIndex === questions.length - 1
+              ? handleSubmit
+              : () => scrollToId("exam-question"),
         }}
-        secondaryLink={{ label: "Jump To Controls", href: "#exam-controls" }}
+        secondaryLink={{ label: "Jump To Controls", onClick: () => scrollToId("exam-controls") }}
         jumpLinks={[
-          { label: "Timer", href: "#exam-status" },
-          { label: "Question", href: "#exam-question" },
-          { label: "Controls", href: "#exam-controls" },
+          { label: "Timer", onClick: () => scrollToId("exam-status") },
+          { label: "Question", onClick: () => scrollToId("exam-question") },
+          { label: "Controls", onClick: () => scrollToId("exam-controls") },
         ]}
       />
       <div id="exam-status" className="mb-8 flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-100 p-4 dark:border-zinc-700 dark:bg-zinc-800">

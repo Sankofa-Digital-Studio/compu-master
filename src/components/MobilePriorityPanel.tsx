@@ -4,13 +4,15 @@ import Link from "next/link";
 
 type PriorityLink = {
   label: string;
-  href: string;
+  href?: string;
+  onClick?: () => void;
   tone?: "primary" | "secondary";
 };
 
 type JumpLink = {
   label: string;
-  href: string;
+  href?: string;
+  onClick?: () => void;
 };
 
 type MobilePriorityPanelProps = {
@@ -60,24 +62,48 @@ export default function MobilePriorityPanel({
 
         <div className="mt-4 grid grid-cols-1 gap-2">
           {primaryLink ? (
-            <Link
-              href={primaryLink.href}
-              className="rounded-xl bg-slate-950 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-slate-800"
-            >
-              {primaryLink.label}
-            </Link>
+            primaryLink.onClick ? (
+              <button
+                type="button"
+                onClick={primaryLink.onClick}
+                className="rounded-xl bg-slate-950 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-slate-800"
+              >
+                {primaryLink.label}
+              </button>
+            ) : (
+              <Link
+                href={primaryLink.href ?? "#"}
+                className="rounded-xl bg-slate-950 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-slate-800"
+              >
+                {primaryLink.label}
+              </Link>
+            )
           ) : null}
           {secondaryLink ? (
-            <Link
-              href={secondaryLink.href}
-              className={`rounded-xl px-4 py-3 text-center text-sm font-bold transition ${
-                secondaryLink.tone === "primary"
-                  ? "bg-amber-600 text-white hover:bg-amber-700"
-                  : "border border-slate-300 text-slate-800 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-900"
-              }`}
-            >
-              {secondaryLink.label}
-            </Link>
+            secondaryLink.onClick ? (
+              <button
+                type="button"
+                onClick={secondaryLink.onClick}
+                className={`rounded-xl px-4 py-3 text-center text-sm font-bold transition ${
+                  secondaryLink.tone === "primary"
+                    ? "bg-amber-600 text-white hover:bg-amber-700"
+                    : "border border-slate-300 text-slate-800 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-900"
+                }`}
+              >
+                {secondaryLink.label}
+              </button>
+            ) : (
+              <Link
+                href={secondaryLink.href ?? "#"}
+                className={`rounded-xl px-4 py-3 text-center text-sm font-bold transition ${
+                  secondaryLink.tone === "primary"
+                    ? "bg-amber-600 text-white hover:bg-amber-700"
+                    : "border border-slate-300 text-slate-800 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-900"
+                }`}
+              >
+                {secondaryLink.label}
+              </Link>
+            )
           ) : null}
         </div>
 
@@ -88,13 +114,24 @@ export default function MobilePriorityPanel({
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
               {jumpLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-900"
-                >
-                  {link.label}
-                </a>
+                link.onClick ? (
+                  <button
+                    type="button"
+                    key={link.label}
+                    onClick={link.onClick}
+                    className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-900"
+                  >
+                    {link.label}
+                  </button>
+                ) : (
+                  <a
+                    key={link.href ?? link.label}
+                    href={link.href}
+                    className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-900"
+                  >
+                    {link.label}
+                  </a>
+                )
               ))}
             </div>
           </div>
