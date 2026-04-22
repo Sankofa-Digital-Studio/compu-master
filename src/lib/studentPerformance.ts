@@ -198,12 +198,28 @@ export function createDefaultAcademicProfile(
   subjectCode: AcademicSubjectCode,
   studentCode: string
 ): StudentAcademicProfile {
+  const normalizedCode = studentCode.trim().toUpperCase();
+  const seededN5Profiles: Record<
+    string,
+    {
+      assignment_1: number;
+      test_1: number;
+    }
+  > = {
+    "N5-N5001": { assignment_1: 78, test_1: 9 },
+    "N5-N5002": { assignment_1: 85, test_1: 13 },
+    "N5-N5003": { assignment_1: 85, test_1: 31 },
+    "N5-N5004": { assignment_1: 81, test_1: 23 },
+  };
+  const seededProfile =
+    subjectCode === "n5" ? seededN5Profiles[normalizedCode] : undefined;
+
   return {
     subjectCode,
     studentCode,
     rawMarks: {
-      assignment_1: null,
-      test_1: null,
+      assignment_1: seededProfile?.assignment_1 ?? null,
+      test_1: seededProfile?.test_1 ?? null,
       internal_exam: null,
     },
     desiredFinalMark: null,
