@@ -204,6 +204,46 @@ function getAttemptPercent(attempt: AttemptState | null) {
   return Math.round((attempt.score / attempt.total) * 100);
 }
 
+function buildLowScoreSupportTemplate(
+  supportAssets: ReturnType<typeof getSubjectAssets>,
+  leakCounts: Record<string, number> | undefined
+) {
+  const orderedLeaks = Object.entries(leakCounts ?? {})
+    .sort((a, b) => b[1] - a[1])
+    .map(([leak]) => leak);
+  const topLeaks = orderedLeaks.slice(0, 3);
+
+  const keywordMap: Record<string, string[]> = {
+    formula_structure: ["formula", "spreadsheet", "excel", "calculation"],
+    instruction_control: ["instruction", "steps", "guide", "exam", "paper"],
+    evidence_capture: ["evidence", "proof", "validation", "memo", "checklist"],
+  };
+
+  const scored = supportAssets
+    .map((asset) => {
+      const blob = `${asset.shortLabel} ${asset.description}`.toLowerCase();
+      const score = topLeaks.reduce((sum, leak) => {
+        const keywords = keywordMap[leak] ?? [leak.replaceAll("_", " ")];
+        const matched = keywords.some((keyword) => blob.includes(keyword));
+        return sum + (matched ? 1 : 0);
+      }, 0);
+      return { id: asset.id, score };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((item) => item.id);
+
+  const fallback = supportAssets.slice(0, 5).map((asset) => asset.id);
+  const assetIds = Array.from(new Set(scored.length ? scored : fallback)).slice(0, 6);
+  const note = topLeaks.length
+    ? `Low-score intervention template mapped to leaks: ${topLeaks
+        .map((leak) => leak.replaceAll("_", " "))
+        .join(", ")}. Require screenshot evidence (setup, correction, final output) during recovery.`
+    : "Low-score intervention template applied. Require screenshot evidence (setup, correction, final output) during recovery.";
+
+  return { assetIds, note };
+}
+
 function getCompletedAssessmentsByStudent(attempts: AttemptState[]) {
   return attempts.reduce<Record<string, Set<string>>>((accumulator, attempt) => {
     if (!attempt.submittedAt) {
@@ -456,6 +496,24 @@ export default function AdminPage() {
         .sort((left, right) => right.updatedAt - left.updatedAt),
     [data.supportAssignments, supportSubject]
   );
+  const supportTargetAttempt = useMemo(() => {
+    if (!supportStudentCode) {
+      return null;
+    }
+
+    return (
+      data.attempts
+        .filter(
+          (attempt) =>
+            attempt.studentCode === supportStudentCode &&
+            (attempt.subjectCode ?? "n5") === supportSubject
+        )
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null
+    );
+  }, [data.attempts, supportStudentCode, supportSubject]);
+  const supportTargetPercent = getAttemptPercent(supportTargetAttempt);
+  const supportTargetIsLowScore =
+    supportTargetPercent !== null && supportTargetPercent <= 40;
 
   useEffect(() => {
     if (!supportStudents.length) {
@@ -600,6 +658,16 @@ export default function AdminPage() {
     } finally {
       setSupportSaving(false);
     }
+  };
+
+  const applyLowScoreTemplate = () => {
+    const template = buildLowScoreSupportTemplate(
+      supportAssets,
+      supportTargetAttempt?.leakCounts
+    );
+    setSupportAssetIds(template.assetIds);
+    setSupportNote(template.note);
+    setSupportMessage("Low-score intervention template loaded. Review and save.");
   };
 
   const panelButtonClass = (panel: ConsolePanel) =>
@@ -1270,6 +1338,38 @@ export default function AdminPage() {
                 placeholder="Lecturer note for this support assignment."
                 className="min-h-32 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
               />
+              <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200">
+                <div className="font-bold uppercase tracking-[0.14em]">
+                  Intervention Snapshot
+                </div>
+                <div className="mt-1">
+                  Latest readiness:{" "}
+                  {supportTargetPercent === null ? "No submitted attempt" : `${supportTargetPercent}%`}
+                  {supportTargetAttempt?.result?.readinessBand
+                    ? ` (${supportTargetAttempt.result.readinessBand})`
+                    : ""}
+                </div>
+                <div className="mt-1">
+                  Top leaks:{" "}
+                  {Object.entries(supportTargetAttempt?.leakCounts ?? {})
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 3)
+                    .map(([leak, count]) => `${leak.replaceAll("_", " ")} (${count})`)
+                    .join(", ") || "No leak profile"}
+                </div>
+                <button
+                  type="button"
+                  onClick={applyLowScoreTemplate}
+                  className="mt-3 rounded-lg border border-blue-300 px-3 py-2 text-xs font-bold hover:bg-blue-100 dark:border-blue-700 dark:hover:bg-blue-900/30"
+                >
+                  Apply Low-Score Template
+                </button>
+                {supportTargetIsLowScore ? (
+                  <div className="mt-2 text-[11px] font-semibold text-red-700 dark:text-red-300">
+                    Critical band detected. Include screenshot evidence requirements in the support note.
+                  </div>
+                ) : null}
+              </div>
               <button
                 type="button"
                 onClick={() => void handleSupportSave()}

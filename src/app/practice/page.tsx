@@ -127,6 +127,11 @@ function PracticePageContent() {
   const [answer, setAnswer] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
   const [feedbackResult, setFeedbackResult] = useState<"strong" | "partial" | "weak" | null>(null);
+  const [screenshotChecklist, setScreenshotChecklist] = useState({
+    setup: false,
+    correction: false,
+    final: false,
+  });
   const [completedVerdicts, setCompletedVerdicts] = useState<
     Record<string, "strong" | "partial" | "weak">
   >({});
@@ -243,6 +248,7 @@ function PracticePageContent() {
     setAnswer("");
     setShowFeedback(false);
     setFeedbackResult(null);
+    setScreenshotChecklist({ setup: false, correction: false, final: false });
     setCompletedVerdicts({});
   }, [subjectCode, activeAssessmentId]);
 
@@ -289,6 +295,19 @@ function PracticePageContent() {
     ).map((leak) => leak.replaceAll("_", " "));
   const assignedSupportAssetCount = supportAssignment?.assetIds.length ?? 0;
   const supportNote = supportAssignment?.note?.trim() ?? "";
+  const baseReadiness = attempt?.result?.percent ?? 0;
+  const isCriticalRecovery = (attempt?.result?.readinessBand === "critical") || baseReadiness <= 40;
+  const topCriticalLeak = focusLeaks[0] ?? null;
+  const topLeakQuestionIds = topCriticalLeak
+    ? questions.filter((question) => question.leak === topCriticalLeak).map((question) => question.id)
+    : [];
+  const topLeakStrongCovered = topLeakQuestionIds.length
+    ? topLeakQuestionIds.some((id) => completedVerdicts[id] === "strong")
+    : true;
+  const screenshotsComplete =
+    screenshotChecklist.setup && screenshotChecklist.correction && screenshotChecklist.final;
+  const canCompleteCriticalPath = !isCriticalRecovery || (topLeakStrongCovered && screenshotsComplete);
+  const isCurrentTopLeakQuestion = Boolean(topCriticalLeak && currentQuestion.leak === topCriticalLeak);
 
   const checkAnswer = () => {
     const result = evaluateRemediationAnswer(currentQuestion, answer);
@@ -300,6 +319,16 @@ function PracticePageContent() {
         weak: verdictSummary.weak + (result.verdict === "weak" ? 1 : 0),
       };
 
+      if (!canCompleteCriticalPath) {
+        setFeedbackResult(result.verdict);
+        setShowFeedback(true);
+        setCompletedVerdicts((current) => ({
+          ...current,
+          [currentQuestion.id]: result.verdict,
+        }));
+        return;
+      }
+
       void trackStudentEvent({
         eventName: "recovery_completed",
         subjectCode,
@@ -309,6 +338,8 @@ function PracticePageContent() {
           strong: nextVerdictSummary.strong,
           partial: nextVerdictSummary.partial,
           weak: nextVerdictSummary.weak,
+          criticalPathCompleted: canCompleteCriticalPath,
+          screenshotChecklistComplete: screenshotsComplete,
         },
       });
     }
@@ -415,6 +446,13 @@ function PracticePageContent() {
           )}
         </div>
         <div className="mt-4">
+          {isCriticalRecovery ? (
+            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-900 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200">
+              Critical recovery protocol: get at least one <strong>strong</strong> verdict on the top leak
+              ({topCriticalLeak?.replaceAll("_", " ") ?? "top leak"}) and complete the screenshot evidence checklist
+              before finishing recovery.
+            </div>
+          ) : null}
           {assignedSupportAssetCount > 0 || supportNote ? (
             <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200">
               Lecturer assigned support: {assignedSupportAssetCount} asset
@@ -432,6 +470,38 @@ function PracticePageContent() {
           </Link>
         </div>
       </div>
+
+      {isCriticalRecovery ? (
+        <div className="mb-8 rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200">
+          <div className="text-xs font-bold uppercase tracking-[0.18em]">
+            Screenshot Evidence Checklist (Critical Band)
+          </div>
+          <p className="mt-2 text-xs">
+            Mark each step only after capturing real software screenshots for lecturer review.
+          </p>
+          <div className="mt-3 space-y-2">
+            {[
+              { key: "setup", label: "Setup screenshot captured" },
+              { key: "correction", label: "In-progress correction screenshot captured" },
+              { key: "final", label: "Final output screenshot captured" },
+            ].map((item) => (
+              <label key={item.key} className="flex items-center gap-2 text-xs font-semibold">
+                <input
+                  type="checkbox"
+                  checked={screenshotChecklist[item.key as keyof typeof screenshotChecklist]}
+                  onChange={(event) =>
+                    setScreenshotChecklist((current) => ({
+                      ...current,
+                      [item.key]: event.target.checked,
+                    }))
+                  }
+                />
+                {item.label}
+              </label>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div id="practice-drill" className="bg-white dark:bg-zinc-900 p-8 rounded-xl shadow-sm border border-slate-200 dark:border-zinc-800 mb-8">
         <div className="mb-6 grid gap-2 sm:grid-cols-4">
@@ -574,19 +644,33 @@ function PracticePageContent() {
           (currentQuestionIndex === questions.length - 1 ? (
             <Link
               href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
-              className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition-colors shadow-md"
+              className={`px-8 py-3 text-white font-bold rounded-lg transition-colors shadow-md ${
+                canCompleteCriticalPath
+                  ? "bg-green-600 hover:bg-green-700"
+                  : "pointer-events-none bg-slate-400"
+              }`}
             >
               Step 4: Finish Recovery
             </Link>
           ) : (
             <button
               onClick={nextQuestion}
+              disabled={
+                isCriticalRecovery &&
+                isCurrentTopLeakQuestion &&
+                feedbackResult !== "strong"
+              }
               className="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition-colors"
             >
               Step 4: Next Drill
             </button>
           ))}
       </div>
+      {isCriticalRecovery && !canCompleteCriticalPath ? (
+        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200">
+          Finish is locked until critical protocol is complete: strong top-leak verdict + all screenshot evidence checks.
+        </div>
+      ) : null}
     </div>
   );
 }
