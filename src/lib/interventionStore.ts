@@ -1102,6 +1102,20 @@ export async function isTeacherSessionValid(token?: string) {
   return true;
 }
 
+export async function revokeTeacherSession(token?: string) {
+  if (!token) {
+    return false;
+  }
+
+  await ensureLegacyMigration();
+  const db = getDb();
+  const tokenHash = hashToken(token);
+  const result = db
+    .prepare("DELETE FROM teacher_sessions WHERE token_hash = ?")
+    .run(tokenHash);
+  return result.changes > 0;
+}
+
 export async function createStudentSession(
   identity: Pick<StudentIdentity, "studentCode" | "subjectCode" | "allocatedNumber">,
   deviceId?: string,

@@ -236,7 +236,7 @@ function StudentAccessContent() {
               disabled={clearingLock}
               className="ml-4 rounded-lg border border-green-300 px-3 py-1 text-xs font-semibold hover:bg-green-100 dark:border-green-700 dark:hover:bg-green-900/30"
             >
-              {clearingLock ? "Clearing..." : "Clear local lock"}
+              {clearingLock ? "Clearing..." : "Log out student and clear device lock"}
             </button>
           </div>
         ) : null}

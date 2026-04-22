@@ -267,6 +267,10 @@ export default function AdminPage() {
     } catch (loadError) {
       const message =
         loadError instanceof Error ? loadError.message : "Could not load lecturer console data.";
+      if (message === "teacher_access_required") {
+        window.location.href = "/teacher-access?next=/admin";
+        return;
+      }
       setError(
         message === "teacher_access_required"
           ? "Teacher PIN is required before the console can load."

@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
 import { getNavigationGuide } from "@/lib/navigationGuide";
 import {
+  clearStoredStudentIdentity,
   readStoredAllocatedNumber,
   readStoredStudentCode,
   readStoredStudentName,
@@ -19,6 +20,9 @@ export default function Navbar() {
   const subjectCode =
     resolveSubjectCode(searchParams.get("subject"), null) ?? readStoredSubjectCode();
   const [isOpen, setIsOpen] = useState(false);
+  const [clearingStudent, setClearingStudent] = useState(false);
+  const [clearingTeacher, setClearingTeacher] = useState(false);
+  const [menuError, setMenuError] = useState("");
   const menuRef = useRef<HTMLDivElement | null>(null);
   const studentName = useSyncExternalStore(
     subscribeToStudentSession,
@@ -65,6 +69,34 @@ export default function Navbar() {
   const closeMenu = () => setIsOpen(false);
   const hasProfile = Boolean(studentCode);
   const guide = getNavigationGuide(pathname);
+
+  const clearStudentSession = async () => {
+    setMenuError("");
+    setClearingStudent(true);
+    try {
+      await fetch("/api/intervention/student-session", { method: "DELETE" });
+    } catch {
+      setMenuError("Server session could not be cleared. Local lock was still removed.");
+    } finally {
+      clearStoredStudentIdentity();
+      setClearingStudent(false);
+      closeMenu();
+      window.location.href = `/students?subject=${subjectCode}`;
+    }
+  };
+
+  const clearTeacherSession = async () => {
+    setMenuError("");
+    setClearingTeacher(true);
+    try {
+      await fetch("/api/teacher-access/session", { method: "DELETE" });
+      closeMenu();
+      window.location.href = "/teacher-access";
+    } catch {
+      setMenuError("Lecturer session could not be cleared right now.");
+      setClearingTeacher(false);
+    }
+  };
 
   return (
     <nav className="relative z-[120] isolate border-b border-amber-100 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
@@ -155,6 +187,19 @@ export default function Navbar() {
                   )}
                 </div>
 
+                {hasProfile ? (
+                  <button
+                    type="button"
+                    onClick={() => void clearStudentSession()}
+                    disabled={clearingStudent}
+                    className="w-full rounded-xl border border-red-300 px-3 py-3 text-center text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950/30"
+                  >
+                    {clearingStudent
+                      ? "Logging out student..."
+                      : "Log Out Student and Clear Device Lock"}
+                  </button>
+                ) : null}
+
                 <details className="rounded-2xl border border-slate-200 bg-white px-4 py-4 dark:border-zinc-800 dark:bg-zinc-950">
                   <summary className="cursor-pointer list-none text-sm font-bold text-slate-900 dark:text-white">
                     {guide.pageTitle} Guide
@@ -220,6 +265,19 @@ export default function Navbar() {
                 >
                   Lecturer Access
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => void clearTeacherSession()}
+                  disabled={clearingTeacher}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-950"
+                >
+                  {clearingTeacher ? "Logging out lecturer..." : "Log Out Lecturer"}
+                </button>
+                {menuError ? (
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200">
+                    {menuError}
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>

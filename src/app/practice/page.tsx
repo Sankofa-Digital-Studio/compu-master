@@ -40,12 +40,17 @@ type SupportAssignment = {
   assignedAt: number;
   updatedAt: number;
 };
+const STUDENT_ACCESS_REQUIRED = "student_access_required";
 
 async function loadRelease(studentCode: string, subjectCode: SubjectCode) {
   const response = await fetch(
     `/api/intervention/release?studentCode=${encodeURIComponent(studentCode)}&subjectCode=${encodeURIComponent(subjectCode)}`,
     { cache: "no-store" }
   );
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(STUDENT_ACCESS_REQUIRED);
+  }
 
   if (!response.ok) {
     throw new Error("Failed to load release");
@@ -66,6 +71,10 @@ async function loadAttempt(
     `/api/intervention/attempt?studentCode=${encodeURIComponent(studentCode)}&assessmentId=${encodeURIComponent(assessmentId)}&subjectCode=${encodeURIComponent(subjectCode)}`,
     { cache: "no-store" }
   );
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(STUDENT_ACCESS_REQUIRED);
+  }
 
   if (!response.ok) {
     throw new Error("Failed to load attempt");
@@ -121,6 +130,17 @@ function PracticePageContent() {
     Record<string, "strong" | "partial" | "weak">
   >({});
 
+  const scrollToId = (id: string) => {
+    if (typeof document === "undefined") {
+      return;
+    }
+    const target = document.getElementById(id);
+    if (!target) {
+      return;
+    }
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
   }, [subjectCode]);
@@ -167,8 +187,12 @@ function PracticePageContent() {
               (supportData.assignments[0]?.assetIds.length ?? 0),
           },
         });
-      } catch {
+      } catch (error) {
         if (!cancelled) {
+          if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
+            window.location.href = `/students?subject=${subjectCode}`;
+            return;
+          }
           setSyncError("Could not load recovery context from the active gate.");
           setRelease(null);
           setAttempt(null);
@@ -348,15 +372,17 @@ function PracticePageContent() {
           label: showFeedback && currentQuestionIndex === questions.length - 1
             ? "Finish Recovery"
             : "Jump To Drill",
-          href:
+          onClick:
             showFeedback && currentQuestionIndex === questions.length - 1
-              ? `/dashboard?subject=${subjectCode}`
-              : "#practice-drill",
+              ? () => {
+                  window.location.href = `/dashboard?subject=${subjectCode}`;
+                }
+              : () => scrollToId("practice-drill"),
         }}
         secondaryLink={{ label: "Back To Dashboard", href: `/dashboard?subject=${subjectCode}` }}
         jumpLinks={[
-          { label: "Recovery Context", href: "#practice-context" },
-          { label: "Current Drill", href: "#practice-drill" },
+          { label: "Recovery Context", onClick: () => scrollToId("practice-context") },
+          { label: "Current Drill", onClick: () => scrollToId("practice-drill") },
           { label: "Support Page", href: `/practice/support?subject=${subjectCode}` },
         ]}
       />

@@ -79,6 +79,7 @@ type RecoveryLoopSignal = {
   percent: number;
   readinessDelta: number;
 };
+const STUDENT_ACCESS_REQUIRED = "student_access_required";
 
 function readStoredCode() {
   return readStoredStudentCode();
@@ -89,6 +90,10 @@ async function fetchRelease(studentCode: string, subjectCode: SubjectCode) {
     `/api/intervention/release?studentCode=${encodeURIComponent(studentCode)}&subjectCode=${encodeURIComponent(subjectCode)}`,
     { cache: "no-store" }
   );
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(STUDENT_ACCESS_REQUIRED);
+  }
 
   if (!response.ok) {
     throw new Error("Failed to load release");
@@ -110,6 +115,10 @@ async function fetchAttempt(
     { cache: "no-store" }
   );
 
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(STUDENT_ACCESS_REQUIRED);
+  }
+
   if (!response.ok) {
     throw new Error("Failed to load attempt");
   }
@@ -125,6 +134,10 @@ async function fetchProfile(studentCode: string, subjectCode: SubjectCode) {
     `/api/intervention/profile?studentCode=${encodeURIComponent(studentCode)}&subjectCode=${encodeURIComponent(subjectCode)}`,
     { cache: "no-store" }
   );
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(STUDENT_ACCESS_REQUIRED);
+  }
 
   if (!response.ok) {
     throw new Error("Failed to load profile");
@@ -144,6 +157,10 @@ async function saveProfile(profile: StudentAcademicProfile) {
     },
     body: JSON.stringify(profile),
   });
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(STUDENT_ACCESS_REQUIRED);
+  }
 
   if (!response.ok) {
     throw new Error("Failed to save profile");
@@ -346,8 +363,12 @@ function DashboardPageContent() {
         if (academicEnabled && !profileResult.ok) {
           setError("Synced core gate data; academic profile sync is temporarily unavailable.");
         }
-      } catch {
+      } catch (error) {
         if (!cancelled) {
+          if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
+            window.location.href = `/students?subject=${subjectCode}`;
+            return;
+          }
           setError("Could not load synced intervention data.");
           setRelease(null);
           setAttempt(null);
@@ -540,7 +561,11 @@ function DashboardPageContent() {
       setAcademicProfile(saved.profile);
       setStorageMode(saved.storageMode ?? storageMode);
       setProfileMessage("Academic marks and target saved.");
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
+        window.location.href = `/students?subject=${subjectCode}`;
+        return;
+      }
       setProfileMessage("Could not save academic marks right now.");
     } finally {
       setProfileSaving(false);
@@ -715,6 +740,11 @@ function DashboardPageContent() {
                       ? "Saved from locked submission"
                       : "No completed submission for this gate"}
                   </p>
+                  {attempt?.submittedAt ? (
+                    <p className="mt-1 text-xs text-slate-500">
+                      Completed {new Date(attempt.submittedAt).toLocaleString()} ({activeAssessment.code})
+                    </p>
+                  ) : null}
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <h3 className="mb-1 text-sm font-medium text-slate-500">

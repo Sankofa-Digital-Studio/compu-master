@@ -42,6 +42,7 @@ type ReleaseState = {
 };
 
 type StorageMode = "file" | "memory";
+const STUDENT_ACCESS_REQUIRED = "student_access_required";
 
 function getNow() {
   return Date.now();
@@ -56,6 +57,10 @@ async function loadRelease(studentCode: string, subjectCode: SubjectCode) {
     `/api/intervention/release?studentCode=${encodeURIComponent(studentCode)}&subjectCode=${encodeURIComponent(subjectCode)}`,
     { cache: "no-store" }
   );
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(STUDENT_ACCESS_REQUIRED);
+  }
 
   if (!response.ok) {
     throw new Error("Failed to load release");
@@ -77,6 +82,10 @@ async function loadAttempt(
     { cache: "no-store" }
   );
 
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(STUDENT_ACCESS_REQUIRED);
+  }
+
   if (!response.ok) {
     throw new Error("Failed to load attempt");
   }
@@ -97,6 +106,10 @@ async function saveAttempt(attempt: AttemptState) {
     },
     body: JSON.stringify(attempt),
   });
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(STUDENT_ACCESS_REQUIRED);
+  }
 
   if (!response.ok) {
     throw new Error("Failed to save attempt");
@@ -191,8 +204,12 @@ function ExamPageContent() {
         setCurrentQuestionIndex(0);
         setTimeLeft(getTimeLeft(savedAttempt, nextAssessment.durationMinutes));
         setStorageMode(attemptData.storageMode ?? releaseData.storageMode ?? null);
-      } catch {
+      } catch (error) {
         if (!cancelled) {
+          if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
+            window.location.href = `/students?subject=${subjectCode}`;
+            return;
+          }
           setSyncError("Could not load synced gate data.");
           setRelease(null);
           setAttempt(null);
@@ -222,7 +239,11 @@ function ExamPageContent() {
       setStorageMode(saved.storageMode ?? null);
       setSyncError("");
       setSaveState("synced");
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
+        window.location.href = `/students?subject=${subjectCode}`;
+        return;
+      }
       setSyncError("Sync failed. Keep this tab open and retry on a stable connection.");
       setSaveState("failed");
     }
