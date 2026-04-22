@@ -127,6 +127,8 @@ function PracticePageContent() {
   const [answer, setAnswer] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
   const [feedbackResult, setFeedbackResult] = useState<"strong" | "partial" | "weak" | null>(null);
+  const [showContextDetails, setShowContextDetails] = useState(false);
+  const [showSupportDetails, setShowSupportDetails] = useState(false);
   const [screenshotChecklist, setScreenshotChecklist] = useState({
     setup: false,
     correction: false,
@@ -308,6 +310,16 @@ function PracticePageContent() {
     screenshotChecklist.setup && screenshotChecklist.correction && screenshotChecklist.final;
   const canCompleteCriticalPath = !isCriticalRecovery || (topLeakStrongCovered && screenshotsComplete);
   const isCurrentTopLeakQuestion = Boolean(topCriticalLeak && currentQuestion.leak === topCriticalLeak);
+  const completedCount = Object.keys(completedVerdicts).length;
+  const recoveryProgressPercent =
+    questions.length > 0 ? Math.round((completedCount / questions.length) * 100) : 0;
+  const gatePercent = attempt?.result?.percent ?? baseReadiness;
+  const continuityMessage =
+    gatePercent <= 40
+      ? "Critical gate score detected. Complete strict recovery steps before next release."
+      : gatePercent <= 60
+        ? "Recovery should focus on top leaks before opening the next gate."
+        : "Recovery is reinforcement-focused. Keep consistency before the next gate.";
 
   const checkAnswer = () => {
     const result = evaluateRemediationAnswer(currentQuestion, answer);
@@ -367,6 +379,18 @@ function PracticePageContent() {
     },
     { strong: 0, partial: 0, weak: 0 }
   );
+  const criticalChecklistItems = [
+    {
+      key: "topLeakStrong",
+      label: "Top leak mastery reached",
+      passed: topLeakStrongCovered,
+    },
+    {
+      key: "screenshots",
+      label: "Screenshot evidence completed",
+      passed: screenshotsComplete,
+    },
+  ];
 
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-8 mt-6">
@@ -396,6 +420,39 @@ function PracticePageContent() {
           Last synced {new Date(lastSyncAt).toLocaleTimeString()}
         </div>
       ) : null}
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-600">
+            Gate Result
+          </div>
+          <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+            {gatePercent}%
+          </div>
+          <div className="text-xs text-slate-500">
+            {attempt?.result?.readinessBand ?? "unknown"}
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-600">
+            Recovery Progress
+          </div>
+          <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+            {recoveryProgressPercent}%
+          </div>
+          <div className="text-xs text-slate-500">
+            {completedCount} / {questions.length} drills completed
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-600">
+            Priority Leak
+          </div>
+          <div className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+            {(topCriticalLeak ?? focusLeaks[0] ?? "No leak signal").replaceAll("_", " ")}
+          </div>
+          <div className="text-xs text-slate-500">{continuityMessage}</div>
+        </div>
+      </div>
 
       <MobilePriorityPanel
         eyebrow="Mobile Priority"
@@ -432,7 +489,6 @@ function PracticePageContent() {
         <div className="mt-2 font-semibold text-slate-900 dark:text-white">
           {activeAssessment.code}: {activeAssessment.title}
         </div>
-        <p className="mt-2">{activeAssessment.sourceRationale ?? activeAssessment.target}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {(focusLeaks.length ? focusLeaks : activeAssessment.questions?.slice(0, 3).map((item) => item.leak) ?? []).map(
             (leak) => (
@@ -445,6 +501,16 @@ function PracticePageContent() {
             )
           )}
         </div>
+        <button
+          type="button"
+          onClick={() => setShowContextDetails((current) => !current)}
+          className="mt-4 rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.14em] text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-zinc-900 dark:text-amber-200 dark:hover:bg-amber-950/30"
+        >
+          {showContextDetails ? "Hide full rationale" : "Show full rationale"}
+        </button>
+        {showContextDetails ? (
+          <p className="mt-3 text-xs leading-6">{activeAssessment.sourceRationale ?? activeAssessment.target}</p>
+        ) : null}
         <div className="mt-4">
           {isCriticalRecovery ? (
             <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-900 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200">
@@ -457,7 +523,19 @@ function PracticePageContent() {
             <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200">
               Lecturer assigned support: {assignedSupportAssetCount} asset
               {assignedSupportAssetCount === 1 ? "" : "s"} for this gate.
-              {supportNote ? ` ${supportNote}` : ""}
+              {supportNote ? (
+                <>
+                  {" "}
+                  <button
+                    type="button"
+                    className="font-semibold underline"
+                    onClick={() => setShowSupportDetails((current) => !current)}
+                  >
+                    {showSupportDetails ? "Hide note" : "Show note"}
+                  </button>
+                </>
+              ) : null}
+              {showSupportDetails && supportNote ? ` ${supportNote}` : ""}
             </div>
           ) : null}
           <Link
@@ -498,6 +576,20 @@ function PracticePageContent() {
                 />
                 {item.label}
               </label>
+            ))}
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {criticalChecklistItems.map((item) => (
+              <div
+                key={item.key}
+                className={`rounded-lg border px-3 py-2 text-xs font-semibold ${
+                  item.passed
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-300"
+                    : "border-red-200 bg-red-50 text-red-800 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300"
+                }`}
+              >
+                {item.label}: {item.passed ? "Complete" : "Pending"}
+              </div>
             ))}
           </div>
         </div>

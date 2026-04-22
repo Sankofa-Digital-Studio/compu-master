@@ -669,6 +669,23 @@ export default function AdminPage() {
     setSupportNote(template.note);
     setSupportMessage("Low-score intervention template loaded. Review and save.");
   };
+  const openSupportForStudent = (studentCode: string, subjectCode: SubjectCode) => {
+    const latestAttempt =
+      data.attempts
+        .filter(
+          (attempt) =>
+            attempt.studentCode === studentCode && (attempt.subjectCode ?? "n5") === subjectCode
+        )
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null;
+    const defaultAssessmentId =
+      latestAttempt?.assessmentId ?? assessmentsBySubject[subjectCode]?.[0]?.id ?? "";
+
+    setSupportSubject(subjectCode);
+    setSupportStudentCode(studentCode);
+    setSupportAssessmentId(defaultAssessmentId);
+    setActivePanel("support");
+    setSupportMessage("Triage context loaded. Apply low-score template then save.");
+  };
 
   const panelButtonClass = (panel: ConsolePanel) =>
     `rounded-full px-4 py-2 text-sm font-semibold ${
@@ -730,6 +747,44 @@ export default function AdminPage() {
     };
   }, [data.attempts, data.identities.length]);
   const contentAudit = data.contentAudit;
+  const triageQueue = useMemo(() => {
+    return students
+      .map((student) => {
+        const latest = student.latestAttempt;
+        const percent = latest?.result?.percent ?? getAttemptPercent(latest);
+        const readiness = latest?.result?.readinessBand ?? "not_submitted";
+        const isCritical = readiness === "critical" || (percent !== null && percent <= 40);
+        const isWatch = !isCritical && percent !== null && percent <= 55;
+        const riskLevel = isCritical ? "critical" : isWatch ? "watch" : "stable";
+
+        return {
+          student,
+          latest,
+          percent,
+          readiness,
+          riskLevel,
+          topLeak:
+            Object.entries(latest?.leakCounts ?? {})
+              .sort((a, b) => b[1] - a[1])
+              .map(([leak, count]) => `${leak.replaceAll("_", " ")} (${count})`)[0] ?? "No leak profile",
+        };
+      })
+      .filter((item) => item.riskLevel !== "stable")
+      .sort((left, right) => {
+        if (left.riskLevel !== right.riskLevel) {
+          return left.riskLevel === "critical" ? -1 : 1;
+        }
+        return (left.percent ?? 999) - (right.percent ?? 999);
+      })
+      .slice(0, 8);
+  }, [students]);
+  const timelineItems = useMemo(
+    () =>
+      [...data.events]
+        .sort((left, right) => right.createdAt - left.createdAt)
+        .slice(0, 12),
+    [data.events]
+  );
 
   return (
     <div className="mx-auto mt-6 max-w-7xl p-4 sm:p-8">
@@ -814,6 +869,97 @@ export default function AdminPage() {
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
             Highest recurring leak across submitted attempts.
           </p>
+        </div>
+      </div>
+      <div className="mt-4 grid gap-4 xl:grid-cols-[1.15fr,0.85fr]">
+        <div className="rounded-xl border border-red-200 bg-red-50 p-5 dark:border-red-900/40 dark:bg-red-950/20">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="text-xs font-bold uppercase tracking-[0.16em] text-red-700 dark:text-red-300">
+              Rapid Triage Queue
+            </div>
+            <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              {triageQueue.length} flagged learners
+            </div>
+          </div>
+          <div className="space-y-2">
+            {triageQueue.length ? (
+              triageQueue.map((item) => (
+                <div
+                  key={`${item.student.studentCode}-${item.student.subjectCode}`}
+                  className="rounded-lg border border-red-200 bg-white px-3 py-3 text-xs dark:border-red-900/40 dark:bg-zinc-950"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      {getStudentDisplayName(item.student.identity, item.student.studentCode)}
+                    </div>
+                    <span
+                      className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${
+                        item.riskLevel === "critical"
+                          ? "bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300"
+                          : "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                      }`}
+                    >
+                      {item.riskLevel}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-slate-600 dark:text-slate-300">
+                    {(item.student.subjectCode ?? "n5").toUpperCase()} ·{" "}
+                    {item.percent === null ? "No submitted score" : `${item.percent}%`} (
+                    {item.readiness})
+                  </div>
+                  <div className="mt-1 text-slate-500 dark:text-slate-400">{item.topLeak}</div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openSupportForStudent(item.student.studentCode, item.student.subjectCode)
+                    }
+                    className="mt-2 rounded-lg border border-red-300 px-2 py-1 font-semibold text-red-800 hover:bg-red-100 dark:border-red-700 dark:text-red-300 dark:hover:bg-red-900/30"
+                  >
+                    Open In Support Assignment
+                  </button>
+                </div>
+              ))
+            ) : (
+              <div className="rounded-lg border border-dashed border-red-300 px-3 py-4 text-xs text-slate-600 dark:border-red-800 dark:text-slate-300">
+                No critical or watch-level learners in the latest submissions.
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+            Intervention Timeline
+          </div>
+          <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
+            {timelineItems.length ? (
+              timelineItems.map((event) => (
+                <div
+                  key={event.id}
+                  className="rounded-lg border border-slate-200 px-3 py-3 text-xs dark:border-zinc-800"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900 dark:text-white">
+                      {event.eventName.replaceAll("_", " ")}
+                    </span>
+                    <span className="text-slate-500">
+                      {new Date(event.createdAt).toLocaleTimeString()}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-slate-600 dark:text-slate-300">
+                    {event.studentCode} · {(event.subjectCode ?? "n/a").toUpperCase()} ·{" "}
+                    {event.actor}
+                  </div>
+                  {event.assessmentId ? (
+                    <div className="mt-1 text-slate-500">Gate: {event.assessmentId}</div>
+                  ) : null}
+                </div>
+              ))
+            ) : (
+              <div className="rounded-lg border border-dashed border-slate-300 px-3 py-4 text-xs text-slate-500 dark:border-zinc-700">
+                No intervention events logged yet.
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
