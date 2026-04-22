@@ -200,11 +200,17 @@ async function fetchSupportAssignments(
   };
 }
 
-async function fetchStudentEvents(subjectCode: SubjectCode, assessmentId: string) {
-  const response = await fetch(
-    `/api/intervention/events?subjectCode=${encodeURIComponent(subjectCode)}&assessmentId=${encodeURIComponent(assessmentId)}&limit=100`,
-    { cache: "no-store" }
-  );
+async function fetchStudentEvents(subjectCode: SubjectCode, assessmentId?: string) {
+  const params = new URLSearchParams({
+    subjectCode,
+    limit: "200",
+  });
+  if (assessmentId) {
+    params.set("assessmentId", assessmentId);
+  }
+  const response = await fetch(`/api/intervention/events?${params.toString()}`, {
+    cache: "no-store",
+  });
 
   if (response.status === 401 || response.status === 403) {
     return { events: [] as StudentEvent[] };
@@ -256,6 +262,76 @@ function deriveRecoveryLoopSignal(events: StudentEvent[]): RecoveryLoopSignal | 
   };
 }
 
+function deriveStreakFromEvents(events: StudentEvent[]) {
+  const gateSubmissions = events
+    .filter((event) => event.eventName === "gate_submitted")
+    .map((event) => {
+      const date = new Date(event.createdAt);
+      date.setHours(0, 0, 0, 0);
+      return date.getTime();
+    });
+
+  const uniqueDays = Array.from(new Set(gateSubmissions)).sort((a, b) => b - a);
+  if (!uniqueDays.length) {
+    return 0;
+  }
+
+  let streak = 1;
+  for (let index = 0; index < uniqueDays.length - 1; index += 1) {
+    const diffDays = Math.round((uniqueDays[index] - uniqueDays[index + 1]) / (24 * 60 * 60 * 1000));
+    if (diffDays === 1) {
+      streak += 1;
+    } else {
+      break;
+    }
+  }
+
+  return streak;
+}
+
+function deriveBadges(events: StudentEvent[], readiness: number, topLeakCount: number) {
+  const badges: string[] = [];
+  if (events.some((event) => event.eventName === "recovery_completed")) {
+    badges.push("Recovery Finisher");
+  }
+  if (events.some((event) => event.eventName === "support_pack_opened")) {
+    badges.push("Support Explorer");
+  }
+  if (readiness >= 80) {
+    badges.push("Readiness Anchor");
+  }
+  if (topLeakCount === 0 && readiness >= 65) {
+    badges.push("Leak Stabiliser");
+  }
+  return badges.slice(0, 4);
+}
+
+function buildSevenDayPlan(
+  topLeaks: Array<[string, number]>,
+  progressionStatus: string,
+  readiness: number
+) {
+  const leaks = topLeaks.map(([leak]) => leak.replaceAll("_", " "));
+  const focus = leaks[0] ?? "current gate method";
+  const second = leaks[1] ?? focus;
+
+  const plan = [
+    `Day 1: Re-open gate summary and isolate ${focus}.`,
+    `Day 2: Run targeted recovery drills for ${focus} and log one correction note.`,
+    `Day 3: Use support pack assets linked to ${second}.`,
+    "Day 4: Perform timed mini-practice and validate output against memo logic.",
+    "Day 5: Complete one strict review cycle (setup, correction, final evidence).",
+    "Day 6: Reattempt weak leak steps with no prompts.",
+    "Day 7: Reflect and prepare release request evidence for lecturer review.",
+  ];
+
+  if (progressionStatus === "ready_for_release" && readiness >= 65) {
+    plan[6] = "Day 7: Submit release request and schedule reinforcement drill.";
+  }
+
+  return plan;
+}
+
 function getReadinessBandFromPercent(percent: number) {
   if (percent >= 80) {
     return "exam_ready" as const;
@@ -293,6 +369,7 @@ function DashboardPageContent() {
   const [supportAssignment, setSupportAssignment] = useState<SupportAssignment | null>(
     null
   );
+  const [studentEvents, setStudentEvents] = useState<StudentEvent[]>([]);
   const [recoveryLoopSignal, setRecoveryLoopSignal] = useState<RecoveryLoopSignal | null>(
     null
   );
@@ -318,6 +395,7 @@ function DashboardPageContent() {
       setRelease(null);
       setAttempt(null);
       setSupportAssignment(null);
+      setStudentEvents([]);
       setRecoveryLoopSignal(null);
       setAcademicProfile(null);
       return;
@@ -345,7 +423,7 @@ function DashboardPageContent() {
         const attemptData = await fetchAttempt(studentCode, subjectCode, releasedAssessmentId);
         const [supportData, eventsData] = await Promise.all([
           fetchSupportAssignments(subjectCode, releasedAssessmentId),
-          fetchStudentEvents(subjectCode, releasedAssessmentId),
+          fetchStudentEvents(subjectCode),
         ]);
 
         if (cancelled) {
@@ -355,7 +433,15 @@ function DashboardPageContent() {
         setRelease(nextRelease);
         setAttempt(attemptData.attempt);
         setSupportAssignment(supportData.assignments[0] ?? null);
-        setRecoveryLoopSignal(deriveRecoveryLoopSignal(eventsData.events));
+        setStudentEvents(eventsData.events);
+        setRecoveryLoopSignal(
+          deriveRecoveryLoopSignal(
+            eventsData.events.filter(
+              (event) =>
+                !event.assessmentId || event.assessmentId === releasedAssessmentId
+            )
+          )
+        );
         setAcademicProfile(
           academicEnabled
             ? profileResult.value?.profile ??
@@ -382,6 +468,7 @@ function DashboardPageContent() {
           setRelease(null);
           setAttempt(null);
           setSupportAssignment(null);
+          setStudentEvents([]);
           setRecoveryLoopSignal(null);
           setAcademicProfile(
             academicEnabled
@@ -529,6 +616,15 @@ function DashboardPageContent() {
           leak.replaceAll("_", " ")
       )
     : [readinessLabel, activeAssessment.code];
+  const streak = useMemo(() => deriveStreakFromEvents(studentEvents), [studentEvents]);
+  const badges = useMemo(
+    () => deriveBadges(studentEvents, readiness, topLeaks.length),
+    [readiness, studentEvents, topLeaks.length]
+  );
+  const studyPlan = useMemo(
+    () => buildSevenDayPlan(topLeaks, progressionDecision.status, readiness),
+    [progressionDecision.status, readiness, topLeaks]
+  );
 
   useEffect(() => {
     if (!studentCode) {
@@ -887,6 +983,42 @@ function DashboardPageContent() {
                       S/{recoveryLoopSignal.partial} P/{recoveryLoopSignal.weak} W)
                     </p>
                   ) : null}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                  <h3 className="text-sm font-medium text-slate-500">Learning Momentum</h3>
+                  <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
+                    {streak} day streak
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">
+                    Streak reflects consecutive days with locked gate submissions.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {badges.length ? (
+                      badges.map((badge) => (
+                        <span
+                          key={badge}
+                          className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-300"
+                        >
+                          {badge}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-xs text-slate-500">Complete one full cycle to unlock badges.</span>
+                    )}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                  <h3 className="text-sm font-medium text-slate-500">7-Day Micro Plan</h3>
+                  <ol className="mt-3 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                    {studyPlan.map((item) => (
+                      <li key={item} className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-zinc-950">
+                        {item}
+                      </li>
+                    ))}
+                  </ol>
                 </div>
               </div>
 

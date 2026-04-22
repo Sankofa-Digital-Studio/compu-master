@@ -1,0 +1,3 @@
+student_code,subject_code,assessment_code,comment,priority,intervention_action,follow_up_date
+N6-N6002,n6,test1,"Skipped spreadsheet verification steps and lost marks on output checks.",high,"Assign recovery support pack and enforce screenshot evidence checklist.",2026-04-29
+N6-N6001,n6,assignment1,"Improved after intervention but still weak on formula interpretation wording.",medium,"Run focused drill on instruction parsing before next gate.",2026-04-26

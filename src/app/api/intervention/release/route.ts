@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   getRelease,
   getStorageMode,
+  listInterventionEvents,
   listAttempts,
   listReleases,
   saveInterventionEvent,
@@ -104,6 +105,53 @@ export async function POST(request: NextRequest) {
         { error: "prerequisite_gates_incomplete", missingPrerequisites },
         { status: 409 }
       );
+    }
+  }
+
+  if (!payload.forceRelease) {
+    const attempts = await listAttempts();
+    const activeAttempt =
+      attempts
+        .filter(
+          (attempt) =>
+            normalizeStudentCode(attempt.studentCode) === studentCode &&
+            resolveSubjectCode(attempt.subjectCode, attempt.assessmentId) === subjectCode &&
+            Boolean(attempt.submittedAt)
+        )
+        .sort((a, b) => (b.submittedAt ?? 0) - (a.submittedAt ?? 0))[0] ?? null;
+
+    const readinessPercent = activeAttempt?.result?.percent ?? null;
+    const readinessBand = activeAttempt?.result?.readinessBand ?? null;
+    const criticalAttempt = Boolean(
+      activeAttempt &&
+        (readinessBand === "critical" || (readinessPercent !== null && readinessPercent <= 40))
+    );
+
+    if (criticalAttempt) {
+      const events = await listInterventionEvents({
+        studentCode,
+        subjectCode,
+        assessmentId: activeAttempt!.assessmentId,
+        limit: 120,
+      });
+      const recoveryCompleted = events.some(
+        (event) =>
+          event.eventName === "recovery_completed" &&
+          (event.metadata.criticalPathCompleted === true ||
+            event.metadata.criticalPathCompleted === "true")
+      );
+
+      if (!recoveryCompleted) {
+        return NextResponse.json(
+          {
+            error: "critical_recovery_incomplete",
+            detail:
+              "Low-score critical recovery protocol has not been completed for the latest submitted gate.",
+            blockingAssessmentId: activeAttempt!.assessmentId,
+          },
+          { status: 409 }
+        );
+      }
     }
   }
 

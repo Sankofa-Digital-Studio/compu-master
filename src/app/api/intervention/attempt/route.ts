@@ -1,7 +1,9 @@
 import { NextRequest } from "next/server";
 import {
+  getSupportAssignment,
   getAttempt,
   getStorageMode,
+  saveSupportAssignment,
   saveAttempt,
   saveInterventionEvent,
 } from "@/lib/interventionStore";
@@ -15,6 +17,7 @@ import { checkRateLimit } from "@/lib/rateLimit";
 import { getApiMeta, isSameOriginWrite, jsonError, jsonOk } from "@/lib/apiRuntime";
 import { withIdempotency } from "@/lib/idempotency";
 import { logRequest } from "@/lib/requestLog";
+import { buildLowScoreSupportTemplate } from "@/lib/supportIntervention";
 
 function getAttemptMaxSeconds() {
   const raw = Number(process.env.STUDENT_ATTEMPT_MAX_SECONDS ?? "5400");
@@ -175,6 +178,49 @@ export async function POST(request: NextRequest) {
           lowAnswerCoverage,
         },
       });
+
+      const readinessPercent = attempt.result?.percent ?? 0;
+      const readinessBand = attempt.result?.readinessBand ?? "unknown";
+      const requiresAutoSupport = readinessBand === "critical" || readinessPercent <= 40;
+      if (requiresAutoSupport) {
+        const existingSupport = await getSupportAssignment(
+          scopedStudentCode,
+          resolvedSubject,
+          payload.assessmentId
+        );
+
+        if (!existingSupport) {
+          const template = buildLowScoreSupportTemplate(
+            resolvedSubject,
+            attempt.leakCounts
+          );
+          if (template.assetIds.length) {
+            await saveSupportAssignment({
+              studentCode: scopedStudentCode,
+              subjectCode: resolvedSubject,
+              assessmentId: payload.assessmentId,
+              assetIds: template.assetIds,
+              note: template.note,
+              assignedAt: Date.now(),
+              updatedAt: Date.now(),
+            });
+            await saveInterventionEvent({
+              eventName: "support_auto_assigned",
+              actor: "system",
+              studentCode: scopedStudentCode,
+              subjectCode: resolvedSubject,
+              assessmentId: payload.assessmentId,
+              metadata: {
+                reason: "low_score_intervention",
+                readinessPercent,
+                readinessBand,
+                assetCount: template.assetIds.length,
+                topLeaks: template.topLeaks.join(", "),
+              },
+            });
+          }
+        }
+      }
 
       if (suspiciouslyFast || lowAnswerCoverage) {
         await saveInterventionEvent({

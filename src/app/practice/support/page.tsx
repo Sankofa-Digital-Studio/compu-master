@@ -9,6 +9,7 @@ import {
   getSubjectAssets,
   getExtractedEvidenceItems,
 } from "@/lib/contentRegistry";
+import { getAssetTraceReason, getTopLeaks } from "@/lib/supportIntervention";
 import {
   getDefaultAssessmentId,
   getSubjectDefinition,
@@ -192,6 +193,23 @@ function PracticeSupportContent() {
     () => supportAssignment?.assetIds ?? [],
     [supportAssignment]
   );
+  const assignedAssetTrace = useMemo(() => {
+    const assetsById = new Map(getSubjectAssets(subjectCode).map((asset) => [asset.id, asset]));
+    const topLeaks = getTopLeaks(attempt?.leakCounts, 3);
+    return assignedSupportAssetIds
+      .map((assetId) => {
+        const asset = assetsById.get(assetId);
+        if (!asset) {
+          return null;
+        }
+        return {
+          assetId,
+          label: asset.shortLabel,
+          reason: getAssetTraceReason(asset.shortLabel, asset.description, topLeaks),
+        };
+      })
+      .filter(Boolean) as Array<{ assetId: string; label: string; reason: string }>;
+  }, [assignedSupportAssetIds, attempt?.leakCounts, subjectCode]);
   const assignedSupportNote = supportAssignment?.note?.trim() ?? "";
   const effectiveRecoveryAssetIds = useMemo(
     () =>
@@ -294,6 +312,15 @@ function PracticeSupportContent() {
             Lecturer assignment for this gate: {assignedSupportAssetIds.length} asset
             {assignedSupportAssetIds.length === 1 ? "" : "s"}.
             {assignedSupportNote ? ` ${assignedSupportNote}` : ""}
+            {assignedAssetTrace.length ? (
+              <div className="mt-3 space-y-1 text-xs">
+                {assignedAssetTrace.map((item) => (
+                  <div key={item.assetId}>
+                    <span className="font-semibold">{item.label}:</span> {item.reason}
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </div>
         ) : null}
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">

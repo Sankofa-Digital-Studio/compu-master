@@ -4,9 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { getSubjectAssets } from "@/lib/contentRegistry";
 import type { InterventionAssessment } from "@/lib/n5Intervention";
 import type { AttemptState, SubjectCode } from "@/lib/interventionAttempt";
+import { buildLowScoreSupportTemplate as buildAutoTemplate } from "@/lib/supportIntervention";
 import type {
   InterventionEvent,
   ReleaseState,
+  ScriptUploadState,
   SupportAssignmentState,
 } from "@/lib/interventionStore";
 import type { InterventionSubjectDefinition } from "@/lib/interventionCatalog";
@@ -19,6 +21,7 @@ type AdminPayload = {
   subjects: InterventionSubjectDefinition[];
   supportAssignments: SupportAssignmentState[];
   events: InterventionEvent[];
+  uploads: ScriptUploadState[];
   contentAudit?: {
     generatedAt: number;
     totals: {
@@ -74,6 +77,7 @@ type ConsolePanel =
   | "attempts"
   | "leaks"
   | "support"
+  | "uploads"
   | "content";
 
 async function fetchAdminData() {
@@ -83,6 +87,17 @@ async function fetchAdminData() {
     throw new Error(payload.error ?? "Failed to load admin data");
   }
   return (await response.json()) as AdminPayload;
+}
+
+async function fetchOperationalReport() {
+  const response = await fetch("/api/intervention/report", { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error("Could not generate weekly report");
+  }
+  return (await response.json()) as {
+    generatedAt: number;
+    markdown: string;
+  };
 }
 
 async function updateRelease(
@@ -205,43 +220,25 @@ function getAttemptPercent(attempt: AttemptState | null) {
 }
 
 function buildLowScoreSupportTemplate(
-  supportAssets: ReturnType<typeof getSubjectAssets>,
+  subjectCode: SubjectCode,
   leakCounts: Record<string, number> | undefined
 ) {
-  const orderedLeaks = Object.entries(leakCounts ?? {})
-    .sort((a, b) => b[1] - a[1])
-    .map(([leak]) => leak);
-  const topLeaks = orderedLeaks.slice(0, 3);
+  return buildAutoTemplate(subjectCode, leakCounts);
+}
 
-  const keywordMap: Record<string, string[]> = {
-    formula_structure: ["formula", "spreadsheet", "excel", "calculation"],
-    instruction_control: ["instruction", "steps", "guide", "exam", "paper"],
-    evidence_capture: ["evidence", "proof", "validation", "memo", "checklist"],
-  };
-
-  const scored = supportAssets
-    .map((asset) => {
-      const blob = `${asset.shortLabel} ${asset.description}`.toLowerCase();
-      const score = topLeaks.reduce((sum, leak) => {
-        const keywords = keywordMap[leak] ?? [leak.replaceAll("_", " ")];
-        const matched = keywords.some((keyword) => blob.includes(keyword));
-        return sum + (matched ? 1 : 0);
-      }, 0);
-      return { id: asset.id, score };
-    })
-    .filter((item) => item.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .map((item) => item.id);
-
-  const fallback = supportAssets.slice(0, 5).map((asset) => asset.id);
-  const assetIds = Array.from(new Set(scored.length ? scored : fallback)).slice(0, 6);
-  const note = topLeaks.length
-    ? `Low-score intervention template mapped to leaks: ${topLeaks
-        .map((leak) => leak.replaceAll("_", " "))
-        .join(", ")}. Require screenshot evidence (setup, correction, final output) during recovery.`
-    : "Low-score intervention template applied. Require screenshot evidence (setup, correction, final output) during recovery.";
-
-  return { assetIds, note };
+function getUploadKindLabel(kind: ScriptUploadState["uploadKind"]) {
+  switch (kind) {
+    case "script_photo":
+      return "Script Photo";
+    case "memo_rubric":
+      return "Memo / Rubric";
+    case "lecturer_comment":
+      return "Lecturer Comment";
+    case "leak_tags":
+      return "Leak Tags";
+    default:
+      return "Other";
+  }
 }
 
 function getCompletedAssessmentsByStudent(attempts: AttemptState[]) {
@@ -269,6 +266,7 @@ export default function AdminPage() {
     subjects: [],
     supportAssignments: [],
     events: [],
+    uploads: [],
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -297,6 +295,17 @@ export default function AdminPage() {
   const [supportMessage, setSupportMessage] = useState("");
   const [supportSaving, setSupportSaving] = useState(false);
   const [releaseMessage, setReleaseMessage] = useState("");
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportMessage, setReportMessage] = useState("");
+
+  const [uploadSubject, setUploadSubject] = useState<SubjectCode>("n6");
+  const [uploadStudentCode, setUploadStudentCode] = useState("");
+  const [uploadAssessmentCode, setUploadAssessmentCode] = useState("assignment1");
+  const [uploadKind, setUploadKind] = useState<ScriptUploadState["uploadKind"]>("script_photo");
+  const [uploadNote, setUploadNote] = useState("");
+  const [uploadFiles, setUploadFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [uploadMessage, setUploadMessage] = useState("");
 
   const loadAdminData = async () => {
     setRefreshing(true);
@@ -484,6 +493,23 @@ export default function AdminPage() {
         ),
     [data.identities, supportSubject]
   );
+  const uploadStudents = useMemo(
+    () =>
+      data.identities
+        .filter((identity) => identity.subjectCode === uploadSubject)
+        .sort((a, b) =>
+          `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
+        ),
+    [data.identities, uploadSubject]
+  );
+  const filteredUploads = useMemo(
+    () =>
+      data.uploads
+        .filter((item) => item.subjectCode === uploadSubject)
+        .filter((item) => (uploadStudentCode ? item.studentCode === uploadStudentCode : true))
+        .sort((a, b) => b.uploadedAt - a.uploadedAt),
+    [data.uploads, uploadStudentCode, uploadSubject]
+  );
 
   const supportAssessments = useMemo(
     () => assessmentsBySubject[supportSubject] ?? [],
@@ -527,6 +553,19 @@ export default function AdminPage() {
         : supportStudents[0].studentCode
     );
   }, [supportStudents]);
+
+  useEffect(() => {
+    if (!uploadStudents.length) {
+      setUploadStudentCode("");
+      return;
+    }
+
+    setUploadStudentCode((current) =>
+      current && uploadStudents.some((student) => student.studentCode === current)
+        ? current
+        : uploadStudents[0].studentCode
+    );
+  }, [uploadStudents]);
 
   useEffect(() => {
     if (!supportAssessments.length) {
@@ -661,13 +700,57 @@ export default function AdminPage() {
   };
 
   const applyLowScoreTemplate = () => {
-    const template = buildLowScoreSupportTemplate(
-      supportAssets,
-      supportTargetAttempt?.leakCounts
-    );
+    const template = buildLowScoreSupportTemplate(supportSubject, supportTargetAttempt?.leakCounts);
     setSupportAssetIds(template.assetIds);
     setSupportNote(template.note);
     setSupportMessage("Low-score intervention template loaded. Review and save.");
+  };
+
+  const handleUploadSubmit = async () => {
+    if (!uploadStudentCode) {
+      setUploadMessage("Select a student first.");
+      return;
+    }
+    if (!uploadFiles.length) {
+      setUploadMessage("Select at least one file to upload.");
+      return;
+    }
+
+    setUploading(true);
+    setUploadMessage("");
+
+    try {
+      const form = new FormData();
+      form.append("studentCode", uploadStudentCode);
+      form.append("subjectCode", uploadSubject);
+      form.append("assessmentCode", uploadAssessmentCode);
+      form.append("uploadKind", uploadKind);
+      form.append("note", uploadNote);
+      uploadFiles.forEach((file) => form.append("files", file));
+
+      const response = await fetch("/api/intervention/uploads", {
+        method: "POST",
+        body: form,
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        uploads?: ScriptUploadState[];
+      };
+
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Upload failed");
+      }
+
+      setUploadFiles([]);
+      setUploadNote("");
+      setUploadMessage(`${payload.uploads?.length ?? 0} file(s) uploaded successfully.`);
+      await loadAdminData();
+    } catch (uploadError) {
+      const message = uploadError instanceof Error ? uploadError.message : "Upload failed";
+      setUploadMessage(message);
+    } finally {
+      setUploading(false);
+    }
   };
   const openSupportForStudent = (studentCode: string, subjectCode: SubjectCode) => {
     const latestAttempt =
@@ -747,6 +830,18 @@ export default function AdminPage() {
     };
   }, [data.attempts, data.identities.length]);
   const contentAudit = data.contentAudit;
+  const recentSubmissionTrend = useMemo(() => {
+    const now = Date.now();
+    const oneDay = 24 * 60 * 60 * 1000;
+    return Array.from({ length: 7 }).map((_, index) => {
+      const dayStart = now - (6 - index) * oneDay;
+      const dayEnd = dayStart + oneDay;
+      const count = data.attempts.filter(
+        (attempt) => (attempt.submittedAt ?? 0) >= dayStart && (attempt.submittedAt ?? 0) < dayEnd
+      ).length;
+      return { label: new Date(dayStart).toLocaleDateString(), count };
+    });
+  }, [data.attempts]);
   const triageQueue = useMemo(() => {
     return students
       .map((student) => {
@@ -786,6 +881,30 @@ export default function AdminPage() {
     [data.events]
   );
 
+  const downloadWeeklyReport = async () => {
+    setReportLoading(true);
+    setReportMessage("");
+    try {
+      const payload = await fetchOperationalReport();
+      const blob = new Blob([payload.markdown], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `weekly-intervention-report-${new Date(payload.generatedAt)
+        .toISOString()
+        .slice(0, 10)}.md`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      setReportMessage("Weekly operational report downloaded.");
+    } catch {
+      setReportMessage("Could not generate or download report.");
+    } finally {
+      setReportLoading(false);
+    }
+  };
+
   return (
     <div className="mx-auto mt-6 max-w-7xl p-4 sm:p-8">
       <div className="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -799,6 +918,19 @@ export default function AdminPage() {
           This workspace is lecturer-only. Student surfaces do not expose release control,
           roster management, attempt forensics, or support assignment controls.
         </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void downloadWeeklyReport()}
+            disabled={reportLoading}
+            className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+          >
+            {reportLoading ? "Preparing report..." : "Download Weekly Operational Report"}
+          </button>
+          {reportMessage ? (
+            <span className="self-center text-xs text-slate-500">{reportMessage}</span>
+          ) : null}
+        </div>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-4">
@@ -869,6 +1001,24 @@ export default function AdminPage() {
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
             Highest recurring leak across submitted attempts.
           </p>
+        </div>
+      </div>
+      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+          7-Day Submission Trend
+        </div>
+        <div className="grid gap-2 sm:grid-cols-7">
+          {recentSubmissionTrend.map((day) => (
+            <div
+              key={day.label}
+              className="rounded-lg border border-slate-200 px-3 py-2 text-center text-xs dark:border-zinc-800"
+            >
+              <div className="font-semibold text-slate-500">{day.label}</div>
+              <div className="mt-1 text-xl font-black text-slate-900 dark:text-white">
+                {day.count}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.15fr,0.85fr]">
@@ -978,6 +1128,9 @@ export default function AdminPage() {
         </button>
         <button className={panelButtonClass("support")} onClick={() => setActivePanel("support")}>
           Support Assignment
+        </button>
+        <button className={panelButtonClass("uploads")} onClick={() => setActivePanel("uploads")}>
+          Lecturer Uploads
         </button>
         <button className={panelButtonClass("content")} onClick={() => setActivePanel("content")}>
           Content Traceability
@@ -1620,6 +1773,143 @@ export default function AdminPage() {
             </div>
             <div className="mt-4 text-xs text-slate-500">
               Selected assets: {supportAssetIds.length}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {activePanel === "uploads" ? (
+        <section className="mt-6 grid gap-8 lg:grid-cols-[0.95fr,1.05fr]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+              Lecturer Upload Console
+            </h2>
+            <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
+              Upload marked script photos, memos/rubrics, lecturer comments, and leak-tag files by subject stream and student.
+            </p>
+            <div className="space-y-4">
+              <select
+                value={uploadSubject}
+                onChange={(event) => setUploadSubject(event.target.value as SubjectCode)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                <option value="cat">CAT</option>
+                <option value="n5">N5</option>
+                <option value="n6">N6</option>
+              </select>
+
+              <select
+                value={uploadStudentCode}
+                onChange={(event) => setUploadStudentCode(event.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                {uploadStudents.map((student) => (
+                  <option key={student.studentCode} value={student.studentCode}>
+                    {getStudentDisplayName(student, student.studentCode)} ({student.allocatedNumber})
+                  </option>
+                ))}
+              </select>
+
+              <input
+                value={uploadAssessmentCode}
+                onChange={(event) => setUploadAssessmentCode(event.target.value)}
+                placeholder="assessment code (assignment1, test1, test2, internal)"
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              />
+
+              <select
+                value={uploadKind}
+                onChange={(event) =>
+                  setUploadKind(event.target.value as ScriptUploadState["uploadKind"])
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
+              >
+                <option value="script_photo">Script photo</option>
+                <option value="memo_rubric">Memo / rubric</option>
+                <option value="lecturer_comment">Lecturer comment</option>
+                <option value="leak_tags">Leak tags</option>
+                <option value="other">Other</option>
+              </select>
+
+              <textarea
+                value={uploadNote}
+                onChange={(event) => setUploadNote(event.target.value)}
+                placeholder="Notes for this upload (class context, intervention remarks, quality flags)."
+                className="min-h-24 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              />
+
+              <input
+                type="file"
+                multiple
+                accept=".png,.jpg,.jpeg,.webp,.pdf,.docx,.txt,.csv,.md"
+                onChange={(event) => setUploadFiles(Array.from(event.target.files ?? []))}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              />
+
+              <button
+                type="button"
+                onClick={() => void handleUploadSubmit()}
+                disabled={uploading}
+                className="w-full rounded-lg bg-slate-900 px-5 py-3 font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+              >
+                {uploading ? "Uploading..." : "Upload Files"}
+              </button>
+              {uploadMessage ? (
+                <div className="text-sm text-slate-500">{uploadMessage}</div>
+              ) : null}
+              {uploadFiles.length ? (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-slate-300">
+                  Selected: {uploadFiles.map((file) => file.name).join(", ")}
+                </div>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+              Recent Uploads
+            </h2>
+            <div className="max-h-[40rem] space-y-3 overflow-y-auto pr-1">
+              {filteredUploads.length ? (
+                filteredUploads.map((upload) => (
+                  <div
+                    key={upload.id}
+                    className="rounded-xl border border-slate-200 px-4 py-3 text-sm dark:border-zinc-800"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-semibold text-slate-900 dark:text-white">
+                        {upload.originalFileName}
+                      </div>
+                      <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-700 dark:bg-zinc-950 dark:text-slate-200">
+                        {getUploadKindLabel(upload.uploadKind)}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-xs text-slate-500">
+                      {upload.subjectCode.toUpperCase()} · {upload.studentCode} · {upload.assessmentCode}
+                    </div>
+                    <div className="mt-1 text-xs text-slate-500">
+                      {new Date(upload.uploadedAt).toLocaleString()} · {(upload.sizeBytes / 1024).toFixed(1)} KB
+                    </div>
+                    {upload.note ? (
+                      <div className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700 dark:bg-zinc-950 dark:text-slate-300">
+                        {upload.note}
+                      </div>
+                    ) : null}
+                    <a
+                      href={`/api/intervention/uploads/${upload.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-flex rounded-lg border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-800"
+                    >
+                      Open File
+                    </a>
+                  </div>
+                ))
+              ) : (
+                <div className="rounded-xl border border-dashed border-slate-300 px-3 py-4 text-sm text-slate-500 dark:border-zinc-700">
+                  No uploads found for this subject/student filter.
+                </div>
+              )}
             </div>
           </div>
         </section>

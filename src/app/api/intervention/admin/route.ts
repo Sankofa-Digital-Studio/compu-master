@@ -5,6 +5,7 @@ import {
   listInterventionEvents,
   listAttempts,
   listReleases,
+  listScriptUploads,
   listSupportAssignments,
   listStudentIdentities,
   listStudentProfiles,
@@ -26,7 +27,7 @@ export async function GET() {
     return NextResponse.json({ error: "teacher_access_required" }, { status: 401 });
   }
 
-  const [attempts, releases, profiles, identities, supportAssignments, events] =
+  const [attempts, releases, profiles, identities, supportAssignments, events, uploads] =
     await Promise.all([
       listAttempts(),
       listReleases(),
@@ -34,6 +35,7 @@ export async function GET() {
       listStudentIdentities(),
       listSupportAssignments(),
       listInterventionEvents({ limit: 200 }),
+      listScriptUploads({ limit: 200 }),
     ]);
   const storageMode = await getStorageMode();
   const contentAudit = buildContentAuditReport();
@@ -44,6 +46,7 @@ export async function GET() {
     identities,
     supportAssignments,
     events,
+    uploads,
     contentAudit,
     subjects: getSubjectCatalog(),
     storageMode,

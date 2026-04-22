@@ -1,0 +1,4 @@
+assessment_code,question_id,question_topic,leak_code,leak_weight,mark_allocation,notes
+test1,q1,Spreadsheet formulas,formula_structure,3,6,"Formula function selected incorrectly for requirement."
+test1,q2,Instruction parsing,instruction_control,2,4,"Ignored key instruction phrase and format requirement."
+test1,q3,Evidence and validation,evidence_capture,1,2,"No proof screenshot or final check evidence included."

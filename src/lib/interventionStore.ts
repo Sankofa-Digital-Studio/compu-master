@@ -76,6 +76,21 @@ export type InterventionEvent = {
   createdAt: number;
 };
 
+export type ScriptUploadState = {
+  id: string;
+  uploadKind: "script_photo" | "memo_rubric" | "lecturer_comment" | "leak_tags" | "other";
+  studentCode: string;
+  subjectCode: SubjectCode;
+  assessmentCode: string;
+  note: string;
+  originalFileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  relativePath: string;
+  uploadedAt: number;
+  uploadedBy: string;
+};
+
 type AttemptDatabase = {
   attempts: Record<string, AttemptState>;
   releases: Record<string, ReleaseState>;
@@ -112,6 +127,7 @@ function resolveWritableDataDir() {
 const dataDir = resolveWritableDataDir();
 const dbPath = path.join(dataDir, "intervention.db");
 const legacyDbPath = path.join(dataDir, "intervention-attempts.json");
+const uploadDir = path.join(dataDir, "script_uploads");
 const TEACHER_SESSION_TTL_SECONDS = 60 * 60 * 8;
 const STUDENT_SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
 const DEFAULT_ROSTER_META_KEY = "default_roster_seeded_v1";
@@ -279,6 +295,18 @@ function getDb() {
 
     CREATE INDEX IF NOT EXISTS idx_intervention_events_created_at
       ON intervention_events (created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS script_uploads (
+      id TEXT PRIMARY KEY,
+      student_code TEXT NOT NULL,
+      subject_code TEXT NOT NULL,
+      assessment_code TEXT NOT NULL,
+      payload_json TEXT NOT NULL,
+      uploaded_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_script_uploads_student_scope
+      ON script_uploads (student_code, subject_code, uploaded_at DESC);
 
     CREATE TABLE IF NOT EXISTS metadata (
       meta_key TEXT PRIMARY KEY,
@@ -609,6 +637,30 @@ function normalizeEventMetadata(
 
 function normalizeEventName(eventName: string) {
   return eventName.trim().slice(0, 120);
+}
+
+function normalizeScriptUpload(upload: ScriptUploadState): ScriptUploadState {
+  return {
+    ...upload,
+    id: upload.id.trim(),
+    uploadKind:
+      upload.uploadKind === "script_photo" ||
+      upload.uploadKind === "memo_rubric" ||
+      upload.uploadKind === "lecturer_comment" ||
+      upload.uploadKind === "leak_tags" ||
+      upload.uploadKind === "other"
+        ? upload.uploadKind
+        : "other",
+    studentCode: normalizeStudentCode(upload.studentCode),
+    subjectCode: resolveSubjectCode(upload.subjectCode, null),
+    assessmentCode: upload.assessmentCode.trim().slice(0, 120) || "unspecified",
+    note: upload.note.trim().slice(0, 1000),
+    originalFileName: upload.originalFileName.trim().slice(0, 255),
+    mimeType: upload.mimeType.trim().slice(0, 120),
+    relativePath: upload.relativePath.trim(),
+    uploadedBy: upload.uploadedBy.trim().slice(0, 120) || "teacher",
+    sizeBytes: Math.max(0, Math.floor(upload.sizeBytes)),
+  };
 }
 
 export async function getStorageMode(): Promise<StorageMode> {
@@ -1377,4 +1429,112 @@ export async function listInterventionEvents(filters?: {
     ),
     createdAt: row.created_at,
   }));
+}
+
+export function getScriptUploadDirectory() {
+  mkdirSync(uploadDir, { recursive: true });
+  return uploadDir;
+}
+
+export async function saveScriptUpload(upload: ScriptUploadState) {
+  await ensureLegacyMigration();
+  const db = getDb();
+  const normalized = normalizeScriptUpload(upload);
+
+  db.prepare(
+    `
+      INSERT INTO script_uploads (
+        id,
+        student_code,
+        subject_code,
+        assessment_code,
+        payload_json,
+        uploaded_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id)
+      DO UPDATE SET payload_json = excluded.payload_json, uploaded_at = excluded.uploaded_at
+    `
+  ).run(
+    normalized.id,
+    normalized.studentCode,
+    normalized.subjectCode,
+    normalized.assessmentCode,
+    JSON.stringify(normalized),
+    normalized.uploadedAt
+  );
+
+  return { upload: normalized, storageMode: "file" as const };
+}
+
+export async function listScriptUploads(filters?: {
+  studentCode?: string;
+  subjectCode?: SubjectCode;
+  assessmentCode?: string;
+  uploadKind?: ScriptUploadState["uploadKind"];
+  limit?: number;
+}) {
+  await ensureLegacyMigration();
+  const db = getDb();
+  const whereClauses: string[] = [];
+  const values: Array<string | number> = [];
+
+  if (filters?.studentCode) {
+    whereClauses.push("student_code = ?");
+    values.push(normalizeStudentCode(filters.studentCode));
+  }
+
+  if (filters?.subjectCode) {
+    whereClauses.push("subject_code = ?");
+    values.push(resolveSubjectCode(filters.subjectCode, null));
+  }
+
+  if (filters?.assessmentCode) {
+    whereClauses.push("assessment_code = ?");
+    values.push(filters.assessmentCode.trim());
+  }
+
+  if (filters?.uploadKind) {
+    whereClauses.push("json_extract(payload_json, '$.uploadKind') = ?");
+    values.push(filters.uploadKind);
+  }
+
+  const limit =
+    typeof filters?.limit === "number" && Number.isFinite(filters.limit)
+      ? Math.max(1, Math.min(300, Math.floor(filters.limit)))
+      : 120;
+  const whereSql = whereClauses.length ? `WHERE ${whereClauses.join(" AND ")}` : "";
+  const query = `
+    SELECT payload_json
+    FROM script_uploads
+    ${whereSql}
+    ORDER BY uploaded_at DESC
+    LIMIT ?
+  `;
+  values.push(limit);
+
+  const rows = db.prepare(query).all(...values) as Array<{ payload_json: string }>;
+  return rows.map((row) =>
+    normalizeScriptUpload(JSON.parse(row.payload_json) as ScriptUploadState)
+  );
+}
+
+export async function getScriptUpload(id: string) {
+  await ensureLegacyMigration();
+  const db = getDb();
+  const row = db
+    .prepare(
+      `
+        SELECT payload_json
+        FROM script_uploads
+        WHERE id = ?
+      `
+    )
+    .get(id.trim()) as { payload_json: string } | undefined;
+
+  if (!row) {
+    return null;
+  }
+
+  return normalizeScriptUpload(JSON.parse(row.payload_json) as ScriptUploadState);
 }
