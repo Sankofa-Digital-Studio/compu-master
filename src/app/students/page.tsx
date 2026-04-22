@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
 import {
@@ -111,10 +111,18 @@ function StudentAccessContent() {
   );
   const [claiming, setClaiming] = useState(false);
   const [clearingLock, setClearingLock] = useState(false);
+  const alertRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
   }, [subjectCode]);
+
+  useEffect(() => {
+    if (!error || !alertRef.current) {
+      return;
+    }
+    alertRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [error]);
 
   useEffect(() => {
     let cancelled = false;
@@ -214,9 +222,6 @@ function StudentAccessContent() {
             : "Further attempts may revoke access."
         }`;
         setError(warning);
-        if (typeof window !== "undefined") {
-          window.alert(warning);
-        }
         return;
       }
 
@@ -224,16 +229,17 @@ function StudentAccessContent() {
         const revokeMessage =
           "This device access has been revoked due to repeated profile mismatch attempts. Contact the lecturer to reset access.";
         setError(revokeMessage);
-        if (typeof window !== "undefined") {
-          window.alert(revokeMessage);
-        }
         return;
       }
 
       setError(
         message === "verification_required"
           ? "This student was used on another device. Enter the surname and allocated number to verify."
-          : "Could not verify this student."
+          : message === "pilot_cohort_restricted"
+            ? "This student profile is currently not enabled in the active pilot cohort."
+            : message === "rate_limited"
+              ? "Too many attempts. Wait a minute and try again."
+              : "Could not verify this student."
       );
     } finally {
       setClaiming(false);
@@ -315,7 +321,16 @@ function StudentAccessContent() {
         ))}
       </div>
 
-      {error ? <div className="mb-6 text-red-600">{error}</div> : null}
+      {error ? (
+        <div
+          ref={alertRef}
+          role="alert"
+          aria-live="assertive"
+          className="mb-6 rounded-2xl border border-red-300 bg-red-50 px-5 py-4 text-sm font-semibold text-red-900 shadow-sm dark:border-red-800 dark:bg-red-950/20 dark:text-red-200"
+        >
+          {error}
+        </div>
+      ) : null}
       {loading ? <div className="mb-6 text-slate-500">Loading student list...</div> : null}
 
       <div className="grid gap-8 lg:grid-cols-[1.1fr,0.9fr]">

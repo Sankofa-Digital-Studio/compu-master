@@ -157,6 +157,9 @@ const DEFAULT_ROSTER: Array<{
   { subjectCode: "n6", allocatedNumber: "N6002", firstName: "Chabedi", lastName: "" },
   { subjectCode: "cat", allocatedNumber: "CAT001", firstName: "Karabelo", lastName: "" },
   { subjectCode: "cat", allocatedNumber: "CAT002", firstName: "Tshepang", lastName: "" },
+  { subjectCode: "n5", allocatedNumber: "N5OTTO1", firstName: "Mr", lastName: "Otto" },
+  { subjectCode: "n6", allocatedNumber: "N6OTTO1", firstName: "Mr", lastName: "Otto" },
+  { subjectCode: "cat", allocatedNumber: "CATOTTO1", firstName: "Mr", lastName: "Otto" },
 ];
 
 declare global {
