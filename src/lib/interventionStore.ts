@@ -743,6 +743,10 @@ function revokeDevice(deviceId: string) {
   setMetadataValue(buildDeviceRevokedKey(deviceId), "1");
 }
 
+function clearDeviceRevocation(deviceId: string) {
+  setMetadataValue(buildDeviceRevokedKey(deviceId), "0");
+}
+
 function revokeStudentSessionsByDevice(deviceId: string) {
   const db = getDb();
   db.prepare("DELETE FROM student_sessions WHERE device_id = ?").run(deviceId);
@@ -1101,6 +1105,7 @@ export async function claimStudentIdentity(payload: {
   deviceId?: string;
   verificationLastName?: string;
   verificationAllocatedNumber?: string;
+  allowDeviceOverride?: boolean;
 }) {
   await ensureLegacyMigration();
 
@@ -1110,9 +1115,10 @@ export async function claimStudentIdentity(payload: {
     normalizeStudentCode(payload.studentCode ?? "") ||
     buildStudentCode(subjectCode, allocatedNumber);
   const deviceId = normalizeDeviceId(payload.deviceId);
+  const allowDeviceOverride = Boolean(payload.allowDeviceOverride);
   const now = getNow();
 
-  if (deviceId) {
+  if (deviceId && !allowDeviceOverride) {
     if (isDeviceRevoked(deviceId)) {
       throw new Error("device_access_revoked");
     }
@@ -1151,6 +1157,9 @@ export async function claimStudentIdentity(payload: {
       throw new Error(`device_profile_mismatch:${remainingAttempts}`);
     }
   }
+  if (deviceId && allowDeviceOverride) {
+    clearDeviceRevocation(deviceId);
+  }
 
   const existing = await getStudentIdentity(studentCode, subjectCode);
 
@@ -1169,6 +1178,7 @@ export async function claimStudentIdentity(payload: {
       payload.deviceId &&
       existing.activeDeviceId &&
       existing.activeDeviceId !== payload.deviceId &&
+      !allowDeviceOverride &&
       !verificationPassed
     ) {
       throw new Error("verification_required");
@@ -1184,6 +1194,9 @@ export async function claimStudentIdentity(payload: {
     if (deviceId) {
       saveDeviceBinding(deviceId, identity.studentCode, identity.subjectCode);
       resetDeviceMismatchAttempts(deviceId);
+      if (allowDeviceOverride) {
+        clearDeviceRevocation(deviceId);
+      }
     }
 
     return { identity, storageMode: "file" as const };
@@ -1210,6 +1223,9 @@ export async function claimStudentIdentity(payload: {
   if (deviceId) {
     saveDeviceBinding(deviceId, created.studentCode, created.subjectCode);
     resetDeviceMismatchAttempts(deviceId);
+    if (allowDeviceOverride) {
+      clearDeviceRevocation(deviceId);
+    }
   }
 
   return { identity: created, storageMode: "file" as const };

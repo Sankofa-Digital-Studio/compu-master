@@ -63,6 +63,7 @@ export async function POST(request: NextRequest) {
     deviceId?: string;
     verificationLastName?: string;
     verificationAllocatedNumber?: string;
+    lecturerOverride?: boolean;
     students?: Array<{
       subjectCode: string;
       allocatedNumber: string;
@@ -96,6 +97,9 @@ export async function POST(request: NextRequest) {
     if ((payload.firstName || payload.lastName) && !teacherAccess) {
       return jsonError(request, meta, 401, "teacher_access_required");
     }
+    if (payload.lecturerOverride && !teacherAccess) {
+      return jsonError(request, meta, 401, "teacher_access_required");
+    }
 
     const claimed = await claimStudentIdentity({
       subjectCode: resolveSubjectCode(payload.subjectCode, null),
@@ -106,6 +110,7 @@ export async function POST(request: NextRequest) {
       deviceId: payload.deviceId,
       verificationLastName: payload.verificationLastName,
       verificationAllocatedNumber: payload.verificationAllocatedNumber,
+      allowDeviceOverride: Boolean(payload.lecturerOverride && teacherAccess),
     });
 
     if (
@@ -138,6 +143,19 @@ export async function POST(request: NextRequest) {
         deviceId: payload.deviceId ?? "",
       },
     });
+
+    if (payload.lecturerOverride && teacherAccess) {
+      await saveInterventionEvent({
+        eventName: "lecturer_profile_override",
+        actor: "teacher",
+        studentCode: claimed.identity.studentCode,
+        subjectCode: claimed.identity.subjectCode,
+        metadata: {
+          allocatedNumber: claimed.identity.allocatedNumber,
+          deviceId: payload.deviceId ?? "",
+        },
+      });
+    }
 
     response.cookies.set(STUDENT_ACCESS_COOKIE, studentSession.token, {
       httpOnly: true,

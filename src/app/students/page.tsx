@@ -49,6 +49,7 @@ async function claimStudent(payload: {
   deviceId: string;
   verificationLastName?: string;
   verificationAllocatedNumber?: string;
+  lecturerOverride?: boolean;
 }) {
   const response = await fetch("/api/intervention/students", {
     method: "POST",
@@ -110,6 +111,7 @@ function StudentAccessContent() {
     selectedAllocatedNumber
   );
   const [claiming, setClaiming] = useState(false);
+  const [overrideClaiming, setOverrideClaiming] = useState(false);
   const [clearingLock, setClearingLock] = useState(false);
   const alertRef = useRef<HTMLDivElement | null>(null);
 
@@ -235,6 +237,8 @@ function StudentAccessContent() {
       setError(
         message === "verification_required"
           ? "This student was used on another device. Enter the surname and allocated number to verify."
+          : message === "teacher_access_required"
+            ? "Teacher PIN access is required before lecturer override can be used."
           : message === "pilot_cohort_restricted"
             ? "This student profile is currently not enabled in the active pilot cohort."
             : message === "rate_limited"
@@ -243,6 +247,38 @@ function StudentAccessContent() {
       );
     } finally {
       setClaiming(false);
+    }
+  };
+
+  const handleLecturerOverride = async () => {
+    if (!selectedIdentity) {
+      return;
+    }
+
+    setOverrideClaiming(true);
+    setError("");
+
+    try {
+      const claimed = await claimStudent({
+        subjectCode: selectedIdentity.subjectCode,
+        allocatedNumber: selectedIdentity.allocatedNumber,
+        deviceId: readOrCreateDeviceId(),
+        lecturerOverride: true,
+      });
+      lockIdentity(claimed.identity);
+      window.location.href = `/dashboard?subject=${claimed.identity.subjectCode}`;
+    } catch (claimError) {
+      const message =
+        claimError instanceof Error ? claimError.message : "Could not apply lecturer override";
+      setError(
+        message === "teacher_access_required"
+          ? "Open Teacher Access first, then use Lecturer Override."
+          : message === "rate_limited"
+            ? "Too many attempts. Wait a minute and try again."
+            : "Could not apply lecturer override."
+      );
+    } finally {
+      setOverrideClaiming(false);
     }
   };
 
@@ -410,6 +446,22 @@ function StudentAccessContent() {
                 >
                   {claiming ? "Opening profile..." : "Continue as this student"}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => void handleLecturerOverride()}
+                  disabled={overrideClaiming}
+                  className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
+                >
+                  {overrideClaiming
+                    ? "Applying lecturer override..."
+                    : "Lecturer Override (Owner Access)"}
+                </button>
+                <Link
+                  href={`/teacher-access?next=${encodeURIComponent(`/students?subject=${subjectCode}`)}`}
+                  className="mt-3 block w-full rounded-xl border border-dashed border-slate-300 px-5 py-3 text-center text-xs font-bold uppercase tracking-[0.16em] text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
+                >
+                  Open Teacher Access (Required for Override)
+                </Link>
                 <details className="mt-4 rounded-2xl border border-slate-200 px-4 py-4 dark:border-zinc-800">
                   <summary className="cursor-pointer list-none text-sm font-semibold text-slate-700 dark:text-slate-200">
                     Used another device?
