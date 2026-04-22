@@ -60,10 +60,17 @@ async function claimStudent(payload: {
     error?: string;
     identity?: StudentIdentity;
     storageMode?: StorageMode;
+    remainingAttempts?: number;
   };
 
   if (!response.ok || !data.identity) {
-    throw new Error(data.error ?? "Failed to claim student");
+    const err = new Error(data.error ?? "Failed to claim student") as Error & {
+      remainingAttempts?: number;
+    };
+    if (typeof data.remainingAttempts === "number") {
+      err.remainingAttempts = data.remainingAttempts;
+    }
+    throw err;
   }
 
   return {
@@ -192,6 +199,37 @@ function StudentAccessContent() {
     } catch (claimError) {
       const message =
         claimError instanceof Error ? claimError.message : "Could not verify student";
+      const remainingAttempts =
+        claimError instanceof Error &&
+        "remainingAttempts" in claimError &&
+        typeof (claimError as Error & { remainingAttempts?: number }).remainingAttempts ===
+          "number"
+          ? (claimError as Error & { remainingAttempts?: number }).remainingAttempts
+          : null;
+
+      if (message === "device_profile_mismatch") {
+        const warning = `This device is locked to another student profile. Switching profiles is not allowed. ${
+          remainingAttempts === 1
+            ? "One more attempt will revoke device access."
+            : "Further attempts may revoke access."
+        }`;
+        setError(warning);
+        if (typeof window !== "undefined") {
+          window.alert(warning);
+        }
+        return;
+      }
+
+      if (message === "device_access_revoked") {
+        const revokeMessage =
+          "This device access has been revoked due to repeated profile mismatch attempts. Contact the lecturer to reset access.";
+        setError(revokeMessage);
+        if (typeof window !== "undefined") {
+          window.alert(revokeMessage);
+        }
+        return;
+      }
+
       setError(
         message === "verification_required"
           ? "This student was used on another device. Enter the surname and allocated number to verify."

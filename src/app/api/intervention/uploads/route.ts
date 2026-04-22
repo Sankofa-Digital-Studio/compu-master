@@ -46,6 +46,12 @@ function parseUploadKind(value: string | null): ScriptUploadState["uploadKind"] 
       return "lecturer_comment";
     case "leak_tags":
       return "leak_tags";
+    case "semester_review":
+      return "semester_review";
+    case "semester_marks":
+      return "semester_marks";
+    case "question_bank_archive":
+      return "question_bank_archive";
     default:
       return "other";
   }

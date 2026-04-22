@@ -11,7 +11,7 @@ import {
 import {
   readStoredStudentCode,
   readStoredStudentName,
-  readStoredSubjectCode,
+  readStoredSubjectCodeOptional,
   subscribeToStudentSession,
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
@@ -135,6 +135,14 @@ const streamBlueprints: Record<
 
 const confidenceLabels: ConfidenceBand[] = ["low", "unstable", "working", "strong"];
 
+function parseSubjectSelection(value: string | null | undefined): SubjectCode | null {
+  if (value === "cat" || value === "n5" || value === "n6") {
+    return value;
+  }
+
+  return null;
+}
+
 function getConfidencePlan(confidence: ConfidenceBand) {
   switch (confidence) {
     case "low":
@@ -180,8 +188,11 @@ function readConfidenceStore(subjectCode: SubjectCode) {
 function HomeContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const subjectCode =
-    resolveSubjectCode(searchParams.get("subject"), null) ?? readStoredSubjectCode();
+  const requestedSubjectCode = parseSubjectSelection(searchParams.get("subject"));
+  const [selectedSubjectCode, setSelectedSubjectCode] = useState<SubjectCode | null>(() => {
+    return requestedSubjectCode ?? readStoredSubjectCodeOptional();
+  });
+  const subjectCode = selectedSubjectCode ?? "n5";
   const subject = getSubjectDefinition(subjectCode);
   const blueprint = streamBlueprints[subjectCode];
   const [confidenceMap, setConfidenceMap] = useState<Record<string, ConfidenceBand>>({});
@@ -197,12 +208,25 @@ function HomeContent() {
   );
 
   useEffect(() => {
-    writeStoredSubjectCode(subjectCode);
-  }, [subjectCode]);
+    if (requestedSubjectCode) {
+      setSelectedSubjectCode(requestedSubjectCode);
+    }
+  }, [requestedSubjectCode]);
 
   useEffect(() => {
-    setConfidenceMap(readConfidenceStore(subjectCode));
-  }, [subjectCode]);
+    if (!selectedSubjectCode) {
+      return;
+    }
+    writeStoredSubjectCode(selectedSubjectCode);
+  }, [selectedSubjectCode]);
+
+  useEffect(() => {
+    if (!selectedSubjectCode) {
+      setConfidenceMap({});
+      return;
+    }
+    setConfidenceMap(readConfidenceStore(selectedSubjectCode));
+  }, [selectedSubjectCode]);
 
   const readinessCards = useMemo(
     () =>
@@ -218,16 +242,83 @@ function HomeContent() {
   );
 
   function updateConfidence(sectionId: string, value: ConfidenceBand) {
+    if (!selectedSubjectCode) {
+      return;
+    }
     setConfidenceMap((current) => {
       const next = { ...current, [sectionId]: value };
       if (typeof window !== "undefined") {
         window.localStorage.setItem(
-          `subject-confidence-${subjectCode}`,
+          `subject-confidence-${selectedSubjectCode}`,
           JSON.stringify(next)
         );
       }
       return next;
     });
+  }
+
+  if (!selectedSubjectCode) {
+    return (
+      <div className="flex flex-1 flex-col bg-[radial-gradient(circle_at_top,rgba(217,119,6,0.16),transparent_30%),linear-gradient(180deg,#fff8ef_0%,#f8fafc_34%,#fefce8_100%)] px-4 py-10 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-6xl">
+          <section className="rounded-[2rem] border border-white/80 bg-white/92 p-8 shadow-2xl shadow-amber-100/50 backdrop-blur">
+            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-amber-600">
+              Sankofa Digital Edu_Labs
+            </p>
+            <h1 className="mb-4 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
+              Sankofa Mastery Philosophy
+            </h1>
+            <p className="max-w-3xl text-lg leading-relaxed text-slate-700">
+              We learn by going back to recover what was missed, then moving forward with
+              disciplined practice. This platform does not reward guessing; it rewards evidence,
+              correction, and repeatable performance under pressure.
+            </p>
+            {lockedStudentCode ? (
+              <div className="mt-4 text-sm text-slate-500">
+                Current locked learner:{" "}
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  {lockedStudentName || lockedStudentCode}
+                </span>
+              </div>
+            ) : null}
+          </section>
+
+          <section className="mt-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-2xl font-bold text-slate-900">Select Your Stream</h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Choose a stream first. The platform only reveals assessments, resources, and
+              progression controls after stream selection.
+            </p>
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              {getSubjectCatalog().map((stream) => (
+                <Link
+                  key={stream.code}
+                  href={{ pathname, query: { subject: stream.code } }}
+                  className="rounded-[1.5rem] border border-slate-200 bg-slate-50 px-4 py-5 transition hover:bg-white"
+                >
+                  <h3 className="font-bold uppercase text-slate-900">{stream.code}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{stream.title}</p>
+                </Link>
+              ))}
+            </div>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/students"
+                className="w-full rounded-2xl bg-slate-950 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-white hover:bg-slate-800 sm:w-auto"
+              >
+                Open Student Access
+              </Link>
+              <Link
+                href="/guide"
+                className="w-full rounded-2xl border border-slate-300 bg-white px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-slate-900 hover:bg-slate-50 sm:w-auto"
+              >
+                Read Platform Guide
+              </Link>
+            </div>
+          </section>
+        </main>
+      </div>
+    );
   }
 
   return (
@@ -317,6 +408,29 @@ function HomeContent() {
             </div>
           </aside>
         </div>
+
+        <section className="mt-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-2xl font-bold text-slate-900">Stream Selection</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            Change stream to load only the assessment and intervention pathways that match that stream.
+          </p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            {getSubjectCatalog().map((stream) => (
+              <Link
+                key={stream.code}
+                href={{ pathname, query: { subject: stream.code } }}
+                className={`rounded-[1.5rem] border px-4 py-5 transition ${
+                  stream.code === subjectCode
+                    ? "border-amber-400 bg-amber-50"
+                    : "border-slate-200 bg-slate-50 hover:bg-white"
+                }`}
+              >
+                <h3 className="font-bold uppercase text-slate-900">{stream.code}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{stream.title}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <div className="mt-10 grid grid-cols-1 gap-4 text-left md:grid-cols-2 xl:grid-cols-4">
           <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">

@@ -78,7 +78,15 @@ export type InterventionEvent = {
 
 export type ScriptUploadState = {
   id: string;
-  uploadKind: "script_photo" | "memo_rubric" | "lecturer_comment" | "leak_tags" | "other";
+  uploadKind:
+    | "script_photo"
+    | "memo_rubric"
+    | "lecturer_comment"
+    | "leak_tags"
+    | "semester_review"
+    | "semester_marks"
+    | "question_bank_archive"
+    | "other";
   studentCode: string;
   subjectCode: SubjectCode;
   assessmentCode: string;
@@ -87,6 +95,7 @@ export type ScriptUploadState = {
   mimeType: string;
   sizeBytes: number;
   relativePath: string;
+  externalUrl?: string;
   uploadedAt: number;
   uploadedBy: string;
 };
@@ -131,6 +140,9 @@ const uploadDir = path.join(dataDir, "script_uploads");
 const TEACHER_SESSION_TTL_SECONDS = 60 * 60 * 8;
 const STUDENT_SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
 const DEFAULT_ROSTER_META_KEY = "default_roster_seeded_v1";
+const DEVICE_BINDING_KEY_PREFIX = "device_profile_binding:";
+const DEVICE_MISMATCH_ATTEMPT_KEY_PREFIX = "device_profile_mismatch_attempts:";
+const DEVICE_REVOKED_KEY_PREFIX = "device_profile_revoked:";
 const DEFAULT_ROSTER: Array<{
   subjectCode: SubjectCode;
   allocatedNumber: string;
@@ -640,15 +652,19 @@ function normalizeEventName(eventName: string) {
 }
 
 function normalizeScriptUpload(upload: ScriptUploadState): ScriptUploadState {
+  const externalUrl = upload.externalUrl?.trim();
   return {
     ...upload,
     id: upload.id.trim(),
     uploadKind:
-      upload.uploadKind === "script_photo" ||
-      upload.uploadKind === "memo_rubric" ||
-      upload.uploadKind === "lecturer_comment" ||
-      upload.uploadKind === "leak_tags" ||
-      upload.uploadKind === "other"
+    upload.uploadKind === "script_photo" ||
+    upload.uploadKind === "memo_rubric" ||
+    upload.uploadKind === "lecturer_comment" ||
+    upload.uploadKind === "leak_tags" ||
+    upload.uploadKind === "semester_review" ||
+    upload.uploadKind === "semester_marks" ||
+    upload.uploadKind === "question_bank_archive" ||
+    upload.uploadKind === "other"
         ? upload.uploadKind
         : "other",
     studentCode: normalizeStudentCode(upload.studentCode),
@@ -658,9 +674,75 @@ function normalizeScriptUpload(upload: ScriptUploadState): ScriptUploadState {
     originalFileName: upload.originalFileName.trim().slice(0, 255),
     mimeType: upload.mimeType.trim().slice(0, 120),
     relativePath: upload.relativePath.trim(),
+    externalUrl: externalUrl ? externalUrl.slice(0, 2000) : undefined,
     uploadedBy: upload.uploadedBy.trim().slice(0, 120) || "teacher",
     sizeBytes: Math.max(0, Math.floor(upload.sizeBytes)),
   };
+}
+
+function buildDeviceBindingKey(deviceId: string) {
+  return `${DEVICE_BINDING_KEY_PREFIX}${deviceId}`;
+}
+
+function buildDeviceMismatchAttemptKey(deviceId: string) {
+  return `${DEVICE_MISMATCH_ATTEMPT_KEY_PREFIX}${deviceId}`;
+}
+
+function buildDeviceRevokedKey(deviceId: string) {
+  return `${DEVICE_REVOKED_KEY_PREFIX}${deviceId}`;
+}
+
+function normalizeDeviceId(deviceId?: string) {
+  return (deviceId ?? "").trim().slice(0, 200);
+}
+
+function getDeviceBinding(deviceId: string) {
+  const raw = getMetadataValue(buildDeviceBindingKey(deviceId));
+  if (!raw) {
+    return null;
+  }
+
+  const [studentCodeRaw, subjectCodeRaw] = raw.split("|");
+  const studentCode = normalizeStudentCode(studentCodeRaw ?? "");
+  if (!studentCode) {
+    return null;
+  }
+
+  return {
+    studentCode,
+    subjectCode: resolveSubjectCode(subjectCodeRaw, null),
+  };
+}
+
+function saveDeviceBinding(deviceId: string, studentCode: string, subjectCode: SubjectCode) {
+  setMetadataValue(
+    buildDeviceBindingKey(deviceId),
+    `${normalizeStudentCode(studentCode)}|${resolveSubjectCode(subjectCode, null)}`
+  );
+}
+
+function resetDeviceMismatchAttempts(deviceId: string) {
+  setMetadataValue(buildDeviceMismatchAttemptKey(deviceId), "0");
+}
+
+function incrementDeviceMismatchAttempt(deviceId: string) {
+  const current = Number(getMetadataValue(buildDeviceMismatchAttemptKey(deviceId)) ?? "0");
+  const next = Number.isFinite(current) ? current + 1 : 1;
+  setMetadataValue(buildDeviceMismatchAttemptKey(deviceId), String(next));
+  return next;
+}
+
+function isDeviceRevoked(deviceId: string) {
+  return getMetadataValue(buildDeviceRevokedKey(deviceId)) === "1";
+}
+
+function revokeDevice(deviceId: string) {
+  setMetadataValue(buildDeviceRevokedKey(deviceId), "1");
+}
+
+function revokeStudentSessionsByDevice(deviceId: string) {
+  const db = getDb();
+  db.prepare("DELETE FROM student_sessions WHERE device_id = ?").run(deviceId);
 }
 
 export async function getStorageMode(): Promise<StorageMode> {
@@ -1024,7 +1106,49 @@ export async function claimStudentIdentity(payload: {
   const studentCode =
     normalizeStudentCode(payload.studentCode ?? "") ||
     buildStudentCode(subjectCode, allocatedNumber);
+  const deviceId = normalizeDeviceId(payload.deviceId);
   const now = getNow();
+
+  if (deviceId) {
+    if (isDeviceRevoked(deviceId)) {
+      throw new Error("device_access_revoked");
+    }
+
+    const binding = getDeviceBinding(deviceId);
+    if (
+      binding &&
+      (binding.studentCode !== studentCode || binding.subjectCode !== subjectCode)
+    ) {
+      const attempts = incrementDeviceMismatchAttempt(deviceId);
+      const remainingAttempts = Math.max(0, 2 - attempts);
+
+      await saveInterventionEvent({
+        eventName:
+          remainingAttempts > 0
+            ? "device_profile_mismatch_warning"
+            : "device_profile_mismatch_revoked",
+        actor: "system",
+        studentCode: binding.studentCode,
+        subjectCode: binding.subjectCode,
+        metadata: {
+          attemptedStudentCode: studentCode,
+          attemptedSubjectCode: subjectCode,
+          deviceId,
+          attempts,
+          remainingAttempts,
+        },
+      });
+
+      if (remainingAttempts <= 0) {
+        revokeDevice(deviceId);
+        revokeStudentSessionsByDevice(deviceId);
+        throw new Error("device_access_revoked");
+      }
+
+      throw new Error(`device_profile_mismatch:${remainingAttempts}`);
+    }
+  }
+
   const existing = await getStudentIdentity(studentCode, subjectCode);
 
   if (existing) {
@@ -1049,10 +1173,15 @@ export async function claimStudentIdentity(payload: {
 
     const identity = writeIdentityRow({
       ...existing,
-      activeDeviceId: payload.deviceId ?? existing.activeDeviceId,
-      lastVerifiedAt: payload.deviceId ? now : existing.lastVerifiedAt,
+      activeDeviceId: deviceId || existing.activeDeviceId,
+      lastVerifiedAt: deviceId ? now : existing.lastVerifiedAt,
       updatedAt: now,
     });
+
+    if (deviceId) {
+      saveDeviceBinding(deviceId, identity.studentCode, identity.subjectCode);
+      resetDeviceMismatchAttempts(deviceId);
+    }
 
     return { identity, storageMode: "file" as const };
   }
@@ -1070,10 +1199,15 @@ export async function claimStudentIdentity(payload: {
     allocatedNumber,
     firstName,
     lastName,
-    activeDeviceId: payload.deviceId,
-    lastVerifiedAt: payload.deviceId ? now : undefined,
+    activeDeviceId: deviceId || undefined,
+    lastVerifiedAt: deviceId ? now : undefined,
     updatedAt: now,
   });
+
+  if (deviceId) {
+    saveDeviceBinding(deviceId, created.studentCode, created.subjectCode);
+    resetDeviceMismatchAttempts(deviceId);
+  }
 
   return { identity: created, storageMode: "file" as const };
 }

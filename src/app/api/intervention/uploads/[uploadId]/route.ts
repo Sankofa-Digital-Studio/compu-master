@@ -23,6 +23,10 @@ export async function GET(request: NextRequest, context: Context) {
     return NextResponse.json({ error: "upload_not_found" }, { status: 404 });
   }
 
+  if (upload.externalUrl) {
+    return NextResponse.redirect(upload.externalUrl, 302);
+  }
+
   const root = getScriptUploadDirectory();
   const absolutePath = path.join(root, upload.relativePath);
   let bytes: Buffer;

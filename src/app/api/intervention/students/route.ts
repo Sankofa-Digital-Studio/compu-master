@@ -150,6 +150,17 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (error) {
     const code = error instanceof Error ? error.message : "student_claim_failed";
+    if (code.startsWith("device_profile_mismatch:")) {
+      const remainingAttempts = Number(code.split(":")[1] ?? "1");
+      return jsonError(request, meta, 403, "device_profile_mismatch", {
+        remainingAttempts: Number.isFinite(remainingAttempts) ? remainingAttempts : 1,
+      });
+    }
+
+    if (code === "device_access_revoked") {
+      return jsonError(request, meta, 403, "device_access_revoked");
+    }
+
     const status =
       code === "verification_required" || code === "registration_fields_required"
         ? 400

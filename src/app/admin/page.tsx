@@ -80,6 +80,47 @@ type ConsolePanel =
   | "uploads"
   | "content";
 
+const semesterAssessmentOptionsBySubject: Record<
+  SubjectCode,
+  Array<{ value: string; label: string }>
+> = {
+  cat: [
+    { value: "semester_marks", label: "Semester Marks" },
+    { value: "task_1", label: "Task 1 Correction" },
+    { value: "task_2", label: "Task 2 Correction" },
+    { value: "task_3", label: "Task 3 Correction" },
+    { value: "file_management", label: "File Management Drill" },
+    { value: "onenote_mastery", label: "OneNote Mastery Drill" },
+    { value: "question_bank_archive", label: "Question Bank / Archive" },
+  ],
+  n5: [
+    { value: "semester_marks", label: "Semester Marks" },
+    { value: "assignment_1", label: "Assignment 1" },
+    { value: "test_1", label: "Test 1" },
+    { value: "test_2", label: "Test 2" },
+    { value: "internal_exam", label: "Internal Exam" },
+    { value: "task_1", label: "Task 1 Correction" },
+    { value: "task_2", label: "Task 2 Correction" },
+    { value: "task_3", label: "Task 3 Correction" },
+    { value: "file_management", label: "File Management Drill" },
+    { value: "onenote_mastery", label: "OneNote Mastery Drill" },
+    { value: "question_bank_archive", label: "Question Bank / Archive" },
+  ],
+  n6: [
+    { value: "semester_marks", label: "Semester Marks" },
+    { value: "assignment_1", label: "Assignment 1" },
+    { value: "test_1", label: "Test 1" },
+    { value: "test_2", label: "Test 2" },
+    { value: "internal_exam", label: "Internal Exam" },
+    { value: "task_1", label: "Task 1 Correction" },
+    { value: "task_2", label: "Task 2 Correction" },
+    { value: "task_3", label: "Task 3 Correction" },
+    { value: "file_management", label: "File Management Drill" },
+    { value: "onenote_mastery", label: "OneNote Mastery Drill" },
+    { value: "question_bank_archive", label: "Question Bank / Archive" },
+  ],
+};
+
 async function fetchAdminData() {
   const response = await fetch("/api/intervention/admin", { cache: "no-store" });
   if (!response.ok) {
@@ -236,6 +277,12 @@ function getUploadKindLabel(kind: ScriptUploadState["uploadKind"]) {
       return "Lecturer Comment";
     case "leak_tags":
       return "Leak Tags";
+    case "semester_review":
+      return "Semester Review";
+    case "semester_marks":
+      return "Semester Marks";
+    case "question_bank_archive":
+      return "Question Bank";
     default:
       return "Other";
   }
@@ -300,7 +347,7 @@ export default function AdminPage() {
 
   const [uploadSubject, setUploadSubject] = useState<SubjectCode>("n6");
   const [uploadStudentCode, setUploadStudentCode] = useState("");
-  const [uploadAssessmentCode, setUploadAssessmentCode] = useState("assignment1");
+  const [uploadAssessmentCode, setUploadAssessmentCode] = useState("");
   const [uploadKind, setUploadKind] = useState<ScriptUploadState["uploadKind"]>("script_photo");
   const [uploadNote, setUploadNote] = useState("");
   const [uploadFiles, setUploadFiles] = useState<File[]>([]);
@@ -715,6 +762,10 @@ export default function AdminPage() {
       setUploadMessage("Select at least one file to upload.");
       return;
     }
+    if (!uploadAssessmentCode) {
+      setUploadMessage("Select an assessment first.");
+      return;
+    }
 
     setUploading(true);
     setUploadMessage("");
@@ -873,6 +924,47 @@ export default function AdminPage() {
       })
       .slice(0, 8);
   }, [students]);
+  const evidenceSummaryCards = useMemo(() => {
+    return students
+      .map((student) => {
+        const studentUploads = data.uploads.filter(
+          (upload) =>
+            upload.studentCode === student.studentCode && upload.subjectCode === student.subjectCode
+        );
+        const scriptCount = studentUploads.filter(
+          (upload) => upload.uploadKind === "script_photo"
+        ).length;
+        const memoCount = studentUploads.filter(
+          (upload) => upload.uploadKind === "memo_rubric"
+        ).length;
+        const commentCount = studentUploads.filter(
+          (upload) => upload.uploadKind === "lecturer_comment"
+        ).length;
+        const hasCompleteEvidence = scriptCount > 0 && memoCount > 0;
+        const percent = student.latestAttempt?.result?.percent ?? getAttemptPercent(student.latestAttempt);
+        const topLeak =
+          Object.entries(student.latestAttempt?.leakCounts ?? {})
+            .sort((a, b) => b[1] - a[1])
+            .map(([leak, count]) => `${leak.replaceAll("_", " ")} (${count})`)[0] ?? "No leak profile";
+        const riskPoints =
+          (percent === null ? 30 : Math.max(0, 100 - percent)) +
+          (hasCompleteEvidence ? 0 : 25) +
+          (commentCount > 0 ? 0 : 5);
+
+        return {
+          student,
+          scriptCount,
+          memoCount,
+          commentCount,
+          hasCompleteEvidence,
+          topLeak,
+          percent,
+          riskPoints,
+        };
+      })
+      .sort((left, right) => right.riskPoints - left.riskPoints)
+      .slice(0, 8);
+  }, [data.uploads, students]);
   const timelineItems = useMemo(
     () =>
       [...data.events]
@@ -880,6 +972,32 @@ export default function AdminPage() {
         .slice(0, 12),
     [data.events]
   );
+  const uploadAssessmentOptions = useMemo(() => {
+    const seeded = semesterAssessmentOptionsBySubject[uploadSubject] ?? [];
+    const dynamic = (assessmentsBySubject[uploadSubject] ?? []).map((assessment) => ({
+      value: assessment.id,
+      label: `${assessment.code} - ${assessment.title}`,
+    }));
+    const merged = [...seeded, ...dynamic];
+    const deduped = merged.filter(
+      (item, index) => merged.findIndex((candidate) => candidate.value === item.value) === index
+    );
+    return deduped;
+  }, [assessmentsBySubject, uploadSubject]);
+
+  useEffect(() => {
+    if (!uploadAssessmentOptions.length) {
+      setUploadAssessmentCode("");
+      return;
+    }
+
+    setUploadAssessmentCode((current) => {
+      if (current && uploadAssessmentOptions.some((assessment) => assessment.value === current)) {
+        return current;
+      }
+      return uploadAssessmentOptions[0].value;
+    });
+  }, [uploadAssessmentOptions]);
 
   const downloadWeeklyReport = async () => {
     setReportLoading(true);
@@ -1077,6 +1195,39 @@ export default function AdminPage() {
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+            Evidence Summary
+          </div>
+          <div className="mb-5 max-h-64 space-y-2 overflow-y-auto pr-1">
+            {evidenceSummaryCards.length ? (
+              evidenceSummaryCards.map((card) => (
+                <div
+                  key={`${card.student.studentCode}-${card.student.subjectCode}`}
+                  className="rounded-lg border border-slate-200 px-3 py-3 text-xs dark:border-zinc-800"
+                >
+                  <div className="font-bold text-slate-900 dark:text-white">
+                    {getStudentDisplayName(card.student.identity, card.student.studentCode)}
+                  </div>
+                  <div className="mt-1 text-slate-500">
+                    {card.student.subjectCode.toUpperCase()} ·{" "}
+                    {card.percent === null ? "No score" : `${card.percent}%`}
+                  </div>
+                  <div className="mt-1 text-slate-600 dark:text-slate-300">
+                    Scripts {card.scriptCount} · Memo/Rubric {card.memoCount} · Comments{" "}
+                    {card.commentCount}
+                  </div>
+                  <div className="mt-1 text-slate-500">Top leak: {card.topLeak}</div>
+                  <div className="mt-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                    Priority score: {card.riskPoints}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="rounded-lg border border-dashed border-slate-300 px-3 py-4 text-xs text-slate-500 dark:border-zinc-700">
+                No upload evidence summary available yet.
+              </div>
+            )}
+          </div>
           <div className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
             Intervention Timeline
           </div>
@@ -1787,6 +1938,32 @@ export default function AdminPage() {
             <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
               Upload marked script photos, memos/rubrics, lecturer comments, and leak-tag files by subject stream and student.
             </p>
+            <div className="mb-4 grid gap-3 md:grid-cols-3">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-zinc-700 dark:bg-zinc-950">
+                <div className="font-bold uppercase tracking-[0.12em] text-slate-700 dark:text-slate-300">
+                  Step 1
+                </div>
+                <p className="mt-1 text-slate-600 dark:text-slate-400">
+                  Upload semester marks first using `Assessment: Semester Marks` and `Kind: Semester Marks`.
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-zinc-700 dark:bg-zinc-950">
+                <div className="font-bold uppercase tracking-[0.12em] text-slate-700 dark:text-slate-300">
+                  Step 2
+                </div>
+                <p className="mt-1 text-slate-600 dark:text-slate-400">
+                  Upload correction packs for `task_1`, `task_2`, and `task_3` with Word/PDF/video notes.
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-zinc-700 dark:bg-zinc-950">
+                <div className="font-bold uppercase tracking-[0.12em] text-slate-700 dark:text-slate-300">
+                  Step 3
+                </div>
+                <p className="mt-1 text-slate-600 dark:text-slate-400">
+                  Upload question bank archive files, then add File Management and OneNote drill packs.
+                </p>
+              </div>
+            </div>
             <div className="space-y-4">
               <select
                 value={uploadSubject}
@@ -1810,12 +1987,21 @@ export default function AdminPage() {
                 ))}
               </select>
 
-              <input
+              <select
                 value={uploadAssessmentCode}
                 onChange={(event) => setUploadAssessmentCode(event.target.value)}
-                placeholder="assessment code (assignment1, test1, test2, internal)"
                 className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-              />
+              >
+                {uploadAssessmentOptions.length ? (
+                  uploadAssessmentOptions.map((assessment) => (
+                    <option key={assessment.value} value={assessment.value}>
+                      {assessment.label}
+                    </option>
+                  ))
+                ) : (
+                  <option value="">No assessments configured</option>
+                )}
+              </select>
 
               <select
                 value={uploadKind}
@@ -1828,6 +2014,9 @@ export default function AdminPage() {
                 <option value="memo_rubric">Memo / rubric</option>
                 <option value="lecturer_comment">Lecturer comment</option>
                 <option value="leak_tags">Leak tags</option>
+                <option value="semester_review">Semester task review / correction</option>
+                <option value="semester_marks">Semester marks</option>
+                <option value="question_bank_archive">Question bank / archive</option>
                 <option value="other">Other</option>
               </select>
 

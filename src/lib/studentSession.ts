@@ -77,6 +77,19 @@ export function readStoredSubjectCode(): SubjectCode {
   return resolveSubjectCode(window.localStorage.getItem(SUBJECT_CODE_KEY), null);
 }
 
+export function readStoredSubjectCodeOptional(): SubjectCode | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  const raw = window.localStorage.getItem(SUBJECT_CODE_KEY);
+  if (raw === "cat" || raw === "n5" || raw === "n6") {
+    return raw;
+  }
+
+  return null;
+}
+
 export function writeStoredSubjectCode(subjectCode: SubjectCode) {
   if (typeof window === "undefined") {
     return;

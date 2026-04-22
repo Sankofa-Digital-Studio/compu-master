@@ -32,6 +32,7 @@ import {
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
 import { trackStudentEvent } from "@/lib/studentEventClient";
+import type { ScriptUploadState } from "@/lib/interventionStore";
 import {
   createDefaultAcademicProfile,
   curateMixedPaper,
@@ -225,6 +226,30 @@ async function fetchStudentEvents(subjectCode: SubjectCode, assessmentId?: strin
   };
 }
 
+async function fetchStudentUploads(subjectCode: SubjectCode, assessmentCode?: string) {
+  const params = new URLSearchParams({
+    subjectCode,
+  });
+  if (assessmentCode) {
+    params.set("assessmentCode", assessmentCode);
+  }
+  const response = await fetch(`/api/intervention/student-uploads?${params.toString()}`, {
+    cache: "no-store",
+  });
+
+  if (response.status === 401 || response.status === 403) {
+    return { uploads: [] as ScriptUploadState[] };
+  }
+
+  if (!response.ok) {
+    return { uploads: [] as ScriptUploadState[] };
+  }
+
+  return (await response.json()) as {
+    uploads: ScriptUploadState[];
+  };
+}
+
 function toNumber(value: string | number | boolean | undefined, fallback = 0) {
   if (typeof value === "number" && Number.isFinite(value)) {
     return value;
@@ -354,6 +379,33 @@ function parseMarkValue(value: string) {
   return Number.isNaN(parsed) ? null : parsed;
 }
 
+function formatAssessmentCodeLabel(value: string) {
+  return value
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function formatUploadKindLabel(kind: ScriptUploadState["uploadKind"]) {
+  switch (kind) {
+    case "semester_marks":
+      return "Semester Marks";
+    case "semester_review":
+      return "Semester Review";
+    case "question_bank_archive":
+      return "Question Bank Archive";
+    case "memo_rubric":
+      return "Memo / Rubric";
+    case "script_photo":
+      return "Script Photo";
+    case "lecturer_comment":
+      return "Lecturer Comment";
+    case "leak_tags":
+      return "Leak Tags";
+    default:
+      return "Resource";
+  }
+}
+
 function DashboardPageContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -369,6 +421,7 @@ function DashboardPageContent() {
   const [supportAssignment, setSupportAssignment] = useState<SupportAssignment | null>(
     null
   );
+  const [studentUploads, setStudentUploads] = useState<ScriptUploadState[]>([]);
   const [studentEvents, setStudentEvents] = useState<StudentEvent[]>([]);
   const [recoveryLoopSignal, setRecoveryLoopSignal] = useState<RecoveryLoopSignal | null>(
     null
@@ -395,6 +448,7 @@ function DashboardPageContent() {
       setRelease(null);
       setAttempt(null);
       setSupportAssignment(null);
+      setStudentUploads([]);
       setStudentEvents([]);
       setRecoveryLoopSignal(null);
       setAcademicProfile(null);
@@ -421,9 +475,10 @@ function DashboardPageContent() {
         const releasedAssessmentId =
           nextRelease?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);
         const attemptData = await fetchAttempt(studentCode, subjectCode, releasedAssessmentId);
-        const [supportData, eventsData] = await Promise.all([
+        const [supportData, eventsData, uploadsData] = await Promise.all([
           fetchSupportAssignments(subjectCode, releasedAssessmentId),
           fetchStudentEvents(subjectCode),
+          fetchStudentUploads(subjectCode),
         ]);
 
         if (cancelled) {
@@ -433,6 +488,7 @@ function DashboardPageContent() {
         setRelease(nextRelease);
         setAttempt(attemptData.attempt);
         setSupportAssignment(supportData.assignments[0] ?? null);
+        setStudentUploads(uploadsData.uploads);
         setStudentEvents(eventsData.events);
         setRecoveryLoopSignal(
           deriveRecoveryLoopSignal(
@@ -468,6 +524,7 @@ function DashboardPageContent() {
           setRelease(null);
           setAttempt(null);
           setSupportAssignment(null);
+          setStudentUploads([]);
           setStudentEvents([]);
           setRecoveryLoopSignal(null);
           setAcademicProfile(
@@ -624,6 +681,48 @@ function DashboardPageContent() {
   const studyPlan = useMemo(
     () => buildSevenDayPlan(topLeaks, progressionDecision.status, readiness),
     [progressionDecision.status, readiness, topLeaks]
+  );
+  const semesterMarksUploads = useMemo(
+    () =>
+      studentUploads
+        .filter(
+          (upload) =>
+            upload.uploadKind === "semester_marks" ||
+            upload.assessmentCode === "semester_marks"
+        )
+        .sort((left, right) => right.uploadedAt - left.uploadedAt),
+    [studentUploads]
+  );
+  const correctionUploads = useMemo(
+    () =>
+      studentUploads
+        .filter(
+          (upload) =>
+            upload.uploadKind === "semester_review" ||
+            upload.assessmentCode === "task_1" ||
+            upload.assessmentCode === "task_2" ||
+            upload.assessmentCode === "task_3"
+        )
+        .sort((left, right) => right.uploadedAt - left.uploadedAt),
+    [studentUploads]
+  );
+  const archiveUploads = useMemo(
+    () =>
+      studentUploads
+        .filter((upload) => upload.uploadKind === "question_bank_archive")
+        .sort((left, right) => right.uploadedAt - left.uploadedAt),
+    [studentUploads]
+  );
+  const skillsUploads = useMemo(
+    () =>
+      studentUploads
+        .filter(
+          (upload) =>
+            upload.assessmentCode === "file_management" ||
+            upload.assessmentCode === "onenote_mastery"
+        )
+        .sort((left, right) => right.uploadedAt - left.uploadedAt),
+    [studentUploads]
   );
 
   useEffect(() => {
@@ -898,6 +997,7 @@ function DashboardPageContent() {
             secondaryLink={{ label: "Open Active Gate", href: `/exam?subject=${subjectCode}` }}
             jumpLinks={[
               { label: "Leak Report", href: "#dashboard-leaks" },
+              { label: "Semester Module", href: "#dashboard-semester-module" },
               { label: "Recovery Entry", href: "#dashboard-recovery-entry" },
               { label: "Gate Assets", href: "#dashboard-gate-assets" },
             ]}
@@ -1442,6 +1542,159 @@ function DashboardPageContent() {
                       emptyMessage="No recovery assets have been assigned to this gate yet."
                     />
                   </SupportDetailPanel>
+                </ExpandableSection>
+              </div>
+
+              <div id="dashboard-semester-module">
+                <ExpandableSection
+                  title="Semester Task Review and Correction Module"
+                  description="Open this after your gate result. Use it to correct task work with lecturer material before reattempting."
+                >
+                  <div className="space-y-4">
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                      <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300">
+                        Semester Marks
+                      </h3>
+                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                        Confirm your current semester standing before starting corrections.
+                      </p>
+                      <div className="mt-3 space-y-2">
+                        {semesterMarksUploads.length ? (
+                          semesterMarksUploads.map((upload) => (
+                            <a
+                              key={upload.id}
+                              href={`/api/intervention/student-uploads/${upload.id}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="block rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-900"
+                            >
+                              <div className="font-semibold text-slate-900 dark:text-white">
+                                {upload.originalFileName}
+                              </div>
+                              <div className="mt-1 text-xs text-slate-500">
+                                {new Date(upload.uploadedAt).toLocaleString()}
+                              </div>
+                            </a>
+                          ))
+                        ) : (
+                          <div className="rounded-lg border border-dashed border-slate-300 px-3 py-3 text-xs text-slate-500 dark:border-zinc-700">
+                            Semester marks are not uploaded yet.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                      <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300">
+                        Task 1-3 Corrections
+                      </h3>
+                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                        Lecturer correction packs show why each task was assigned, how it links to exam marks, and how to fix method gaps.
+                      </p>
+                      <div className="mt-3 space-y-2">
+                        {correctionUploads.length ? (
+                          correctionUploads.map((upload) => (
+                            <a
+                              key={upload.id}
+                              href={`/api/intervention/student-uploads/${upload.id}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="block rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-900"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="font-semibold text-slate-900 dark:text-white">
+                                  {upload.originalFileName}
+                                </div>
+                                <span className="rounded-full bg-slate-200 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-700 dark:bg-zinc-800 dark:text-slate-300">
+                                  {formatAssessmentCodeLabel(upload.assessmentCode)}
+                                </span>
+                              </div>
+                              <div className="mt-1 text-xs text-slate-500">
+                                {formatUploadKindLabel(upload.uploadKind)} - {new Date(upload.uploadedAt).toLocaleString()}
+                              </div>
+                              {upload.note ? (
+                                <div className="mt-2 rounded bg-white px-2 py-2 text-xs text-slate-600 dark:bg-zinc-900 dark:text-slate-300">
+                                  {upload.note}
+                                </div>
+                              ) : null}
+                            </a>
+                          ))
+                        ) : (
+                          <div className="rounded-lg border border-dashed border-slate-300 px-3 py-3 text-xs text-slate-500 dark:border-zinc-700">
+                            No correction resources uploaded yet for tasks 1 to 3.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                      <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300">
+                        Question Bank and Archive
+                      </h3>
+                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                        Use this archive after core correction work. It explains why old tasks were given and what exam mastery each one builds.
+                      </p>
+                      <div className="mt-3 space-y-2">
+                        {archiveUploads.length ? (
+                          archiveUploads.map((upload) => (
+                            <a
+                              key={upload.id}
+                              href={`/api/intervention/student-uploads/${upload.id}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="block rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-900"
+                            >
+                              <div className="font-semibold text-slate-900 dark:text-white">
+                                {upload.originalFileName}
+                              </div>
+                              <div className="mt-1 text-xs text-slate-500">
+                                {new Date(upload.uploadedAt).toLocaleString()}
+                              </div>
+                            </a>
+                          ))
+                        ) : (
+                          <div className="rounded-lg border border-dashed border-slate-300 px-3 py-3 text-xs text-slate-500 dark:border-zinc-700">
+                            No question-bank/archive material uploaded yet.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                      <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300">
+                        File Management and OneNote Mastery
+                      </h3>
+                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                        Complete these drills to fix execution gaps in file handling, screenshots, and structured note-taking.
+                      </p>
+                      <div className="mt-3 space-y-2">
+                        {skillsUploads.length ? (
+                          skillsUploads.map((upload) => (
+                            <a
+                              key={upload.id}
+                              href={`/api/intervention/student-uploads/${upload.id}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="block rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-900"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="font-semibold text-slate-900 dark:text-white">
+                                  {upload.originalFileName}
+                                </div>
+                                <span className="rounded-full bg-slate-200 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-700 dark:bg-zinc-800 dark:text-slate-300">
+                                  {formatAssessmentCodeLabel(upload.assessmentCode)}
+                                </span>
+                              </div>
+                            </a>
+                          ))
+                        ) : (
+                          <div className="rounded-lg border border-dashed border-slate-300 px-3 py-3 text-xs text-slate-500 dark:border-zinc-700">
+                            No file management or OneNote drills uploaded yet.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </ExpandableSection>
               </div>
 
