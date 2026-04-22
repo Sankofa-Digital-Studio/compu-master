@@ -38,6 +38,9 @@ export default function Breadcrumbs() {
   const segments = pathname.split("/").filter(Boolean);
   const crumbs: Crumb[] = [{ label: "Home", href: "/?subject=" + subjectCode }];
   let currentPath = "";
+  const lecturerFlow = segments.some(
+    (segment) => segment === "admin" || segment === "teacher-access"
+  );
 
   for (const segment of segments) {
     currentPath += `/${segment}`;
@@ -50,6 +53,15 @@ export default function Breadcrumbs() {
   return (
     <div className="border-b border-slate-200 bg-white/80 px-4 py-2 text-xs text-slate-600 dark:border-zinc-800 dark:bg-zinc-950/80 dark:text-slate-300 sm:px-6 lg:px-8">
       <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto whitespace-nowrap">
+        <span
+          className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-[0.16em] ${
+            lecturerFlow
+              ? "bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-200"
+              : "bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+          }`}
+        >
+          {lecturerFlow ? "Lecturer Flow" : "Student Flow"}
+        </span>
         <span className="font-semibold uppercase tracking-[0.16em] text-slate-400">Path</span>
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1;

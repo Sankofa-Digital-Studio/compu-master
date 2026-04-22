@@ -14,6 +14,11 @@ import {
   subscribeToStudentSession,
 } from "@/lib/studentSession";
 
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+};
+
 export default function Navbar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -22,6 +27,10 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [clearingStudent, setClearingStudent] = useState(false);
   const [clearingTeacher, setClearingTeacher] = useState(false);
+  const [installPromptEvent, setInstallPromptEvent] = useState<BeforeInstallPromptEvent | null>(
+    null
+  );
+  const [isInstallReady, setIsInstallReady] = useState(false);
   const [menuError, setMenuError] = useState("");
   const menuRef = useRef<HTMLDivElement | null>(null);
   const studentName = useSyncExternalStore(
@@ -66,6 +75,19 @@ export default function Navbar() {
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPromptEvent(event as BeforeInstallPromptEvent);
+      setIsInstallReady(true);
+    };
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    };
+  }, []);
+
   const closeMenu = () => setIsOpen(false);
   const hasProfile = Boolean(studentCode);
   const guide = getNavigationGuide(pathname);
@@ -95,6 +117,21 @@ export default function Navbar() {
     } catch {
       setMenuError("Lecturer session could not be cleared right now.");
       setClearingTeacher(false);
+    }
+  };
+
+  const installAsApp = async () => {
+    if (!installPromptEvent) {
+      setMenuError("Install prompt is not available yet on this browser.");
+      return;
+    }
+
+    setMenuError("");
+    await installPromptEvent.prompt();
+    const choice = await installPromptEvent.userChoice;
+    if (choice.outcome === "accepted") {
+      setIsInstallReady(false);
+      setInstallPromptEvent(null);
     }
   };
 
@@ -265,6 +302,14 @@ export default function Navbar() {
                 >
                   Lecturer Access
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => void installAsApp()}
+                  disabled={!isInstallReady}
+                  className="w-full rounded-xl border border-emerald-300 px-3 py-3 text-center text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-950/30"
+                >
+                  {isInstallReady ? "Install App (Browser)" : "Install App (Not Ready)"}
+                </button>
                 <button
                   type="button"
                   onClick={() => void clearTeacherSession()}

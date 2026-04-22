@@ -23,6 +23,8 @@ import {
   type SubjectCode,
 } from "@/lib/interventionAttempt";
 import {
+  hasSeenStudentHint,
+  markStudentHintSeen,
   readStoredAllocatedNumber,
   readStoredStudentCode,
   readStoredStudentName,
@@ -78,6 +80,10 @@ type RecoveryLoopSignal = {
   weak: number;
   percent: number;
   readinessDelta: number;
+};
+type ResumeAction = {
+  label: string;
+  href: string;
 };
 const STUDENT_ACCESS_REQUIRED = "student_access_required";
 
@@ -298,6 +304,8 @@ function DashboardPageContent() {
   const [error, setError] = useState("");
   const [profileMessage, setProfileMessage] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
+  const [lastSyncAt, setLastSyncAt] = useState<number | null>(null);
+  const [showFirstUseGuide, setShowFirstUseGuide] = useState(false);
   const trackedDashboardEventKey = useRef("");
 
   useEffect(() => {
@@ -360,6 +368,7 @@ function DashboardPageContent() {
             releaseData.storageMode ??
             null
         );
+        setLastSyncAt(Date.now());
         if (academicEnabled && !profileResult.ok) {
           setError("Synced core gate data; academic profile sync is temporarily unavailable.");
         }
@@ -394,6 +403,16 @@ function DashboardPageContent() {
       cancelled = true;
     };
   }, [academicEnabled, studentCode, subjectCode]);
+
+  useEffect(() => {
+    if (!studentCode) {
+      setShowFirstUseGuide(false);
+      return;
+    }
+    setShowFirstUseGuide(
+      !hasSeenStudentHint("dashboard-first-use", studentCode, subjectCode)
+    );
+  }, [studentCode, subjectCode]);
 
   const activeAssessmentId =
     release?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);
@@ -560,6 +579,7 @@ function DashboardPageContent() {
       });
       setAcademicProfile(saved.profile);
       setStorageMode(saved.storageMode ?? storageMode);
+      setLastSyncAt(Date.now());
       setProfileMessage("Academic marks and target saved.");
     } catch (error) {
       if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
@@ -571,6 +591,35 @@ function DashboardPageContent() {
       setProfileSaving(false);
     }
   };
+
+  const dismissFirstUseGuide = () => {
+    if (studentCode) {
+      markStudentHintSeen("dashboard-first-use", studentCode, subjectCode);
+    }
+    setShowFirstUseGuide(false);
+  };
+
+  const resumeActions = useMemo<ResumeAction[]>(() => {
+    if (!attempt?.submittedAt) {
+      return [
+        { label: `Resume ${activeAssessment.code}`, href: `/exam?subject=${subjectCode}` },
+        { label: "Verify profile", href: `/students?subject=${subjectCode}` },
+      ];
+    }
+
+    if (progressionDecision.status === "ready_for_release") {
+      return [
+        { label: "Review completed gate", href: `/exam?subject=${subjectCode}` },
+        { label: "Open support pack", href: `/practice/support?subject=${subjectCode}` },
+      ];
+    }
+
+    return [
+      { label: "Continue recovery", href: `/practice?subject=${subjectCode}` },
+      { label: "Open support pack", href: `/practice/support?subject=${subjectCode}` },
+      { label: "Review gate result", href: `/exam?subject=${subjectCode}` },
+    ];
+  }, [activeAssessment.code, attempt?.submittedAt, progressionDecision.status, subjectCode]);
 
   return (
     <div className="mx-auto mt-6 max-w-6xl p-4 sm:p-8">
@@ -663,20 +712,70 @@ function DashboardPageContent() {
             }}
           />
 
-          <div className="mb-6 flex w-full flex-col gap-3">
-            <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
-            <Link
-              href={{ pathname: "/students", query: { subject: subjectCode } }}
-              className="rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
-            >
-              Change or verify student identity
-            </Link>
+        <div className="mb-6 flex w-full flex-col gap-3">
+          <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
+          <Link
+            href={{ pathname: "/students", query: { subject: subjectCode } }}
+            className="rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
+          >
+            Change or verify student identity
+          </Link>
+        </div>
+
+          {showFirstUseGuide ? (
+            <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-5 text-sm text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200">
+              <div className="text-xs font-bold uppercase tracking-[0.16em]">
+                First-Time Guided Flow
+              </div>
+              <p className="mt-2">
+                Follow this order: lock profile, complete active gate, review top leaks,
+                run recovery, then request next release.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link
+                  href={{ pathname: "/exam", query: { subject: subjectCode } }}
+                  onClick={dismissFirstUseGuide}
+                  className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white hover:bg-blue-800"
+                >
+                  Start Guided Checklist
+                </Link>
+                <button
+                  type="button"
+                  onClick={dismissFirstUseGuide}
+                  className="rounded-lg border border-blue-300 px-3 py-2 text-xs font-bold hover:bg-blue-100 dark:border-blue-700 dark:hover:bg-blue-900/30"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+              Resume Next Action
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {resumeActions.map((action) => (
+                <Link
+                  key={action.label}
+                  href={action.href}
+                  className="rounded-full border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-800"
+                >
+                  {action.label}
+                </Link>
+              ))}
+            </div>
           </div>
 
           {error ? <div className="mb-6 text-red-600">{error}</div> : null}
           {loading ? (
             <div className="mb-6 text-slate-500">
               Loading synced intervention state...
+            </div>
+          ) : null}
+          {lastSyncAt ? (
+            <div className="mb-6 text-xs font-medium text-slate-500">
+              Last synced {new Date(lastSyncAt).toLocaleTimeString()}
             </div>
           ) : null}
           {storageMode === "memory" ? (
@@ -744,6 +843,15 @@ function DashboardPageContent() {
                     <p className="mt-1 text-xs text-slate-500">
                       Completed {new Date(attempt.submittedAt).toLocaleString()} ({activeAssessment.code})
                     </p>
+                  ) : null}
+                  {attempt?.submittedAt ? (
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="mt-3 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-800"
+                    >
+                      Print learner summary
+                    </button>
                   ) : null}
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">

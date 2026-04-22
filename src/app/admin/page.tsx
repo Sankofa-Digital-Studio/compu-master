@@ -627,6 +627,40 @@ export default function AdminPage() {
     }),
     [data]
   );
+  const cohortHealth = useMemo(() => {
+    const submitted = data.attempts.filter((attempt) => Boolean(attempt.submittedAt));
+    const avgReadiness =
+      submitted.length > 0
+        ? Math.round(
+            submitted.reduce((sum, attempt) => {
+              const percent =
+                attempt.result?.percent ??
+                (attempt.total ? Math.round(((attempt.score ?? 0) / attempt.total) * 100) : 0);
+              return sum + percent;
+            }, 0) / submitted.length
+          )
+        : null;
+
+    const leakTotals = submitted.reduce<Record<string, number>>((accumulator, attempt) => {
+      Object.entries(attempt.leakCounts ?? {}).forEach(([leak, count]) => {
+        accumulator[leak] = (accumulator[leak] ?? 0) + count;
+      });
+      return accumulator;
+    }, {});
+    const topLeakEntry =
+      Object.entries(leakTotals).sort((a, b) => b[1] - a[1])[0] ?? null;
+    const completionRate =
+      data.identities.length > 0
+        ? Math.round((submitted.length / data.identities.length) * 100)
+        : 0;
+
+    return {
+      submittedCount: submitted.length,
+      avgReadiness,
+      topLeak: topLeakEntry ? `${topLeakEntry[0].replaceAll("_", " ")} (${topLeakEntry[1]})` : "No leak data",
+      completionRate,
+    };
+  }, [data.attempts, data.identities.length]);
   const contentAudit = data.contentAudit;
 
   return (
@@ -676,6 +710,42 @@ export default function AdminPage() {
           <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
             {kpis.supportAssignments}
           </div>
+        </div>
+      </div>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-900/40 dark:bg-blue-950/20">
+          <div className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700 dark:text-blue-300">
+            Cohort Completion
+          </div>
+          <div className="mt-2 text-2xl font-black text-slate-900 dark:text-white">
+            {cohortHealth.completionRate}%
+          </div>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+            {cohortHealth.submittedCount} submitted attempts from {data.identities.length} rostered learners.
+          </p>
+        </div>
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900/40 dark:bg-emerald-950/20">
+          <div className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
+            Average Readiness
+          </div>
+          <div className="mt-2 text-2xl font-black text-slate-900 dark:text-white">
+            {cohortHealth.avgReadiness === null ? "--" : `${cohortHealth.avgReadiness}%`}
+          </div>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+            Mean of submitted locked-gate readiness percentages.
+          </p>
+        </div>
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/40 dark:bg-amber-950/20">
+          <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">
+            Top Cohort Leak
+          </div>
+          <div className="mt-2 text-lg font-black text-slate-900 dark:text-white">
+            {cohortHealth.topLeak}
+          </div>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+            Highest recurring leak across submitted attempts.
+          </p>
         </div>
       </div>
 

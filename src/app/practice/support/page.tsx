@@ -325,6 +325,25 @@ function PracticeSupportContent() {
         <p className="mt-2">{activeAssessment.sourceRationale ?? activeAssessment.target}</p>
       </div>
 
+      <div className="mb-8 rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200">
+        <div className="text-xs font-bold uppercase tracking-[0.18em]">
+          Real-Application Screenshot Workflow
+        </div>
+        <p className="mt-2">
+          To improve transfer into actual Word/Excel/Access tasks, capture screenshots of the
+          working steps, not only final answers.
+        </p>
+        <ul className="mt-3 space-y-1 text-xs">
+          <li>- Screenshot 1: initial setup (file name, layout, or formula bar).</li>
+          <li>- Screenshot 2: in-progress correction where the leak is addressed.</li>
+          <li>- Screenshot 3: final output aligned to memo/marking requirement.</li>
+        </ul>
+        <p className="mt-3 text-xs">
+          Lecturers should map at least one screenshot-based task per dominant leak so learners can
+          connect abstract feedback to authentic software actions.
+        </p>
+      </div>
+
       <div className="mb-8">
         <EvidenceCollection
           title="Recovery Set Evidence"

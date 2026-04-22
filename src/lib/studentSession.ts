@@ -8,6 +8,7 @@ const STUDENT_DEVICE_ID_KEY = "student-device-id";
 const STUDENT_NAME_KEY = "student-full-name";
 const STUDENT_ALLOCATED_NUMBER_KEY = "student-allocated-number";
 const STUDENT_SESSION_EVENT = "student-session-change";
+const STUDENT_HINT_PREFIX = "student-hint";
 
 function emitStudentSessionChange() {
   if (typeof window === "undefined") {
@@ -135,4 +136,43 @@ export function readOrCreateDeviceId() {
       : `device-${Date.now()}`;
   window.localStorage.setItem(STUDENT_DEVICE_ID_KEY, created);
   return created;
+}
+
+function buildStudentHintKey(
+  hintId: string,
+  studentCode: string,
+  subjectCode: SubjectCode
+) {
+  return `${STUDENT_HINT_PREFIX}:${hintId}:${studentCode}:${subjectCode}`;
+}
+
+export function hasSeenStudentHint(
+  hintId: string,
+  studentCode: string,
+  subjectCode: SubjectCode
+) {
+  if (typeof window === "undefined" || !studentCode) {
+    return false;
+  }
+
+  return (
+    window.localStorage.getItem(
+      buildStudentHintKey(hintId, studentCode, subjectCode)
+    ) === "1"
+  );
+}
+
+export function markStudentHintSeen(
+  hintId: string,
+  studentCode: string,
+  subjectCode: SubjectCode
+) {
+  if (typeof window === "undefined" || !studentCode) {
+    return;
+  }
+
+  window.localStorage.setItem(
+    buildStudentHintKey(hintId, studentCode, subjectCode),
+    "1"
+  );
 }

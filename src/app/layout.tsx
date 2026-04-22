@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Sankofa Digital Edu_Labs | Computer Mastery System",
   description:
     "Computer mastery system for CAT, N5, and N6 with teacher-controlled gates, timed intervention, leak tracking, and internal assessment support.",
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({
@@ -21,6 +23,7 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <Navbar />
         </Suspense>
+        <ServiceWorkerRegistrar />
         <Suspense fallback={null}>
           <Breadcrumbs />
         </Suspense>

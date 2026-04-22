@@ -122,6 +122,7 @@ function PracticePageContent() {
   );
   const [loading, setLoading] = useState(Boolean(studentCode));
   const [syncError, setSyncError] = useState("");
+  const [lastSyncAt, setLastSyncAt] = useState<number | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
@@ -176,6 +177,7 @@ function PracticePageContent() {
         setRelease(releaseData.release);
         setAttempt(attemptData.attempt);
         setSupportAssignment(supportData.assignments[0] ?? null);
+        setLastSyncAt(Date.now());
 
         void trackStudentEvent({
           eventName: "recovery_opened",
@@ -358,6 +360,11 @@ function PracticePageContent() {
       </div>
 
       {syncError ? <div className="mb-6 text-red-600">{syncError}</div> : null}
+      {lastSyncAt ? (
+        <div className="mb-4 text-xs font-medium text-slate-500">
+          Last synced {new Date(lastSyncAt).toLocaleTimeString()}
+        </div>
+      ) : null}
 
       <MobilePriorityPanel
         eyebrow="Mobile Priority"

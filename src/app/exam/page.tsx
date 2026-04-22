@@ -148,6 +148,7 @@ function ExamPageContent() {
   const [syncError, setSyncError] = useState("");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "synced" | "failed">("idle");
   const [storageMode, setStorageMode] = useState<StorageMode | null>(null);
+  const [lastSyncAt, setLastSyncAt] = useState<number | null>(null);
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
@@ -204,6 +205,7 @@ function ExamPageContent() {
         setCurrentQuestionIndex(0);
         setTimeLeft(getTimeLeft(savedAttempt, nextAssessment.durationMinutes));
         setStorageMode(attemptData.storageMode ?? releaseData.storageMode ?? null);
+        setLastSyncAt(Date.now());
       } catch (error) {
         if (!cancelled) {
           if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
@@ -239,6 +241,7 @@ function ExamPageContent() {
       setStorageMode(saved.storageMode ?? null);
       setSyncError("");
       setSaveState("synced");
+      setLastSyncAt(Date.now());
     } catch (error) {
       if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
         window.location.href = `/students?subject=${subjectCode}`;
@@ -247,7 +250,7 @@ function ExamPageContent() {
       setSyncError("Sync failed. Keep this tab open and retry on a stable connection.");
       setSaveState("failed");
     }
-  }, []);
+  }, [subjectCode]);
 
   const handleSubmit = useCallback(() => {
     if (!attempt || releasedButNotBuilt) {
@@ -290,6 +293,37 @@ function ExamPageContent() {
 
     return () => window.clearInterval(timer);
   }, [attempt, examStarted, handleSubmit, isSubmitted, releasedButNotBuilt, timeLeft]);
+
+  useEffect(() => {
+    if (!examStarted || isSubmitted) {
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key === "Enter") {
+        event.preventDefault();
+        if (currentQuestionIndex === questions.length - 1) {
+          handleSubmit();
+        } else {
+          setCurrentQuestionIndex((prev) => Math.min(questions.length - 1, prev + 1));
+        }
+        return;
+      }
+
+      if (event.key.toLowerCase() === "n") {
+        event.preventDefault();
+        setCurrentQuestionIndex((prev) => Math.min(questions.length - 1, prev + 1));
+      }
+
+      if (event.key.toLowerCase() === "p") {
+        event.preventDefault();
+        setCurrentQuestionIndex((prev) => Math.max(0, prev - 1));
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [currentQuestionIndex, examStarted, handleSubmit, isSubmitted, questions.length]);
 
   const studentName = readStoredStudentName();
   const allocatedNumber = readStoredAllocatedNumber();
@@ -970,6 +1004,11 @@ function ExamPageContent() {
           </div>
         )}
       </div>
+      {lastSyncAt ? (
+        <div className="mb-3 text-xs font-medium text-slate-500">
+          Last synced {new Date(lastSyncAt).toLocaleTimeString()} • Shortcuts: N next, P previous, Ctrl+Enter continue/submit
+        </div>
+      ) : null}
       {storageMode === "memory" ? (
         <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
           Temporary storage mode is active. Durable managed backend storage is not
