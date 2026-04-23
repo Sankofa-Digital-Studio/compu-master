@@ -26,6 +26,47 @@ const ALLOWED_EXTENSIONS = new Set([
   ".md",
 ]);
 
+function buildGeneratedCorrectionGuide(input: {
+  subjectCode: SubjectCode;
+  assessmentCode: string;
+  sourceFiles: string[];
+  lecturerNote: string;
+}) {
+  const sourceList = input.sourceFiles.length
+    ? input.sourceFiles.map((fileName) => `- ${fileName}`).join("\n")
+    : "- No source files listed";
+  const noteBlock = input.lecturerNote.trim()
+    ? `\n## Lecturer Notes\n${input.lecturerNote.trim()}\n`
+    : "";
+
+  return `# ${input.subjectCode.toUpperCase()} ${input.assessmentCode} Correction Guide
+
+## Assessment Pack Sources
+${sourceList}
+
+## What Students Must Do
+1. Read the question paper fully before touching the keyboard.
+2. Follow the memo and rubric sequence exactly.
+3. Execute required tabs, formulas, and output checks before submission.
+4. Compare final output against memo requirements, then correct errors.
+
+## Lecturer Marking Lens
+- Instruction-following accuracy
+- Method correctness and process control
+- Formula and output validation
+- Evidence quality (screenshots/files/labels)
+
+## Recommended Recovery Flow
+1. Redo weak questions in strict memo order.
+2. Re-run only incorrect Excel formulas and verify cell references.
+3. Complete one timed correction cycle without prompts.
+4. Log recurring leak tags and assign targeted follow-up drills.
+${noteBlock}
+## Archive Rationale
+This assessment was included to improve exam transfer: instruction control, tool-location confidence, method accuracy, and timed execution discipline.
+`;
+}
+
 function sanitizeSegment(value: string, fallback: string) {
   const clean = value.trim().replace(/[^a-zA-Z0-9_-]+/g, "-");
   return clean || fallback;
@@ -98,6 +139,8 @@ export async function POST(request: NextRequest) {
     .slice(0, 120);
   const note = String(form.get("note") ?? "");
   const uploadKind = parseUploadKind(String(form.get("uploadKind") ?? ""));
+  const autoGenerateCorrections =
+    String(form.get("autoGenerateCorrections") ?? "").trim().toLowerCase() === "true";
 
   if (!studentCode || !subjectCodeInput) {
     return NextResponse.json(
@@ -123,6 +166,7 @@ export async function POST(request: NextRequest) {
   await mkdir(studentDir, { recursive: true });
 
   const savedUploads: ScriptUploadState[] = [];
+  const sourceFileNames: string[] = [];
   for (const file of files.slice(0, 8)) {
     if (file.size > MAX_FILE_BYTES) {
       continue;
@@ -158,6 +202,48 @@ export async function POST(request: NextRequest) {
       uploadedBy: "teacher",
     });
     savedUploads.push(saved.upload);
+    sourceFileNames.push(file.name);
+  }
+
+  const generatedUploads: ScriptUploadState[] = [];
+  if (autoGenerateCorrections) {
+    const generated = buildGeneratedCorrectionGuide({
+      subjectCode,
+      assessmentCode: assessmentCode || "unspecified",
+      sourceFiles: sourceFileNames,
+      lecturerNote: note,
+    });
+    const generatedKinds: Array<ScriptUploadState["uploadKind"]> = [
+      "semester_review",
+      "question_bank_archive",
+    ];
+
+    for (const generatedKind of generatedKinds) {
+      const id = randomBytes(12).toString("hex");
+      const baseName = `${assessmentCode || "assessment"}-${generatedKind}-auto-guide.md`;
+      const safeName = sanitizeSegment(path.basename(baseName, ".md"), "auto-guide");
+      const persistedName = `${Date.now()}-${safeName}-${id}.md`;
+      const absolutePath = path.join(studentDir, persistedName);
+      const relativePath = path.relative(baseDir, absolutePath).replaceAll("\\", "/");
+      const bytes = Buffer.from(generated, "utf8");
+      await writeFile(absolutePath, bytes);
+
+      const savedGenerated = await saveScriptUpload({
+        id,
+        uploadKind: generatedKind,
+        studentCode,
+        subjectCode,
+        assessmentCode: assessmentCode || "unspecified",
+        note: `Auto-generated from assessment pack ingest (${sourceFileNames.length} source file(s)).`,
+        originalFileName: baseName,
+        mimeType: "text/markdown",
+        sizeBytes: bytes.length,
+        relativePath,
+        uploadedAt: Date.now(),
+        uploadedBy: "system",
+      });
+      generatedUploads.push(savedGenerated.upload);
+    }
   }
 
   if (!savedUploads.length) {
@@ -176,8 +262,13 @@ export async function POST(request: NextRequest) {
     metadata: {
       uploadKind,
       fileCount: savedUploads.length,
+      autoGenerateCorrections,
+      generatedCount: generatedUploads.length,
     },
   });
 
-  return NextResponse.json({ uploads: savedUploads });
+  return NextResponse.json({
+    uploads: [...savedUploads, ...generatedUploads],
+    generatedUploads,
+  });
 }

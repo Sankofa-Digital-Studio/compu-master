@@ -351,6 +351,7 @@ export default function AdminPage() {
   const [uploadKind, setUploadKind] = useState<ScriptUploadState["uploadKind"]>("script_photo");
   const [uploadNote, setUploadNote] = useState("");
   const [uploadFiles, setUploadFiles] = useState<File[]>([]);
+  const [autoGenerateCorrections, setAutoGenerateCorrections] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
 
@@ -777,6 +778,7 @@ export default function AdminPage() {
       form.append("assessmentCode", uploadAssessmentCode);
       form.append("uploadKind", uploadKind);
       form.append("note", uploadNote);
+      form.append("autoGenerateCorrections", autoGenerateCorrections ? "true" : "false");
       uploadFiles.forEach((file) => form.append("files", file));
 
       const response = await fetch("/api/intervention/uploads", {
@@ -2034,6 +2036,20 @@ export default function AdminPage() {
                 onChange={(event) => setUploadFiles(Array.from(event.target.files ?? []))}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
               />
+              <label className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={autoGenerateCorrections}
+                  onChange={(event) => setAutoGenerateCorrections(event.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+                />
+                <span>
+                  <span className="block font-semibold">Assessment Pack Ingest (Recommended)</span>
+                  <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                    Auto-generate correction guide and archive rationale from uploaded source files.
+                  </span>
+                </span>
+              </label>
 
               <button
                 type="button"
