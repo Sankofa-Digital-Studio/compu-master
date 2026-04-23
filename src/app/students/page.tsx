@@ -176,6 +176,10 @@ function StudentAccessContent() {
       students: identities.filter((item) => item.subjectCode === subject.code),
     }));
   }, [identities]);
+  const selectedSubjectMeta = useMemo(
+    () => getSubjectCatalog().find((subject) => subject.code === subjectCode) ?? null,
+    [subjectCode]
+  );
 
   const lockedStudentCode = readStoredStudentCode();
   const lockedStudentName = readStoredStudentName();
@@ -284,6 +288,41 @@ function StudentAccessContent() {
 
   return (
     <div className="mx-auto mt-8 max-w-6xl p-4 sm:p-8">
+      <div className="mb-6 rounded-3xl border border-amber-200 bg-[linear-gradient(120deg,#fff7ed_0%,#fffbeb_45%,#f8fafc_100%)] p-6 shadow-sm dark:border-amber-900/40 dark:bg-zinc-900">
+        <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-300">
+          Welcome To Student Access
+        </p>
+        <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
+          Start by selecting your stream
+        </h2>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+          Your selected stream controls the learner profiles and gates shown on this screen.
+        </p>
+        <div className="mt-4 rounded-2xl border border-amber-200 bg-white/80 px-4 py-3 text-sm font-semibold text-slate-800 dark:border-amber-900/30 dark:bg-zinc-950 dark:text-slate-100">
+          Active stream:{" "}
+          <span className="font-black uppercase">
+            {selectedSubjectMeta?.code ?? subjectCode}
+          </span>{" "}
+          - {selectedSubjectMeta?.title ?? "Subject stream"}
+        </div>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {getSubjectCatalog().map((subject) => (
+            <button
+              key={subject.code}
+              type="button"
+              onClick={() => setSubjectCode(subject.code)}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                subjectCode === subject.code
+                  ? "bg-amber-600 text-white"
+                  : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-slate-300 dark:hover:bg-zinc-800"
+              }`}
+            >
+              {subject.title}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="mb-8 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-amber-600">
           Student Access
@@ -339,23 +378,6 @@ function StudentAccessContent() {
           { label: "Next release", state: "pending" },
         ]}
       />
-
-      <div className="mb-8 flex flex-wrap gap-3">
-        {getSubjectCatalog().map((subject) => (
-          <button
-            key={subject.code}
-            type="button"
-            onClick={() => setSubjectCode(subject.code)}
-            className={`rounded-full px-4 py-2 text-sm font-semibold ${
-              subjectCode === subject.code
-                ? "bg-amber-600 text-white"
-                : "bg-white text-slate-700 border border-slate-200 dark:bg-zinc-900 dark:text-slate-300 dark:border-zinc-700"
-            }`}
-          >
-            {subject.title}
-          </button>
-        ))}
-      </div>
 
       {error ? (
         <div
