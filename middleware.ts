@@ -3,8 +3,12 @@ import type { NextRequest } from "next/server";
 
 const TEACHER_ACCESS_COOKIE = "sankofa-teacher-access";
 const STUDENT_ACCESS_COOKIE = "sankofa-student-access";
+const DEV_BYPASS_COOKIE = "sankofa-dev-bypass";
 const API_PREFIX = "/api/";
 const STUDENT_PROTECTED_PATHS = ["/dashboard", "/exam", "/practice", "/resources"];
+const SITE_BLOCKED = true;
+const MAINTENANCE_PATH = "/maintenance";
+const MAINTENANCE_UNLOCK_API = "/api/maintenance-unlock";
 
 function applySecurityHeaders(response: NextResponse, requestId: string) {
   response.headers.set("x-request-id", requestId);
@@ -35,6 +39,30 @@ function applyCorsHeaders(request: NextRequest, response: NextResponse) {
 
 export function middleware(request: NextRequest) {
   const requestId = request.headers.get("x-request-id") || crypto.randomUUID();
+  const pathname = request.nextUrl.pathname;
+
+  if (SITE_BLOCKED) {
+    const bypassEnabled = request.cookies.get(DEV_BYPASS_COOKIE)?.value === "1";
+    const allowWhenBlocked =
+      pathname === MAINTENANCE_PATH ||
+      pathname.startsWith(MAINTENANCE_UNLOCK_API) ||
+      pathname.startsWith("/_next/") ||
+      pathname === "/favicon.ico" ||
+      pathname === "/manifest.webmanifest";
+
+    if (!bypassEnabled && !allowWhenBlocked) {
+      const response = NextResponse.redirect(new URL(MAINTENANCE_PATH, request.url));
+      applySecurityHeaders(response, requestId);
+      return response;
+    }
+
+    if (bypassEnabled && pathname === MAINTENANCE_PATH) {
+      const response = NextResponse.redirect(new URL("/students", request.url));
+      applySecurityHeaders(response, requestId);
+      return response;
+    }
+  }
+
   if (request.nextUrl.pathname.startsWith(API_PREFIX) && request.method === "OPTIONS") {
     const response = new NextResponse(null, { status: 204 });
     applySecurityHeaders(response, requestId);
@@ -82,5 +110,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/dashboard/:path*", "/exam/:path*", "/practice/:path*", "/resources/:path*", "/api/:path*"],
+  matcher: ["/((?!_next/static|_next/image).*)"],
 };
