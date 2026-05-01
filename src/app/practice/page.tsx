@@ -311,6 +311,7 @@ function PracticePageContent() {
   const canCompleteCriticalPath = !isCriticalRecovery || (topLeakStrongCovered && screenshotsComplete);
   const isCurrentTopLeakQuestion = Boolean(topCriticalLeak && currentQuestion.leak === topCriticalLeak);
   const completedCount = Object.keys(completedVerdicts).length;
+  const deepEndGateUnlocked = completedCount >= 1;
   const recoveryProgressPercent =
     questions.length > 0 ? Math.round((completedCount / questions.length) * 100) : 0;
   const gatePercent = attempt?.result?.percent ?? baseReadiness;
@@ -538,14 +539,29 @@ function PracticePageContent() {
               {showSupportDetails && supportNote ? ` ${supportNote}` : ""}
             </div>
           ) : null}
-          <Link
-            href={{ pathname: "/practice/support", query: { subject: subjectCode } }}
-            className="inline-flex rounded-lg border border-amber-300 bg-white px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-zinc-950 dark:text-amber-200 dark:hover:bg-amber-950/40"
-          >
-            {assignedSupportAssetCount > 0
-              ? "Open assigned support pack"
-              : "Open support materials and lecturer rationale"}
-          </Link>
+          {deepEndGateUnlocked ? (
+            <Link
+              href={{ pathname: "/practice/support", query: { subject: subjectCode } }}
+              className="inline-flex rounded-lg border border-amber-300 bg-white px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-zinc-950 dark:text-amber-200 dark:hover:bg-amber-950/40"
+            >
+              {assignedSupportAssetCount > 0
+                ? "Open assigned support pack"
+                : "Open support materials and lecturer rationale"}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="inline-flex cursor-not-allowed rounded-lg border border-slate-300 bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-slate-400"
+            >
+              Support locked until first deep-end attempt
+            </button>
+          )}
+          {!deepEndGateUnlocked ? (
+            <p className="mt-2 text-xs text-slate-500">
+              Deep-end mode is active. Answer at least one recovery question before opening guided support.
+            </p>
+          ) : null}
         </div>
       </div>
 

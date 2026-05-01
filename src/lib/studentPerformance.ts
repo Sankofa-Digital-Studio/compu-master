@@ -37,6 +37,8 @@ export type WeaknessArea = {
   detail: string;
 };
 
+export type RiskTag = "critical" | "at_risk" | "watch";
+
 export type MixedPaperItem = {
   id: string;
   subjectCode: AcademicSubjectCode;
@@ -262,16 +264,105 @@ export function createDefaultAcademicProfile(
 export function normalizeAcademicProfile(
   profile: StudentAcademicProfile
 ): StudentAcademicProfile {
+  const subjectCode = profile.subjectCode === "n6" ? "n6" : "n5";
+  const taskConfig = getTaskConfig(subjectCode);
+  const assignmentTask = taskConfig.find((task) => task.code === "assignment_1");
+  const test1Task = taskConfig.find((task) => task.code === "test_1");
+  const internalTask = taskConfig.find((task) => task.code === "internal_exam");
+
   return {
     ...profile,
+    subjectCode,
     rawMarks: {
-      assignment_1: clampMark(profile.rawMarks.assignment_1, 100),
-      test_1: clampMark(profile.rawMarks.test_1, 50),
-      internal_exam: clampMark(profile.rawMarks.internal_exam, 100),
+      assignment_1: clampMark(
+        profile.rawMarks.assignment_1,
+        assignmentTask?.rawTotal ?? 100
+      ),
+      test_1: clampMark(profile.rawMarks.test_1, test1Task?.rawTotal ?? 50),
+      internal_exam: clampMark(
+        profile.rawMarks.internal_exam,
+        internalTask?.rawTotal ?? 100
+      ),
     },
     desiredFinalMark: clampMark(profile.desiredFinalMark, 100),
     externalExamMark: clampMark(profile.externalExamMark, 100),
   };
+}
+
+export function getRiskTag(
+  profile: StudentAcademicProfile,
+  leakCounts?: Partial<Record<LeakCode, number>>
+): RiskTag {
+  const coursework = getCourseworkSummary(profile);
+  const topLeakCount = Object.values(leakCounts ?? {}).reduce(
+    (sum, value) => sum + (value ?? 0),
+    0
+  );
+
+  if (coursework.securedWeight < 45 || topLeakCount >= 6) {
+    return "critical";
+  }
+
+  if (coursework.securedWeight < 60 || topLeakCount >= 3) {
+    return "at_risk";
+  }
+
+  return "watch";
+}
+
+export function buildFocusedLearningPath(
+  profile: StudentAcademicProfile,
+  riskTag: RiskTag
+) {
+  if (profile.subjectCode === "n5") {
+    if (riskTag === "critical") {
+      return [
+        "Deep-end practical first: unfamiliar tasks before any guided notes.",
+        "Minimum 12-minute independent solve before lecturer help.",
+        "Word layout + formatting drills under timed correction cycles.",
+        "OneNote rebuild from memory after each correction session.",
+        "File-management evidence discipline (PrintScreen, naming, folder control).",
+      ];
+    }
+
+    if (riskTag === "at_risk") {
+      return [
+        "Alternate familiar and unfamiliar tasks to enforce transfer.",
+        "Theory D-I-A loop: Define, Interpret, Apply per question.",
+        "Focused OneNote structure checks at end of each session.",
+        "Weekly timed mini-paper with strict instruction compliance marking.",
+      ];
+    }
+
+    return [
+      "Maintain deep-end exposure twice weekly.",
+      "Increase theory explanation depth and command-word precision.",
+      "Cross-link OneNote summaries to practical outputs.",
+    ];
+  }
+
+  if (riskTag === "critical") {
+    return [
+      "Deep-end N6 scenarios with unfamiliar Excel variants first.",
+      "Mandatory Word production + OneNote workflow correction loops.",
+      "No immediate hints: require method justification before support.",
+      "Theory interpretation drills with short structured responses.",
+    ];
+  }
+
+  if (riskTag === "at_risk") {
+    return [
+      "Retain Excel strength while injecting unfamiliar functions and context shifts.",
+      "Raise Word layout precision and OneNote retrieval quality.",
+      "Interpretation-first theory routine before practical attempts.",
+    ];
+  }
+
+  return [
+    "Sustain advanced Excel with unfamiliar data structures.",
+    "Keep weekly integrated Word+OneNote practical evidence checks.",
+    "Run timed theory interpretation blocks to prevent drift.",
+  ];
 }
 
 export function getAcademicTaskViews(profile: StudentAcademicProfile) {

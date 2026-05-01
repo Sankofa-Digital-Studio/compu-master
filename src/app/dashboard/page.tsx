@@ -34,7 +34,9 @@ import {
 import { trackStudentEvent } from "@/lib/studentEventClient";
 import type { ScriptUploadState } from "@/lib/interventionStore";
 import {
+  buildFocusedLearningPath,
   createDefaultAcademicProfile,
+  getRiskTag,
   curateMixedPaper,
   getCourseworkSummary,
   getTargetSummary,
@@ -663,6 +665,17 @@ function DashboardPageContent() {
           )
         : [],
     [academicProfile, attempt]
+  );
+  const riskTag = useMemo(
+    () =>
+      academicProfile
+        ? getRiskTag(academicProfile, attempt?.leakCounts)
+        : ("watch" as const),
+    [academicProfile, attempt]
+  );
+  const focusedLearningPath = useMemo(
+    () => (academicProfile ? buildFocusedLearningPath(academicProfile, riskTag) : []),
+    [academicProfile, riskTag]
   );
   const studentName = readStoredStudentName();
   const allocatedNumber = readStoredAllocatedNumber();
@@ -1902,6 +1915,28 @@ function DashboardPageContent() {
                   >
                     Open Assigned Support Pack
                   </Link>
+                </div>
+              ) : null}
+
+              {academicEnabled ? (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-900 dark:border-rose-900/40 dark:bg-rose-950/20 dark:text-rose-200">
+                  <div className="text-xs font-bold uppercase tracking-[0.18em]">
+                    Deep-End Risk Tag
+                  </div>
+                  <div className="mt-2 text-lg font-black uppercase">{riskTag}</div>
+                  <p className="mt-2 text-xs">
+                    Deep-end mode is active: guided support is secondary, independent solve comes first.
+                  </p>
+                  <div className="mt-3 space-y-2">
+                    {focusedLearningPath.map((item) => (
+                      <div
+                        key={item}
+                        className="rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs text-rose-900 dark:border-rose-900/40 dark:bg-zinc-950 dark:text-rose-200"
+                      >
+                        {item}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ) : null}
 

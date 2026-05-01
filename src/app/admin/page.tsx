@@ -5,6 +5,11 @@ import { getSubjectAssets } from "@/lib/contentRegistry";
 import type { InterventionAssessment } from "@/lib/n5Intervention";
 import type { AttemptState, SubjectCode } from "@/lib/interventionAttempt";
 import { buildLowScoreSupportTemplate as buildAutoTemplate } from "@/lib/supportIntervention";
+import {
+  buildFocusedLearningPath,
+  getRiskTag,
+  type StudentAcademicProfile,
+} from "@/lib/studentPerformance";
 import type {
   InterventionEvent,
   ReleaseState,
@@ -17,6 +22,7 @@ import type { StudentIdentity } from "@/lib/studentIdentity";
 type AdminPayload = {
   attempts: AttemptState[];
   releases: ReleaseState[];
+  profiles: StudentAcademicProfile[];
   identities: StudentIdentity[];
   subjects: InterventionSubjectDefinition[];
   supportAssignments: SupportAssignmentState[];
@@ -309,6 +315,7 @@ export default function AdminPage() {
   const [data, setData] = useState<AdminPayload>({
     attempts: [],
     releases: [],
+    profiles: [],
     identities: [],
     subjects: [],
     supportAssignments: [],
@@ -460,6 +467,16 @@ export default function AdminPage() {
   const completedAssessmentsByStudent = useMemo(
     () => getCompletedAssessmentsByStudent(data.attempts),
     [data.attempts]
+  );
+  const profilesByStudent = useMemo(
+    () =>
+      new Map<string, StudentAcademicProfile>(
+        data.profiles.map((profile) => [
+          `${profile.studentCode}::${profile.subjectCode}`,
+          profile,
+        ])
+      ),
+    [data.profiles]
   );
 
   const filteredAttempts = useMemo(() => {
@@ -1327,6 +1344,7 @@ export default function AdminPage() {
                 <th className="px-4 py-3 text-left">Subject</th>
                 <th className="px-4 py-3 text-left">Current Release</th>
                 <th className="px-4 py-3 text-left">Latest Readiness</th>
+                <th className="px-4 py-3 text-left">Risk</th>
                 <th className="px-4 py-3 text-left">Top Leaks</th>
                 <th className="px-4 py-3 text-left">Support</th>
                 <th className="px-4 py-3 text-left">Change Gate</th>
@@ -1348,6 +1366,15 @@ export default function AdminPage() {
                   .slice(0, 2)
                   .map(([leak, count]) => `${leak.replaceAll("_", " ")} (${count})`)
                   .join(", ");
+                const profile = profilesByStudent.get(
+                  `${student.studentCode}::${student.subjectCode}`
+                );
+                const riskTag = profile
+                  ? getRiskTag(profile, student.latestAttempt?.leakCounts)
+                  : null;
+                const focusedPath = profile
+                  ? buildFocusedLearningPath(profile, riskTag ?? "watch")
+                  : [];
 
                 return (
                   <tr
@@ -1361,6 +1388,30 @@ export default function AdminPage() {
                     <td className="px-4 py-4">{currentReleaseId || "Not set"}</td>
                     <td className="px-4 py-4">
                       {percent === null ? "No submission" : `${percent}% (${readiness})`}
+                    </td>
+                    <td className="px-4 py-4">
+                      {riskTag ? (
+                        <div>
+                          <span
+                            className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${
+                              riskTag === "critical"
+                                ? "bg-red-100 text-red-800 dark:bg-red-950/30 dark:text-red-300"
+                                : riskTag === "at_risk"
+                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300"
+                                  : "bg-blue-100 text-blue-800 dark:bg-blue-950/30 dark:text-blue-300"
+                            }`}
+                          >
+                            {riskTag}
+                          </span>
+                          {focusedPath[0] ? (
+                            <div className="mt-1 max-w-xs text-[11px] text-slate-500">
+                              {focusedPath[0]}
+                            </div>
+                          ) : null}
+                        </div>
+                      ) : (
+                        "No profile"
+                      )}
                     </td>
                     <td className="px-4 py-4">{topLeak || "No leak data"}</td>
                     <td className="px-4 py-4">{student.supportCount || 0}</td>
