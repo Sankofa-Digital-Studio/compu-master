@@ -15,7 +15,6 @@ import {
   subscribeToStudentSession,
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
-import { catApplicationDescriptors } from "@/lib/catIntervention";
 import type { SubjectCode } from "@/lib/interventionAttempt";
 
 type ConfidenceBand = "low" | "unstable" | "working" | "strong";
@@ -134,9 +133,12 @@ const streamBlueprints: Record<
 };
 
 const confidenceLabels: ConfidenceBand[] = ["low", "unstable", "working", "strong"];
+const studentSubjectCatalog = getSubjectCatalog().filter(
+  (subject) => subject.code === "n5" || subject.code === "n6"
+);
 
 function parseSubjectSelection(value: string | null | undefined): SubjectCode | null {
-  if (value === "cat" || value === "n5" || value === "n6") {
+  if (value === "n5" || value === "n6") {
     return value;
   }
 
@@ -190,7 +192,10 @@ function HomeContent() {
   const searchParams = useSearchParams();
   const requestedSubjectCode = parseSubjectSelection(searchParams.get("subject"));
   const [selectedSubjectCode, setSelectedSubjectCode] = useState<SubjectCode | null>(() => {
-    return requestedSubjectCode ?? readStoredSubjectCodeOptional();
+    const storedSubjectCode = readStoredSubjectCodeOptional();
+    const sanitizedStoredSubjectCode =
+      storedSubjectCode === "n5" || storedSubjectCode === "n6" ? storedSubjectCode : null;
+    return requestedSubjectCode ?? sanitizedStoredSubjectCode;
   });
   const subjectCode = selectedSubjectCode ?? "n5";
   const subject = getSubjectDefinition(subjectCode);
@@ -289,8 +294,8 @@ function HomeContent() {
               Choose a stream first. The platform only reveals assessments, resources, and
               progression controls after stream selection.
             </p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-3">
-              {getSubjectCatalog().map((stream) => (
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              {studentSubjectCatalog.map((stream) => (
                 <Link
                   key={stream.code}
                   href={{ pathname, query: { subject: stream.code } }}
@@ -365,12 +370,6 @@ function HomeContent() {
               >
                 {lockedStudentCode ? "Open My Recovery" : "Find My Profile"}
               </Link>
-              <Link
-                href={{ pathname: "/students", query: { subject: subjectCode } }}
-                className="w-full rounded-2xl border border-amber-300 bg-amber-50 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-amber-900 transition hover:bg-amber-100 sm:w-auto"
-              >
-                Select My Profile
-              </Link>
             </div>
             {lockedStudentCode ? (
               <div className="mt-4 text-sm text-slate-500">
@@ -414,8 +413,8 @@ function HomeContent() {
           <p className="mt-2 text-sm text-slate-600">
             Change stream to load only the assessment and intervention pathways that match that stream.
           </p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-3">
-            {getSubjectCatalog().map((stream) => (
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {studentSubjectCatalog.map((stream) => (
               <Link
                 key={stream.code}
                 href={{ pathname, query: { subject: stream.code } }}
@@ -519,8 +518,8 @@ function HomeContent() {
           <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-2xl font-bold text-slate-900">Stream Scope</h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">{subject.description}</p>
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              {getSubjectCatalog().map((stream) => (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {studentSubjectCatalog.map((stream) => (
                 <Link
                   key={stream.code}
                   href={{ pathname: pathname, query: { subject: stream.code } }}
@@ -536,26 +535,6 @@ function HomeContent() {
               ))}
             </div>
 
-            {subjectCode === "cat" ? (
-              <div className="mt-8 rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
-                <h3 className="text-lg font-bold text-slate-900">CAT Application Gates</h3>
-                <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  {catApplicationDescriptors.map((item) => (
-                    <div
-                      key={item.label}
-                      className="rounded-xl border border-slate-200 bg-white p-4"
-                    >
-                      <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">
-                        {item.label}
-                      </div>
-                      <h4 className="mt-2 font-semibold text-slate-900">{item.title}</h4>
-                      <p className="mt-2 text-sm text-slate-500">{item.scope}</p>
-                      <p className="mt-3 text-sm text-slate-600">{item.lens}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null}
           </div>
         </div>
 

@@ -24,6 +24,9 @@ import {
 } from "@/lib/studentSession";
 
 type StorageMode = "file" | "memory";
+const studentSubjectCatalog = getSubjectCatalog().filter(
+  (subject) => subject.code === "n5" || subject.code === "n6"
+);
 
 async function fetchStudents(subjectCode?: SubjectCode) {
   const url = subjectCode
@@ -96,8 +99,14 @@ function formatStudentName(identity: Pick<StudentIdentity, "firstName" | "lastNa
 
 function StudentAccessContent() {
   const searchParams = useSearchParams();
+  const resolvedRequestedSubject = resolveSubjectCode(searchParams.get("subject"), null);
   const requestedSubject =
-    resolveSubjectCode(searchParams.get("subject"), null) ?? readStoredSubjectCode();
+    resolvedRequestedSubject === "n5" || resolvedRequestedSubject === "n6"
+      ? resolvedRequestedSubject
+      : readStoredSubjectCode() === "n6"
+        ? "n6"
+        : "n5";
+  const isCatLockedRequest = resolvedRequestedSubject === "cat";
   const selectedAllocatedNumber = searchParams.get("allocatedNumber") ?? "";
 
   const [subjectCode, setSubjectCode] = useState<SubjectCode>(requestedSubject);
@@ -171,13 +180,13 @@ function StudentAccessContent() {
   }, [selectedAllocatedNumber, subjectCode]);
 
   const grouped = useMemo(() => {
-    return getSubjectCatalog().map((subject) => ({
+    return studentSubjectCatalog.map((subject) => ({
       subject,
       students: identities.filter((item) => item.subjectCode === subject.code),
     }));
   }, [identities]);
   const selectedSubjectMeta = useMemo(
-    () => getSubjectCatalog().find((subject) => subject.code === subjectCode) ?? null,
+    () => studentSubjectCatalog.find((subject) => subject.code === subjectCode) ?? null,
     [subjectCode]
   );
 
@@ -306,7 +315,7 @@ function StudentAccessContent() {
           - {selectedSubjectMeta?.title ?? "Subject stream"}
         </div>
         <div className="mt-4 flex flex-wrap gap-3">
-          {getSubjectCatalog().map((subject) => (
+          {studentSubjectCatalog.map((subject) => (
             <button
               key={subject.code}
               type="button"
@@ -321,6 +330,11 @@ function StudentAccessContent() {
             </button>
           ))}
         </div>
+        {isCatLockedRequest ? (
+          <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
+            CAT student access is temporarily locked. Please ask the lecturer to assign N5 or N6 stream access.
+          </div>
+        ) : null}
       </div>
 
       <div className="mb-8 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
