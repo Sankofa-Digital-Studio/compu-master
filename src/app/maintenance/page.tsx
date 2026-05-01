@@ -19,7 +19,8 @@ export default function MaintenancePage() {
   const [passcode, setPasscode] = useState("");
   const [unlockError, setUnlockError] = useState("");
   const [unlocking, setUnlocking] = useState(false);
-  const [isBlocked, setIsBlocked] = useState(false);
+  const [isBlocking, setIsBlocking] = useState(true);
+  const [bypassAccepted, setBypassAccepted] = useState(false);
 
   const targetMs = useMemo(() => new Date(OPEN_AT_ISO).getTime(), []);
   const countdown = formatDuration(targetMs - now);
@@ -42,7 +43,8 @@ export default function MaintenancePage() {
         setUnlockError("Passcode not accepted.");
         return;
       }
-      setIsBlocked(true);
+      setIsBlocking(false);
+      setBypassAccepted(true);
       window.location.href = "/students";
     } catch {
       setUnlockError("Could not validate passcode right now.");
@@ -53,6 +55,7 @@ export default function MaintenancePage() {
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,rgba(15,23,42,0.9),rgba(2,6,23,1))] px-4 py-8 text-white sm:px-6 lg:px-8">
+      {!isBlocking ? null : (
       <div className="mx-auto flex min-h-[88vh] w-full max-w-5xl items-center justify-center">
         <section className="w-full rounded-[2rem] border border-white/15 bg-white/5 p-8 shadow-2xl backdrop-blur md:p-10">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
@@ -110,10 +113,11 @@ export default function MaintenancePage() {
               </button>
             </div>
             {unlockError ? <p className="mt-3 text-sm text-red-300">{unlockError}</p> : null}
-            {isBlocked ? <p className="mt-3 text-sm text-emerald-300">Bypass accepted. Redirecting...</p> : null}
+            {bypassAccepted ? <p className="mt-3 text-sm text-emerald-300">Bypass accepted. Redirecting...</p> : null}
           </div>
         </section>
       </div>
+      )}
     </main>
   );
 }

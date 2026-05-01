@@ -48,7 +48,7 @@ export type MixedPaperItem = {
   leakCodes: LeakCode[];
 };
 
-const taskConfig: StudentAcademicTaskConfig[] = [
+const n5TaskConfig: StudentAcademicTaskConfig[] = [
   {
     code: "assignment_1",
     title: "Task 1 Assignment",
@@ -73,6 +73,33 @@ const taskConfig: StudentAcademicTaskConfig[] = [
     weightPercent: 50,
     category: "coursework",
   },
+];
+
+const n6TaskConfig: StudentAcademicTaskConfig[] = [
+  {
+    code: "assignment_1",
+    title: "Task 1 Assignment",
+    shortTitle: "Assignment",
+    rawTotal: 100,
+    weightPercent: 20,
+    category: "coursework",
+  },
+  {
+    code: "test_1",
+    title: "Task 2 Test 1",
+    shortTitle: "Test 1",
+    rawTotal: 100,
+    weightPercent: 30,
+    category: "coursework",
+  },
+  {
+    code: "internal_exam",
+    title: "Task 3 Internal Exam",
+    shortTitle: "Internal Exam",
+    rawTotal: 70,
+    weightPercent: 50,
+    category: "coursework",
+  },
   {
     code: "external_exam",
     title: "External DHET Exam",
@@ -82,6 +109,10 @@ const taskConfig: StudentAcademicTaskConfig[] = [
     category: "external",
   },
 ];
+
+function getTaskConfig(subjectCode: AcademicSubjectCode) {
+  return subjectCode === "n6" ? n6TaskConfig : n5TaskConfig;
+}
 
 const mixedPaperBank: MixedPaperItem[] = [
   {
@@ -244,7 +275,7 @@ export function normalizeAcademicProfile(
 }
 
 export function getAcademicTaskViews(profile: StudentAcademicProfile) {
-  return taskConfig.map<StudentAcademicTaskView>((task) => {
+  return getTaskConfig(profile.subjectCode).map<StudentAcademicTaskView>((task) => {
     const rawMark =
       task.code === "external_exam"
         ? clampMark(profile.externalExamMark, task.rawTotal)
