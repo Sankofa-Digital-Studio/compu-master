@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 
 const TEACHER_ACCESS_COOKIE = "sankofa-teacher-access";
 const STUDENT_ACCESS_COOKIE = "sankofa-student-access";
-const DEV_BYPASS_COOKIE = "sankofa-dev-bypass";
+const DEV_BYPASS_COOKIE = "sankofa-dev-bypass-v2";
 const API_PREFIX = "/api/";
 const STUDENT_PROTECTED_PATHS = ["/dashboard", "/exam", "/practice", "/resources"];
 const SITE_BLOCKED = true;

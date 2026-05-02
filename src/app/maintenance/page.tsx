@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-const OPEN_AT_ISO = "2026-05-04T00:00:00+02:00";
+const OPEN_AT_ISO = "2026-05-05T00:00:00+02:00";
 
 function formatDuration(ms: number) {
   const safe = Math.max(0, ms);
@@ -28,6 +28,15 @@ export default function MaintenancePage() {
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.clear();
+      window.sessionStorage.clear();
+    } catch {
+      // Ignore storage clear failures in restrictive browser contexts.
+    }
   }, []);
 
   async function unlockDevelopmentMode() {
@@ -88,7 +97,7 @@ export default function MaintenancePage() {
           </div>
 
           <div className="mt-8 rounded-2xl border border-amber-300/30 bg-amber-300/10 p-4 text-xs text-amber-100">
-            Re-open target: Monday, May 4, 2026 at 00:00 (Africa/Johannesburg).
+            Re-open target: Tuesday, May 5, 2026 at 00:00 (Africa/Johannesburg).
           </div>
 
           <div className="mt-8 rounded-2xl border border-white/15 bg-black/20 p-4">

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const DEV_BYPASS_COOKIE = "sankofa-dev-bypass";
+const DEV_BYPASS_COOKIE = "sankofa-dev-bypass-v2";
 const DEV_BYPASS_PASSCODE = "9410295183083";
 
 export async function POST(request: NextRequest) {
