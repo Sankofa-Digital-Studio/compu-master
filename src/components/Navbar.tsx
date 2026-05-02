@@ -145,7 +145,7 @@ export default function Navbar() {
         <div className="flex min-h-16 items-center justify-between gap-4 py-3">
           <div className="min-w-0 flex-1">
             <Link
-              href={{ pathname: "/", query: { subject: subjectCode } }}
+              href="/"
               className="text-xl font-black tracking-tight text-slate-900 dark:text-white"
               onClick={closeMenu}
             >
@@ -167,7 +167,7 @@ export default function Navbar() {
                     { label: "Uploads", href: "/admin#uploads" },
                   ]
                 : [
-                    { label: "Home", href: `/?subject=${subjectCode}` },
+                    { label: "Home", href: "/" },
                     { label: "My Marks", href: `/dashboard?subject=${subjectCode}#dashboard-marks-priority` },
                     { label: "Active Gate", href: `/exam?subject=${subjectCode}` },
                     { label: "Recovery", href: `/practice?subject=${subjectCode}` },
