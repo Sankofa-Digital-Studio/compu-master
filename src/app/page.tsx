@@ -378,6 +378,21 @@ function HomeContent() {
                 {blueprint.title}
               </span>
               <span className="mt-2 block">{blueprint.streamNote}</span>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {studentSubjectCatalog.map((stream) => (
+                  <Link
+                    key={stream.code}
+                    href={{ pathname, query: { subject: stream.code } }}
+                    className={`rounded-xl border px-3 py-3 text-xs font-bold uppercase tracking-[0.14em] transition ${
+                      stream.code === subjectCode
+                        ? "border-amber-500 bg-white text-amber-900"
+                        : "border-amber-200 bg-amber-100/50 text-amber-900 hover:bg-white"
+                    }`}
+                  >
+                    {stream.title}
+                  </Link>
+                ))}
+              </div>
             </div>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               <Link
@@ -436,57 +451,7 @@ function HomeContent() {
           </aside>
         </div>
 
-        <section className="mt-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-2xl font-bold text-slate-900">Stream Selection</h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Change stream to load only the assessment and intervention pathways that match that stream.
-          </p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            {studentSubjectCatalog.map((stream) => (
-              <Link
-                key={stream.code}
-                href={{ pathname, query: { subject: stream.code } }}
-                className={`rounded-[1.5rem] border px-4 py-5 transition ${
-                  stream.code === subjectCode
-                    ? "border-amber-400 bg-amber-50"
-                    : "border-slate-200 bg-slate-50 hover:bg-white"
-                }`}
-              >
-                <h3 className="font-bold uppercase text-slate-900">{stream.code}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{stream.title}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        <div className="mt-10 grid grid-cols-1 gap-4 text-left md:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="mb-3 text-lg font-bold text-slate-900">Be On Time</h3>
-            <p className="text-sm leading-6 text-slate-600">
-              Late starts are not accepted. The timer starts from the official opening.
-            </p>
-          </div>
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="mb-3 text-lg font-bold text-slate-900">Timer Means Timer</h3>
-            <p className="text-sm leading-6 text-slate-600">
-              No extra time is created by leaving, refreshing, or asking afterwards.
-            </p>
-          </div>
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="mb-3 text-lg font-bold text-slate-900">Ask Early</h3>
-            <p className="text-sm leading-6 text-slate-600">
-              If something is unclear, ask immediately. No one will rescue an individual task at the end.
-            </p>
-          </div>
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="mb-3 text-lg font-bold text-slate-900">Device Discipline</h3>
-            <p className="text-sm leading-6 text-slate-600">
-              Until the internal exam, phones are for music or research only. No calls. No social media.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-10 grid gap-8 lg:grid-cols-[0.95fr,1.05fr]">
+        <div className="mt-8 grid gap-8 lg:grid-cols-[0.95fr,1.05fr]">
           <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-2xl font-bold text-slate-900">Readiness Map</h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">
@@ -563,6 +528,33 @@ function HomeContent() {
               ))}
             </div>
 
+          </div>
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-4 text-left md:grid-cols-2 xl:grid-cols-4">
+          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-3 text-lg font-bold text-slate-900">Be On Time</h3>
+            <p className="text-sm leading-6 text-slate-600">
+              Late starts are not accepted. The timer starts from the official opening.
+            </p>
+          </div>
+          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-3 text-lg font-bold text-slate-900">Timer Means Timer</h3>
+            <p className="text-sm leading-6 text-slate-600">
+              No extra time is created by leaving, refreshing, or asking afterwards.
+            </p>
+          </div>
+          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-3 text-lg font-bold text-slate-900">Ask Early</h3>
+            <p className="text-sm leading-6 text-slate-600">
+              If something is unclear, ask immediately. No one will rescue an individual task at the end.
+            </p>
+          </div>
+          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 className="mb-3 text-lg font-bold text-slate-900">Device Discipline</h3>
+            <p className="text-sm leading-6 text-slate-600">
+              Until the internal exam, phones are for music or research only. No calls. No social media.
+            </p>
           </div>
         </div>
 
