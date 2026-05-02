@@ -820,12 +820,6 @@ function DashboardPageContent() {
                     : `/practice?subject=${subjectCode}`
                 : `/exam?subject=${subjectCode}`,
             }}
-            secondaryAction={{
-              label: attempt?.submittedAt ? "View Active Gate" : "Change Student",
-              href: attempt?.submittedAt
-                ? `/exam?subject=${subjectCode}`
-                : `/students?subject=${subjectCode}`,
-            }}
           />
 
         <div className="mb-6 flex w-full flex-col gap-3">
@@ -866,22 +860,27 @@ function DashboardPageContent() {
             </div>
           ) : null}
 
-          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
-              Resume Next Action
+          <ExpandableSection
+            title="More Details"
+            description="Secondary actions and reference links."
+          >
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                Resume Next Action
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {resumeActions.map((action) => (
+                  <Link
+                    key={action.label}
+                    href={action.href}
+                    className="rounded-full border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-800"
+                  >
+                    {action.label}
+                  </Link>
+                ))}
+              </div>
             </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {resumeActions.map((action) => (
-                <Link
-                  key={action.label}
-                  href={action.href}
-                  className="rounded-full border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-800"
-                >
-                  {action.label}
-                </Link>
-              ))}
-            </div>
-          </div>
+          </ExpandableSection>
           <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-200">
             Next action coach: {microCoach}
           </div>
@@ -918,7 +917,6 @@ function DashboardPageContent() {
                 ? { label: "Gate Complete", href: `/exam?subject=${subjectCode}` }
                 : { label: "Open Recovery", href: `/practice?subject=${subjectCode}` }
             }
-            secondaryLink={{ label: "Open Active Gate", href: `/exam?subject=${subjectCode}` }}
             jumpLinks={[
               { label: "Leak Report", href: "#dashboard-leaks" },
               { label: "Marks", href: "#dashboard-marks-priority" },

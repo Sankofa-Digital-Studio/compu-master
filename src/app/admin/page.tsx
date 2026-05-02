@@ -371,6 +371,19 @@ function getUploadKindLabel(kind: ScriptUploadState["uploadKind"]) {
   }
 }
 
+function getRiskTrendLabel(percent: number | null) {
+  if (percent === null) {
+    return "no_data";
+  }
+  if (percent >= 65) {
+    return "improving";
+  }
+  if (percent >= 45) {
+    return "stagnant";
+  }
+  return "declining";
+}
+
 function getCompletedAssessmentsByStudent(attempts: AttemptState[]) {
   return attempts.reduce<Record<string, Set<string>>>((accumulator, attempt) => {
     if (!attempt.submittedAt) {
@@ -969,6 +982,30 @@ export default function AdminPage() {
     setSupportMessage("Triage context loaded. Apply low-score template then save.");
   };
 
+  const exportStudentSnapshotPdf = (student: StudentSummary) => {
+    const profileKey = `${student.studentCode}::${student.subjectCode}`;
+    const profile = profilesByStudent.get(profileKey) ?? null;
+    const latest = student.latestAttempt;
+    const percent = latest?.result?.percent ?? getAttemptPercent(latest);
+    const risk = profile ? getRiskTag(profile, latest?.leakCounts) : "watch";
+    const learnerName = getStudentDisplayName(student.identity, student.studentCode);
+    const topLeak =
+      Object.entries(latest?.leakCounts ?? {})
+        .sort((a, b) => b[1] - a[1])
+        .map(([leak, count]) => `${leak} (${count})`)[0] ?? "No leak profile";
+
+    const html = `<!doctype html><html><head><meta charset="utf-8"/><title>Student Snapshot</title><style>body{font-family:Arial,sans-serif;padding:24px}h1{font-size:20px}table{border-collapse:collapse;width:100%;margin-top:12px}td,th{border:1px solid #ccc;padding:8px;text-align:left}.muted{color:#666;font-size:12px}</style></head><body><h1>Student Snapshot</h1><div class="muted">${new Date().toLocaleString()}</div><table><tr><th>Learner</th><td>${learnerName}</td></tr><tr><th>Student Code</th><td>${student.studentCode}</td></tr><tr><th>Subject</th><td>${student.subjectCode.toUpperCase()}</td></tr><tr><th>Latest Gate</th><td>${latest?.assessmentId ?? "Not submitted"}</td></tr><tr><th>Latest Readiness</th><td>${percent === null ? "No score" : `${percent}%`}</td></tr><tr><th>Risk Tag</th><td>${risk}</td></tr><tr><th>Top Leak</th><td>${topLeak}</td></tr></table></body></html>`;
+    const windowRef = window.open("", "_blank", "noopener,noreferrer");
+    if (!windowRef) {
+      return;
+    }
+    windowRef.document.open();
+    windowRef.document.write(html);
+    windowRef.document.close();
+    windowRef.focus();
+    windowRef.print();
+  };
+
   const panelButtonClass = (panel: ConsolePanel) =>
     `rounded-full px-4 py-2 text-sm font-semibold ${
       activePanel === panel
@@ -1340,6 +1377,37 @@ export default function AdminPage() {
                     {item.percent === null ? "No submitted score" : `${item.percent}%`} (
                     {item.readiness})
                   </div>
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {data.attempts
+                      .filter(
+                        (attempt) =>
+                          attempt.studentCode === item.student.studentCode &&
+                          (attempt.subjectCode ?? "n5") === item.student.subjectCode &&
+                          Boolean(attempt.submittedAt)
+                      )
+                      .sort((a, b) => (b.submittedAt ?? 0) - (a.submittedAt ?? 0))
+                      .slice(0, 7)
+                      .map((attempt) => {
+                        const attemptPercent = attempt.result?.percent ?? getAttemptPercent(attempt);
+                        const trend = getRiskTrendLabel(attemptPercent);
+                        return (
+                          <span
+                            key={`${attempt.assessmentId}-${attempt.updatedAt}`}
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] ${
+                              trend === "improving"
+                                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300"
+                                : trend === "stagnant"
+                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300"
+                                  : trend === "declining"
+                                    ? "bg-red-100 text-red-800 dark:bg-red-950/30 dark:text-red-300"
+                                    : "bg-slate-100 text-slate-700 dark:bg-zinc-900 dark:text-slate-300"
+                            }`}
+                          >
+                            {attemptPercent === null ? "no data" : `${attemptPercent}%`}
+                          </span>
+                        );
+                      })}
+                  </div>
                   <div className="mt-1 text-slate-500 dark:text-slate-400">{item.topLeak}</div>
                   <button
                     type="button"
@@ -1349,6 +1417,13 @@ export default function AdminPage() {
                     className="mt-2 rounded-lg border border-red-300 px-2 py-1 font-semibold text-red-800 hover:bg-red-100 dark:border-red-700 dark:text-red-300 dark:hover:bg-red-900/30"
                   >
                     Open In Support Assignment
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => exportStudentSnapshotPdf(item.student)}
+                    className="ml-2 mt-2 rounded-lg border border-slate-300 px-2 py-1 font-semibold text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-900"
+                  >
+                    Export Snapshot (PDF)
                   </button>
                 </div>
               ))
