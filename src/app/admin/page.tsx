@@ -28,6 +28,11 @@ type AdminPayload = {
   supportAssignments: SupportAssignmentState[];
   events: InterventionEvent[];
   uploads: ScriptUploadState[];
+  duplicateAudit?: Array<{
+    subjectCode: SubjectCode;
+    canonical: StudentIdentity;
+    legacy: StudentIdentity[];
+  }>;
   contentAudit?: {
     generatedAt: number;
     totals: {
@@ -134,6 +139,51 @@ async function fetchAdminData() {
     throw new Error(payload.error ?? "Failed to load admin data");
   }
   return (await response.json()) as AdminPayload;
+}
+
+async function cleanupLegacyDuplicates() {
+  const response = await fetch("/api/intervention/admin", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "cleanup_legacy_duplicates" }),
+  });
+
+  const payload = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    result?: { deactivatedCount?: number };
+  };
+
+  if (!response.ok) {
+    throw new Error(payload.error ?? "Failed to cleanup legacy duplicates");
+  }
+
+  return payload.result ?? { deactivatedCount: 0 };
+}
+
+async function setIdentityActiveState(
+  entries: Array<{ subjectCode: SubjectCode; studentCode: string }>,
+  isActive: boolean
+) {
+  const response = await fetch("/api/intervention/admin", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "set_identity_active_state", entries, isActive }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to update identity active state");
+  }
+}
+
+async function reactivateAllIdentities() {
+  const response = await fetch("/api/intervention/admin", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "reactivate_all_identities" }),
+  });
+  if (!response.ok) {
+    throw new Error("Failed to reactivate identities");
+  }
 }
 
 async function fetchOperationalReport() {
@@ -249,6 +299,33 @@ function parseRosterRows(input: string) {
     );
 }
 
+function preflightRosterRows(
+  rows: ReturnType<typeof parseRosterRows>,
+  existing: StudentIdentity[]
+) {
+  const problems: string[] = [];
+  const existingKeys = new Set(
+    existing.map((identity) => `${identity.subjectCode}::${identity.allocatedNumber}`)
+  );
+  const batchKeys = new Set<string>();
+
+  for (const row of rows) {
+    const key = `${row.subjectCode}::${row.allocatedNumber.toUpperCase()}`;
+    if (batchKeys.has(key)) {
+      problems.push(`Duplicate row in batch: ${key}`);
+    }
+    batchKeys.add(key);
+    if (existingKeys.has(key)) {
+      problems.push(`Already exists in roster: ${key}`);
+    }
+  }
+
+  return {
+    ok: problems.length === 0,
+    problems,
+  };
+}
+
 function getStudentDisplayName(identity: StudentIdentity | null, studentCode: string) {
   if (!identity) {
     return studentCode;
@@ -334,6 +411,8 @@ export default function AdminPage() {
   const [rosterBulkInput, setRosterBulkInput] = useState("");
   const [rosterMessage, setRosterMessage] = useState("");
   const [rosterSaving, setRosterSaving] = useState(false);
+  const [rosterCleanupRunning, setRosterCleanupRunning] = useState(false);
+  const [identityUpdating, setIdentityUpdating] = useState(false);
 
   const [attemptSubjectFilter, setAttemptSubjectFilter] = useState<SubjectCode | "all">("all");
   const [attemptStudentFilter, setAttemptStudentFilter] = useState("");
@@ -722,6 +801,11 @@ export default function AdminPage() {
         setRosterMessage("No valid roster rows found.");
         return;
       }
+      const preflight = preflightRosterRows(studentsBatch, data.identities);
+      if (!preflight.ok) {
+        setRosterMessage(`Preflight blocked import: ${preflight.problems.slice(0, 3).join(" | ")}`);
+        return;
+      }
 
       await saveRosterBatch({ students: studentsBatch });
       setRosterBulkInput("");
@@ -731,6 +815,51 @@ export default function AdminPage() {
       setRosterMessage("Could not import roster batch. Teacher access may have expired.");
     } finally {
       setRosterSaving(false);
+    }
+  };
+
+  const handleLegacyCleanup = async () => {
+    setRosterCleanupRunning(true);
+    setRosterMessage("");
+    try {
+      const result = await cleanupLegacyDuplicates();
+      setRosterMessage(`Legacy cleanup complete. Deactivated ${result.deactivatedCount ?? 0} duplicate identities.`);
+      await loadAdminData();
+    } catch {
+      setRosterMessage("Could not run legacy duplicate cleanup.");
+    } finally {
+      setRosterCleanupRunning(false);
+    }
+  };
+
+  const handleToggleIdentityActive = async (
+    entry: { subjectCode: SubjectCode; studentCode: string },
+    nextActive: boolean
+  ) => {
+    setIdentityUpdating(true);
+    setRosterMessage("");
+    try {
+      await setIdentityActiveState([entry], nextActive);
+      setRosterMessage(`Identity ${nextActive ? "activated" : "deactivated"}.`);
+      await loadAdminData();
+    } catch {
+      setRosterMessage("Could not update identity state.");
+    } finally {
+      setIdentityUpdating(false);
+    }
+  };
+
+  const handleReactivateAllIdentities = async () => {
+    setIdentityUpdating(true);
+    setRosterMessage("");
+    try {
+      await reactivateAllIdentities();
+      setRosterMessage("All identities reactivated.");
+      await loadAdminData();
+    } catch {
+      setRosterMessage("Could not reactivate identities.");
+    } finally {
+      setIdentityUpdating(false);
     }
   };
 
@@ -855,6 +984,23 @@ export default function AdminPage() {
       })),
     [data.identities]
   );
+  const duplicateAuditCount = data.duplicateAudit?.length ?? 0;
+  const inactiveIdentityCount = data.identities.filter((identity) => identity.isActive === false).length;
+  const learnerJourneySummary = useMemo(() => {
+    const summaryByStudent = new Map<string, { opened: number; gateSubmitted: number; recoveryCompleted: number }>();
+    for (const event of data.events) {
+      const key = `${event.studentCode}::${event.subjectCode ?? "n5"}`;
+      const row = summaryByStudent.get(key) ?? { opened: 0, gateSubmitted: 0, recoveryCompleted: 0 };
+      if (event.eventName === "dashboard_opened") row.opened += 1;
+      if (event.eventName === "gate_submitted") row.gateSubmitted += 1;
+      if (event.eventName === "recovery_completed") row.recoveryCompleted += 1;
+      summaryByStudent.set(key, row);
+    }
+    return Array.from(summaryByStudent.entries())
+      .map(([key, value]) => ({ key, ...value }))
+      .sort((a, b) => b.gateSubmitted - a.gateSubmitted)
+      .slice(0, 8);
+  }, [data.events]);
 
   const kpis = useMemo(
     () => ({
@@ -1466,6 +1612,10 @@ export default function AdminPage() {
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
               Roster Manager
             </h2>
+            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
+              Duplicate identity groups detected: <strong>{duplicateAuditCount}</strong>
+              {" "}| Inactive identities: <strong>{inactiveIdentityCount}</strong>
+            </div>
             <div className="space-y-4">
               <select
                 value={rosterSubject}
@@ -1525,6 +1675,22 @@ export default function AdminPage() {
                 >
                   {rosterSaving ? "Importing..." : "Import Batch"}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => void handleLegacyCleanup()}
+                  disabled={rosterCleanupRunning}
+                  className="mt-3 w-full rounded-lg border border-amber-300 bg-white px-4 py-2 text-sm font-bold text-amber-900 hover:bg-amber-50 disabled:opacity-50 dark:border-amber-900/40 dark:bg-zinc-950 dark:text-amber-200 dark:hover:bg-amber-950/20"
+                >
+                  {rosterCleanupRunning ? "Cleaning..." : "Deactivate Legacy Duplicates"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleReactivateAllIdentities()}
+                  disabled={identityUpdating}
+                  className="mt-3 w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-900"
+                >
+                  {identityUpdating ? "Updating..." : "Reactivate All Identities"}
+                </button>
               </div>
               {rosterMessage ? (
                 <div className="text-sm text-slate-500">{rosterMessage}</div>
@@ -1555,6 +1721,22 @@ export default function AdminPage() {
                           <div className="text-xs text-slate-500">
                             {student.allocatedNumber} / {student.studentCode}
                           </div>
+                          <div className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                            {student.isActive === false ? "inactive" : "active"}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleToggleIdentityActive(
+                                { subjectCode: student.subjectCode, studentCode: student.studentCode },
+                                student.isActive === false
+                              )
+                            }
+                            disabled={identityUpdating}
+                            className="mt-2 rounded-md border border-slate-300 px-2 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-900"
+                          >
+                            {student.isActive === false ? "Activate" : "Deactivate"}
+                          </button>
                         </div>
                       ))
                     ) : (
@@ -1569,6 +1751,33 @@ export default function AdminPage() {
           </div>
         </section>
       ) : null}
+
+      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Learner Journey Summary</h2>
+        <p className="mt-1 text-sm text-slate-500">Recent activity footprint per learner: dashboard opens, gate submissions, and recovery completions.</p>
+        <div className="mt-4 overflow-x-auto">
+          <table className="min-w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-slate-500 dark:border-zinc-800">
+                <th className="py-2 pr-4 font-medium">Learner</th>
+                <th className="py-2 pr-4 font-medium">Dashboard Opens</th>
+                <th className="py-2 pr-4 font-medium">Gate Submitted</th>
+                <th className="py-2 font-medium">Recovery Completed</th>
+              </tr>
+            </thead>
+            <tbody>
+              {learnerJourneySummary.map((row) => (
+                <tr key={row.key} className="border-b border-slate-100 dark:border-zinc-900">
+                  <td className="py-2 pr-4">{row.key}</td>
+                  <td className="py-2 pr-4">{row.opened}</td>
+                  <td className="py-2 pr-4">{row.gateSubmitted}</td>
+                  <td className="py-2">{row.recoveryCompleted}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {activePanel === "attempts" ? (
         <section className="mt-6 grid gap-8 lg:grid-cols-[1.05fr,0.95fr]">

@@ -3,13 +3,10 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import AssetCollection from "@/components/AssetCollection";
-import EvidenceCollection from "@/components/EvidenceCollection";
 import ExpandableSection from "@/components/ExpandableSection";
 import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
 import MobilePriorityPanel from "@/components/MobilePriorityPanel";
 import StudentActionRail from "@/components/StudentActionRail";
-import SupportDetailPanel from "@/components/SupportDetailPanel";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import { getReadinessLabel, interventionRubric } from "@/lib/n5Intervention";
 import {
@@ -32,7 +29,6 @@ import {
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
 import { trackStudentEvent } from "@/lib/studentEventClient";
-import type { ScriptUploadState } from "@/lib/interventionStore";
 import {
   buildFocusedLearningPath,
   createDefaultAcademicProfile,
@@ -228,30 +224,6 @@ async function fetchStudentEvents(subjectCode: SubjectCode, assessmentId?: strin
   };
 }
 
-async function fetchStudentUploads(subjectCode: SubjectCode, assessmentCode?: string) {
-  const params = new URLSearchParams({
-    subjectCode,
-  });
-  if (assessmentCode) {
-    params.set("assessmentCode", assessmentCode);
-  }
-  const response = await fetch(`/api/intervention/student-uploads?${params.toString()}`, {
-    cache: "no-store",
-  });
-
-  if (response.status === 401 || response.status === 403) {
-    return { uploads: [] as ScriptUploadState[] };
-  }
-
-  if (!response.ok) {
-    return { uploads: [] as ScriptUploadState[] };
-  }
-
-  return (await response.json()) as {
-    uploads: ScriptUploadState[];
-  };
-}
-
 function toNumber(value: string | number | boolean | undefined, fallback = 0) {
   if (typeof value === "number" && Number.isFinite(value)) {
     return value;
@@ -381,33 +353,6 @@ function parseMarkValue(value: string) {
   return Number.isNaN(parsed) ? null : parsed;
 }
 
-function formatAssessmentCodeLabel(value: string) {
-  return value
-    .replaceAll("_", " ")
-    .replace(/\b\w/g, (char) => char.toUpperCase());
-}
-
-function formatUploadKindLabel(kind: ScriptUploadState["uploadKind"]) {
-  switch (kind) {
-    case "semester_marks":
-      return "Semester Marks";
-    case "semester_review":
-      return "Semester Review";
-    case "question_bank_archive":
-      return "Question Bank Archive";
-    case "memo_rubric":
-      return "Memo / Rubric";
-    case "script_photo":
-      return "Script Photo";
-    case "lecturer_comment":
-      return "Lecturer Comment";
-    case "leak_tags":
-      return "Leak Tags";
-    default:
-      return "Resource";
-  }
-}
-
 function DashboardPageContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -423,7 +368,6 @@ function DashboardPageContent() {
   const [supportAssignment, setSupportAssignment] = useState<SupportAssignment | null>(
     null
   );
-  const [studentUploads, setStudentUploads] = useState<ScriptUploadState[]>([]);
   const [studentEvents, setStudentEvents] = useState<StudentEvent[]>([]);
   const [recoveryLoopSignal, setRecoveryLoopSignal] = useState<RecoveryLoopSignal | null>(
     null
@@ -450,7 +394,6 @@ function DashboardPageContent() {
       setRelease(null);
       setAttempt(null);
       setSupportAssignment(null);
-      setStudentUploads([]);
       setStudentEvents([]);
       setRecoveryLoopSignal(null);
       setAcademicProfile(null);
@@ -477,10 +420,9 @@ function DashboardPageContent() {
         const releasedAssessmentId =
           nextRelease?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);
         const attemptData = await fetchAttempt(studentCode, subjectCode, releasedAssessmentId);
-        const [supportData, eventsData, uploadsData] = await Promise.all([
+        const [supportData, eventsData] = await Promise.all([
           fetchSupportAssignments(subjectCode, releasedAssessmentId),
           fetchStudentEvents(subjectCode),
-          fetchStudentUploads(subjectCode),
         ]);
 
         if (cancelled) {
@@ -490,7 +432,6 @@ function DashboardPageContent() {
         setRelease(nextRelease);
         setAttempt(attemptData.attempt);
         setSupportAssignment(supportData.assignments[0] ?? null);
-        setStudentUploads(uploadsData.uploads);
         setStudentEvents(eventsData.events);
         setRecoveryLoopSignal(
           deriveRecoveryLoopSignal(
@@ -522,11 +463,20 @@ function DashboardPageContent() {
             window.location.href = `/students?subject=${subjectCode}`;
             return;
           }
-          setError("Could not load synced intervention data.");
+          const reason =
+            error instanceof Error ? error.message : "unknown_dashboard_sync_error";
+          setError(
+            reason === "Failed to load release"
+              ? "Could not load release state. Please refresh and retry."
+              : reason === "Failed to load attempt"
+                ? "Could not load gate attempt data. Retry on a stable connection."
+                : reason === "Failed to load profile"
+                  ? "Could not load academic profile data. Core gate data may still be available."
+                  : "Could not load synced intervention data."
+          );
           setRelease(null);
           setAttempt(null);
           setSupportAssignment(null);
-          setStudentUploads([]);
           setStudentEvents([]);
           setRecoveryLoopSignal(null);
           setAcademicProfile(
@@ -592,13 +542,6 @@ function DashboardPageContent() {
   const assignedSupportAssetIds = useMemo(
     () => supportAssignment?.assetIds ?? [],
     [supportAssignment]
-  );
-  const effectiveRecoveryAssetIds = useMemo(
-    () =>
-      Array.from(
-        new Set([...(activeAssessment.remediationAssetIds ?? []), ...assignedSupportAssetIds])
-      ),
-    [activeAssessment.remediationAssetIds, assignedSupportAssetIds]
   );
   const supportNote = supportAssignment?.note?.trim() ?? "";
   const progressionDecision = useMemo(() => {
@@ -695,49 +638,14 @@ function DashboardPageContent() {
     () => buildSevenDayPlan(topLeaks, progressionDecision.status, readiness),
     [progressionDecision.status, readiness, topLeaks]
   );
-  const semesterMarksUploads = useMemo(
-    () =>
-      studentUploads
-        .filter(
-          (upload) =>
-            upload.uploadKind === "semester_marks" ||
-            upload.assessmentCode === "semester_marks"
-        )
-        .sort((left, right) => right.uploadedAt - left.uploadedAt),
-    [studentUploads]
-  );
-  const correctionUploads = useMemo(
-    () =>
-      studentUploads
-        .filter(
-          (upload) =>
-            upload.uploadKind === "semester_review" ||
-            upload.assessmentCode === "task_1" ||
-            upload.assessmentCode === "task_2" ||
-            upload.assessmentCode === "task_3"
-        )
-        .sort((left, right) => right.uploadedAt - left.uploadedAt),
-    [studentUploads]
-  );
-  const archiveUploads = useMemo(
-    () =>
-      studentUploads
-        .filter((upload) => upload.uploadKind === "question_bank_archive")
-        .sort((left, right) => right.uploadedAt - left.uploadedAt),
-    [studentUploads]
-  );
-  const skillsUploads = useMemo(
-    () =>
-      studentUploads
-        .filter(
-          (upload) =>
-            upload.assessmentCode === "file_management" ||
-            upload.assessmentCode === "onenote_mastery"
-        )
-        .sort((left, right) => right.uploadedAt - left.uploadedAt),
-    [studentUploads]
-  );
-
+  const microCoach = useMemo(() => {
+    if (!attempt?.submittedAt) return "Start the active gate now. Do not open resources first.";
+    if (progressionDecision.status === "ready_for_release") {
+      return "You are release-ready. Review your gate once, then request next release.";
+    }
+    if (!recoveryLoopSignal) return "Complete one recovery cycle focused on your top leak.";
+    return "Repeat recovery only on weak points, then recheck readiness.";
+  }, [attempt?.submittedAt, progressionDecision.status, recoveryLoopSignal]);
   useEffect(() => {
     if (!studentCode) {
       return;
@@ -974,6 +882,9 @@ function DashboardPageContent() {
               ))}
             </div>
           </div>
+          <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-200">
+            Next action coach: {microCoach}
+          </div>
 
           {error ? <div className="mb-6 text-red-600">{error}</div> : null}
           {loading ? (
@@ -1010,11 +921,63 @@ function DashboardPageContent() {
             secondaryLink={{ label: "Open Active Gate", href: `/exam?subject=${subjectCode}` }}
             jumpLinks={[
               { label: "Leak Report", href: "#dashboard-leaks" },
-              { label: "Semester Module", href: "#dashboard-semester-module" },
+              { label: "Marks", href: "#dashboard-marks-priority" },
+              { label: "Resources", href: "#dashboard-resources-menu" },
               { label: "Recovery Entry", href: "#dashboard-recovery-entry" },
-              { label: "Gate Assets", href: "#dashboard-gate-assets" },
             ]}
           />
+
+          {loading ? (
+            <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 text-sm font-semibold text-slate-700 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-300">
+              Loading synced intervention data. Please wait...
+            </div>
+          ) : null}
+
+          {academicEnabled && academicProfile && courseworkSummary ? (
+            <div
+              id="dashboard-marks-priority"
+              className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-6 shadow-sm dark:border-emerald-900/40 dark:bg-emerald-950/20"
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-black text-emerald-900 dark:text-emerald-200">
+                  Priority Marks Snapshot
+                </h2>
+                <div className="rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-emerald-900 dark:bg-zinc-950 dark:text-emerald-200">
+                  Total {courseworkSummary.securedWeight}%
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-4">
+                {courseworkSummary.tasks
+                  .filter((task) => task.category === "coursework")
+                  .map((task) => (
+                    <div
+                      key={task.code}
+                      className="rounded-lg border border-emerald-200 bg-white p-4 dark:border-emerald-900/40 dark:bg-zinc-950"
+                    >
+                      <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                        {task.shortTitle}
+                      </div>
+                      <div className="mt-2 text-sm text-slate-700 dark:text-slate-300">
+                        Raw:{" "}
+                        <span className="font-bold">
+                          {task.rawMark ?? "-"} / {task.rawTotal}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                        Weight: <span className="font-bold">{task.convertedMark.toFixed(1)}%</span>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+              <div className="mt-4 text-sm text-emerald-900 dark:text-emerald-200">
+                Qualification status:{" "}
+                <span className="font-bold">
+                  {courseworkSummary.qualifiesForExternal ? "Qualified" : "At Risk"}
+                </span>{" "}
+                (minimum 40% required).
+              </div>
+            </div>
+          ) : null}
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div className="space-y-8 lg:col-span-2">
@@ -1525,190 +1488,33 @@ function DashboardPageContent() {
                 ) : null}
               </div>
 
-              <div id="dashboard-gate-assets">
-                <ExpandableSection
-                  title="Gate Sources and Support"
-                  description="Open this only when you need archive evidence, mapped source packs, or lecturer support material for the active gate."
-                >
-                  <SupportDetailPanel
-                    title="Support and Lecturer Rationale"
-                    description="These source and evidence panels justify the gate design and support lecturer intervention. Students only need them when extra context is necessary."
+              <div id="dashboard-resources-menu" className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                  Learning Resources Menu
+                </h2>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                  Resource reading, archive evidence, and proof packs were moved out of the dashboard to reduce overload.
+                </p>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <Link
+                    href={{ pathname: "/practice/support", query: { subject: subjectCode } }}
+                    className="rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-200 dark:hover:bg-zinc-900"
                   >
-                    <AssetCollection
-                      title="Gate Source Pack"
-                      description="These are the archive sources now mapped directly to the active gate."
-                      assetIds={activeAssessment.sourceAssetIds ?? []}
-                      emptyMessage="This gate still needs archive-backed source mapping."
-                    />
-
-                    <EvidenceCollection
-                      title="Extracted Gate Evidence"
-                      description="These extracted paper, memo, guide, or lab patterns are the direct basis for the active gate."
-                      evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
-                      emptyMessage="No extracted evidence has been attached to this gate yet."
-                    />
-
-                    <AssetCollection
-                      title="Assigned Recovery Assets"
-                      description="These linked labs and guides are the next correction path before another timed attempt."
-                      assetIds={effectiveRecoveryAssetIds}
-                      emptyMessage="No recovery assets have been assigned to this gate yet."
-                    />
-                  </SupportDetailPanel>
-                </ExpandableSection>
-              </div>
-
-              <div id="dashboard-semester-module">
-                <ExpandableSection
-                  title="Semester Task Review and Correction Module"
-                  description="Open this after your gate result. Use it to correct task work with lecturer material before reattempting."
-                >
-                  <div className="space-y-4">
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                      <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300">
-                        Semester Marks
-                      </h3>
-                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                        Confirm your current semester standing before starting corrections.
-                      </p>
-                      <div className="mt-3 space-y-2">
-                        {semesterMarksUploads.length ? (
-                          semesterMarksUploads.map((upload) => (
-                            <a
-                              key={upload.id}
-                              href={`/api/intervention/student-uploads/${upload.id}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="block rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-900"
-                            >
-                              <div className="font-semibold text-slate-900 dark:text-white">
-                                {upload.originalFileName}
-                              </div>
-                              <div className="mt-1 text-xs text-slate-500">
-                                {new Date(upload.uploadedAt).toLocaleString()}
-                              </div>
-                            </a>
-                          ))
-                        ) : (
-                          <div className="rounded-lg border border-dashed border-slate-300 px-3 py-3 text-xs text-slate-500 dark:border-zinc-700">
-                            Semester marks are not uploaded yet.
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                      <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300">
-                        Task 1-3 Corrections
-                      </h3>
-                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                        Lecturer correction packs show why each task was assigned, how it links to exam marks, and how to fix method gaps.
-                      </p>
-                      <div className="mt-3 space-y-2">
-                        {correctionUploads.length ? (
-                          correctionUploads.map((upload) => (
-                            <a
-                              key={upload.id}
-                              href={`/api/intervention/student-uploads/${upload.id}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="block rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-900"
-                            >
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="font-semibold text-slate-900 dark:text-white">
-                                  {upload.originalFileName}
-                                </div>
-                                <span className="rounded-full bg-slate-200 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-700 dark:bg-zinc-800 dark:text-slate-300">
-                                  {formatAssessmentCodeLabel(upload.assessmentCode)}
-                                </span>
-                              </div>
-                              <div className="mt-1 text-xs text-slate-500">
-                                {formatUploadKindLabel(upload.uploadKind)} - {new Date(upload.uploadedAt).toLocaleString()}
-                              </div>
-                              {upload.note ? (
-                                <div className="mt-2 rounded bg-white px-2 py-2 text-xs text-slate-600 dark:bg-zinc-900 dark:text-slate-300">
-                                  {upload.note}
-                                </div>
-                              ) : null}
-                            </a>
-                          ))
-                        ) : (
-                          <div className="rounded-lg border border-dashed border-slate-300 px-3 py-3 text-xs text-slate-500 dark:border-zinc-700">
-                            No correction resources uploaded yet for tasks 1 to 3.
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                      <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300">
-                        Question Bank and Archive
-                      </h3>
-                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                        Use this archive after core correction work. It explains why old tasks were given and what exam mastery each one builds.
-                      </p>
-                      <div className="mt-3 space-y-2">
-                        {archiveUploads.length ? (
-                          archiveUploads.map((upload) => (
-                            <a
-                              key={upload.id}
-                              href={`/api/intervention/student-uploads/${upload.id}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="block rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-900"
-                            >
-                              <div className="font-semibold text-slate-900 dark:text-white">
-                                {upload.originalFileName}
-                              </div>
-                              <div className="mt-1 text-xs text-slate-500">
-                                {new Date(upload.uploadedAt).toLocaleString()}
-                              </div>
-                            </a>
-                          ))
-                        ) : (
-                          <div className="rounded-lg border border-dashed border-slate-300 px-3 py-3 text-xs text-slate-500 dark:border-zinc-700">
-                            No question-bank/archive material uploaded yet.
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-                      <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-slate-300">
-                        File Management and OneNote Mastery
-                      </h3>
-                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                        Complete these drills to fix execution gaps in file handling, screenshots, and structured note-taking.
-                      </p>
-                      <div className="mt-3 space-y-2">
-                        {skillsUploads.length ? (
-                          skillsUploads.map((upload) => (
-                            <a
-                              key={upload.id}
-                              href={`/api/intervention/student-uploads/${upload.id}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="block rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-950 dark:hover:bg-zinc-900"
-                            >
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="font-semibold text-slate-900 dark:text-white">
-                                  {upload.originalFileName}
-                                </div>
-                                <span className="rounded-full bg-slate-200 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-700 dark:bg-zinc-800 dark:text-slate-300">
-                                  {formatAssessmentCodeLabel(upload.assessmentCode)}
-                                </span>
-                              </div>
-                            </a>
-                          ))
-                        ) : (
-                          <div className="rounded-lg border border-dashed border-slate-300 px-3 py-3 text-xs text-slate-500 dark:border-zinc-700">
-                            No file management or OneNote drills uploaded yet.
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </ExpandableSection>
+                    Open Support, Proof, and Recovery Assets{" "}
+                    <span className="ml-2 rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.12em] text-amber-900">
+                      {assignedSupportAssetIds.length + (activeAssessment.sourceAssetIds?.length ?? 0)} items
+                    </span>
+                  </Link>
+                  <Link
+                    href={{ pathname: "/guide", query: { subject: subjectCode } }}
+                    className="rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-200 dark:hover:bg-zinc-900"
+                  >
+                    Open Student Guide{" "}
+                    <span className="ml-2 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.12em] text-slate-700">
+                      docs
+                    </span>
+                  </Link>
+                </div>
               </div>
 
               <ExpandableSection
@@ -1809,6 +1615,25 @@ function DashboardPageContent() {
                   )}
                 </div>
               </div>
+
+              {progressionDecision.status !== "ready_for_release" ? (
+                <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-900 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200">
+                  <div className="text-xs font-bold uppercase tracking-[0.16em]">
+                    Why Progression Is Blocked
+                  </div>
+                  <div className="mt-2 font-semibold">{progressionDecision.label}</div>
+                  <p className="mt-2">{progressionDecision.detail}</p>
+                  <ul className="mt-3 list-disc pl-5 text-xs">
+                    {!attempt?.submittedAt ? <li>Submit the active gate first.</li> : null}
+                    {attempt?.submittedAt && topLeaks.length > 0 && !recoveryLoopSignal ? (
+                      <li>Complete one full recovery cycle linked to current top leaks.</li>
+                    ) : null}
+                    {recoveryLoopSignal && adjustedReadiness < 65 ? (
+                      <li>Raise adjusted readiness to at least 65% before release request.</li>
+                    ) : null}
+                  </ul>
+                </div>
+              ) : null}
 
               <ExpandableSection
                 title="Test Conditions"

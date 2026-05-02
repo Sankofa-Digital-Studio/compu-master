@@ -202,7 +202,17 @@ function PracticePageContent() {
             window.location.href = `/students?subject=${subjectCode}`;
             return;
           }
-          setSyncError("Could not load recovery context from the active gate.");
+          const reason =
+            error instanceof Error ? error.message : "unknown_recovery_sync_error";
+          setSyncError(
+            reason === "Failed to load release"
+              ? "Could not load release context for recovery."
+              : reason === "Failed to load attempt"
+                ? "Could not load gate result needed for targeted recovery."
+                : reason === "Failed to load support assignments"
+                  ? "Could not load lecturer support assignments right now."
+                  : "Could not load recovery context from the active gate."
+          );
           setRelease(null);
           setAttempt(null);
           setSupportAssignment(null);

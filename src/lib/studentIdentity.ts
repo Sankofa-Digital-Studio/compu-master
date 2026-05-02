@@ -6,6 +6,7 @@ export type StudentIdentity = {
   allocatedNumber: string;
   firstName: string;
   lastName: string;
+  isActive?: boolean;
   activeDeviceId?: string;
   lastVerifiedAt?: number;
   updatedAt: number;

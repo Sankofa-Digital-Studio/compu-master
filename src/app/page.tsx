@@ -211,6 +211,7 @@ function HomeContent() {
     readStoredStudentName,
     () => ""
   );
+  const [streamBootstrapLoading, setStreamBootstrapLoading] = useState(true);
 
   useEffect(() => {
     if (requestedSubjectCode) {
@@ -232,6 +233,15 @@ function HomeContent() {
     }
     setConfidenceMap(readConfidenceStore(selectedSubjectCode));
   }, [selectedSubjectCode]);
+
+  useEffect(() => {
+    if (lockedStudentCode) {
+      setStreamBootstrapLoading(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setStreamBootstrapLoading(false), 800);
+    return () => window.clearTimeout(timer);
+  }, [lockedStudentCode]);
 
   const readinessCards = useMemo(
     () =>
@@ -260,6 +270,24 @@ function HomeContent() {
       }
       return next;
     });
+  }
+
+  if (streamBootstrapLoading) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center bg-[radial-gradient(circle_at_top,rgba(217,119,6,0.16),transparent_30%),linear-gradient(180deg,#fff8ef_0%,#f8fafc_34%,#fefce8_100%)] px-4 py-10 sm:px-6 lg:px-8">
+        <div className="w-full max-w-md rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-lg">
+          <div className="text-xs font-bold uppercase tracking-[0.24em] text-amber-700">
+            Loading Stream Access
+          </div>
+          <div className="mt-3 text-lg font-semibold text-slate-900">
+            Preparing your learner view...
+          </div>
+          <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+            <div className="h-full w-1/2 animate-pulse rounded-full bg-amber-500" />
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (!selectedSubjectCode) {

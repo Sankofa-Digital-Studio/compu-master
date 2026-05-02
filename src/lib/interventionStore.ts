@@ -140,6 +140,7 @@ const uploadDir = path.join(dataDir, "script_uploads");
 const TEACHER_SESSION_TTL_SECONDS = 60 * 60 * 8;
 const STUDENT_SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
 const DEFAULT_ROSTER_META_KEY = "default_roster_seeded_v1";
+const INACTIVE_IDENTITIES_META_KEY = "inactive_identities_v1";
 const DEVICE_BINDING_KEY_PREFIX = "device_profile_binding:";
 const DEVICE_MISMATCH_ATTEMPT_KEY_PREFIX = "device_profile_mismatch_attempts:";
 const DEVICE_REVOKED_KEY_PREFIX = "device_profile_revoked:";
@@ -351,6 +352,27 @@ function setMetadataValue(metaKey: string, metaValue: string) {
       DO UPDATE SET meta_value = excluded.meta_value
     `
   ).run(metaKey, metaValue);
+}
+
+function getInactiveIdentityKeySet() {
+  const raw = getMetadataValue(INACTIVE_IDENTITIES_META_KEY);
+  if (!raw) {
+    return new Set<string>();
+  }
+  try {
+    const parsed = JSON.parse(raw) as string[];
+    return new Set(parsed.filter(Boolean));
+  } catch {
+    return new Set<string>();
+  }
+}
+
+function saveInactiveIdentityKeySet(keys: Set<string>) {
+  setMetadataValue(INACTIVE_IDENTITIES_META_KEY, JSON.stringify(Array.from(keys).sort()));
+}
+
+function buildIdentityKey(subjectCode: SubjectCode, studentCode: string) {
+  return `${resolveSubjectCode(subjectCode, null)}::${normalizeStudentCode(studentCode)}`;
 }
 
 function writeAttemptRow(attempt: AttemptState) {
@@ -1030,16 +1052,108 @@ export async function listStudentIdentities(subjectCode?: SubjectCode) {
         updated_at: number;
       }>);
 
-  return rows.map((row) => ({
-    subjectCode: resolveSubjectCode(row.subject_code, null),
-    studentCode: normalizeStudentCode(row.student_code),
-    allocatedNumber: normalizeAllocatedNumber(row.allocated_number),
-    firstName: normalizePersonName(row.first_name),
-    lastName: normalizePersonName(row.last_name),
-    activeDeviceId: row.active_device_id ?? undefined,
-    lastVerifiedAt: row.last_verified_at ?? undefined,
-    updatedAt: row.updated_at,
-  }));
+  const inactiveKeys = getInactiveIdentityKeySet();
+  return rows.map((row) => {
+    const normalizedSubjectCode = resolveSubjectCode(row.subject_code, null);
+    const normalizedStudentCode = normalizeStudentCode(row.student_code);
+    const key = buildIdentityKey(normalizedSubjectCode, normalizedStudentCode);
+    return {
+      subjectCode: normalizedSubjectCode,
+      studentCode: normalizedStudentCode,
+      allocatedNumber: normalizeAllocatedNumber(row.allocated_number),
+      firstName: normalizePersonName(row.first_name),
+      lastName: normalizePersonName(row.last_name),
+      isActive: !inactiveKeys.has(key),
+      activeDeviceId: row.active_device_id ?? undefined,
+      lastVerifiedAt: row.last_verified_at ?? undefined,
+      updatedAt: row.updated_at,
+    };
+  });
+}
+
+export async function setStudentIdentityActiveState(
+  entries: Array<{ subjectCode: SubjectCode; studentCode: string }>,
+  isActive: boolean
+) {
+  await ensureLegacyMigration();
+  const inactiveKeys = getInactiveIdentityKeySet();
+
+  for (const entry of entries) {
+    const key = buildIdentityKey(entry.subjectCode, entry.studentCode);
+    if (isActive) {
+      inactiveKeys.delete(key);
+    } else {
+      inactiveKeys.add(key);
+    }
+  }
+
+  saveInactiveIdentityKeySet(inactiveKeys);
+}
+
+export async function reactivateAllStudentIdentities() {
+  await ensureLegacyMigration();
+  saveInactiveIdentityKeySet(new Set<string>());
+}
+
+export async function detectDuplicateStudentIdentities() {
+  const identities = await listStudentIdentities();
+  const groups = new Map<string, StudentIdentity[]>();
+
+  for (const identity of identities) {
+    const nameKey = `${identity.subjectCode}::${normalizePersonName(
+      identity.firstName
+    ).toLowerCase()}::${normalizePersonName(identity.lastName).toLowerCase()}`;
+    const bucket = groups.get(nameKey) ?? [];
+    bucket.push(identity);
+    groups.set(nameKey, bucket);
+  }
+
+  const duplicates = Array.from(groups.values())
+    .filter((group) => group.length > 1)
+    .map((group) => {
+      const canonical = [...group].sort((left, right) => {
+        if (right.allocatedNumber.length !== left.allocatedNumber.length) {
+          return right.allocatedNumber.length - left.allocatedNumber.length;
+        }
+        return right.updatedAt - left.updatedAt;
+      })[0];
+
+      const legacy = group.filter(
+        (identity) => identity.studentCode !== canonical.studentCode
+      );
+      return {
+        subjectCode: canonical.subjectCode,
+        canonical,
+        legacy,
+      };
+    });
+
+  return duplicates;
+}
+
+export async function deactivateLegacyDuplicateIdentities() {
+  const duplicates = await detectDuplicateStudentIdentities();
+  const toDeactivate = duplicates.flatMap((item) =>
+    item.legacy.map((identity) => ({
+      subjectCode: identity.subjectCode,
+      studentCode: identity.studentCode,
+    }))
+  );
+
+  if (toDeactivate.length > 0) {
+    await setStudentIdentityActiveState(toDeactivate, false);
+  }
+
+  return {
+    duplicateGroupCount: duplicates.length,
+    deactivatedCount: toDeactivate.length,
+    deactivated: toDeactivate,
+  };
+}
+
+export async function listActiveStudentIdentities(subjectCode?: SubjectCode) {
+  const identities = await listStudentIdentities(subjectCode);
+  return identities.filter((identity) => identity.isActive !== false);
 }
 
 export async function getStudentIdentity(

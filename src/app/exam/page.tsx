@@ -212,7 +212,15 @@ function ExamPageContent() {
             window.location.href = `/students?subject=${subjectCode}`;
             return;
           }
-          setSyncError("Could not load synced gate data.");
+          const reason =
+            error instanceof Error ? error.message : "unknown_exam_sync_error";
+          setSyncError(
+            reason === "Failed to load release"
+              ? "Could not load released gate state. Refresh and retry."
+              : reason === "Failed to load attempt"
+                ? "Could not load saved attempt state for this gate."
+                : "Could not load synced gate data."
+          );
           setRelease(null);
           setAttempt(null);
           setExamStarted(false);
@@ -247,7 +255,9 @@ function ExamPageContent() {
         window.location.href = `/students?subject=${subjectCode}`;
         return;
       }
-      setSyncError("Sync failed. Keep this tab open and retry on a stable connection.");
+      setSyncError(
+        "Sync failed while saving this attempt. Keep this tab open and retry on a stable connection."
+      );
       setSaveState("failed");
     }
   }, [subjectCode]);

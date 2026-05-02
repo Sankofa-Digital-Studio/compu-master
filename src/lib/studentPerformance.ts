@@ -237,12 +237,13 @@ export function createDefaultAcademicProfile(
     {
       assignment_1: number;
       test_1: number;
+      internal_exam: number;
     }
   > = {
-    "N5-N5001": { assignment_1: 78, test_1: 9 },
-    "N5-N5002": { assignment_1: 85, test_1: 13 },
-    "N5-N5003": { assignment_1: 85, test_1: 31 },
-    "N5-N5004": { assignment_1: 81, test_1: 23 },
+    "N5-N5001": { assignment_1: 78, test_1: 22, internal_exam: 21 },
+    "N5-N5002": { assignment_1: 85, test_1: 13, internal_exam: 40 },
+    "N5-N5003": { assignment_1: 81, test_1: 24, internal_exam: 44 },
+    "N5-N5004": { assignment_1: 85, test_1: 41, internal_exam: 37 },
   };
   const seededProfile =
     subjectCode === "n5" ? seededN5Profiles[normalizedCode] : undefined;
@@ -253,7 +254,7 @@ export function createDefaultAcademicProfile(
     rawMarks: {
       assignment_1: seededProfile?.assignment_1 ?? null,
       test_1: seededProfile?.test_1 ?? null,
-      internal_exam: null,
+      internal_exam: seededProfile?.internal_exam ?? null,
     },
     desiredFinalMark: null,
     externalExamMark: null,

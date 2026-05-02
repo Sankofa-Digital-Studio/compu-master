@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 
 type ExpandableSectionProps = {
   title: string;
@@ -13,10 +14,12 @@ export default function ExpandableSection({
   children,
   defaultOpen = false,
 }: ExpandableSectionProps) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <details
       className="group rounded-[1.5rem] border border-slate-200 bg-white px-5 py-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
       open={defaultOpen}
+      onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}
     >
       <summary className="cursor-pointer list-none">
         <div className="flex items-center justify-between gap-4">
@@ -40,7 +43,7 @@ export default function ExpandableSection({
           </div>
         </div>
       </summary>
-      <div className="mt-5">{children}</div>
+      <div className="mt-5">{open ? children : null}</div>
     </details>
   );
 }

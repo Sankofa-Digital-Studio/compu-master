@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
 import { getNavigationGuide } from "@/lib/navigationGuide";
+import CommandPalette from "@/components/CommandPalette";
+import { isExamUxBundleEnabled } from "@/lib/uiBundleFlags";
 import {
   clearStoredStudentIdentity,
   readStoredAllocatedNumber,
@@ -91,6 +93,8 @@ export default function Navbar() {
   const closeMenu = () => setIsOpen(false);
   const hasProfile = Boolean(studentCode);
   const guide = getNavigationGuide(pathname);
+  const isLecturerArea = pathname.startsWith("/admin") || pathname.startsWith("/teacher-access");
+  const examUxBundle = isExamUxBundleEnabled();
 
   const clearStudentSession = async () => {
     setMenuError("");
@@ -151,6 +155,35 @@ export default function Navbar() {
               Computer Mastery
             </div>
           </div>
+
+          {examUxBundle ? (
+            <div className="hidden md:flex items-center gap-2">
+              {(isLecturerArea
+                ? [
+                    { label: "Overview", href: "/admin" },
+                    { label: "Roster", href: "/admin#roster" },
+                    { label: "Releases", href: "/admin#release" },
+                    { label: "Interventions", href: "/admin#support" },
+                    { label: "Uploads", href: "/admin#uploads" },
+                  ]
+                : [
+                    { label: "Home", href: `/?subject=${subjectCode}` },
+                    { label: "My Marks", href: `/dashboard?subject=${subjectCode}#dashboard-marks-priority` },
+                    { label: "Active Gate", href: `/exam?subject=${subjectCode}` },
+                    { label: "Recovery", href: `/practice?subject=${subjectCode}` },
+                    { label: "Resources", href: `/practice/support?subject=${subjectCode}` },
+                  ]
+              ).map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-700 hover:bg-slate-50"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          ) : null}
 
           <div ref={menuRef} className="relative z-[130]">
             <button
@@ -328,6 +361,11 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+      {examUxBundle ? (
+        <Suspense fallback={null}>
+          <CommandPalette subjectCode={subjectCode} isLecturer={isLecturerArea} />
+        </Suspense>
+      ) : null}
     </nav>
   );
 }

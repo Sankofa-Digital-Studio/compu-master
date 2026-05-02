@@ -4,6 +4,7 @@ import {
   claimStudentIdentity,
   createStudentSession,
   getStorageMode,
+  listActiveStudentIdentities,
   listStudentIdentities,
   saveInterventionEvent,
 } from "@/lib/interventionStore";
@@ -20,6 +21,7 @@ import { isPilotAllowed } from "@/lib/pilotCohort";
 export async function GET(request: NextRequest) {
   const meta = getApiMeta(request);
   const subjectCodeParam = request.nextUrl.searchParams.get("subjectCode");
+  const includeInactiveParam = request.nextUrl.searchParams.get("includeInactive");
   const teacherAccess = await hasTeacherAccessFromCookie(
     request.cookies.get(TEACHER_ACCESS_COOKIE)?.value
   );
@@ -31,7 +33,10 @@ export async function GET(request: NextRequest) {
   const subjectCode = subjectCodeParam
     ? resolveSubjectCode(subjectCodeParam, null)
     : undefined;
-  const identities = await listStudentIdentities(subjectCode);
+  const includeInactive = includeInactiveParam === "true" && teacherAccess;
+  const identities = includeInactive
+    ? await listStudentIdentities(subjectCode)
+    : await listActiveStudentIdentities(subjectCode);
   const storageMode = await getStorageMode();
 
   return jsonOk({ identities, storageMode }, request, meta);
