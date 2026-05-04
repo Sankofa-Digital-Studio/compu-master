@@ -5,7 +5,6 @@ import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "re
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   getSubjectCatalog,
-  getSubjectDefinition,
   resolveSubjectCode,
 } from "@/lib/interventionCatalog";
 import {
@@ -199,7 +198,6 @@ function HomeContent() {
   });
   const subjectCode = selectedSubjectCode ?? null;
   const activeSubjectCode = selectedSubjectCode ?? "n5";
-  const subject = getSubjectDefinition(activeSubjectCode);
   const blueprint = streamBlueprints[activeSubjectCode];
   const [confidenceMap, setConfidenceMap] = useState<Record<string, ConfidenceBand>>({});
   const lockedStudentCode = useSyncExternalStore(
@@ -412,7 +410,7 @@ function HomeContent() {
                 }}
                 className="w-full rounded-2xl border border-slate-300 bg-white px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-900 transition hover:bg-slate-50 sm:w-auto"
               >
-                {lockedStudentCode ? "Open Recovery" : "Open Student Access"}
+                {lockedStudentCode ? "Open Recovery" : "Find My Profile"}
               </Link>
             </div>
             {lockedStudentCode ? (
@@ -452,7 +450,7 @@ function HomeContent() {
           </aside>
         </div>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[0.95fr,1.05fr]">
+        <div className="mt-8">
           <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-2xl font-bold text-slate-900">Readiness Map</h2>
             <p className="mt-3 text-sm leading-6 text-slate-600">
@@ -507,28 +505,6 @@ function HomeContent() {
                 </details>
               ))}
             </div>
-          </div>
-
-          <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-2xl font-bold text-slate-900">Stream Scope</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600">{subject.description}</p>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {studentSubjectCatalog.map((stream) => (
-                <Link
-                  key={stream.code}
-                  href={{ pathname: pathname, query: { subject: stream.code } }}
-                  className={`rounded-[1.5rem] border px-4 py-5 transition ${
-                    stream.code === subjectCode
-                      ? "border-amber-400 bg-amber-50"
-                      : "border-slate-200 bg-slate-50 hover:bg-white"
-                  }`}
-                >
-                  <h3 className="font-bold uppercase text-slate-900">{stream.code}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{stream.title}</p>
-                </Link>
-              ))}
-            </div>
-
           </div>
         </div>
 

@@ -19,6 +19,7 @@
     "validate:pilot-rollout": "node scripts/validate-pilot-rollout.mjs",
     "backup:db": "node scripts/backup-intervention-db.mjs",
     "verify:rollback": "node scripts/verify-rollback-readiness.mjs",
+    "audit:microcopy": "node scripts/microcopy-audit.mjs",
     "deploy:preview": "vercel deploy --yes",
     "deploy:prod": "vercel deploy --prod --yes",
     "release": "node scripts/release.mjs",

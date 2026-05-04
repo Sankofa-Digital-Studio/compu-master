@@ -956,7 +956,7 @@ function ExamPageContent() {
         </div>
 
         <button
-          id="exam-start-gate"
+          id="active-gate-start"
           onClick={startExam}
           className="w-full rounded-lg bg-amber-600 py-4 text-lg font-bold text-white transition-colors hover:bg-amber-700"
         >
