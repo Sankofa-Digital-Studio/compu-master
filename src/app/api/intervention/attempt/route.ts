@@ -31,6 +31,22 @@ function isResultDraftMode() {
   return (process.env.RESULTS_PUBLISH_MODE ?? "live").trim().toLowerCase() === "draft";
 }
 
+function getIntegrityMinSeconds() {
+  const raw = Number(process.env.STUDENT_ATTEMPT_MIN_SECONDS ?? "45");
+  if (!Number.isFinite(raw)) {
+    return 45;
+  }
+  return Math.max(10, Math.floor(raw));
+}
+
+function getIntegrityMinCoveragePercent() {
+  const raw = Number(process.env.STUDENT_ATTEMPT_MIN_COVERAGE_PERCENT ?? "35");
+  if (!Number.isFinite(raw)) {
+    return 35;
+  }
+  return Math.max(5, Math.min(100, Math.floor(raw)));
+}
+
 export async function GET(request: NextRequest) {
   const meta = getApiMeta(request);
   const teacherAccess = await getTeacherAccess(request);
@@ -134,6 +150,47 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  const answeredCount = Object.keys(attempt.answers ?? {}).length;
+  const totalQuestions = Math.max(0, attempt.total ?? 0);
+  const coveragePercent =
+    totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
+  const elapsedSeconds = Math.floor(elapsedMs / 1000);
+  const suspiciouslyFast = elapsedSeconds < getIntegrityMinSeconds();
+  const lowAnswerCoverage =
+    totalQuestions >= 5 && coveragePercent < getIntegrityMinCoveragePercent();
+  const integrityBlocked = Boolean(attempt.submittedAt) && (suspiciouslyFast || lowAnswerCoverage);
+
+  if (integrityBlocked) {
+    await saveInterventionEvent({
+      eventName: "attempt_submit_blocked_integrity",
+      actor: teacherAccess ? "teacher" : "student",
+      studentCode: scopedStudentCode,
+      subjectCode: resolvedSubject,
+      assessmentId: payload.assessmentId,
+      metadata: {
+        suspiciouslyFast,
+        lowAnswerCoverage,
+        elapsedSeconds,
+        answeredCount,
+        totalQuestions,
+        coveragePercent,
+        minSeconds: getIntegrityMinSeconds(),
+        minCoveragePercent: getIntegrityMinCoveragePercent(),
+      },
+    });
+
+    return jsonError(request, meta, 422, "attempt_integrity_blocked", {
+      suspiciouslyFast,
+      lowAnswerCoverage,
+      elapsedSeconds,
+      answeredCount,
+      totalQuestions,
+      coveragePercent,
+      minSeconds: getIntegrityMinSeconds(),
+      minCoveragePercent: getIntegrityMinCoveragePercent(),
+    });
+  }
+
   const idempotencyKey = request.headers.get("idempotency-key")?.trim();
 
   const saveOperation = async () => {
@@ -154,13 +211,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (attempt.submittedAt && !previousAttempt?.submittedAt) {
-      const elapsedSeconds = Math.floor(
-        Math.max(0, attempt.submittedAt - attempt.startedAt) / 1000
-      );
       const leakIdentifier = `LEAK-${scopedStudentCode}-${attempt.assessmentId}-${attempt.submittedAt}`;
-      const suspiciouslyFast = elapsedSeconds < 45;
-      const lowAnswerCoverage =
-        Object.keys(attempt.answers ?? {}).length <= 1 && (attempt.total ?? 0) >= 5;
       await saveInterventionEvent({
         eventName: "gate_submitted",
         actor: teacherAccess ? "teacher" : "student",
