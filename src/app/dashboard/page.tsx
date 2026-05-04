@@ -1552,10 +1552,10 @@ function DashboardPageContent() {
 
               <div id="dashboard-resources-menu" className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                  Resources (Reading and Assets)
+                  Resources (reading and assets)
                 </h2>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                  Non-critical reading and assets are separated from Recovery drills and Support interventions.
+                  Non-critical reading and assets are separated from recovery drills and support interventions.
                 </p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <Link

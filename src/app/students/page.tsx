@@ -122,6 +122,8 @@ function StudentAccessContent() {
   const [claiming, setClaiming] = useState(false);
   const [overrideClaiming, setOverrideClaiming] = useState(false);
   const [clearingLock, setClearingLock] = useState(false);
+  const [refreshNonce, setRefreshNonce] = useState(0);
+  const [toastMessage, setToastMessage] = useState("");
   const alertRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -177,7 +179,7 @@ function StudentAccessContent() {
     return () => {
       cancelled = true;
     };
-  }, [selectedAllocatedNumber, subjectCode]);
+  }, [refreshNonce, selectedAllocatedNumber, subjectCode]);
 
   const grouped = useMemo(() => {
     return studentSubjectCatalog.map((subject) => ({
@@ -301,7 +303,7 @@ function StudentAccessContent() {
     <div className="mx-auto mt-8 max-w-6xl p-4 sm:p-8">
       <div className="mb-6 rounded-3xl border border-amber-200 bg-[linear-gradient(120deg,#fff7ed_0%,#fffbeb_45%,#f8fafc_100%)] p-6 shadow-sm dark:border-amber-900/40 dark:bg-zinc-900">
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-300">
-          Welcome To Student Access
+          Welcome to student access
         </p>
         <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
           Start by selecting your stream
@@ -351,7 +353,7 @@ function StudentAccessContent() {
           Student Access
         </p>
         <h1 className="mb-4 text-3xl font-bold text-slate-900 dark:text-white">
-          Select your profile and continue
+          Select your profile to continue
         </h1>
         <p className="max-w-3xl text-slate-600 dark:text-slate-400">
           Choose the correct learner profile for this stream. Once selected, the device keeps that identity for the student workflow.
@@ -366,13 +368,19 @@ function StudentAccessContent() {
               onClick={() => {
                 setClearingLock(true);
                 setError("");
+                setToastMessage("");
                 clearServerStudentSession()
                   .catch(() => {
                     setError("Could not clear server lock right now. Local lock will still be cleared.");
                   })
                   .finally(() => {
                     clearStoredStudentIdentity();
-                    window.location.reload();
+                    setSelectedIdentity(null);
+                    setVerificationAllocatedNumber("");
+                    setVerificationLastName("");
+                    setToastMessage("Student lock cleared. You can now select a profile.");
+                    setRefreshNonce((current) => current + 1);
+                    setClearingLock(false);
                   });
               }}
               disabled={clearingLock}
@@ -410,6 +418,11 @@ function StudentAccessContent() {
           className="mb-6 rounded-2xl border border-red-300 bg-red-50 px-5 py-4 text-sm font-semibold text-red-900 shadow-sm dark:border-red-800 dark:bg-red-950/20 dark:text-red-200"
         >
           {error}
+        </div>
+      ) : null}
+      {toastMessage ? (
+        <div className="mb-6 rounded-2xl border border-emerald-300 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-900 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-200">
+          {toastMessage}
         </div>
       ) : null}
       {loading ? <div className="mb-6 text-slate-500">Loading student list...</div> : null}
@@ -481,7 +494,7 @@ function StudentAccessContent() {
                   </div>
                 </div>
                 <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
-                  This is the profile that will be used on this device for dashboard, active gate, and recovery.
+                  This profile will be used on this device for dashboard, active gate, and recovery drills.
                 </p>
                 <button
                   type="button"
