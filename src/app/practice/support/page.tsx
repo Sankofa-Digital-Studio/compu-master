@@ -100,6 +100,7 @@ function PracticeSupportContent() {
   const searchParams = useSearchParams();
   const subjectCode =
     resolveSubjectCode(searchParams.get("subject"), null) ?? readStoredSubjectCode();
+  const supportMode = (searchParams.get("mode") ?? "").trim().toLowerCase();
   const subject = getSubjectDefinition(subjectCode);
   const studentCode = readStoredStudentCode();
   const [release, setRelease] = useState<ReleaseState | null>(null);
@@ -286,15 +287,25 @@ function PracticeSupportContent() {
     <div className="mx-auto mt-8 max-w-5xl p-4 sm:p-8">
       <div className="mb-8 rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-amber-600">
-          Recovery Support
+          {supportMode === "resources"
+            ? "Resources"
+            : supportMode === "support"
+              ? "Assigned Support"
+              : "Recovery Support"}
         </p>
         <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 dark:text-white">
-          Support Materials and Rationale
+          {supportMode === "resources"
+            ? "Reading and Asset Resources"
+            : supportMode === "support"
+              ? "Assigned Support Interventions"
+              : "Support Materials and Rationale"}
         </h1>
         <p className="mt-4 max-w-3xl text-slate-600 dark:text-slate-300">
-          This page keeps the evidence, paper links, and rationale out of the main recovery flow.
-          Students can open it when they need support. Lecturers can use it as the justification layer
-          behind the current recovery set.
+          {supportMode === "resources"
+            ? "This view is for non-critical reading and assets. Use Recovery for drills and Support for assigned interventions."
+            : supportMode === "support"
+              ? "This view is for lecturer-assigned interventions linked to your active gate."
+              : "This page keeps the evidence, paper links, and rationale out of the main recovery flow."}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
@@ -328,7 +339,7 @@ function PracticeSupportContent() {
             href={{ pathname: "/practice", query: { subject: subjectCode } }}
             className="rounded-xl bg-slate-950 px-5 py-3 text-center text-sm font-bold text-white hover:bg-slate-800"
           >
-            Back To Recovery
+            Back To Recovery Drills
           </Link>
           <Link
             href="/teacher-access?next=/admin"
@@ -371,23 +382,37 @@ function PracticeSupportContent() {
         </p>
       </div>
 
-      <div className="mb-8">
-        <EvidenceCollection
-          title="Recovery Set Evidence"
-          description="A single evidence view for the active recovery set rather than repeating source justification under every drill."
-          evidenceIds={Array.from(
-            new Set([...(activeAssessment.extractedEvidenceIds ?? []), ...drillEvidenceIds])
-          )}
-          emptyMessage="No extracted evidence has been mapped to this recovery set yet."
-        />
-      </div>
+      {supportMode !== "support" ? (
+        <div className="mb-8">
+          <EvidenceCollection
+            title="Recovery Set Evidence"
+            description="A single evidence view for the active recovery set rather than repeating source justification under every drill."
+            evidenceIds={Array.from(
+              new Set([...(activeAssessment.extractedEvidenceIds ?? []), ...drillEvidenceIds])
+            )}
+            emptyMessage="No extracted evidence has been mapped to this recovery set yet."
+          />
+        </div>
+      ) : null}
 
       <div className="mb-8">
         <AssetCollection
-          title="Recovery Resource Pack"
-          description="These linked labs and guides support the current recovery set, including lecturer-assigned assets for this student and gate."
-          assetIds={effectiveRecoveryAssetIds}
-          emptyMessage="No recovery resources have been mapped for this subject yet."
+          title={
+            supportMode === "support"
+              ? "Assigned Support Interventions"
+              : "Recovery Resource Pack"
+          }
+          description={
+            supportMode === "support"
+              ? "These are the lecturer-assigned interventions for this active gate."
+              : "These linked labs and guides support the current recovery set, including lecturer-assigned assets."
+          }
+          assetIds={
+            supportMode === "support" && assignedSupportAssetIds.length
+              ? assignedSupportAssetIds
+              : effectiveRecoveryAssetIds
+          }
+          emptyMessage="No mapped assets for this view yet."
         />
       </div>
     </div>

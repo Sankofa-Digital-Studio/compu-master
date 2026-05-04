@@ -168,6 +168,31 @@ async function fetchOperationalReport() {
   };
 }
 
+async function clearIntegrityHold(payload: {
+  studentCode: string;
+  subjectCode: SubjectCode;
+  assessmentId: string;
+}) {
+  const response = await fetch("/api/intervention/events", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      eventName: "integrity_review_cleared",
+      studentCode: payload.studentCode,
+      subjectCode: payload.subjectCode,
+      assessmentId: payload.assessmentId,
+      metadata: {
+        clearedBy: "lecturer",
+        note: "Integrity hold reviewed and cleared in admin queue.",
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Could not clear integrity hold.");
+  }
+}
+
 async function updateRelease(
   studentCode: string,
   subjectCode: SubjectCode,
@@ -433,6 +458,7 @@ export default function AdminPage() {
   const [uploadFiles, setUploadFiles] = useState<File[]>([]);
   const [autoGenerateCorrections, setAutoGenerateCorrections] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [integrityClearing, setIntegrityClearing] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
 
   const loadAdminData = async () => {
@@ -943,6 +969,25 @@ export default function AdminPage() {
       setUploadMessage(message);
     } finally {
       setUploading(false);
+    }
+  };
+  const handleClearIntegrityHold = async (payload: {
+    studentCode: string;
+    subjectCode: SubjectCode;
+    assessmentId: string;
+  }) => {
+    setIntegrityClearing(true);
+    setReleaseMessage("");
+    try {
+      await clearIntegrityHold(payload);
+      setReleaseMessage("Integrity hold cleared.");
+      await loadAdminData();
+    } catch (error) {
+      setReleaseMessage(
+        error instanceof Error ? error.message : "Could not clear integrity hold."
+      );
+    } finally {
+      setIntegrityClearing(false);
     }
   };
   const openSupportForStudent = (studentCode: string, subjectCode: SubjectCode) => {
@@ -1603,6 +1648,20 @@ export default function AdminPage() {
                       {item.subjectCode} • {item.assessmentId}
                     </div>
                     <div className="mt-1">{item.reason}</div>
+                    <button
+                      type="button"
+                      disabled={integrityClearing}
+                      onClick={() =>
+                        void handleClearIntegrityHold({
+                          studentCode: item.studentCode,
+                          subjectCode: item.subjectCode,
+                          assessmentId: item.assessmentId,
+                        })
+                      }
+                      className="mt-2 rounded-md border border-red-300 bg-white px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] hover:bg-red-100 disabled:opacity-50 dark:border-red-800 dark:bg-zinc-950 dark:hover:bg-red-900/30"
+                    >
+                      {integrityClearing ? "Clearing..." : "Clear Hold"}
+                    </button>
                   </div>
                 ))
               ) : (

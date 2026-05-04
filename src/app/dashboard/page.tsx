@@ -538,16 +538,25 @@ function DashboardPageContent() {
         .slice(0, 3),
     [attempt]
   );
-  const integrityHold = useMemo(
-    () =>
-      studentEvents.some(
+  const integrityHold = useMemo(() => {
+    const scoped = studentEvents.filter(
+      (event) => event.assessmentId === activeAssessmentId
+    );
+    const latestHold = scoped
+      .filter(
         (event) =>
-          event.assessmentId === activeAssessmentId &&
-          (event.eventName === "attempt_anomaly_flagged" ||
-            event.eventName === "attempt_submit_blocked_integrity")
-      ),
-    [activeAssessmentId, studentEvents]
-  );
+          event.eventName === "attempt_anomaly_flagged" ||
+          event.eventName === "attempt_submit_blocked_integrity"
+      )
+      .sort((a, b) => b.createdAt - a.createdAt)[0];
+    if (!latestHold) {
+      return false;
+    }
+    const latestClear = scoped
+      .filter((event) => event.eventName === "integrity_review_cleared")
+      .sort((a, b) => b.createdAt - a.createdAt)[0];
+    return !latestClear || latestClear.createdAt < latestHold.createdAt;
+  }, [activeAssessmentId, studentEvents]);
   const assignedSupportAssetIds = useMemo(
     () => supportAssignment?.assetIds ?? [],
     [supportAssignment]
@@ -759,13 +768,19 @@ function DashboardPageContent() {
     if (progressionDecision.status === "ready_for_release") {
       return [
         { label: "Review completed gate", href: `/exam?subject=${subjectCode}` },
-        { label: "Open support pack", href: `/practice/support?subject=${subjectCode}` },
+        {
+          label: "Open assigned support",
+          href: `/practice/support?subject=${subjectCode}&mode=support`,
+        },
       ];
     }
 
     return [
       { label: "Continue recovery", href: `/practice?subject=${subjectCode}` },
-      { label: "Open support pack", href: `/practice/support?subject=${subjectCode}` },
+      {
+        label: "Open assigned support",
+        href: `/practice/support?subject=${subjectCode}&mode=support`,
+      },
       { label: "Review gate result", href: `/exam?subject=${subjectCode}` },
     ];
   }, [activeAssessment.code, attempt?.submittedAt, progressionDecision.status, subjectCode]);
@@ -842,21 +857,6 @@ function DashboardPageContent() {
                 Continue Gate
               </Link>
             </div>
-            <ExpandableSection
-              title="More details"
-              description="Secondary Topic 1 detail and evidence checklist."
-            >
-              <div className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
-                <div>
-                  <span className="font-semibold">Module:</span>{" "}
-                  {activeTopicModule?.title ?? activeAssessment.title}
-                </div>
-                <div>
-                  <span className="font-semibold">Required evidence:</span>{" "}
-                  {(activeAssessment.evidenceRequired ?? activeTopicModule?.evidenceRequired ?? []).join(", ") || "None listed"}
-                </div>
-              </div>
-            </ExpandableSection>
           </div>
 
           <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
@@ -871,6 +871,9 @@ function DashboardPageContent() {
               <p className="mt-2">
                 This attempt is under integrity review due to suspicious timing or answer-coverage signals.
                 Progression and release are blocked until lecturer clearance.
+              </p>
+              <p className="mt-2 text-xs">
+                Next step: notify the lecturer and request integrity clearance. Expected response SLA is within 24 hours.
               </p>
             </div>
           ) : null}
@@ -914,10 +917,18 @@ function DashboardPageContent() {
           ) : null}
 
           <ExpandableSection
-            title="Quick Actions"
-            description="Secondary actions and reference links."
+            title="More details"
+            description="Secondary module detail, evidence checklist, and quick actions."
           >
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <div>
+                <span className="font-semibold">Module:</span>{" "}
+                {activeTopicModule?.title ?? activeAssessment.title}
+              </div>
+              <div>
+                <span className="font-semibold">Required evidence:</span>{" "}
+                {(activeAssessment.evidenceRequired ?? activeTopicModule?.evidenceRequired ?? []).join(", ") || "None listed"}
+              </div>
               <div className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
                 Resume Next Action
               </div>
@@ -1541,17 +1552,20 @@ function DashboardPageContent() {
 
               <div id="dashboard-resources-menu" className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                  Learning Resources Menu
+                  Resources (Reading and Assets)
                 </h2>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                  Resource reading, archive evidence, and proof packs were moved out of the dashboard to reduce overload.
+                  Non-critical reading and assets are separated from Recovery drills and Support interventions.
                 </p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <Link
-                    href={{ pathname: "/practice/support", query: { subject: subjectCode } }}
+                    href={{
+                      pathname: "/practice/support",
+                      query: { subject: subjectCode, mode: "resources" },
+                    }}
                     className="rounded-lg border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-200 dark:hover:bg-zinc-900"
                   >
-                    Open Support, Proof, and Recovery Assets{" "}
+                    Open Resources and Assets{" "}
                     <span className="ml-2 rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.12em] text-amber-900">
                       {assignedSupportAssetIds.length + (activeAssessment.sourceAssetIds?.length ?? 0)} items
                     </span>
@@ -1786,10 +1800,13 @@ function DashboardPageContent() {
                     </p>
                   ) : null}
                   <Link
-                    href={{ pathname: "/practice/support", query: { subject: subjectCode } }}
+                    href={{
+                      pathname: "/practice/support",
+                      query: { subject: subjectCode, mode: "support" },
+                    }}
                     className="mt-4 inline-flex rounded-lg border border-blue-300 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-900 hover:bg-blue-100 dark:border-blue-700 dark:bg-zinc-950 dark:text-blue-200 dark:hover:bg-blue-950/40"
                   >
-                    Open Assigned Support Pack
+                    Open Assigned Support Interventions
                   </Link>
                 </div>
               ) : null}

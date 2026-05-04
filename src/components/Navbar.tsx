@@ -171,7 +171,14 @@ export default function Navbar() {
                     { label: "My Marks", href: `/dashboard?subject=${subjectCode}#dashboard-marks-priority` },
                     { label: "Active Gate", href: `/exam?subject=${subjectCode}` },
                     { label: "Recovery", href: `/practice?subject=${subjectCode}` },
-                    { label: "Resources", href: `/practice/support?subject=${subjectCode}` },
+                    {
+                      label: "Support",
+                      href: `/practice/support?subject=${subjectCode}&mode=support`,
+                    },
+                    {
+                      label: "Resources",
+                      href: `/practice/support?subject=${subjectCode}&mode=resources`,
+                    },
                   ]
               ).map((item) => (
                 <Link
@@ -234,6 +241,26 @@ export default function Navbar() {
                     className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
                   >
                     Recovery
+                  </Link>
+                  <Link
+                    href={{
+                      pathname: "/practice/support",
+                      query: { subject: subjectCode, mode: "support" },
+                    }}
+                    onClick={closeMenu}
+                    className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
+                  >
+                    Support
+                  </Link>
+                  <Link
+                    href={{
+                      pathname: "/practice/support",
+                      query: { subject: subjectCode, mode: "resources" },
+                    }}
+                    onClick={closeMenu}
+                    className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
+                  >
+                    Resources
                   </Link>
                 </div>
 
@@ -325,7 +352,7 @@ export default function Navbar() {
                   onClick={closeMenu}
                   className="block rounded-xl border border-slate-300 px-3 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-950"
                 >
-                  Report Issue
+                  Technical Support (Report Issue)
                 </Link>
 
                 <Link

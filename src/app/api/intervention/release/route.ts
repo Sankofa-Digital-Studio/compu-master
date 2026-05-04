@@ -16,12 +16,21 @@ function hasIntegrityReviewHold(
   events: Awaited<ReturnType<typeof listInterventionEvents>>,
   assessmentId: string
 ) {
-  return events.some(
-    (event) =>
-      event.assessmentId === assessmentId &&
-      (event.eventName === "attempt_anomaly_flagged" ||
-        event.eventName === "attempt_submit_blocked_integrity")
-  );
+  const scoped = events.filter((event) => event.assessmentId === assessmentId);
+  const latestHold = scoped
+    .filter(
+      (event) =>
+        event.eventName === "attempt_anomaly_flagged" ||
+        event.eventName === "attempt_submit_blocked_integrity"
+    )
+    .sort((a, b) => b.createdAt - a.createdAt)[0];
+  if (!latestHold) {
+    return false;
+  }
+  const latestClear = scoped
+    .filter((event) => event.eventName === "integrity_review_cleared")
+    .sort((a, b) => b.createdAt - a.createdAt)[0];
+  return !latestClear || latestClear.createdAt < latestHold.createdAt;
 }
 
 export async function GET(request: NextRequest) {
