@@ -1632,29 +1632,34 @@ export default function AdminPage() {
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        <button className={panelButtonClass("release")} onClick={() => setActivePanel("release")}>
-          Release Control
-        </button>
-        <button className={panelButtonClass("roster")} onClick={() => setActivePanel("roster")}>
-          Roster Review
-        </button>
-        <button className={panelButtonClass("attempts")} onClick={() => setActivePanel("attempts")}>
-          Attempt Inspection
-        </button>
-        <button className={panelButtonClass("leaks")} onClick={() => setActivePanel("leaks")}>
-          Leak Analysis
-        </button>
-        <button className={panelButtonClass("support")} onClick={() => setActivePanel("support")}>
-          Support Assignment
-        </button>
-        <button className={panelButtonClass("uploads")} onClick={() => setActivePanel("uploads")}>
-          Lecturer Uploads
-        </button>
-        <button className={panelButtonClass("content")} onClick={() => setActivePanel("content")}>
-          Content Traceability
-        </button>
-      </div>
+      <details className="mt-6 rounded-xl border border-slate-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
+        <summary className="cursor-pointer text-xs font-bold uppercase tracking-[0.14em] text-slate-700 dark:text-slate-200">
+          Console panels
+        </summary>
+        <div className="mt-3 flex flex-wrap gap-3" role="tablist" aria-label="Lecturer console panels">
+          <button role="tab" aria-selected={activePanel === "release"} className={panelButtonClass("release")} onClick={() => setActivePanel("release")}>
+            Release Control
+          </button>
+          <button role="tab" aria-selected={activePanel === "roster"} className={panelButtonClass("roster")} onClick={() => setActivePanel("roster")}>
+            Roster Review
+          </button>
+          <button role="tab" aria-selected={activePanel === "attempts"} className={panelButtonClass("attempts")} onClick={() => setActivePanel("attempts")}>
+            Attempt Inspection
+          </button>
+          <button role="tab" aria-selected={activePanel === "leaks"} className={panelButtonClass("leaks")} onClick={() => setActivePanel("leaks")}>
+            Leak Analysis
+          </button>
+          <button role="tab" aria-selected={activePanel === "support"} className={panelButtonClass("support")} onClick={() => setActivePanel("support")}>
+            Support Assignment
+          </button>
+          <button role="tab" aria-selected={activePanel === "uploads"} className={panelButtonClass("uploads")} onClick={() => setActivePanel("uploads")}>
+            Lecturer Uploads
+          </button>
+          <button role="tab" aria-selected={activePanel === "content"} className={panelButtonClass("content")} onClick={() => setActivePanel("content")}>
+            Content Traceability
+          </button>
+        </div>
+      </details>
 
       {error ? (
         <div className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">

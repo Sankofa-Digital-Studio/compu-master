@@ -95,6 +95,10 @@ export default function Navbar() {
   const guide = getNavigationGuide(pathname);
   const isLecturerArea = pathname.startsWith("/admin") || pathname.startsWith("/teacher-access");
   const examUxBundle = isExamUxBundleEnabled();
+  const isActivePath = (href: string) => {
+    const normalized = href.split("?")[0].split("#")[0];
+    return normalized === "/" ? pathname === "/" : pathname.startsWith(normalized);
+  };
 
   const clearStudentSession = async () => {
     setMenuError("");
@@ -184,6 +188,7 @@ export default function Navbar() {
                 <Link
                   key={item.label}
                   href={item.href}
+                  aria-current={isActivePath(item.href) ? "page" : undefined}
                   className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-700 hover:bg-slate-50"
                 >
                   {item.label}
