@@ -27,6 +27,8 @@ data/*.db
 data/*.db-shm
 data/*.db-wal
 dev-server*.log
+.next-dev.log
+.next-dev.err.log
 output/backups/
 
 # debug

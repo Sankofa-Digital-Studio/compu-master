@@ -1662,7 +1662,7 @@ export default function AdminPage() {
       </details>
 
       {error ? (
-        <div className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+        <div role="alert" aria-live="assertive" className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
           <div>{error}</div>
           {error.includes("Teacher PIN") ? (
             <a
@@ -1674,9 +1674,9 @@ export default function AdminPage() {
           ) : null}
         </div>
       ) : null}
-      {loading ? <div className="mt-6 text-slate-500">Loading lecturer console...</div> : null}
+      {loading ? <div role="status" aria-live="polite" className="mt-6 text-slate-500">Loading lecturer console...</div> : null}
       {refreshing && !loading ? (
-        <div className="mt-2 text-xs font-medium text-slate-500">Refreshing console data...</div>
+        <div role="status" aria-live="polite" className="mt-2 text-xs font-medium text-slate-500">Refreshing console data...</div>
       ) : null}
       {data.storageMode === "memory" ? (
         <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
