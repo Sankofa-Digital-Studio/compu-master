@@ -12,6 +12,18 @@ import { normalizeStudentCode } from "@/lib/interventionAttempt";
 import { findAssessment, resolveSubjectCode } from "@/lib/interventionCatalog";
 import { getStudentAccessSession, getTeacherAccess } from "@/lib/routeAuth";
 
+function hasIntegrityReviewHold(
+  events: Awaited<ReturnType<typeof listInterventionEvents>>,
+  assessmentId: string
+) {
+  return events.some(
+    (event) =>
+      event.assessmentId === assessmentId &&
+      (event.eventName === "attempt_anomaly_flagged" ||
+        event.eventName === "attempt_submit_blocked_integrity")
+  );
+}
+
 export async function GET(request: NextRequest) {
   const teacherAccess = await getTeacherAccess(request);
   const studentSession = await getStudentAccessSession(request);
@@ -126,14 +138,39 @@ export async function POST(request: NextRequest) {
       activeAttempt &&
         (readinessBand === "critical" || (readinessPercent !== null && readinessPercent <= 40))
     );
+    const integrityEvents = activeAttempt
+      ? await listInterventionEvents({
+          studentCode,
+          subjectCode,
+          assessmentId: activeAttempt.assessmentId,
+          limit: 120,
+        })
+      : [];
+    const integrityHold = Boolean(
+      activeAttempt && hasIntegrityReviewHold(integrityEvents, activeAttempt.assessmentId)
+    );
+
+    if (integrityHold) {
+      return NextResponse.json(
+        {
+          error: "attempt_integrity_review_required",
+          detail:
+            "Latest gate has integrity risk signals. Lecturer review clearance is required before release progression.",
+          blockingAssessmentId: activeAttempt!.assessmentId,
+        },
+        { status: 409 }
+      );
+    }
 
     if (criticalAttempt) {
-      const events = await listInterventionEvents({
-        studentCode,
-        subjectCode,
-        assessmentId: activeAttempt!.assessmentId,
-        limit: 120,
-      });
+      const events = integrityEvents.length
+        ? integrityEvents
+        : await listInterventionEvents({
+            studentCode,
+            subjectCode,
+            assessmentId: activeAttempt!.assessmentId,
+            limit: 120,
+          });
       const recoveryCompleted = events.some(
         (event) =>
           event.eventName === "recovery_completed" &&

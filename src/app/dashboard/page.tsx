@@ -540,12 +540,31 @@ function DashboardPageContent() {
         .slice(0, 3),
     [attempt]
   );
+  const integrityHold = useMemo(
+    () =>
+      studentEvents.some(
+        (event) =>
+          event.assessmentId === activeAssessmentId &&
+          (event.eventName === "attempt_anomaly_flagged" ||
+            event.eventName === "attempt_submit_blocked_integrity")
+      ),
+    [activeAssessmentId, studentEvents]
+  );
   const assignedSupportAssetIds = useMemo(
     () => supportAssignment?.assetIds ?? [],
     [supportAssignment]
   );
   const supportNote = supportAssignment?.note?.trim() ?? "";
   const progressionDecision = useMemo(() => {
+    if (integrityHold) {
+      return {
+        status: "integrity_review_hold",
+        label: "Integrity review required",
+        detail:
+          "This gate has integrity-risk signals. Progression is blocked until lecturer review clears the attempt.",
+      };
+    }
+
     if (!attempt?.submittedAt) {
       return {
         status: "pending",
@@ -586,7 +605,14 @@ function DashboardPageContent() {
       detail:
         "Readiness is still unstable. Keep targeting dominant leaks before requesting the next gate.",
     };
-  }, [adjustedReadiness, attempt?.submittedAt, baseReadiness, recoveryLoopSignal, topLeaks.length]);
+  }, [
+    adjustedReadiness,
+    attempt?.submittedAt,
+    baseReadiness,
+    integrityHold,
+    recoveryLoopSignal,
+    topLeaks.length,
+  ]);
   const courseworkSummary = useMemo(
     () => (academicProfile ? getCourseworkSummary(academicProfile) : null),
     [academicProfile]
@@ -640,13 +666,14 @@ function DashboardPageContent() {
     [progressionDecision.status, readiness, topLeaks]
   );
   const microCoach = useMemo(() => {
+    if (integrityHold) return "Stop progression. Request lecturer integrity review before retry.";
     if (!attempt?.submittedAt) return "Start the active gate now. Do not open resources first.";
     if (progressionDecision.status === "ready_for_release") {
       return "You are release-ready. Review your gate once, then request next release.";
     }
     if (!recoveryLoopSignal) return "Complete one recovery cycle focused on your top leak.";
     return "Repeat recovery only on weak points, then recheck readiness.";
-  }, [attempt?.submittedAt, progressionDecision.status, recoveryLoopSignal]);
+  }, [attempt?.submittedAt, integrityHold, progressionDecision.status, recoveryLoopSignal]);
   const activeTopicModule = useMemo(
     () =>
       activeAssessment.sectionCode
@@ -869,7 +896,11 @@ function DashboardPageContent() {
                 : `No locked result exists for ${activeAssessment.code} yet. Start the active gate first, then return here for leak-led correction.`
             }
             statusLabel="Readiness Signal"
-            statusValue={`${readiness}% • ${readinessLabel}`}
+            statusValue={
+              integrityHold
+                ? `Integrity Review Hold • ${readiness}% ${readinessLabel}`
+                : `${readiness}% • ${readinessLabel}`
+            }
             focusTitle={topLeaks.length > 0 ? "Top 3 Leaks" : "Current Gate"}
             focusItems={
               topLeaks.length > 0
@@ -883,14 +914,18 @@ function DashboardPageContent() {
             }
             primaryAction={{
               label: attempt?.submittedAt
-                ? progressionDecision.status === "ready_for_release"
+                ? integrityHold
+                  ? "Request Lecturer Review"
+                  : progressionDecision.status === "ready_for_release"
                   ? "Gate Complete"
                   : recoveryLoopSignal
                     ? "Open Recovery Support"
                     : "Open Recovery"
                 : "Open Active Gate",
               href: attempt?.submittedAt
-                ? progressionDecision.status === "ready_for_release"
+                ? integrityHold
+                  ? `/support?subject=${subjectCode}`
+                  : progressionDecision.status === "ready_for_release"
                   ? `/exam?subject=${subjectCode}`
                   : recoveryLoopSignal
                     ? `/practice/support?subject=${subjectCode}`
@@ -898,6 +933,17 @@ function DashboardPageContent() {
                 : `/exam?subject=${subjectCode}`,
             }}
           />
+          {integrityHold ? (
+            <div className="mb-6 rounded-xl border border-red-300 bg-red-50 px-4 py-4 text-sm text-red-900 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200">
+              <div className="text-xs font-black uppercase tracking-[0.16em]">
+                Integrity Review Hold
+              </div>
+              <p className="mt-2">
+                This attempt is under integrity review due to suspicious timing or answer-coverage signals.
+                Progression and release are blocked until lecturer clearance.
+              </p>
+            </div>
+          ) : null}
 
         <div className="mb-6 flex w-full flex-col gap-3">
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />

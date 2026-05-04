@@ -190,6 +190,16 @@ async function updateRelease(
         `Prerequisites not completed: ${(data.missingPrerequisites ?? []).join(", ")}`
       );
     }
+    if (data.error === "attempt_integrity_review_required") {
+      throw new Error(
+        "Release blocked: latest attempt is under integrity review. Lecturer clearance is required first."
+      );
+    }
+    if (data.error === "critical_recovery_incomplete") {
+      throw new Error(
+        "Release blocked: critical recovery is incomplete for the latest low-score gate."
+      );
+    }
 
     throw new Error(data.error ?? "Failed to update release");
   }
