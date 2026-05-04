@@ -25,7 +25,7 @@ export default function CommandPalette({
             { label: "Uploads", href: "/admin#uploads" },
           ]
         : [
-            { label: "Home", href: `/?subject=${subjectCode}` },
+            { label: "Home", href: "/" },
             { label: "My Marks", href: `/dashboard?subject=${subjectCode}#dashboard-marks-priority` },
             { label: "Active Gate", href: `/exam?subject=${subjectCode}` },
             { label: "Recovery", href: `/practice?subject=${subjectCode}` },

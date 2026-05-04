@@ -293,7 +293,7 @@ export default function Navbar() {
                   >
                     {clearingStudent
                       ? "Logging out student..."
-                      : "Log Out Student and Clear Device Lock"}
+                      : "Log out student"}
                   </button>
                 ) : null}
 
@@ -344,7 +344,7 @@ export default function Navbar() {
                   onClick={closeMenu}
                   className="block rounded-xl bg-amber-600 px-3 py-3 text-center text-sm font-bold text-white hover:bg-amber-700"
                 >
-                  Open Student Access
+                  Find My Profile
                 </Link>
 
                 <Link

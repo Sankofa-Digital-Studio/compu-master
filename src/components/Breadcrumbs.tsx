@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { readStoredSubjectCode } from "@/lib/studentSession";
+import { readStoredSubjectCodeOptional } from "@/lib/studentSession";
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
 
 type Crumb = {
@@ -29,14 +29,14 @@ export default function Breadcrumbs() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const subjectCode =
-    resolveSubjectCode(searchParams.get("subject"), null) ?? readStoredSubjectCode();
+    resolveSubjectCode(searchParams.get("subject"), null) ?? readStoredSubjectCodeOptional();
 
   if (!pathname || pathname === "/") {
     return null;
   }
 
   const segments = pathname.split("/").filter(Boolean);
-  const crumbs: Crumb[] = [{ label: "Home", href: "/?subject=" + subjectCode }];
+  const crumbs: Crumb[] = [{ label: "Home", href: "/" }];
   let currentPath = "";
   const lecturerFlow = segments.some(
     (segment) => segment === "admin" || segment === "teacher-access"
@@ -65,10 +65,11 @@ export default function Breadcrumbs() {
         <span className="font-semibold uppercase tracking-[0.16em] text-slate-400">Path</span>
         {crumbs.map((crumb, index) => {
           const isLast = index === crumbs.length - 1;
-          const target =
-            crumb.href && crumb.href !== "/"
+          const target = crumb.href
+            ? crumb.href !== "/" && subjectCode
               ? `${crumb.href}?subject=${subjectCode}`
-              : crumb.href;
+              : crumb.href
+            : undefined;
 
           return (
             <span key={`${crumb.label}-${index}`} className="flex items-center gap-2">
