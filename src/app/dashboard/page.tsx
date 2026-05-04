@@ -951,7 +951,7 @@ function DashboardPageContent() {
 
           {error ? <div className="mb-6 text-red-600">{error}</div> : null}
           {loading ? (
-            <div className="mb-6 text-slate-500">
+            <div className="mb-6 text-slate-500" role="status" aria-live="polite">
               Loading synced intervention state...
             </div>
           ) : null}
@@ -990,7 +990,7 @@ function DashboardPageContent() {
           />
 
           {loading ? (
-            <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 text-sm font-semibold text-slate-700 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-300">
+            <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 text-sm font-semibold text-slate-700 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-300" role="status" aria-live="polite">
               Loading synced intervention data. Please wait...
             </div>
           ) : null}
@@ -1124,8 +1124,12 @@ function DashboardPageContent() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <details className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
+                <summary className="cursor-pointer text-xs font-bold uppercase tracking-[0.14em] text-slate-700 dark:text-slate-200">
+                  Secondary insights
+                </summary>
+                <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <h3 className="text-sm font-medium text-slate-500">Learning Momentum</h3>
                   <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
                     {streak} day streak
@@ -1147,8 +1151,8 @@ function DashboardPageContent() {
                       <span className="text-xs text-slate-500">Complete one full cycle to unlock badges.</span>
                     )}
                   </div>
-                </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <h3 className="text-sm font-medium text-slate-500">7-Day Micro Plan</h3>
                   <ol className="mt-3 space-y-2 text-xs text-slate-600 dark:text-slate-300">
                     {studyPlan.map((item) => (
@@ -1157,8 +1161,9 @@ function DashboardPageContent() {
                       </li>
                     ))}
                   </ol>
+                  </div>
                 </div>
-              </div>
+              </details>
 
               {academicEnabled && academicProfile && courseworkSummary && targetSummary ? (
                 <ExpandableSection

@@ -172,11 +172,11 @@ export default function Navbar() {
                     { label: "Active Gate", href: `/exam?subject=${subjectCode}` },
                     { label: "Recovery", href: `/practice?subject=${subjectCode}` },
                     {
-                      label: "Support",
+                      label: "Support (assigned)",
                       href: `/practice/support?subject=${subjectCode}&mode=support`,
                     },
                     {
-                      label: "Resources",
+                      label: "Resources (reading)",
                       href: `/practice/support?subject=${subjectCode}&mode=resources`,
                     },
                   ]
@@ -250,7 +250,7 @@ export default function Navbar() {
                     onClick={closeMenu}
                     className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
                   >
-                    Support
+                    Support (assigned)
                   </Link>
                   <Link
                     href={{
@@ -260,7 +260,7 @@ export default function Navbar() {
                     onClick={closeMenu}
                     className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
                   >
-                    Resources
+                    Resources (reading)
                   </Link>
                 </div>
 

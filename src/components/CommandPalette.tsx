@@ -29,7 +29,8 @@ export default function CommandPalette({
             { label: "My Marks", href: `/dashboard?subject=${subjectCode}#dashboard-marks-priority` },
             { label: "Active Gate", href: `/exam?subject=${subjectCode}` },
             { label: "Recovery", href: `/practice?subject=${subjectCode}` },
-            { label: "Resources", href: `/practice/support?subject=${subjectCode}` },
+            { label: "Support (assigned)", href: `/practice/support?subject=${subjectCode}&mode=support` },
+            { label: "Resources (reading)", href: `/practice/support?subject=${subjectCode}&mode=resources` },
           ],
     [isLecturer, subjectCode]
   );

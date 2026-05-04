@@ -446,6 +446,8 @@ export default function AdminPage() {
   const [supportNote, setSupportNote] = useState("");
   const [supportMessage, setSupportMessage] = useState("");
   const [supportSaving, setSupportSaving] = useState(false);
+  const [triageRiskFilter, setTriageRiskFilter] = useState<"all" | "critical" | "watch">("all");
+  const [triageSubjectFilter, setTriageSubjectFilter] = useState<"all" | SubjectCode>("all");
   const [releaseMessage, setReleaseMessage] = useState("");
   const [reportLoading, setReportLoading] = useState(false);
   const [reportMessage, setReportMessage] = useState("");
@@ -1149,9 +1151,22 @@ export default function AdminPage() {
           return left.riskLevel === "critical" ? -1 : 1;
         }
         return (left.percent ?? 999) - (right.percent ?? 999);
-      })
-      .slice(0, 8);
+      });
   }, [students]);
+  const filteredTriageQueue = useMemo(
+    () =>
+      triageQueue
+        .filter((item) =>
+          triageRiskFilter === "all" ? true : item.riskLevel === triageRiskFilter
+        )
+        .filter((item) =>
+          triageSubjectFilter === "all"
+            ? true
+            : item.student.subjectCode === triageSubjectFilter
+        )
+        .slice(0, 12),
+    [triageQueue, triageRiskFilter, triageSubjectFilter]
+  );
   const integrityQueue = useMemo(() => {
     const keys = new Set<string>();
     const rows: Array<{
@@ -1419,12 +1434,44 @@ export default function AdminPage() {
               Rapid Triage Queue
             </div>
             <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-              {triageQueue.length} flagged learners
+              {filteredTriageQueue.length} flagged learners
             </div>
           </div>
+          <div className="mb-3 flex flex-wrap gap-2">
+            {(["all", "critical", "watch"] as const).map((risk) => (
+              <button
+                key={risk}
+                type="button"
+                aria-pressed={triageRiskFilter === risk}
+                onClick={() => setTriageRiskFilter(risk)}
+                className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${
+                  triageRiskFilter === risk
+                    ? "bg-slate-900 text-white"
+                    : "border border-slate-300 bg-white text-slate-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-300"
+                }`}
+              >
+                {risk}
+              </button>
+            ))}
+            {(["all", "n5", "n6", "cat"] as const).map((subject) => (
+              <button
+                key={subject}
+                type="button"
+                aria-pressed={triageSubjectFilter === subject}
+                onClick={() => setTriageSubjectFilter(subject)}
+                className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${
+                  triageSubjectFilter === subject
+                    ? "bg-amber-600 text-white"
+                    : "border border-slate-300 bg-white text-slate-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-300"
+                }`}
+              >
+                {subject}
+              </button>
+            ))}
+          </div>
           <div className="space-y-2">
-            {triageQueue.length ? (
-              triageQueue.map((item) => (
+            {filteredTriageQueue.length ? (
+              filteredTriageQueue.map((item) => (
                 <div
                   key={`${item.student.studentCode}-${item.student.subjectCode}`}
                   className="rounded-lg border border-red-200 bg-white px-3 py-3 text-xs dark:border-red-900/40 dark:bg-zinc-950"
@@ -1500,7 +1547,7 @@ export default function AdminPage() {
               ))
             ) : (
               <div className="rounded-lg border border-dashed border-red-300 px-3 py-4 text-xs text-slate-600 dark:border-red-800 dark:text-slate-300">
-                No critical or watch-level learners in the latest submissions.
+                No learners match the selected triage filters.
               </div>
             )}
           </div>
@@ -1509,7 +1556,11 @@ export default function AdminPage() {
           <div className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
             Evidence Summary
           </div>
-          <div className="mb-5 max-h-64 space-y-2 overflow-y-auto pr-1">
+          <details className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
+            <summary className="cursor-pointer text-xs font-bold uppercase tracking-[0.14em] text-slate-700 dark:text-slate-200">
+              Evidence cards
+            </summary>
+            <div className="mb-1 mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
             {evidenceSummaryCards.length ? (
               evidenceSummaryCards.map((card) => (
                 <div
@@ -1538,11 +1589,16 @@ export default function AdminPage() {
                 No upload evidence summary available yet.
               </div>
             )}
-          </div>
+            </div>
+          </details>
           <div className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
             Intervention Timeline
           </div>
-          <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
+          <details className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
+            <summary className="cursor-pointer text-xs font-bold uppercase tracking-[0.14em] text-slate-700 dark:text-slate-200">
+              Timeline events
+            </summary>
+            <div className="mt-3 max-h-96 space-y-2 overflow-y-auto pr-1">
             {timelineItems.length ? (
               timelineItems.map((event) => (
                 <div
@@ -1571,7 +1627,8 @@ export default function AdminPage() {
                 No intervention events logged yet.
               </div>
             )}
-          </div>
+            </div>
+          </details>
         </div>
       </div>
 
