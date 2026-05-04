@@ -22,6 +22,7 @@ export function getFeatureFlags() {
       process.env.FEATURE_SUPPORT_ASSIGNMENTS_ENABLED,
       true
     ),
+    topic1BundleEnabled: parseBoolean(process.env.FEATURE_TOPIC1_BUNDLE_ENABLED, true),
     issueReportingEnabled: parseBoolean(process.env.FEATURE_ISSUE_REPORTING_ENABLED, true),
     pilotCohortEnforced: parseBoolean(process.env.PILOT_COHORT_ENFORCED, false),
   };

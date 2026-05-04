@@ -4,6 +4,7 @@ import {
   listAttempts,
   listInterventionEvents,
   listReleases,
+  listStudentProfiles,
   listStudentIdentities,
   listSupportAssignments,
 } from "@/lib/interventionStore";
@@ -11,6 +12,8 @@ import {
   hasTeacherAccessFromCookie,
   TEACHER_ACCESS_COOKIE,
 } from "@/lib/teacherAccess";
+import { getSubjectDefinition } from "@/lib/interventionCatalog";
+import { getRiskTag } from "@/lib/studentPerformance";
 
 function toIsoDate(value: number) {
   return new Date(value).toISOString();
@@ -28,13 +31,15 @@ export async function GET() {
 
   const now = Date.now();
   const windowStart = now - 7 * 24 * 60 * 60 * 1000;
-  const [attempts, identities, releases, supportAssignments, events] = await Promise.all([
-    listAttempts(),
-    listStudentIdentities(),
-    listReleases(),
-    listSupportAssignments(),
-    listInterventionEvents({ limit: 400 }),
-  ]);
+  const [attempts, identities, profiles, releases, supportAssignments, events] =
+    await Promise.all([
+      listAttempts(),
+      listStudentIdentities(),
+      listStudentProfiles(),
+      listReleases(),
+      listSupportAssignments(),
+      listInterventionEvents({ limit: 400 }),
+    ]);
 
   const submittedAttempts = attempts.filter((attempt) => Boolean(attempt.submittedAt));
   const weeklyAttempts = submittedAttempts.filter(
@@ -77,6 +82,60 @@ export async function GET() {
   const recoveryCompleted = weeklyEvents.filter(
     (event) => event.eventName === "recovery_completed"
   ).length;
+  const n5Definition = getSubjectDefinition("n5");
+  const n5Assessments = new Map(
+    n5Definition.assessments.map((assessment) => [assessment.id, assessment])
+  );
+  const learnerTriage = identities
+    .map((identity) => {
+      const latestAttempt = submittedAttempts
+        .filter(
+          (attempt) =>
+            attempt.studentCode === identity.studentCode &&
+            (attempt.subjectCode ?? "n5") === identity.subjectCode
+        )
+        .sort((a, b) => (b.submittedAt ?? b.updatedAt) - (a.submittedAt ?? a.updatedAt))[0];
+      const profile = profiles.find(
+        (candidate) =>
+          candidate.studentCode === identity.studentCode &&
+          candidate.subjectCode === identity.subjectCode
+      );
+      const percent =
+        latestAttempt?.result?.percent ??
+        (latestAttempt?.total
+          ? Math.round(((latestAttempt.score ?? 0) / latestAttempt.total) * 100)
+          : null);
+      const risk =
+        percent === null
+          ? "watch"
+          : profile
+            ? getRiskTag(profile)
+            : percent < 50
+              ? "critical"
+              : percent < 65
+                ? "at_risk"
+                : "watch";
+      const assessmentMeta =
+        latestAttempt && (latestAttempt.subjectCode ?? "n5") === "n5"
+          ? n5Assessments.get(latestAttempt.assessmentId)
+          : null;
+      return {
+        studentCode: identity.studentCode,
+        subjectCode: identity.subjectCode,
+        risk,
+        percent,
+        latestAssessmentId: latestAttempt?.assessmentId ?? null,
+        sectionCode: assessmentMeta?.sectionCode ?? null,
+        moduleId: assessmentMeta?.moduleId ?? null,
+        nextAction:
+          assessmentMeta?.nextAction ??
+          "Assign targeted recovery drill and request evidence-backed resubmission.",
+      };
+    })
+    .sort((a, b) => {
+      const rank = { critical: 0, at_risk: 1, watch: 2 };
+      return rank[a.risk as keyof typeof rank] - rank[b.risk as keyof typeof rank];
+    });
 
   const lines = [
     "# Weekly Intervention Operational Report",
@@ -93,6 +152,14 @@ export async function GET() {
     `- Critical low-score submissions: ${criticalCount}`,
     `- Auto support prescriptions: ${autoSupportEvents}`,
     `- Recovery cycles completed: ${recoveryCompleted}`,
+    "",
+    "## Lecturer Triage (Risk + Module)",
+    ...(learnerTriage.length
+      ? learnerTriage.slice(0, 10).map(
+          (entry) =>
+            `- ${entry.studentCode} (${entry.subjectCode.toUpperCase()}): ${entry.risk} | ${entry.percent ?? "N/A"}% | section ${entry.sectionCode ?? "-"} | next: ${entry.nextAction}`
+        )
+      : ["- No learner triage records available."]),
     "",
     "## Dominant Leak Signals",
     ...(topLeaks.length
@@ -119,6 +186,7 @@ export async function GET() {
       autoSupportEvents,
       recoveryCompleted,
       topLeaks: topLeaks.map(([leak, total]) => ({ leak, total })),
+      learnerTriage,
     },
     markdown: lines.join("\n"),
   });

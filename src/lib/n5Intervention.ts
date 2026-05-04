@@ -53,6 +53,11 @@ export type InterventionAssessment = {
   remediationAssetIds?: string[];
   sourceRationale?: string;
   extractedEvidenceIds?: string[];
+  moduleId?: string;
+  sectionCode?: string;
+  progressState?: "Not Started" | "Learning" | "Practice" | "Ready for Mini-Exam" | "Needs Review";
+  evidenceRequired?: string[];
+  nextAction?: string;
 };
 
 type RubricDescriptor = {
@@ -180,6 +185,11 @@ export const leakGuidance: Partial<Record<LeakCode, { title: string; action: str
 export const n5Assessments: InterventionAssessment[] = [
   {
     id: "gate-01",
+    moduleId: "topic1-section1",
+    sectionCode: "1",
+    progressState: "Learning",
+    evidenceRequired: ["short-theory-response"],
+    nextAction: "Stabilize command naming and concept recall before moving into applied sections.",
     code: "Gate 01",
     title: "Ribbon Control Theory Test",
     description:
@@ -344,6 +354,11 @@ export const n5Assessments: InterventionAssessment[] = [
   },
   {
     id: "gate-02",
+    moduleId: "topic1-section3",
+    sectionCode: "3",
+    progressState: "Practice",
+    evidenceRequired: ["file-management-screenshot", "final-folder-structure-proof"],
+    nextAction: "Execute a strict file-control workflow and submit proof before release review.",
     code: "Gate 02",
     title: "File and Print Control Drill",
     description:
@@ -528,6 +543,11 @@ export const n5Assessments: InterventionAssessment[] = [
   },
   {
     id: "gate-03",
+    moduleId: "topic1-section4b",
+    sectionCode: "4B",
+    progressState: "Practice",
+    evidenceRequired: ["layout-before-after-proof"],
+    nextAction: "Complete one timed Word layout correction cycle and verify against instructions.",
     code: "Gate 03",
     title: "Word Structure Drill",
     description:
@@ -719,6 +739,11 @@ export const n5Assessments: InterventionAssessment[] = [
   },
   {
     id: "gate-04",
+    moduleId: "topic1-section6c",
+    sectionCode: "6C",
+    progressState: "Ready for Mini-Exam",
+    evidenceRequired: ["function-audit-proof", "formula-check-notes"],
+    nextAction: "Run formula-function checks with explicit reference validation before submission.",
     code: "Gate 04",
     title: "Excel Accuracy Drill",
     description:
@@ -890,6 +915,11 @@ export const n5Assessments: InterventionAssessment[] = [
   },
   {
     id: "gate-05",
+    moduleId: "topic1-section7a",
+    sectionCode: "7A",
+    progressState: "Needs Review",
+    evidenceRequired: ["notebook-structure-proof"],
+    nextAction: "Rebuild notebook workflow and demonstrate evidence capture consistency.",
     code: "Gate 05",
     title: "Notebook and Integration Control",
     description:
@@ -1086,6 +1116,11 @@ export const n5Assessments: InterventionAssessment[] = [
   },
   {
     id: "gate-06",
+    moduleId: "topic1-section7b",
+    sectionCode: "7B",
+    progressState: "Ready for Mini-Exam",
+    evidenceRequired: ["integrated-notebook-proof"],
+    nextAction: "Complete integrated notebook task without prompts and request lecturer release check.",
     code: "Gate 06",
     title: "Integrated Timed Paper",
     description:

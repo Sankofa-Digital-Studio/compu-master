@@ -4,6 +4,7 @@ import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { normalizeStudentCode, type SubjectCode } from "@/lib/interventionAttempt";
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
+import { isAllowedAssessmentCode } from "@/lib/assessmentCodePresets";
 import {
   getScriptUploadDirectory,
   listScriptUploads,
@@ -134,7 +135,7 @@ export async function POST(request: NextRequest) {
   const form = await request.formData();
   const studentCode = normalizeStudentCode(String(form.get("studentCode") ?? ""));
   const subjectCodeInput = String(form.get("subjectCode") ?? "");
-  const assessmentCode = String(form.get("assessmentCode") ?? "unspecified")
+  const assessmentCode = String(form.get("assessmentCode") ?? "")
     .trim()
     .slice(0, 120);
   const note = String(form.get("note") ?? "");
@@ -157,6 +158,12 @@ export async function POST(request: NextRequest) {
   }
 
   const subjectCode = resolveSubjectCode(subjectCodeInput, null);
+  if (!assessmentCode || !isAllowedAssessmentCode(subjectCode, assessmentCode)) {
+    return NextResponse.json(
+      { error: "assessmentCode must be selected from the approved list for this stream." },
+      { status: 400 }
+    );
+  }
   const baseDir = getScriptUploadDirectory();
   const studentDir = path.join(
     baseDir,
@@ -192,7 +199,7 @@ export async function POST(request: NextRequest) {
       uploadKind,
       studentCode,
       subjectCode,
-      assessmentCode: assessmentCode || "unspecified",
+      assessmentCode,
       note,
       originalFileName: file.name,
       mimeType: file.type || "application/octet-stream",
@@ -209,7 +216,7 @@ export async function POST(request: NextRequest) {
   if (autoGenerateCorrections) {
     const generated = buildGeneratedCorrectionGuide({
       subjectCode,
-      assessmentCode: assessmentCode || "unspecified",
+      assessmentCode,
       sourceFiles: sourceFileNames,
       lecturerNote: note,
     });
@@ -220,7 +227,7 @@ export async function POST(request: NextRequest) {
 
     for (const generatedKind of generatedKinds) {
       const id = randomBytes(12).toString("hex");
-      const baseName = `${assessmentCode || "assessment"}-${generatedKind}-auto-guide.md`;
+      const baseName = `${assessmentCode}-${generatedKind}-auto-guide.md`;
       const safeName = sanitizeSegment(path.basename(baseName, ".md"), "auto-guide");
       const persistedName = `${Date.now()}-${safeName}-${id}.md`;
       const absolutePath = path.join(studentDir, persistedName);
@@ -233,7 +240,7 @@ export async function POST(request: NextRequest) {
         uploadKind: generatedKind,
         studentCode,
         subjectCode,
-        assessmentCode: assessmentCode || "unspecified",
+        assessmentCode,
         note: `Auto-generated from assessment pack ingest (${sourceFileNames.length} source file(s)).`,
         originalFileName: baseName,
         mimeType: "text/markdown",

@@ -5,19 +5,28 @@ import {
   getSubjectDefinition,
   resolveSubjectCode,
 } from "@/lib/interventionCatalog";
+import { getTopic1Modules } from "@/lib/topic1Modules";
+import { getFeatureFlags } from "@/lib/featureFlags";
 
 export async function GET(request: NextRequest) {
+  const flags = getFeatureFlags();
   const requestedSubject = request.nextUrl.searchParams.get("subjectCode");
 
   if (requestedSubject) {
     const subjectCode = resolveSubjectCode(requestedSubject, null);
     const subject = getSubjectDefinition(subjectCode);
     const assets = getSubjectAssets(subjectCode);
-    return NextResponse.json({ subject, assets });
+    return NextResponse.json({
+      subject,
+      assets,
+      topic1Modules:
+        flags.topic1BundleEnabled && subjectCode === "n5" ? getTopic1Modules("wave1") : [],
+    });
   }
 
   return NextResponse.json({
     subjects: getSubjectCatalog(),
     assets: getAllContentAssets(),
+    topic1Modules: flags.topic1BundleEnabled ? getTopic1Modules("wave1") : [],
   });
 }

@@ -41,6 +41,7 @@ import {
   type StudentAcademicProfile,
 } from "@/lib/studentPerformance";
 import { getReadinessPlainLanguage } from "@/lib/readinessLanguage";
+import { getTopic1ModuleBySectionCode } from "@/lib/topic1Modules";
 
 type ReleaseState = {
   subjectCode: SubjectCode;
@@ -646,6 +647,13 @@ function DashboardPageContent() {
     if (!recoveryLoopSignal) return "Complete one recovery cycle focused on your top leak.";
     return "Repeat recovery only on weak points, then recheck readiness.";
   }, [attempt?.submittedAt, progressionDecision.status, recoveryLoopSignal]);
+  const activeTopicModule = useMemo(
+    () =>
+      activeAssessment.sectionCode
+        ? getTopic1ModuleBySectionCode(activeAssessment.sectionCode)
+        : null,
+    [activeAssessment.sectionCode]
+  );
   useEffect(() => {
     if (!studentCode) {
       return;
@@ -757,6 +765,75 @@ function DashboardPageContent() {
         </div>
       ) : (
         <>
+          <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs font-bold uppercase tracking-[0.1em] text-slate-700 shadow-sm sm:grid-cols-5 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
+            <a href="#dashboard-home" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Home</a>
+            <a href="#dashboard-marks" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">My Marks</a>
+            <a href="#dashboard-gate" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Active Gate</a>
+            <a href="#dashboard-recovery-entry" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Recovery</a>
+            <a href="#dashboard-resources-menu" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Resources</a>
+          </div>
+          <div
+            id="dashboard-home"
+            className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm dark:border-emerald-900/40 dark:bg-emerald-950/20"
+          >
+            <div className="text-xs font-black uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
+              Topic 1 Action Card
+            </div>
+            <h2 className="mt-2 text-xl font-black text-slate-900 dark:text-white">
+              Marks, Risk, and Next Step
+            </h2>
+            <div id="dashboard-marks" className="mt-4 grid gap-3 md:grid-cols-4">
+              <div className="rounded-lg border border-emerald-200 bg-white px-3 py-3 dark:border-emerald-900/40 dark:bg-zinc-950">
+                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">Weighted Total</div>
+                <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{readiness}%</div>
+              </div>
+              <div className="rounded-lg border border-emerald-200 bg-white px-3 py-3 dark:border-emerald-900/40 dark:bg-zinc-950">
+                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">Risk Tag</div>
+                <div className="mt-1 text-lg font-black uppercase text-slate-900 dark:text-white">{riskTag}</div>
+              </div>
+              <div className="rounded-lg border border-emerald-200 bg-white px-3 py-3 dark:border-emerald-900/40 dark:bg-zinc-950">
+                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">Progress State</div>
+                <div className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+                  {activeAssessment.progressState ?? "Learning"}
+                </div>
+              </div>
+              <div className="rounded-lg border border-emerald-200 bg-white px-3 py-3 dark:border-emerald-900/40 dark:bg-zinc-950">
+                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">Section</div>
+                <div className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+                  {activeTopicModule?.sectionCode ?? activeAssessment.sectionCode ?? "-"}
+                </div>
+              </div>
+            </div>
+            <p className="mt-4 text-sm text-slate-700 dark:text-slate-200">
+              {activeAssessment.nextAction ??
+                activeTopicModule?.nextAction ??
+                "Continue the released gate and complete one focused recovery cycle."}
+            </p>
+            <div className="mt-4">
+              <Link
+                href={{ pathname: "/exam", query: { subject: subjectCode } }}
+                className="inline-flex rounded-lg bg-emerald-700 px-4 py-2 text-sm font-black uppercase tracking-[0.12em] text-white hover:bg-emerald-800"
+              >
+                Continue Gate
+              </Link>
+            </div>
+            <ExpandableSection
+              title="More details"
+              description="Secondary Topic 1 detail and evidence checklist."
+            >
+              <div className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                <div>
+                  <span className="font-semibold">Module:</span>{" "}
+                  {activeTopicModule?.title ?? activeAssessment.title}
+                </div>
+                <div>
+                  <span className="font-semibold">Required evidence:</span>{" "}
+                  {(activeAssessment.evidenceRequired ?? activeTopicModule?.evidenceRequired ?? []).join(", ") || "None listed"}
+                </div>
+              </div>
+            </ExpandableSection>
+          </div>
+
           <LearnerProgressRibbon
             items={[
               { label: "Profile locked", state: "completed" },
@@ -977,7 +1054,7 @@ function DashboardPageContent() {
             </div>
           ) : null}
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          <div id="dashboard-gate" className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div className="space-y-8 lg:col-span-2">
               <div id="dashboard-overview" className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">

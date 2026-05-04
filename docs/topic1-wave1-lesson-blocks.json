@@ -1,0 +1,72 @@
+{
+  "topic": "CPN5 Topic 1",
+  "releaseScope": "wave1",
+  "sections": [
+    {
+      "sectionCode": "1",
+      "moduleId": "topic1-section1",
+      "title": "Computing Concepts and ICT Foundations",
+      "lessonBlocks": ["heading", "concept", "quickCheck", "miniExam", "cbtTip"]
+    },
+    {
+      "sectionCode": "2",
+      "moduleId": "topic1-section2",
+      "title": "Systems Technologies",
+      "lessonBlocks": ["heading", "concept", "triggerTable", "quickCheck", "miniExam"]
+    },
+    {
+      "sectionCode": "3",
+      "moduleId": "topic1-section3",
+      "title": "Operating System and File Management",
+      "lessonBlocks": ["heading", "concept", "guidedPractice", "evidenceTask", "miniExam"]
+    },
+    {
+      "sectionCode": "4A",
+      "moduleId": "topic1-section4a",
+      "title": "Word Processing Foundations",
+      "lessonBlocks": ["heading", "concept", "guidedPractice", "quickCheck", "miniExam"]
+    },
+    {
+      "sectionCode": "4B",
+      "moduleId": "topic1-section4b",
+      "title": "Word Processing Formatting and Page Layout",
+      "lessonBlocks": ["heading", "triggerTable", "guidedPractice", "evidenceTask", "miniExam"]
+    },
+    {
+      "sectionCode": "4C",
+      "moduleId": "topic1-section4c",
+      "title": "Word Processing Objects and Professional Controls",
+      "lessonBlocks": ["heading", "concept", "guidedPractice", "evidenceTask", "quickCheck"]
+    },
+    {
+      "sectionCode": "6A",
+      "moduleId": "topic1-section6a",
+      "title": "Spreadsheet Foundations",
+      "lessonBlocks": ["heading", "concept", "guidedPractice", "quickCheck", "miniExam"]
+    },
+    {
+      "sectionCode": "6B",
+      "moduleId": "topic1-section6b",
+      "title": "Spreadsheet Editing and Formatting",
+      "lessonBlocks": ["heading", "triggerTable", "guidedPractice", "evidenceTask", "miniExam"]
+    },
+    {
+      "sectionCode": "6C",
+      "moduleId": "topic1-section6c",
+      "title": "Spreadsheet Formulas and Functions",
+      "lessonBlocks": ["heading", "concept", "guidedPractice", "quickCheck", "miniExam"]
+    },
+    {
+      "sectionCode": "7A",
+      "moduleId": "topic1-section7a",
+      "title": "Notebook / OneNote File Workflow",
+      "lessonBlocks": ["heading", "concept", "guidedPractice", "evidenceTask", "miniExam"]
+    },
+    {
+      "sectionCode": "7B",
+      "moduleId": "topic1-section7b",
+      "title": "Notebook Worked Integration",
+      "lessonBlocks": ["heading", "guidedPractice", "evidenceTask", "quickCheck", "miniExam"]
+    }
+  ]
+}

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { getSubjectAssets } from "@/lib/contentRegistry";
 import type { InterventionAssessment } from "@/lib/n5Intervention";
 import type { AttemptState, SubjectCode } from "@/lib/interventionAttempt";
+import { getAssessmentCodePresets } from "@/lib/assessmentCodePresets";
+import { getTopic1Modules } from "@/lib/topic1Modules";
 import { buildLowScoreSupportTemplate as buildAutoTemplate } from "@/lib/supportIntervention";
 import {
   buildFocusedLearningPath,
@@ -95,42 +97,11 @@ const semesterAssessmentOptionsBySubject: Record<
   SubjectCode,
   Array<{ value: string; label: string }>
 > = {
-  cat: [
-    { value: "semester_marks", label: "Semester Marks" },
-    { value: "task_1", label: "Task 1 Correction" },
-    { value: "task_2", label: "Task 2 Correction" },
-    { value: "task_3", label: "Task 3 Correction" },
-    { value: "file_management", label: "File Management Drill" },
-    { value: "onenote_mastery", label: "OneNote Mastery Drill" },
-    { value: "question_bank_archive", label: "Question Bank / Archive" },
-  ],
-  n5: [
-    { value: "semester_marks", label: "Semester Marks" },
-    { value: "assignment_1", label: "Assignment 1" },
-    { value: "test_1", label: "Test 1" },
-    { value: "test_2", label: "Test 2" },
-    { value: "internal_exam", label: "Internal Exam" },
-    { value: "task_1", label: "Task 1 Correction" },
-    { value: "task_2", label: "Task 2 Correction" },
-    { value: "task_3", label: "Task 3 Correction" },
-    { value: "file_management", label: "File Management Drill" },
-    { value: "onenote_mastery", label: "OneNote Mastery Drill" },
-    { value: "question_bank_archive", label: "Question Bank / Archive" },
-  ],
-  n6: [
-    { value: "semester_marks", label: "Semester Marks" },
-    { value: "assignment_1", label: "Assignment 1" },
-    { value: "test_1", label: "Test 1" },
-    { value: "test_2", label: "Test 2" },
-    { value: "internal_exam", label: "Internal Exam" },
-    { value: "task_1", label: "Task 1 Correction" },
-    { value: "task_2", label: "Task 2 Correction" },
-    { value: "task_3", label: "Task 3 Correction" },
-    { value: "file_management", label: "File Management Drill" },
-    { value: "onenote_mastery", label: "OneNote Mastery Drill" },
-    { value: "question_bank_archive", label: "Question Bank / Archive" },
-  ],
+  cat: getAssessmentCodePresets("cat"),
+  n5: getAssessmentCodePresets("n5"),
+  n6: getAssessmentCodePresets("n6"),
 };
+const topic1Wave1Modules = getTopic1Modules("wave1");
 
 async function fetchAdminData() {
   const response = await fetch("/api/intervention/admin", { cache: "no-store" });
@@ -2489,6 +2460,31 @@ export default function AdminPage() {
               <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
                 {contentAudit?.totals.missingFileAssessments ?? 0}
               </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/30 dark:bg-amber-950/20">
+            <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">
+              Topic 1 Wave 1 Module Map
+            </h3>
+            <p className="mt-2 text-sm text-amber-900 dark:text-amber-200">
+              Section order is locked to the Codex integration pack for release consistency.
+            </p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {topic1Wave1Modules.map((module) => (
+                <div
+                  key={module.moduleId}
+                  className="rounded-lg border border-amber-200 bg-white px-3 py-3 text-xs text-slate-700 dark:border-amber-900/40 dark:bg-zinc-950 dark:text-slate-200"
+                >
+                  <div className="font-black uppercase tracking-[0.12em] text-amber-700 dark:text-amber-300">
+                    {module.sectionCode}
+                  </div>
+                  <div className="mt-1 font-semibold">{module.title}</div>
+                  <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    {module.nextAction}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
