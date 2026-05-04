@@ -1107,6 +1107,51 @@ export default function AdminPage() {
       })
       .slice(0, 8);
   }, [students]);
+  const integrityQueue = useMemo(() => {
+    const keys = new Set<string>();
+    const rows: Array<{
+      studentCode: string;
+      subjectCode: SubjectCode;
+      learner: string;
+      assessmentId: string;
+      reason: string;
+      createdAt: number;
+    }> = [];
+
+    for (const event of data.events) {
+      if (
+        event.eventName !== "attempt_anomaly_flagged" &&
+        event.eventName !== "attempt_submit_blocked_integrity"
+      ) {
+        continue;
+      }
+      if (!event.assessmentId || !event.subjectCode) {
+        continue;
+      }
+      const dedupeKey = `${event.studentCode}::${event.subjectCode}::${event.assessmentId}`;
+      if (keys.has(dedupeKey)) {
+        continue;
+      }
+      keys.add(dedupeKey);
+      const identity = data.identities.find(
+        (item) =>
+          item.studentCode === event.studentCode && item.subjectCode === event.subjectCode
+      );
+      rows.push({
+        studentCode: event.studentCode,
+        subjectCode: event.subjectCode,
+        learner: getStudentDisplayName(identity ?? null, event.studentCode),
+        assessmentId: event.assessmentId,
+        reason:
+          event.eventName === "attempt_submit_blocked_integrity"
+            ? "Submission blocked by integrity gate"
+            : "Suspicious attempt pattern flagged",
+        createdAt: event.createdAt,
+      });
+    }
+
+    return rows.sort((a, b) => b.createdAt - a.createdAt).slice(0, 12);
+  }, [data.events, data.identities]);
   const evidenceSummaryCards = useMemo(() => {
     return students
       .map((student) => {
@@ -1539,6 +1584,34 @@ export default function AdminPage() {
               {releaseMessage}
             </div>
           ) : null}
+          <div className="border-b border-slate-200 px-4 py-4 dark:border-zinc-800">
+            <div className="text-xs font-black uppercase tracking-[0.16em] text-red-700 dark:text-red-300">
+              Integrity Queue
+            </div>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+              Release is blocked for these learners until lecturer integrity review is completed.
+            </p>
+            <div className="mt-3 grid gap-2 md:grid-cols-2">
+              {integrityQueue.length ? (
+                integrityQueue.map((item) => (
+                  <div
+                    key={`${item.studentCode}-${item.subjectCode}-${item.assessmentId}`}
+                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-3 text-xs text-red-900 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200"
+                  >
+                    <div className="font-bold">{item.learner}</div>
+                    <div className="mt-1 uppercase">
+                      {item.subjectCode} • {item.assessmentId}
+                    </div>
+                    <div className="mt-1">{item.reason}</div>
+                  </div>
+                ))
+              ) : (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-xs text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-200">
+                  No integrity holds in the current queue.
+                </div>
+              )}
+            </div>
+          </div>
           <table className="min-w-full text-sm">
             <thead className="bg-slate-50 dark:bg-zinc-950">
               <tr>

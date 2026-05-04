@@ -197,9 +197,10 @@ function HomeContent() {
       storedSubjectCode === "n5" || storedSubjectCode === "n6" ? storedSubjectCode : null;
     return requestedSubjectCode ?? sanitizedStoredSubjectCode;
   });
-  const subjectCode = selectedSubjectCode ?? "n5";
-  const subject = getSubjectDefinition(subjectCode);
-  const blueprint = streamBlueprints[subjectCode];
+  const subjectCode = selectedSubjectCode ?? null;
+  const activeSubjectCode = selectedSubjectCode ?? "n5";
+  const subject = getSubjectDefinition(activeSubjectCode);
+  const blueprint = streamBlueprints[activeSubjectCode];
   const [confidenceMap, setConfidenceMap] = useState<Record<string, ConfidenceBand>>({});
   const lockedStudentCode = useSyncExternalStore(
     subscribeToStudentSession,
@@ -245,7 +246,7 @@ function HomeContent() {
 
   const readinessCards = useMemo(
     () =>
-      blueprint.sections.map((section) => {
+      (blueprint?.sections ?? []).map((section) => {
         const confidence = confidenceMap[section.id] ?? "unstable";
         return {
           section,
@@ -253,7 +254,7 @@ function HomeContent() {
           plan: getConfidencePlan(confidence),
         };
       }),
-    [blueprint.sections, confidenceMap]
+    [blueprint?.sections, confidenceMap]
   );
 
   function updateConfidence(sectionId: string, value: ConfidenceBand) {
@@ -402,7 +403,7 @@ function HomeContent() {
                 }}
                 className="w-full rounded-2xl bg-slate-950 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-800 sm:w-auto"
               >
-                {lockedStudentCode ? "Open My Dashboard" : "Select My Profile"}
+                {lockedStudentCode ? "Open My Dashboard" : "Open Student Access"}
               </Link>
               <Link
                 href={{
@@ -411,7 +412,7 @@ function HomeContent() {
                 }}
                 className="w-full rounded-2xl border border-slate-300 bg-white px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-900 transition hover:bg-slate-50 sm:w-auto"
               >
-                {lockedStudentCode ? "Open My Recovery" : "Find My Profile"}
+                {lockedStudentCode ? "Open Recovery" : "Open Student Access"}
               </Link>
             </div>
             {lockedStudentCode ? (

@@ -480,7 +480,7 @@ function StudentAccessContent() {
                   disabled={claiming}
                   className="mt-4 w-full rounded-xl bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
                 >
-                  {claiming ? "Opening profile..." : "Continue as this student"}
+                  {claiming ? "Opening student access..." : "Open Student Access"}
                 </button>
                 <button
                   type="button"
@@ -496,7 +496,7 @@ function StudentAccessContent() {
                   href={`/teacher-access?next=${encodeURIComponent(`/students?subject=${subjectCode}`)}`}
                   className="mt-3 block w-full rounded-xl border border-dashed border-slate-300 px-5 py-3 text-center text-xs font-bold uppercase tracking-[0.16em] text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
                 >
-                  Open Teacher Access (Required for Override)
+                  Open Teacher Access (Required for Lecturer Override)
                 </Link>
                 <details className="mt-4 rounded-2xl border border-slate-200 px-4 py-4 dark:border-zinc-800">
                   <summary className="cursor-pointer list-none text-sm font-semibold text-slate-700 dark:text-slate-200">

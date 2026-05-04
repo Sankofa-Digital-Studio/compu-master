@@ -317,7 +317,7 @@ export default function Navbar() {
                   onClick={closeMenu}
                   className="block rounded-xl bg-amber-600 px-3 py-3 text-center text-sm font-bold text-white hover:bg-amber-700"
                 >
-                  {hasProfile ? "Open Student Profile" : "Open Student Access"}
+                  Open Student Access
                 </Link>
 
                 <Link

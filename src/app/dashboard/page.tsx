@@ -4,9 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import ExpandableSection from "@/components/ExpandableSection";
-import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
 import MobilePriorityPanel from "@/components/MobilePriorityPanel";
-import StudentActionRail from "@/components/StudentActionRail";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import { getReadinessLabel, interventionRubric } from "@/lib/n5Intervention";
 import {
@@ -811,7 +809,7 @@ function DashboardPageContent() {
             </h2>
             <div id="dashboard-marks" className="mt-4 grid gap-3 md:grid-cols-4">
               <div className="rounded-lg border border-emerald-200 bg-white px-3 py-3 dark:border-emerald-900/40 dark:bg-zinc-950">
-                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">Weighted Total</div>
+                <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">Authoritative Readiness</div>
                 <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{readiness}%</div>
               </div>
               <div className="rounded-lg border border-emerald-200 bg-white px-3 py-3 dark:border-emerald-900/40 dark:bg-zinc-950">
@@ -861,78 +859,10 @@ function DashboardPageContent() {
             </ExpandableSection>
           </div>
 
-          <LearnerProgressRibbon
-            items={[
-              { label: "Profile locked", state: "completed" },
-              {
-                label: "Active gate",
-                state: attempt?.submittedAt ? "completed" : "active",
-              },
-              {
-                label: "Recovery",
-                state: recoveryLoopSignal
-                  ? "completed"
-                  : attempt?.submittedAt && topLeaks.length > 0
-                    ? "active"
-                    : "pending",
-              },
-              {
-                label: "Next release",
-                state:
-                  progressionDecision.status === "ready_for_release"
-                    ? "active"
-                    : "pending",
-              },
-            ]}
-          />
-
-          <StudentActionRail
-            title={`${subject.title} Dashboard`}
-            studentName={studentName || studentCode}
-            allocatedNumber={allocatedNumber}
-            summary={
-              attempt?.submittedAt
-                ? `Current readiness signal: ${readiness}% (${readinessLabel}). ${progressionDecision.detail} ${readinessGuidance}`
-                : `No locked result exists for ${activeAssessment.code} yet. Start the active gate first, then return here for leak-led correction.`
-            }
-            statusLabel="Readiness Signal"
-            statusValue={
-              integrityHold
-                ? `Integrity Review Hold • ${readiness}% ${readinessLabel}`
-                : `${readiness}% • ${readinessLabel}`
-            }
-            focusTitle={topLeaks.length > 0 ? "Top 3 Leaks" : "Current Gate"}
-            focusItems={
-              topLeaks.length > 0
-                ? topLeaks.map(
-                    ([leak]) =>
-                      interventionLeakGuidance[
-                        leak as keyof typeof interventionLeakGuidance
-                      ]?.title ?? leak.replaceAll("_", " ")
-                  )
-                : [activeAssessment.code, activeAssessment.title]
-            }
-            primaryAction={{
-              label: attempt?.submittedAt
-                ? integrityHold
-                  ? "Request Lecturer Review"
-                  : progressionDecision.status === "ready_for_release"
-                  ? "Gate Complete"
-                  : recoveryLoopSignal
-                    ? "Open Recovery Support"
-                    : "Open Recovery"
-                : "Open Active Gate",
-              href: attempt?.submittedAt
-                ? integrityHold
-                  ? `/support?subject=${subjectCode}`
-                  : progressionDecision.status === "ready_for_release"
-                  ? `/exam?subject=${subjectCode}`
-                  : recoveryLoopSignal
-                    ? `/practice/support?subject=${subjectCode}`
-                    : `/practice?subject=${subjectCode}`
-                : `/exam?subject=${subjectCode}`,
-            }}
-          />
+          <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
+            {studentName || studentCode} • {allocatedNumber || "No access number"} •{" "}
+            {integrityHold ? "Integrity Review Hold" : `${readiness}% ${readinessLabel}`}
+          </div>
           {integrityHold ? (
             <div className="mb-6 rounded-xl border border-red-300 bg-red-50 px-4 py-4 text-sm text-red-900 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200">
               <div className="text-xs font-black uppercase tracking-[0.16em]">
@@ -984,7 +914,7 @@ function DashboardPageContent() {
           ) : null}
 
           <ExpandableSection
-            title="More Details"
+            title="Quick Actions"
             description="Secondary actions and reference links."
           >
             <div className="rounded-2xl border border-slate-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -1116,7 +1046,7 @@ function DashboardPageContent() {
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <h3 className="mb-1 text-sm font-medium text-slate-500">
-                    Readiness
+                    Diagnostic Readiness (Secondary)
                   </h3>
                   <div className="text-3xl font-bold text-slate-900 dark:text-white">
                     {readiness}%
