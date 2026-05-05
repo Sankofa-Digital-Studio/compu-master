@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import MobilePriorityPanel from "@/components/MobilePriorityPanel";
+import StudentHelpFab from "@/components/StudentHelpFab";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
 import {
@@ -789,6 +790,7 @@ function PracticePageContent() {
           Finish is locked until critical protocol is complete: strong top-leak verdict + all screenshot evidence checks.
         </div>
       ) : null}
+      <StudentHelpFab subjectCode={subjectCode} />
     </div>
   );
 }

@@ -1710,6 +1710,25 @@ export default function AdminPage() {
                       {item.subjectCode} • {item.assessmentId}
                     </div>
                     <div className="mt-1">{item.reason}</div>
+                    <div className="mt-2">
+                      {(() => {
+                        const ageHours = Math.floor(
+                          (Date.now() - item.createdAt) / (1000 * 60 * 60)
+                        );
+                        const overdue = ageHours >= 24;
+                        return (
+                          <span
+                            className={`rounded-full px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${
+                              overdue
+                                ? "bg-red-200 text-red-900 dark:bg-red-950/40 dark:text-red-300"
+                                : "bg-amber-200 text-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
+                            }`}
+                          >
+                            SLA {overdue ? "overdue" : "<24h"} ({ageHours}h)
+                          </span>
+                        );
+                      })()}
+                    </div>
                     <button
                       type="button"
                       disabled={integrityClearing}

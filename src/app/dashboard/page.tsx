@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import ExpandableSection from "@/components/ExpandableSection";
 import MobilePriorityPanel from "@/components/MobilePriorityPanel";
+import StudentHelpFab from "@/components/StudentHelpFab";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import { getReadinessLabel, interventionRubric } from "@/lib/n5Intervention";
 import {
@@ -1856,6 +1857,7 @@ function DashboardPageContent() {
           </div>
         </>
       )}
+      <StudentHelpFab subjectCode={subjectCode} />
     </div>
   );
 }

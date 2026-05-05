@@ -8,6 +8,7 @@ import EvidenceCollection from "@/components/EvidenceCollection";
 import ExpandableSection from "@/components/ExpandableSection";
 import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
 import MobilePriorityPanel from "@/components/MobilePriorityPanel";
+import StudentHelpFab from "@/components/StudentHelpFab";
 import SupportDetailPanel from "@/components/SupportDetailPanel";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
 import {
@@ -1167,6 +1168,7 @@ function ExamPageContent() {
           )}
         </div>
       </div>
+      <StudentHelpFab subjectCode={subjectCode} className="bottom-20 lg:bottom-4" />
     </div>
   );
 }

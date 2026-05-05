@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
 import EvidenceCollection from "@/components/EvidenceCollection";
+import StudentHelpFab from "@/components/StudentHelpFab";
 import {
   getSubjectAssets,
   getExtractedEvidenceItems,
@@ -415,6 +416,7 @@ function PracticeSupportContent() {
           emptyMessage="No mapped assets for this view yet."
         />
       </div>
+      <StudentHelpFab subjectCode={subjectCode} />
     </div>
   );
 }
