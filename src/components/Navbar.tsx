@@ -36,6 +36,7 @@ export default function Navbar() {
   const [menuError, setMenuError] = useState("");
   const [copyMessage, setCopyMessage] = useState("");
   const [showHotkeys, setShowHotkeys] = useState(false);
+  const [criticalCount, setCriticalCount] = useState<number | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const studentName = useSyncExternalStore(
     subscribeToStudentSession,
@@ -52,6 +53,7 @@ export default function Navbar() {
     readStoredStudentCode,
     () => ""
   );
+  const isLecturerArea = pathname.startsWith("/admin") || pathname.startsWith("/teacher-access");
 
   useEffect(() => {
     if (!isOpen) {
@@ -91,6 +93,40 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    if (!isLecturerArea) {
+      setCriticalCount(null);
+      return;
+    }
+    fetch("/api/intervention/admin", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (cancelled || !payload?.attempts) {
+          return;
+        }
+        const count = payload.attempts.filter((attempt: { result?: { readinessBand?: string; percent?: number }; total?: number; score?: number }) => {
+          const explicit = attempt.result?.percent;
+          const percent =
+            typeof explicit === "number"
+              ? explicit
+              : attempt.total
+                ? Math.round(((attempt.score ?? 0) / attempt.total) * 100)
+                : null;
+          return attempt.result?.readinessBand === "critical" || (percent !== null && percent <= 40);
+        }).length;
+        setCriticalCount(count);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCriticalCount(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isLecturerArea, pathname]);
+
+  useEffect(() => {
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
       setInstallPromptEvent(event as BeforeInstallPromptEvent);
@@ -106,7 +142,6 @@ export default function Navbar() {
   const closeMenu = () => setIsOpen(false);
   const hasProfile = Boolean(studentCode);
   const guide = getNavigationGuide(pathname);
-  const isLecturerArea = pathname.startsWith("/admin") || pathname.startsWith("/teacher-access");
   const examUxBundle = isExamUxBundleEnabled();
   const isActivePath = (href: string) => {
     const normalized = href.split("?")[0].split("#")[0];
@@ -225,6 +260,11 @@ export default function Navbar() {
                   className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-700 hover:bg-slate-50"
                 >
                   {item.label}
+                  {isLecturerArea && item.label === "Overview" && typeof criticalCount === "number" ? (
+                    <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-black text-red-700">
+                      {criticalCount}
+                    </span>
+                  ) : null}
                 </Link>
               ))}
             </div>
@@ -357,12 +397,18 @@ export default function Navbar() {
                     type="button"
                     onClick={() => void clearStudentSession()}
                     disabled={clearingStudent}
+                    aria-describedby="logout-student-hint"
                     className="w-full rounded-xl border border-red-300 px-3 py-3 text-center text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950/30"
                   >
                     {clearingStudent
                       ? "Logging out student..."
                       : "Log out student"}
                   </button>
+                ) : null}
+                {hasProfile ? (
+                  <p id="logout-student-hint" className="text-[10px] text-slate-500">
+                    This clears local lock and server student session for this device.
+                  </p>
                 ) : null}
 
                 <details className="rounded-2xl border border-slate-200 bg-white px-4 py-4 dark:border-zinc-800 dark:bg-zinc-950">
@@ -442,10 +488,14 @@ export default function Navbar() {
                   type="button"
                   onClick={() => void clearTeacherSession()}
                   disabled={clearingTeacher}
+                  aria-describedby="logout-lecturer-hint"
                   className="w-full rounded-xl border border-slate-300 px-3 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-950"
                 >
                   {clearingTeacher ? "Logging out lecturer..." : "Log Out Lecturer"}
                 </button>
+                <p id="logout-lecturer-hint" className="text-[10px] text-slate-500">
+                  Ends teacher-access session on this browser.
+                </p>
                 <button
                   type="button"
                   onClick={() => setShowHotkeys(true)}

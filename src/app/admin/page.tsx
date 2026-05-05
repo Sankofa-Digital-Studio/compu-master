@@ -423,6 +423,8 @@ export default function AdminPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [lastLoadedAt, setLastLoadedAt] = useState<number | null>(null);
   const [activePanel, setActivePanel] = useState<ConsolePanel>("release");
+  const [compactMode, setCompactMode] = useState(false);
+  const [releaseSortBy, setReleaseSortBy] = useState<"student" | "readiness" | "risk">("student");
   const [releaseSearch, setReleaseSearch] = useState("");
 
   const [rosterSubject, setRosterSubject] = useState<SubjectCode>("cat");
@@ -442,6 +444,7 @@ export default function AdminPage() {
   const [leakSubjectFilter, setLeakSubjectFilter] = useState<SubjectCode | "all">("all");
 
   const [supportSubject, setSupportSubject] = useState<SubjectCode>("n5");
+  const [supportStudentSearch, setSupportStudentSearch] = useState("");
   const [supportStudentCode, setSupportStudentCode] = useState("");
   const [supportAssessmentId, setSupportAssessmentId] = useState("");
   const [supportAssetIds, setSupportAssetIds] = useState<string[]>([]);
@@ -657,10 +660,18 @@ export default function AdminPage() {
     () =>
       data.identities
         .filter((identity) => identity.subjectCode === supportSubject)
+        .filter((identity) => {
+          const query = supportStudentSearch.trim().toLowerCase();
+          if (!query) {
+            return true;
+          }
+          const label = `${identity.firstName} ${identity.lastName} ${identity.studentCode} ${identity.allocatedNumber}`.toLowerCase();
+          return label.includes(query);
+        })
         .sort((a, b) =>
           `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
         ),
-    [data.identities, supportSubject]
+    [data.identities, supportStudentSearch, supportSubject]
   );
   const uploadStudents = useMemo(
     () =>
@@ -1131,7 +1142,7 @@ export default function AdminPage() {
     if (!query) {
       return students;
     }
-    return students.filter((student) => {
+    const scoped = students.filter((student) => {
       const name = getStudentDisplayName(student.identity, student.studentCode).toLowerCase();
       return (
         name.includes(query) ||
@@ -1139,7 +1150,25 @@ export default function AdminPage() {
         student.subjectCode.toLowerCase().includes(query)
       );
     });
-  }, [releaseSearch, students]);
+    return scoped.sort((left, right) => {
+      if (releaseSortBy === "student") {
+        return getStudentDisplayName(left.identity, left.studentCode).localeCompare(
+          getStudentDisplayName(right.identity, right.studentCode)
+        );
+      }
+      if (releaseSortBy === "readiness") {
+        const l = getAttemptPercent(left.latestAttempt) ?? -1;
+        const r = getAttemptPercent(right.latestAttempt) ?? -1;
+        return r - l;
+      }
+      const rank = (value: StudentSummary) => {
+        const profile = profilesByStudent.get(`${value.studentCode}::${value.subjectCode}`);
+        const tag = profile ? getRiskTag(profile, value.latestAttempt?.leakCounts) : "watch";
+        return tag === "critical" ? 3 : tag === "at_risk" ? 2 : 1;
+      };
+      return rank(right) - rank(left);
+    });
+  }, [profilesByStudent, releaseSearch, releaseSortBy, students]);
   const triageQueue = useMemo(() => {
     return students
       .map((student) => {
@@ -1653,6 +1682,15 @@ export default function AdminPage() {
         <summary className="cursor-pointer text-xs font-bold uppercase tracking-[0.14em] text-slate-700 dark:text-slate-200">
           Console panels
         </summary>
+        <div className="mt-3">
+          <button
+            type="button"
+            onClick={() => setCompactMode((current) => !current)}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-950"
+          >
+            {compactMode ? "Compact Mode: On" : "Compact Mode: Off"}
+          </button>
+        </div>
         <div className="mt-3 flex flex-wrap gap-3" role="tablist" aria-label="Lecturer console panels">
           <button role="tab" aria-selected={activePanel === "release"} className={panelButtonClass("release")} onClick={() => setActivePanel("release")}>
             Release Control
@@ -1691,7 +1729,15 @@ export default function AdminPage() {
           ) : null}
         </div>
       ) : null}
-      {loading ? <div role="status" aria-live="polite" className="mt-6 text-slate-500">Loading lecturer console...</div> : null}
+      {loading ? (
+        <div role="status" aria-live="polite" className="mt-6">
+          <div className="animate-pulse space-y-3">
+            <div className="h-6 w-64 rounded bg-slate-200 dark:bg-zinc-800" />
+            <div className="h-20 w-full rounded bg-slate-200 dark:bg-zinc-800" />
+            <div className="h-20 w-full rounded bg-slate-200 dark:bg-zinc-800" />
+          </div>
+        </div>
+      ) : null}
       {refreshing && !loading ? (
         <div role="status" aria-live="polite" className="mt-2 text-xs font-medium text-slate-500">Refreshing console data...</div>
       ) : null}
@@ -1707,7 +1753,7 @@ export default function AdminPage() {
       ) : null}
 
       {activePanel === "release" ? (
-        <section className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+        <section className={`mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 ${compactMode ? "text-xs" : ""}`}>
           {releaseMessage ? (
             <div className="border-b border-slate-200 px-4 py-3 text-sm text-slate-600 dark:border-zinc-800 dark:text-slate-300">
               {releaseMessage}
@@ -1717,6 +1763,9 @@ export default function AdminPage() {
             <div className="text-xs font-black uppercase tracking-[0.16em] text-red-700 dark:text-red-300">
               Integrity Queue
             </div>
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              Last updated: {lastLoadedAt ? new Date(lastLoadedAt).toLocaleTimeString() : "--"}
+            </p>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
               Release is blocked for these learners until lecturer integrity review is completed.
             </p>
@@ -1727,6 +1776,52 @@ export default function AdminPage() {
                 placeholder="Search learner, code, or stream"
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900"
               />
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" onClick={() => { setReleaseSortBy("student"); }} className="rounded-full border border-slate-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em]">
+                Sort: Student
+              </button>
+              <button type="button" onClick={() => { setReleaseSortBy("readiness"); }} className="rounded-full border border-slate-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em]">
+                Sort: Readiness
+              </button>
+              <button type="button" onClick={() => { setReleaseSortBy("risk"); }} className="rounded-full border border-slate-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em]">
+                Sort: Risk
+              </button>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setTriageRiskFilter("critical");
+                  setTriageSubjectFilter("n5");
+                  setReleaseSearch("n5");
+                }}
+                className="rounded-full border border-amber-300 bg-amber-50 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-900"
+              >
+                Preset: Critical N5
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTriageRiskFilter("watch");
+                  setTriageSubjectFilter("n6");
+                  setReleaseSearch("n6");
+                }}
+                className="rounded-full border border-blue-300 bg-blue-50 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-blue-900"
+              >
+                Preset: Watch N6
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTriageRiskFilter("all");
+                  setTriageSubjectFilter("all");
+                  setReleaseSearch("");
+                }}
+                className="rounded-full border border-slate-300 bg-white px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-700"
+              >
+                Reset Presets
+              </button>
             </div>
             <div className="mt-3 grid gap-2 md:grid-cols-2">
               {integrityQueue.length ? (
@@ -1762,6 +1857,7 @@ export default function AdminPage() {
                     <button
                       type="button"
                       disabled={integrityClearing}
+                      aria-describedby={`integrity-hint-${item.studentCode}-${item.assessmentId}`}
                       onClick={() =>
                         window.confirm(
                           `Clear integrity hold for ${item.learner} (${item.assessmentId})?`
@@ -1777,6 +1873,12 @@ export default function AdminPage() {
                     >
                       {integrityClearing ? "Clearing..." : "Clear Hold"}
                     </button>
+                    <p
+                      id={`integrity-hint-${item.studentCode}-${item.assessmentId}`}
+                      className="mt-1 text-[10px] text-red-800/80 dark:text-red-300/80"
+                    >
+                      Use only after lecturer review is complete.
+                    </p>
                   </div>
                 ))
               ) : (
@@ -1891,6 +1993,11 @@ export default function AdminPage() {
                               key={assessment.id}
                               value={assessment.id}
                               disabled={isLockedByProgression}
+                              title={
+                                isLockedByProgression
+                                  ? `Locked until: ${missingPrerequisites.join(", ")}`
+                                  : "Available"
+                              }
                             >
                               {assessment.code} - {assessment.title}
                               {isLockedByProgression
@@ -2312,6 +2419,9 @@ export default function AdminPage() {
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
               Assign Support Pack
             </h2>
+            <p className="mb-4 text-[11px] text-slate-500 dark:text-slate-400">
+              Last updated: {lastLoadedAt ? new Date(lastLoadedAt).toLocaleTimeString() : "--"}
+            </p>
             <div className="space-y-4">
               <select
                 value={supportSubject}
@@ -2322,6 +2432,13 @@ export default function AdminPage() {
                 <option value="n5">N5</option>
                 <option value="n6">N6</option>
               </select>
+
+              <input
+                value={supportStudentSearch}
+                onChange={(event) => setSupportStudentSearch(event.target.value)}
+                placeholder="Search student by name/code/number"
+                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+              />
 
               <select
                 value={supportStudentCode}

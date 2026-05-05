@@ -952,8 +952,11 @@ function DashboardPageContent() {
 
           {error ? <div className="mb-6 text-red-600">{error}</div> : null}
           {loading ? (
-            <div className="mb-6 text-slate-500" role="status" aria-live="polite">
-              Loading synced intervention state...
+            <div className="mb-6" role="status" aria-live="polite">
+              <div className="animate-pulse space-y-3">
+                <div className="h-5 w-56 rounded bg-slate-200 dark:bg-zinc-800" />
+                <div className="h-16 w-full rounded bg-slate-200 dark:bg-zinc-800" />
+              </div>
             </div>
           ) : null}
           {lastSyncAt ? (
@@ -991,8 +994,11 @@ function DashboardPageContent() {
           />
 
           {loading ? (
-            <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 text-sm font-semibold text-slate-700 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-300" role="status" aria-live="polite">
-              Loading synced intervention data. Please wait...
+            <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900" role="status" aria-live="polite">
+              <div className="animate-pulse space-y-2">
+                <div className="h-4 w-48 rounded bg-slate-200 dark:bg-zinc-800" />
+                <div className="h-4 w-72 rounded bg-slate-200 dark:bg-zinc-800" />
+              </div>
             </div>
           ) : null}
 
