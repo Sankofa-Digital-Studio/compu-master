@@ -210,7 +210,9 @@ function HomeContent() {
     readStoredStudentName,
     () => ""
   );
+  const lockedSubjectCode = readStoredSubjectCodeOptional();
   const [streamBootstrapLoading, setStreamBootstrapLoading] = useState(true);
+  const [routeChecking, setRouteChecking] = useState(false);
 
   useEffect(() => {
     if (requestedSubjectCode) {
@@ -269,6 +271,41 @@ function HomeContent() {
       }
       return next;
     });
+  }
+
+  async function openWithSessionPreflight(target: "dashboard" | "practice") {
+    const fallbackSubject = subjectCode ?? lockedSubjectCode ?? "n5";
+    if (!lockedStudentCode) {
+      window.location.href = `/students?subject=${fallbackSubject}`;
+      return;
+    }
+    setRouteChecking(true);
+    try {
+      const response = await fetch("/api/intervention/student-session", {
+        method: "GET",
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        window.location.href = `/students?subject=${fallbackSubject}`;
+        return;
+      }
+      const payload = (await response.json()) as {
+        active?: boolean;
+        session?: { studentCode?: string; subjectCode?: string } | null;
+      };
+      const activeSession = Boolean(payload.active && payload.session?.studentCode);
+      const resolvedSubject =
+        payload.session?.subjectCode ?? lockedSubjectCode ?? fallbackSubject;
+      if (!activeSession) {
+        window.location.href = `/students?subject=${resolvedSubject}`;
+        return;
+      }
+      window.location.href = `/${target}?subject=${resolvedSubject}`;
+    } catch {
+      window.location.href = `/students?subject=${fallbackSubject}`;
+    } finally {
+      setRouteChecking(false);
+    }
   }
 
   if (streamBootstrapLoading) {
@@ -377,41 +414,70 @@ function HomeContent() {
                 {blueprint.title}
               </span>
               <span className="mt-2 block">{blueprint.streamNote}</span>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {studentSubjectCatalog.map((stream) => (
-                  <Link
-                    key={stream.code}
-                    href={{ pathname, query: { subject: stream.code } }}
-                    className={`rounded-xl border px-3 py-3 text-xs font-bold uppercase tracking-[0.14em] transition ${
-                      stream.code === subjectCode
-                        ? "border-amber-500 bg-white text-amber-900"
-                        : "border-amber-200 bg-amber-100/50 text-amber-900 hover:bg-white"
-                    }`}
-                  >
-                    {stream.title}
-                  </Link>
-                ))}
-              </div>
+              {lockedStudentCode ? (
+                <div className="mt-4 rounded-xl border border-amber-300 bg-white px-3 py-3 text-xs font-semibold text-amber-900">
+                  Stream switching is disabled while this learner profile is locked.
+                </div>
+              ) : (
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {studentSubjectCatalog.map((stream) => (
+                    <Link
+                      key={stream.code}
+                      href={{ pathname, query: { subject: stream.code } }}
+                      className={`rounded-xl border px-3 py-3 text-xs font-bold uppercase tracking-[0.14em] transition ${
+                        stream.code === subjectCode
+                          ? "border-amber-500 bg-white text-amber-900"
+                          : "border-amber-200 bg-amber-100/50 text-amber-900 hover:bg-white"
+                      }`}
+                    >
+                      {stream.title}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-              <Link
-                href={{
-                  pathname: lockedStudentCode ? "/dashboard" : "/students",
-                  query: { subject: subjectCode },
-                }}
-                className="w-full rounded-2xl bg-slate-950 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-800 sm:w-auto"
-              >
-                {lockedStudentCode ? "Open My Dashboard" : "Open Student Access"}
-              </Link>
-              <Link
-                href={{
-                  pathname: lockedStudentCode ? "/practice" : "/students",
-                  query: { subject: subjectCode },
-                }}
-                className="w-full rounded-2xl border border-slate-300 bg-white px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-900 transition hover:bg-slate-50 sm:w-auto"
-              >
-                {lockedStudentCode ? "Open Recovery" : "Find My Profile"}
-              </Link>
+              {lockedStudentCode ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={routeChecking}
+                    onClick={() => void openWithSessionPreflight("dashboard")}
+                    className="w-full rounded-2xl bg-slate-950 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-800 disabled:opacity-60 sm:w-auto"
+                  >
+                    {routeChecking ? "Checking Access..." : "Open My Dashboard"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={routeChecking}
+                    onClick={() => void openWithSessionPreflight("practice")}
+                    className="w-full rounded-2xl border border-slate-300 bg-white px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-900 transition hover:bg-slate-50 disabled:opacity-60 sm:w-auto"
+                  >
+                    Open Recovery
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href={{
+                      pathname: "/students",
+                      query: { subject: subjectCode },
+                    }}
+                    className="w-full rounded-2xl bg-slate-950 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-800 sm:w-auto"
+                  >
+                    Open Student Access
+                  </Link>
+                  <Link
+                    href={{
+                      pathname: "/students",
+                      query: { subject: subjectCode },
+                    }}
+                    className="w-full rounded-2xl border border-slate-300 bg-white px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-900 transition hover:bg-slate-50 sm:w-auto"
+                  >
+                    Find My Profile
+                  </Link>
+                </>
+              )}
             </div>
             {lockedStudentCode ? (
               <div className="mt-4 text-sm text-slate-500">

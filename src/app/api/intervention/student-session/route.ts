@@ -44,3 +44,17 @@ export async function POST(request: NextRequest) {
   return clearStudentSession(request);
 }
 
+export async function GET(request: NextRequest) {
+  const studentSession = await getStudentAccessSession(request);
+  return NextResponse.json({
+    active: Boolean(studentSession),
+    session: studentSession
+      ? {
+          studentCode: studentSession.studentCode,
+          subjectCode: studentSession.subjectCode,
+          allocatedNumber: studentSession.allocatedNumber,
+        }
+      : null,
+  });
+}
+

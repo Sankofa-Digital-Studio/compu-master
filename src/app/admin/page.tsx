@@ -421,7 +421,9 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [lastLoadedAt, setLastLoadedAt] = useState<number | null>(null);
   const [activePanel, setActivePanel] = useState<ConsolePanel>("release");
+  const [releaseSearch, setReleaseSearch] = useState("");
 
   const [rosterSubject, setRosterSubject] = useState<SubjectCode>("cat");
   const [rosterFirstName, setRosterFirstName] = useState("");
@@ -468,6 +470,7 @@ export default function AdminPage() {
     try {
       const payload = await fetchAdminData();
       setData(payload);
+      setLastLoadedAt(Date.now());
       setError("");
     } catch (loadError) {
       const message =
@@ -1123,6 +1126,20 @@ export default function AdminPage() {
       return { label: new Date(dayStart).toLocaleDateString(), count };
     });
   }, [data.attempts]);
+  const filteredReleaseStudents = useMemo(() => {
+    const query = releaseSearch.trim().toLowerCase();
+    if (!query) {
+      return students;
+    }
+    return students.filter((student) => {
+      const name = getStudentDisplayName(student.identity, student.studentCode).toLowerCase();
+      return (
+        name.includes(query) ||
+        student.studentCode.toLowerCase().includes(query) ||
+        student.subjectCode.toLowerCase().includes(query)
+      );
+    });
+  }, [releaseSearch, students]);
   const triageQueue = useMemo(() => {
     return students
       .map((student) => {
@@ -1678,6 +1695,11 @@ export default function AdminPage() {
       {refreshing && !loading ? (
         <div role="status" aria-live="polite" className="mt-2 text-xs font-medium text-slate-500">Refreshing console data...</div>
       ) : null}
+      {lastLoadedAt ? (
+        <div className="mt-1 text-xs text-slate-500">
+          Console snapshot: {new Date(lastLoadedAt).toLocaleTimeString()}
+        </div>
+      ) : null}
       {data.storageMode === "memory" ? (
         <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
           Durable backend persistence is not active. Console data is running in memory fallback mode.
@@ -1698,6 +1720,14 @@ export default function AdminPage() {
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
               Release is blocked for these learners until lecturer integrity review is completed.
             </p>
+            <div className="mt-3">
+              <input
+                value={releaseSearch}
+                onChange={(event) => setReleaseSearch(event.target.value)}
+                placeholder="Search learner, code, or stream"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+              />
+            </div>
             <div className="mt-3 grid gap-2 md:grid-cols-2">
               {integrityQueue.length ? (
                 integrityQueue.map((item) => (
@@ -1733,11 +1763,15 @@ export default function AdminPage() {
                       type="button"
                       disabled={integrityClearing}
                       onClick={() =>
-                        void handleClearIntegrityHold({
-                          studentCode: item.studentCode,
-                          subjectCode: item.subjectCode,
-                          assessmentId: item.assessmentId,
-                        })
+                        window.confirm(
+                          `Clear integrity hold for ${item.learner} (${item.assessmentId})?`
+                        )
+                          ? void handleClearIntegrityHold({
+                              studentCode: item.studentCode,
+                              subjectCode: item.subjectCode,
+                              assessmentId: item.assessmentId,
+                            })
+                          : undefined
                       }
                       className="mt-2 rounded-md border border-red-300 bg-white px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] hover:bg-red-100 disabled:opacity-50 dark:border-red-800 dark:bg-zinc-950 dark:hover:bg-red-900/30"
                     >
@@ -1766,7 +1800,7 @@ export default function AdminPage() {
               </tr>
             </thead>
             <tbody>
-              {students.map((student) => {
+              {filteredReleaseStudents.map((student) => {
                 const assessments = assessmentsBySubject[student.subjectCode] ?? [];
                 const currentReleaseId =
                   student.release?.releasedAssessmentId ?? assessments[0]?.id ?? "";

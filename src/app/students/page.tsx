@@ -306,10 +306,12 @@ function StudentAccessContent() {
           Welcome to student access
         </p>
         <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-          Start by selecting your stream
+          {isStreamFixedByLock ? "Your stream is already locked" : "Start by selecting your stream"}
         </h2>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          Your selected stream controls the learner profiles and gates shown on this screen.
+          {isStreamFixedByLock
+            ? "This device is locked to one learner profile and stream. Continue with that stream."
+            : "Your selected stream controls the learner profiles and gates shown on this screen."}
         </p>
         <div className="mt-4 rounded-2xl border border-amber-200 bg-white/80 px-4 py-3 text-sm font-semibold text-slate-800 dark:border-amber-900/30 dark:bg-zinc-950 dark:text-slate-100">
           Active stream:{" "}

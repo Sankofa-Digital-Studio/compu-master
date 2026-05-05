@@ -406,6 +406,9 @@ function PracticePageContent() {
 
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-8 mt-6">
+      <div className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
+        {(studentCode || "Student")} · {subjectCode.toUpperCase()} · Recovery drills
+      </div>
       <div className="mb-8">
         <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
       </div>

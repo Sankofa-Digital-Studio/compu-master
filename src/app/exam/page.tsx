@@ -973,6 +973,10 @@ function ExamPageContent() {
 
   return (
     <div className="mx-auto mt-6 max-w-4xl p-4 pb-28 sm:p-8 sm:pb-8">
+      <div className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
+        {(studentName || studentCode || "Student")} · {subjectCode.toUpperCase()} ·{" "}
+        {allocatedNumber || "No access number"}
+      </div>
       <div className="mb-6">
         <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
       </div>

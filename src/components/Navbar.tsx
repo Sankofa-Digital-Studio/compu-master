@@ -35,6 +35,7 @@ export default function Navbar() {
   const [isInstallReady, setIsInstallReady] = useState(false);
   const [menuError, setMenuError] = useState("");
   const [copyMessage, setCopyMessage] = useState("");
+  const [showHotkeys, setShowHotkeys] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const studentName = useSyncExternalStore(
     subscribeToStudentSession,
@@ -79,6 +80,17 @@ export default function Navbar() {
   }, [isOpen]);
 
   useEffect(() => {
+    function onHotkey(event: KeyboardEvent) {
+      if (event.key === "?" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        setShowHotkeys((current) => !current);
+      }
+    }
+    window.addEventListener("keydown", onHotkey);
+    return () => window.removeEventListener("keydown", onHotkey);
+  }, []);
+
+  useEffect(() => {
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();
       setInstallPromptEvent(event as BeforeInstallPromptEvent);
@@ -102,6 +114,9 @@ export default function Navbar() {
   };
 
   const clearStudentSession = async () => {
+    if (!window.confirm("Log out the current student on this device?")) {
+      return;
+    }
     setMenuError("");
     setClearingStudent(true);
     try {
@@ -117,6 +132,9 @@ export default function Navbar() {
   };
 
   const clearTeacherSession = async () => {
+    if (!window.confirm("Log out lecturer access on this device?")) {
+      return;
+    }
     setMenuError("");
     setClearingTeacher(true);
     try {
@@ -428,6 +446,13 @@ export default function Navbar() {
                 >
                   {clearingTeacher ? "Logging out lecturer..." : "Log Out Lecturer"}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setShowHotkeys(true)}
+                  className="w-full rounded-xl border border-slate-300 px-3 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-950"
+                >
+                  Keyboard Shortcuts
+                </button>
                 {menuError ? (
                   <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200">
                     {menuError}
@@ -447,6 +472,33 @@ export default function Navbar() {
         <Suspense fallback={null}>
           <CommandPalette subjectCode={subjectCode} isLecturer={isLecturerArea} />
         </Suspense>
+      ) : null}
+      {showHotkeys ? (
+        <div
+          className="fixed inset-0 z-[220] bg-black/50 p-4"
+          onClick={() => setShowHotkeys(false)}
+        >
+          <div
+            className="mx-auto mt-20 max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+              Keyboard Shortcuts
+            </div>
+            <ul className="mt-3 space-y-2 text-sm text-slate-700">
+              <li><strong>Ctrl/Cmd + K</strong>: Open quick actions</li>
+              <li><strong>?</strong>: Toggle this shortcuts panel</li>
+              <li><strong>Esc</strong>: Close menu/panels</li>
+            </ul>
+            <button
+              type="button"
+              onClick={() => setShowHotkeys(false)}
+              className="mt-4 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
+            >
+              Close
+            </button>
+          </div>
+        </div>
       ) : null}
     </nav>
   );

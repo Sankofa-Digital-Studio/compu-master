@@ -286,6 +286,10 @@ function PracticeSupportContent() {
 
   return (
     <div className="mx-auto mt-8 max-w-5xl p-4 sm:p-8">
+      <div className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
+        {(studentCode || "Student")} · {subjectCode.toUpperCase()} ·{" "}
+        {supportMode === "support" ? "Assigned support" : supportMode === "resources" ? "Reading resources" : "Recovery support"}
+      </div>
       <div className="mb-8 rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-amber-600">
           {supportMode === "resources"
