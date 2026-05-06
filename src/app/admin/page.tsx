@@ -6,6 +6,13 @@ import type { InterventionAssessment } from "@/lib/n5Intervention";
 import type { AttemptState, SubjectCode } from "@/lib/interventionAttempt";
 import { getAssessmentCodePresets } from "@/lib/assessmentCodePresets";
 import { getTopic1Modules } from "@/lib/topic1Modules";
+import {
+  TOPIC4_CODE,
+  TOPIC4_REQUIRED_ARTIFACTS,
+  buildTopicSectionSnapshot,
+  inferTopic4SectionCode,
+  type TopicContentState,
+} from "@/lib/topicContentLifecycle";
 import { buildLowScoreSupportTemplate as buildAutoTemplate } from "@/lib/supportIntervention";
 import {
   buildFocusedLearningPath,
@@ -73,6 +80,13 @@ type AdminPayload = {
     }>;
   };
   storageMode?: "file" | "memory";
+  topicSectionStates?: Array<{
+    topicCode: string;
+    sectionCode: string;
+    contentState: TopicContentState;
+    updatedAt: number;
+    updatedBy: string;
+  }>;
 };
 
 type StudentSummary = {
@@ -284,6 +298,31 @@ async function saveSupportAssignment(payload: {
   }
 }
 
+async function setTopicSectionState(payload: {
+  topicCode: string;
+  sectionCode: string;
+  contentState: TopicContentState;
+}) {
+  const response = await fetch("/api/intervention/admin", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "set_topic_section_state", ...payload }),
+  });
+  const body = (await response.json().catch(() => ({}))) as {
+    error?: string;
+    missingArtifacts?: string[];
+  };
+  if (!response.ok) {
+    if (
+      body.error === "topic_section_release_blocked_missing_artifacts" &&
+      body.missingArtifacts?.length
+    ) {
+      throw new Error(`Missing artifacts: ${body.missingArtifacts.join(", ")}`);
+    }
+    throw new Error("Failed to update topic section state");
+  }
+}
+
 function parseRosterRows(input: string) {
   return input
     .split(/\r?\n/)
@@ -417,6 +456,7 @@ export default function AdminPage() {
     supportAssignments: [],
     events: [],
     uploads: [],
+    topicSectionStates: [],
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -453,6 +493,7 @@ export default function AdminPage() {
   const [supportSaving, setSupportSaving] = useState(false);
   const [triageRiskFilter, setTriageRiskFilter] = useState<"all" | "critical" | "watch">("all");
   const [triageSubjectFilter, setTriageSubjectFilter] = useState<"all" | SubjectCode>("all");
+  const [pinnedTriageLearners, setPinnedTriageLearners] = useState<string[]>([]);
   const [releaseMessage, setReleaseMessage] = useState("");
   const [reportLoading, setReportLoading] = useState(false);
   const [reportMessage, setReportMessage] = useState("");
@@ -464,9 +505,12 @@ export default function AdminPage() {
   const [uploadNote, setUploadNote] = useState("");
   const [uploadFiles, setUploadFiles] = useState<File[]>([]);
   const [autoGenerateCorrections, setAutoGenerateCorrections] = useState(true);
+  const [uploadTopicContentState, setUploadTopicContentState] =
+    useState<TopicContentState>("draft");
   const [uploading, setUploading] = useState(false);
   const [integrityClearing, setIntegrityClearing] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
+  const [topic4StateMessage, setTopic4StateMessage] = useState("");
 
   const loadAdminData = async () => {
     setRefreshing(true);
@@ -689,6 +733,59 @@ export default function AdminPage() {
         .filter((item) => (uploadStudentCode ? item.studentCode === uploadStudentCode : true))
         .sort((a, b) => b.uploadedAt - a.uploadedAt),
     [data.uploads, uploadStudentCode, uploadSubject]
+  );
+  const topicSectionStatesMap = useMemo(() => {
+    const map = new Map<string, TopicContentState>();
+    for (const state of data.topicSectionStates ?? []) {
+      map.set(
+        `${state.topicCode.toLowerCase()}::${state.sectionCode.toUpperCase()}`,
+        state.contentState
+      );
+    }
+    return map;
+  }, [data.topicSectionStates]);
+  const topicSectionSnapshots = useMemo(() => {
+    const topicUploads = data.uploads.filter(
+      (upload) => upload.topicCode === TOPIC4_CODE || upload.topicCode === "topic2"
+    );
+    const keys = new Set<string>();
+    topicUploads.forEach((upload) => {
+      if (upload.topicCode && upload.sectionCode) {
+        keys.add(`${upload.topicCode.toLowerCase()}::${upload.sectionCode.toUpperCase()}`);
+      }
+    });
+    const snapshots = Array.from(keys).map((key) => {
+      const [topicCode, sectionCode] = key.split("::");
+      return buildTopicSectionSnapshot({
+        topicCode,
+        sectionCode,
+        contentState: topicSectionStatesMap.get(key) ?? "draft",
+        uploads: topicUploads,
+        updatedAt: Date.now(),
+        updatedBy: "teacher",
+      });
+    });
+    return snapshots.sort((a, b) =>
+      `${a.topicCode}-${a.sectionCode}`.localeCompare(`${b.topicCode}-${b.sectionCode}`)
+    );
+  }, [data.uploads, topicSectionStatesMap]);
+  const readyTopicPackages = useMemo(
+    () =>
+      topicSectionSnapshots.filter(
+        (section) =>
+          section.missingArtifacts.length === 0 &&
+          section.contentState !== "released" &&
+          (section.topicCode === "topic2" || section.topicCode === TOPIC4_CODE)
+      ),
+    [topicSectionSnapshots]
+  );
+  const topicStateEvents = useMemo(
+    () =>
+      data.events
+        .filter((event) => event.eventName === "topic_section_state_changed")
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, 12),
+    [data.events]
   );
 
   const supportAssessments = useMemo(
@@ -961,6 +1058,7 @@ export default function AdminPage() {
       form.append("uploadKind", uploadKind);
       form.append("note", uploadNote);
       form.append("autoGenerateCorrections", autoGenerateCorrections ? "true" : "false");
+      form.append("contentState", uploadTopicContentState);
       uploadFiles.forEach((file) => form.append("files", file));
 
       const response = await fetch("/api/intervention/uploads", {
@@ -970,9 +1068,18 @@ export default function AdminPage() {
       const payload = (await response.json().catch(() => ({}))) as {
         error?: string;
         uploads?: ScriptUploadState[];
+        missingArtifacts?: string[];
       };
 
       if (!response.ok) {
+        if (
+          payload.error === "topic_section_release_blocked_missing_artifacts" &&
+          payload.missingArtifacts?.length
+        ) {
+          throw new Error(
+            `Release blocked: missing artifacts -> ${payload.missingArtifacts.join(", ")}`
+          );
+        }
         throw new Error(payload.error ?? "Upload failed");
       }
 
@@ -985,6 +1092,33 @@ export default function AdminPage() {
       setUploadMessage(message);
     } finally {
       setUploading(false);
+    }
+  };
+  const handleTopicSectionStateChange = async (
+    topicCode: string,
+    sectionCode: string,
+    contentState: TopicContentState
+  ) => {
+    const snapshot = topicSectionSnapshots.find(
+      (item) =>
+        item.topicCode.toLowerCase() === topicCode.toLowerCase() &&
+        item.sectionCode.toUpperCase() === sectionCode.toUpperCase()
+    );
+    if (contentState === "released" && snapshot && snapshot.missingArtifacts.length > 0) {
+      setTopic4StateMessage(
+        `Cannot release ${topicCode.toUpperCase()} ${sectionCode}: missing ${snapshot.missingArtifacts.join(", ")}`
+      );
+      return;
+    }
+    try {
+      setTopic4StateMessage("");
+      await setTopicSectionState({ topicCode, sectionCode, contentState });
+      setTopic4StateMessage(
+        `${topicCode.toUpperCase()} ${sectionCode} state set to ${contentState.replaceAll("_", " ")}.`
+      );
+      await loadAdminData();
+    } catch {
+      setTopic4StateMessage("Could not update section state.");
     }
   };
   const handleClearIntegrityHold = async (payload: {
@@ -1169,6 +1303,21 @@ export default function AdminPage() {
       return rank(right) - rank(left);
     });
   }, [profilesByStudent, releaseSearch, releaseSortBy, students]);
+  const previousAttemptByStudent = useMemo(() => {
+    const map = new Map<string, AttemptState | null>();
+    for (const student of students) {
+      const attempts = data.attempts
+        .filter(
+          (attempt) =>
+            attempt.studentCode === student.studentCode &&
+            (attempt.subjectCode ?? "n5") === student.subjectCode &&
+            Boolean(attempt.submittedAt)
+        )
+        .sort((a, b) => (b.submittedAt ?? b.updatedAt) - (a.submittedAt ?? a.updatedAt));
+      map.set(`${student.studentCode}::${student.subjectCode}`, attempts[1] ?? null);
+    }
+    return map;
+  }, [data.attempts, students]);
   const triageQueue = useMemo(() => {
     return students
       .map((student) => {
@@ -1210,8 +1359,18 @@ export default function AdminPage() {
             ? true
             : item.student.subjectCode === triageSubjectFilter
         )
+        .sort((left, right) => {
+          const leftKey = `${left.student.studentCode}::${left.student.subjectCode}`;
+          const rightKey = `${right.student.studentCode}::${right.student.subjectCode}`;
+          const leftPinned = pinnedTriageLearners.includes(leftKey) ? 1 : 0;
+          const rightPinned = pinnedTriageLearners.includes(rightKey) ? 1 : 0;
+          if (leftPinned !== rightPinned) {
+            return rightPinned - leftPinned;
+          }
+          return 0;
+        })
         .slice(0, 12),
-    [triageQueue, triageRiskFilter, triageSubjectFilter]
+    [pinnedTriageLearners, triageQueue, triageRiskFilter, triageSubjectFilter]
   );
   const integrityQueue = useMemo(() => {
     const keys = new Set<string>();
@@ -1318,6 +1477,36 @@ export default function AdminPage() {
     );
     return deduped;
   }, [assessmentsBySubject, uploadSubject]);
+  const uploadTopicInference = useMemo(() => {
+    const topic4Section = inferTopic4SectionCode(uploadAssessmentCode);
+    if (topic4Section) {
+      return { topicCode: TOPIC4_CODE, sectionCode: topic4Section };
+    }
+    const topic2Section =
+      uploadAssessmentCode.trim().toLowerCase().startsWith("topic2_s1a") ? "1A" : null;
+    if (topic2Section) {
+      return { topicCode: "topic2", sectionCode: topic2Section };
+    }
+    return null;
+  }, [uploadAssessmentCode]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("triage_pinned_learners");
+      if (raw) {
+        setPinnedTriageLearners(JSON.parse(raw) as string[]);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        "triage_pinned_learners",
+        JSON.stringify(pinnedTriageLearners)
+      );
+    } catch {}
+  }, [pinnedTriageLearners]);
 
   useEffect(() => {
     if (!uploadAssessmentOptions.length) {
@@ -1332,6 +1521,14 @@ export default function AdminPage() {
       return uploadAssessmentOptions[0].value;
     });
   }, [uploadAssessmentOptions]);
+  useEffect(() => {
+    if (!uploadTopicInference) {
+      setUploadTopicContentState("draft");
+      return;
+    }
+    const key = `${uploadTopicInference.topicCode.toLowerCase()}::${uploadTopicInference.sectionCode.toUpperCase()}`;
+    setUploadTopicContentState(topicSectionStatesMap.get(key) ?? "draft");
+  }, [topicSectionStatesMap, uploadTopicInference]);
 
   const downloadWeeklyReport = async () => {
     setReportLoading(true);
@@ -1573,6 +1770,24 @@ export default function AdminPage() {
                       })}
                   </div>
                   <div className="mt-1 text-slate-500 dark:text-slate-400">{item.topLeak}</div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPinnedTriageLearners((current) => {
+                        const key = `${item.student.studentCode}::${item.student.subjectCode}`;
+                        return current.includes(key)
+                          ? current.filter((entry) => entry !== key)
+                          : [...current, key];
+                      })
+                    }
+                    className="mt-2 rounded-lg border border-amber-300 px-2 py-1 font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-300 dark:hover:bg-amber-900/30"
+                  >
+                    {pinnedTriageLearners.includes(
+                      `${item.student.studentCode}::${item.student.subjectCode}`
+                    )
+                      ? "Unpin Learner"
+                      : "Pin Learner"}
+                  </button>
                   <button
                     type="button"
                     onClick={() =>
@@ -1895,6 +2110,7 @@ export default function AdminPage() {
                 <th className="px-4 py-3 text-left">Subject</th>
                 <th className="px-4 py-3 text-left">Current Release</th>
                 <th className="px-4 py-3 text-left">Latest Readiness</th>
+                <th className="px-4 py-3 text-left">Previous</th>
                 <th className="px-4 py-3 text-left">Risk</th>
                 <th className="px-4 py-3 text-left">Top Leaks</th>
                 <th className="px-4 py-3 text-left">Support</th>
@@ -1920,6 +2136,10 @@ export default function AdminPage() {
                 const profile = profilesByStudent.get(
                   `${student.studentCode}::${student.subjectCode}`
                 );
+                const previousAttempt =
+                  previousAttemptByStudent.get(`${student.studentCode}::${student.subjectCode}`) ??
+                  null;
+                const previousPercent = getAttemptPercent(previousAttempt);
                 const riskTag = profile
                   ? getRiskTag(profile, student.latestAttempt?.leakCounts)
                   : null;
@@ -1939,6 +2159,11 @@ export default function AdminPage() {
                     <td className="px-4 py-4">{currentReleaseId || "Not set"}</td>
                     <td className="px-4 py-4">
                       {percent === null ? "No submission" : `${percent}% (${readiness})`}
+                    </td>
+                    <td className="px-4 py-4">
+                      {previousPercent === null
+                        ? "No previous"
+                        : `${previousPercent}% (${percent === null ? "--" : `${percent - previousPercent >= 0 ? "+" : ""}${percent - previousPercent}`})`}
                     </td>
                     <td className="px-4 py-4">
                       {riskTag ? (
@@ -2684,6 +2909,28 @@ export default function AdminPage() {
                   <option value="">No assessments configured</option>
                 )}
               </select>
+              {uploadTopicInference ? (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
+                  <div className="font-bold uppercase tracking-[0.12em]">Topic Content State</div>
+                  <div className="mt-1">
+                    {uploadTopicInference.topicCode.toUpperCase()} {uploadTopicInference.sectionCode}
+                  </div>
+                  <select
+                    value={uploadTopicContentState}
+                    onChange={(event) =>
+                      setUploadTopicContentState(event.target.value as TopicContentState)
+                    }
+                    className="mt-2 w-full rounded-md border border-amber-300 bg-white px-3 py-2 text-xs dark:border-amber-700 dark:bg-zinc-900"
+                  >
+                    <option value="draft">Draft</option>
+                    <option value="ready_for_review">Ready for Review</option>
+                    <option value="released">Released</option>
+                  </select>
+                  <div className="mt-2 text-[11px]">
+                    Release requires: {TOPIC4_REQUIRED_ARTIFACTS.join(", ")}
+                  </div>
+                </div>
+              ) : null}
 
               <select
                 value={uploadKind}
@@ -2747,6 +2994,11 @@ export default function AdminPage() {
                   Selected: {uploadFiles.map((file) => file.name).join(", ")}
                 </div>
               ) : null}
+              {topic4StateMessage ? (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-slate-300">
+                  {topic4StateMessage}
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -2754,6 +3006,105 @@ export default function AdminPage() {
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
               Recent Uploads
             </h2>
+            <div className="mb-4 space-y-2">
+              <div className="text-xs font-bold uppercase tracking-[0.14em] text-amber-600">
+                Topic Lifecycle Board
+              </div>
+              {readyTopicPackages.length ? (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-xs text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-200">
+                  <div className="font-bold uppercase tracking-[0.12em]">Package-ready</div>
+                  <div className="mt-1">
+                    {readyTopicPackages.map((item) => `${item.topicCode.toUpperCase()} ${item.sectionCode}`).join(", ")}
+                  </div>
+                </div>
+              ) : null}
+              {topicSectionSnapshots.length ? (
+                topicSectionSnapshots.map((section) => (
+                  <div
+                    key={`${section.topicCode}-${section.sectionCode}`}
+                    className="rounded-lg border border-slate-200 px-3 py-3 text-xs dark:border-zinc-800"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-semibold text-slate-900 dark:text-white">
+                        {section.topicCode.toUpperCase()} {section.sectionCode}
+                      </div>
+                      <span className="rounded-full border border-slate-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em]">
+                        {section.contentState.replaceAll("_", " ")}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-slate-500">
+                      Missing: {section.missingArtifacts.length ? section.missingArtifacts.join(", ") : "none"}
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleTopicSectionStateChange(
+                            section.topicCode,
+                            section.sectionCode,
+                            "draft"
+                          )
+                        }
+                        className="rounded-md border border-slate-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em]"
+                      >
+                        Draft
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleTopicSectionStateChange(
+                            section.topicCode,
+                            section.sectionCode,
+                            "ready_for_review"
+                          )
+                        }
+                        className="rounded-md border border-blue-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-blue-800"
+                      >
+                        Ready
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleTopicSectionStateChange(
+                            section.topicCode,
+                            section.sectionCode,
+                            "released"
+                          )
+                        }
+                        className="rounded-md border border-emerald-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-800"
+                      >
+                        Release
+                      </button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="rounded-xl border border-dashed border-slate-300 px-3 py-3 text-xs text-slate-500 dark:border-zinc-700">
+                  No topic-scoped uploads detected yet.
+                </div>
+              )}
+            </div>
+            <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
+              <div className="text-xs font-bold uppercase tracking-[0.12em] text-slate-700 dark:text-slate-200">
+                Topic Release Log
+              </div>
+              <div className="mt-2 max-h-40 space-y-2 overflow-y-auto pr-1 text-xs">
+                {topicStateEvents.length ? (
+                  topicStateEvents.map((event) => (
+                    <div key={event.id} className="rounded border border-slate-200 px-2 py-2 dark:border-zinc-800">
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">
+                        {(event.metadata.topicCode as string | undefined)?.toUpperCase() ?? "TOPIC"}{" "}
+                        {event.metadata.sectionCode as string | undefined}
+                        {" -> "}{String(event.metadata.contentState ?? "draft").replaceAll("_", " ")}
+                      </div>
+                      <div className="text-slate-500">{new Date(event.createdAt).toLocaleString()} • {event.actor}</div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-slate-500">No topic section state changes recorded yet.</div>
+                )}
+              </div>
+            </div>
             <div className="max-h-[40rem] space-y-3 overflow-y-auto pr-1">
               {filteredUploads.length ? (
                 filteredUploads.map((upload) => (

@@ -8,15 +8,19 @@ import {
   listAttempts,
   listReleases,
   listScriptUploads,
+  listTopicSectionStates,
   listSupportAssignments,
   listStudentIdentities,
   listStudentProfiles,
   reactivateAllStudentIdentities,
+  saveInterventionEvent,
   setStudentIdentityActiveState,
+  setTopicSectionState,
 } from "@/lib/interventionStore";
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
 import { getSubjectCatalog } from "@/lib/interventionCatalog";
 import { buildContentAuditReport } from "@/lib/contentAudit";
+import { buildTopicSectionSnapshot } from "@/lib/topicContentLifecycle";
 import {
   hasTeacherAccessFromCookie,
   TEACHER_ACCESS_COOKIE,
@@ -32,7 +36,7 @@ export async function GET() {
     return NextResponse.json({ error: "teacher_access_required" }, { status: 401 });
   }
 
-  const [attempts, releases, profiles, identities, supportAssignments, events, uploads] =
+  const [attempts, releases, profiles, identities, supportAssignments, events, uploads, topicSectionStates] =
     await Promise.all([
       listAttempts(),
       listReleases(),
@@ -41,6 +45,7 @@ export async function GET() {
       listSupportAssignments(),
       listInterventionEvents({ limit: 200 }),
       listScriptUploads({ limit: 200 }),
+      listTopicSectionStates(),
     ]);
   const duplicateAudit = await detectDuplicateStudentIdentities();
   const storageMode = await getStorageMode();
@@ -55,6 +60,7 @@ export async function GET() {
     uploads,
     duplicateAudit,
     contentAudit,
+    topicSectionStates,
     subjects: getSubjectCatalog(),
     storageMode,
   });
@@ -74,6 +80,9 @@ export async function POST(request: Request) {
     action?: string;
     entries?: Array<{ subjectCode: string; studentCode: string }>;
     isActive?: boolean;
+    topicCode?: string;
+    sectionCode?: string;
+    contentState?: "draft" | "ready_for_review" | "released";
   };
   if (payload.action === "cleanup_legacy_duplicates") {
     const result = await deactivateLegacyDuplicateIdentities();
@@ -97,6 +106,59 @@ export async function POST(request: Request) {
   if (payload.action === "reactivate_all_identities") {
     await reactivateAllStudentIdentities();
     return NextResponse.json({ ok: true });
+  }
+
+  if (payload.action === "set_topic_section_state") {
+    if (!payload.topicCode || !payload.sectionCode || !payload.contentState) {
+      return NextResponse.json(
+        { error: "topicCode, sectionCode, and contentState are required" },
+        { status: 400 }
+      );
+    }
+
+    if (payload.contentState === "released") {
+      const uploads = await listScriptUploads({ limit: 600 });
+      const snapshot = buildTopicSectionSnapshot({
+        topicCode: payload.topicCode,
+        sectionCode: payload.sectionCode,
+        contentState: payload.contentState,
+        uploads,
+        updatedAt: Date.now(),
+        updatedBy: "teacher",
+      });
+      if (snapshot.missingArtifacts.length > 0) {
+        return NextResponse.json(
+          {
+            error: "topic_section_release_blocked_missing_artifacts",
+            topicCode: payload.topicCode,
+            sectionCode: payload.sectionCode,
+            requiredArtifacts: snapshot.requiredArtifacts,
+            missingArtifacts: snapshot.missingArtifacts,
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    const saved = await setTopicSectionState({
+      topicCode: payload.topicCode,
+      sectionCode: payload.sectionCode,
+      contentState: payload.contentState,
+      updatedBy: "teacher",
+    });
+    await saveInterventionEvent({
+      eventName: "topic_section_state_changed",
+      actor: "teacher",
+      studentCode: "SYSTEM",
+      subjectCode: null,
+      assessmentId: null,
+      metadata: {
+        topicCode: saved.topicCode,
+        sectionCode: saved.sectionCode,
+        contentState: saved.contentState,
+      },
+    });
+    return NextResponse.json({ ok: true, topicSectionState: saved });
   }
 
   return NextResponse.json({ error: "unknown_action" }, { status: 400 });

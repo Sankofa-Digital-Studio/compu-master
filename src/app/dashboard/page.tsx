@@ -682,6 +682,26 @@ function DashboardPageContent() {
     if (!recoveryLoopSignal) return "Complete one recovery cycle focused on your top leak.";
     return "Repeat recovery only on weak points, then recheck readiness.";
   }, [attempt?.submittedAt, integrityHold, progressionDecision.status, recoveryLoopSignal]);
+  const recoveryChecklist = useMemo(() => {
+    const items = [
+      { label: "Complete active gate submission", done: Boolean(attempt?.submittedAt), mandatory: true },
+      { label: "Generate leak profile from submitted gate", done: topLeaks.length > 0, mandatory: true },
+      { label: "Complete one recovery cycle", done: Boolean(recoveryLoopSignal), mandatory: true },
+      { label: "Reach stable recovery threshold (>=60%)", done: (recoveryLoopSignal?.percent ?? 0) >= 60, mandatory: false },
+      { label: "Request next release only when ready", done: progressionDecision.status === "ready_for_release", mandatory: false },
+    ];
+    const completed = items.filter((item) => item.done).length;
+    const mandatoryCompleted = items.filter((item) => item.mandatory && item.done).length;
+    const mandatoryTotal = items.filter((item) => item.mandatory).length;
+    return {
+      items,
+      completed,
+      total: items.length,
+      percent: Math.round((completed / items.length) * 100),
+      mandatoryCompleted,
+      mandatoryTotal,
+    };
+  }, [attempt?.submittedAt, progressionDecision.status, recoveryLoopSignal, topLeaks.length]);
   const activeTopicModule = useMemo(
     () =>
       activeAssessment.sectionCode
@@ -916,6 +936,34 @@ function DashboardPageContent() {
               </div>
             </div>
           ) : null}
+          <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-xs font-black uppercase tracking-[0.16em]">
+                Recovery Checklist Progress
+              </div>
+              <div className="text-xs font-semibold">
+                {recoveryChecklist.completed}/{recoveryChecklist.total} ({recoveryChecklist.percent}%)
+              </div>
+            </div>
+            <div className="mt-2 h-2 w-full rounded-full bg-amber-200/70 dark:bg-amber-900/40">
+              <div
+                className="h-2 rounded-full bg-amber-600"
+                style={{ width: `${recoveryChecklist.percent}%` }}
+              />
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {recoveryChecklist.items.map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs dark:border-amber-900/40 dark:bg-zinc-950"
+                >
+                  <span className="font-semibold">{item.done ? "Done" : "Pending"}</span>{" "}
+                  • {item.label}
+                  {item.mandatory ? " (mandatory)" : " (optional)"}
+                </div>
+              ))}
+            </div>
+          </div>
 
           <ExpandableSection
             title="More details"

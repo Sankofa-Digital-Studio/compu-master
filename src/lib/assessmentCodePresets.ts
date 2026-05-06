@@ -17,6 +17,24 @@ const commonTopic1Presets: AssessmentCodePreset[] = [
   { value: "topic1_mastery", label: "Topic 1 - Mastery Assessment" },
 ];
 
+const topic4Presets: AssessmentCodePreset[] = [
+  { value: "topic4_s1a_guide", label: "Topic 4 - Section 1A Guide" },
+  { value: "topic4_s1a_worked", label: "Topic 4 - Section 1A Worked Example" },
+  { value: "topic4_s1a_challenge", label: "Topic 4 - Section 1A Challenge Test" },
+  { value: "topic4_s1b_guide", label: "Topic 4 - Section 1B Guide" },
+  { value: "topic4_s1b_worked", label: "Topic 4 - Section 1B Worked Example" },
+  { value: "topic4_s1b_challenge", label: "Topic 4 - Section 1B Challenge Test" },
+  { value: "topic4_s1c_guide", label: "Topic 4 - Section 1C Guide" },
+  { value: "topic4_s1c_worked", label: "Topic 4 - Section 1C Worked Example" },
+  { value: "topic4_s1c_challenge", label: "Topic 4 - Section 1C Challenge Test" },
+];
+
+const topic2Presets: AssessmentCodePreset[] = [
+  { value: "topic2_s1a_guide", label: "Topic 2 - Section 1A Guide" },
+  { value: "topic2_s1a_worked", label: "Topic 2 - Section 1A Worked Example" },
+  { value: "topic2_s1a_challenge", label: "Topic 2 - Section 1A Challenge Test" },
+];
+
 const presetsBySubject: Record<SubjectCode, AssessmentCodePreset[]> = {
   cat: [
     { value: "semester_marks", label: "Semester Marks" },
@@ -40,6 +58,8 @@ const presetsBySubject: Record<SubjectCode, AssessmentCodePreset[]> = {
     { value: "onenote_mastery", label: "OneNote Mastery Drill" },
     { value: "question_bank_archive", label: "Question Bank / Archive" },
     ...commonTopic1Presets,
+    ...topic2Presets,
+    ...topic4Presets,
   ],
   n6: [
     { value: "semester_marks", label: "Semester Marks" },

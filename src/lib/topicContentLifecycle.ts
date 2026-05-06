@@ -1,0 +1,127 @@
+import type { ScriptUploadState } from "@/lib/interventionStore";
+
+export type TopicContentState = "draft" | "ready_for_review" | "released";
+export type TopicArtifactType = "guide" | "worked_example" | "challenge_test" | "unknown";
+
+export type TopicSectionLifecycle = {
+  topicCode: string;
+  sectionCode: string;
+  contentState: TopicContentState;
+  requiredArtifacts: TopicArtifactType[];
+  missingArtifacts: TopicArtifactType[];
+  presentArtifacts: TopicArtifactType[];
+  updatedAt: number;
+  updatedBy: string;
+};
+
+export const TOPIC4_CODE = "topic4";
+export const TOPIC2_CODE = "topic2";
+export const TOPIC4_REQUIRED_ARTIFACTS: TopicArtifactType[] = [
+  "guide",
+  "worked_example",
+  "challenge_test",
+];
+
+const topic4SectionAssessmentPrefix: Record<string, string> = {
+  topic4_s1a: "1A",
+  topic4_s1b: "1B",
+  topic4_s1c: "1C",
+};
+
+const topic2SectionAssessmentPrefix: Record<string, string> = {
+  topic2_s1a: "1A",
+};
+
+export function inferTopic4SectionCode(assessmentCode: string) {
+  const normalized = assessmentCode.trim().toLowerCase();
+  for (const [prefix, sectionCode] of Object.entries(topic4SectionAssessmentPrefix)) {
+    if (normalized.startsWith(prefix)) {
+      return sectionCode;
+    }
+  }
+  return null;
+}
+
+export function inferTopic2SectionCode(assessmentCode: string) {
+  const normalized = assessmentCode.trim().toLowerCase();
+  for (const [prefix, sectionCode] of Object.entries(topic2SectionAssessmentPrefix)) {
+    if (normalized.startsWith(prefix)) {
+      return sectionCode;
+    }
+  }
+  return null;
+}
+
+export function inferTopicArtifactTypeFromFileName(fileName: string): TopicArtifactType {
+  const normalized = fileName.trim().toLowerCase();
+  if (!normalized) {
+    return "unknown";
+  }
+  if (normalized.includes("challenge_test") || normalized.includes("challenge test")) {
+    return "challenge_test";
+  }
+  if (normalized.includes("worked_examples") || normalized.includes("worked example")) {
+    return "worked_example";
+  }
+  if (normalized.includes("cbt_guide") || normalized.includes("cbt guide")) {
+    return "guide";
+  }
+  return "unknown";
+}
+
+export function collectTopicSectionArtifacts(
+  uploads: ScriptUploadState[],
+  topicCode: string,
+  sectionCode: string
+) {
+  const artifacts = new Set<TopicArtifactType>();
+  for (const upload of uploads) {
+    if (upload.topicCode?.toLowerCase() !== topicCode.toLowerCase()) {
+      continue;
+    }
+    if (upload.sectionCode?.toUpperCase() !== sectionCode.toUpperCase()) {
+      continue;
+    }
+    if (upload.artifactType) {
+      artifacts.add(upload.artifactType);
+      continue;
+    }
+    artifacts.add(inferTopicArtifactTypeFromFileName(upload.originalFileName));
+  }
+  return artifacts;
+}
+
+export function buildTopicSectionSnapshot(input: {
+  topicCode: string;
+  sectionCode: string;
+  contentState: TopicContentState;
+  uploads: ScriptUploadState[];
+  updatedAt: number;
+  updatedBy: string;
+}) {
+  const requiredArtifacts =
+    input.topicCode.toLowerCase() === TOPIC4_CODE ||
+    input.topicCode.toLowerCase() === TOPIC2_CODE
+      ? TOPIC4_REQUIRED_ARTIFACTS
+      : TOPIC4_REQUIRED_ARTIFACTS;
+  const presentArtifacts = Array.from(
+    collectTopicSectionArtifacts(input.uploads, input.topicCode, input.sectionCode)
+  ).filter(
+    (artifact): artifact is Exclude<TopicArtifactType, "unknown"> => artifact !== "unknown"
+  );
+  const presentArtifactSet = new Set<TopicArtifactType>(presentArtifacts);
+  const missingArtifacts = requiredArtifacts.filter(
+    (required) => !presentArtifactSet.has(required)
+  );
+
+  return {
+    topicCode: input.topicCode,
+    sectionCode: input.sectionCode,
+    contentState: input.contentState,
+    requiredArtifacts,
+    missingArtifacts,
+    presentArtifacts,
+    updatedAt: input.updatedAt,
+    updatedBy: input.updatedBy,
+  } satisfies TopicSectionLifecycle;
+}

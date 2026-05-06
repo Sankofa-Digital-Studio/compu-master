@@ -6,13 +6,25 @@ import { normalizeStudentCode, type SubjectCode } from "@/lib/interventionAttemp
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
 import { isAllowedAssessmentCode } from "@/lib/assessmentCodePresets";
 import {
+  getTopicSectionState,
   getScriptUploadDirectory,
   listScriptUploads,
   saveInterventionEvent,
+  setTopicSectionState,
   saveScriptUpload,
   type ScriptUploadState,
 } from "@/lib/interventionStore";
 import { getTeacherAccess } from "@/lib/routeAuth";
+import {
+  TOPIC2_CODE,
+  TOPIC4_CODE,
+  TOPIC4_REQUIRED_ARTIFACTS,
+  buildTopicSectionSnapshot,
+  inferTopic2SectionCode,
+  inferTopic4SectionCode,
+  inferTopicArtifactTypeFromFileName,
+  type TopicContentState,
+} from "@/lib/topicContentLifecycle";
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set([
@@ -140,6 +152,9 @@ export async function POST(request: NextRequest) {
     .slice(0, 120);
   const note = String(form.get("note") ?? "");
   const uploadKind = parseUploadKind(String(form.get("uploadKind") ?? ""));
+  const requestedContentState = String(form.get("contentState") ?? "")
+    .trim()
+    .toLowerCase() as TopicContentState;
   const autoGenerateCorrections =
     String(form.get("autoGenerateCorrections") ?? "").trim().toLowerCase() === "true";
 
@@ -174,6 +189,26 @@ export async function POST(request: NextRequest) {
 
   const savedUploads: ScriptUploadState[] = [];
   const sourceFileNames: string[] = [];
+  const inferredTopic4SectionCode = inferTopic4SectionCode(assessmentCode);
+  const inferredTopic2SectionCode = inferTopic2SectionCode(assessmentCode);
+  const topicCode = inferredTopic4SectionCode
+    ? TOPIC4_CODE
+    : inferredTopic2SectionCode
+      ? TOPIC2_CODE
+      : undefined;
+  const sectionCode = inferredTopic4SectionCode ?? inferredTopic2SectionCode ?? undefined;
+  const sectionState = topicCode && sectionCode
+    ? await getTopicSectionState(topicCode, sectionCode)
+    : null;
+  const contentState: TopicContentState | undefined =
+    topicCode && sectionCode
+      ? requestedContentState === "released" ||
+        requestedContentState === "ready_for_review" ||
+        requestedContentState === "draft"
+        ? requestedContentState
+        : sectionState?.contentState ?? "draft"
+      : undefined;
+
   for (const file of files.slice(0, 8)) {
     if (file.size > MAX_FILE_BYTES) {
       continue;
@@ -194,6 +229,7 @@ export async function POST(request: NextRequest) {
     const bytes = Buffer.from(await file.arrayBuffer());
     await writeFile(absolutePath, bytes);
 
+    const artifactType = inferTopicArtifactTypeFromFileName(file.name);
     const saved = await saveScriptUpload({
       id,
       uploadKind,
@@ -207,6 +243,10 @@ export async function POST(request: NextRequest) {
       relativePath,
       uploadedAt: Date.now(),
       uploadedBy: "teacher",
+      topicCode,
+      sectionCode,
+      artifactType,
+      contentState,
     });
     savedUploads.push(saved.upload);
     sourceFileNames.push(file.name);
@@ -248,9 +288,53 @@ export async function POST(request: NextRequest) {
         relativePath,
         uploadedAt: Date.now(),
         uploadedBy: "system",
+        topicCode,
+        sectionCode,
+        artifactType: "guide",
+        contentState,
       });
       generatedUploads.push(savedGenerated.upload);
     }
+  }
+
+  let topicSectionSnapshot = null;
+  if (topicCode && sectionCode) {
+    const allSectionUploads = await listScriptUploads({
+      subjectCode,
+      limit: 300,
+    });
+    const snapshot = buildTopicSectionSnapshot({
+      topicCode,
+      sectionCode,
+      contentState: contentState ?? "draft",
+      uploads: allSectionUploads,
+      updatedAt: Date.now(),
+      updatedBy: "teacher",
+    });
+
+    if (contentState === "released" && snapshot.missingArtifacts.length > 0) {
+      return NextResponse.json(
+        {
+          error: "topic_section_release_blocked_missing_artifacts",
+          topicCode,
+          sectionCode,
+          requiredArtifacts: TOPIC4_REQUIRED_ARTIFACTS,
+          missingArtifacts: snapshot.missingArtifacts,
+        },
+        { status: 400 }
+      );
+    }
+
+    await setTopicSectionState({
+      topicCode,
+      sectionCode,
+      contentState:
+        snapshot.missingArtifacts.length === 0 && (contentState ?? "draft") === "draft"
+          ? "ready_for_review"
+          : contentState ?? "draft",
+      updatedBy: "teacher",
+    });
+    topicSectionSnapshot = snapshot;
   }
 
   if (!savedUploads.length) {
@@ -277,5 +361,6 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     uploads: [...savedUploads, ...generatedUploads],
     generatedUploads,
+    topicSectionSnapshot,
   });
 }

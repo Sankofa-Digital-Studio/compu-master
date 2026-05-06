@@ -27,6 +27,10 @@ import {
   normalizePersonName,
   type StudentIdentity,
 } from "@/lib/studentIdentity";
+import type {
+  TopicArtifactType,
+  TopicContentState,
+} from "@/lib/topicContentLifecycle";
 
 export type ReleaseState = {
   subjectCode: SubjectCode;
@@ -98,6 +102,20 @@ export type ScriptUploadState = {
   externalUrl?: string;
   uploadedAt: number;
   uploadedBy: string;
+  topicCode?: string;
+  sectionCode?: string;
+  artifactType?: TopicArtifactType;
+  contentState?: TopicContentState;
+};
+
+const TOPIC_SECTION_STATES_META_KEY = "topic_section_states_v1";
+
+export type TopicSectionStateRecord = {
+  topicCode: string;
+  sectionCode: string;
+  contentState: TopicContentState;
+  updatedAt: number;
+  updatedBy: string;
 };
 
 type AttemptDatabase = {
@@ -352,6 +370,51 @@ function setMetadataValue(metaKey: string, metaValue: string) {
       DO UPDATE SET meta_value = excluded.meta_value
     `
   ).run(metaKey, metaValue);
+}
+
+function buildTopicSectionKey(topicCode: string, sectionCode: string) {
+  return `${topicCode.trim().toLowerCase()}::${sectionCode.trim().toUpperCase()}`;
+}
+
+function readTopicSectionStateMap() {
+  const raw = getMetadataValue(TOPIC_SECTION_STATES_META_KEY);
+  if (!raw) {
+    return new Map<string, TopicSectionStateRecord>();
+  }
+  try {
+    const parsed = JSON.parse(raw) as TopicSectionStateRecord[];
+    const map = new Map<string, TopicSectionStateRecord>();
+    for (const record of parsed) {
+      if (!record?.topicCode || !record?.sectionCode || !record?.contentState) {
+        continue;
+      }
+      map.set(buildTopicSectionKey(record.topicCode, record.sectionCode), {
+        topicCode: record.topicCode.trim().toLowerCase(),
+        sectionCode: record.sectionCode.trim().toUpperCase(),
+        contentState:
+          record.contentState === "released" ||
+          record.contentState === "ready_for_review" ||
+          record.contentState === "draft"
+            ? record.contentState
+            : "draft",
+        updatedAt: Number(record.updatedAt) || getNow(),
+        updatedBy: (record.updatedBy ?? "teacher").trim() || "teacher",
+      });
+    }
+    return map;
+  } catch {
+    return new Map<string, TopicSectionStateRecord>();
+  }
+}
+
+function writeTopicSectionStateMap(map: Map<string, TopicSectionStateRecord>) {
+  const rows = Array.from(map.values()).sort((a, b) => {
+    if (a.topicCode === b.topicCode) {
+      return a.sectionCode.localeCompare(b.sectionCode);
+    }
+    return a.topicCode.localeCompare(b.topicCode);
+  });
+  setMetadataValue(TOPIC_SECTION_STATES_META_KEY, JSON.stringify(rows));
 }
 
 function getInactiveIdentityKeySet() {
@@ -678,6 +741,8 @@ function normalizeEventName(eventName: string) {
 
 function normalizeScriptUpload(upload: ScriptUploadState): ScriptUploadState {
   const externalUrl = upload.externalUrl?.trim();
+  const topicCode = upload.topicCode?.trim().toLowerCase();
+  const sectionCode = upload.sectionCode?.trim().toUpperCase();
   return {
     ...upload,
     id: upload.id.trim(),
@@ -702,6 +767,21 @@ function normalizeScriptUpload(upload: ScriptUploadState): ScriptUploadState {
     externalUrl: externalUrl ? externalUrl.slice(0, 2000) : undefined,
     uploadedBy: upload.uploadedBy.trim().slice(0, 120) || "teacher",
     sizeBytes: Math.max(0, Math.floor(upload.sizeBytes)),
+    topicCode: topicCode ? topicCode.slice(0, 40) : undefined,
+    sectionCode: sectionCode ? sectionCode.slice(0, 20) : undefined,
+    artifactType:
+      upload.artifactType === "guide" ||
+      upload.artifactType === "worked_example" ||
+      upload.artifactType === "challenge_test" ||
+      upload.artifactType === "unknown"
+        ? upload.artifactType
+        : undefined,
+    contentState:
+      upload.contentState === "draft" ||
+      upload.contentState === "ready_for_review" ||
+      upload.contentState === "released"
+        ? upload.contentState
+        : undefined,
   };
 }
 
@@ -1804,4 +1884,36 @@ export async function getScriptUpload(id: string) {
   }
 
   return normalizeScriptUpload(JSON.parse(row.payload_json) as ScriptUploadState);
+}
+
+export async function listTopicSectionStates() {
+  await ensureLegacyMigration();
+  return Array.from(readTopicSectionStateMap().values());
+}
+
+export async function setTopicSectionState(input: {
+  topicCode: string;
+  sectionCode: string;
+  contentState: TopicContentState;
+  updatedBy: string;
+}) {
+  await ensureLegacyMigration();
+  const map = readTopicSectionStateMap();
+  const key = buildTopicSectionKey(input.topicCode, input.sectionCode);
+  const record: TopicSectionStateRecord = {
+    topicCode: input.topicCode.trim().toLowerCase(),
+    sectionCode: input.sectionCode.trim().toUpperCase(),
+    contentState: input.contentState,
+    updatedAt: getNow(),
+    updatedBy: input.updatedBy.trim() || "teacher",
+  };
+  map.set(key, record);
+  writeTopicSectionStateMap(map);
+  return record;
+}
+
+export async function getTopicSectionState(topicCode: string, sectionCode: string) {
+  await ensureLegacyMigration();
+  const map = readTopicSectionStateMap();
+  return map.get(buildTopicSectionKey(topicCode, sectionCode)) ?? null;
 }
