@@ -85,6 +85,12 @@ type ResumeAction = {
   href: string;
 };
 const STUDENT_ACCESS_REQUIRED = "student_access_required";
+const THEORY_GLOSSARY: Record<string, string> = {
+  THEORY_RECALL: "Recall definitions exactly and use exam language.",
+  INSTRUCTION_CONTROL: "Decode verbs and constraints before answering.",
+  TIME_DISCIPLINE: "Read, plan, execute, verify in strict order.",
+  RIBBON_NAV: "Find the correct tool/tab before attempting a solution.",
+};
 
 function readStoredCode() {
   return readStoredStudentCode();
@@ -382,11 +388,33 @@ function DashboardPageContent() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [lastSyncAt, setLastSyncAt] = useState<number | null>(null);
   const [showFirstUseGuide, setShowFirstUseGuide] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
+  const [retryQueued, setRetryQueued] = useState(false);
   const trackedDashboardEventKey = useRef("");
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
   }, [subjectCode]);
+
+  useEffect(() => {
+    const onOnline = () => {
+      setIsOffline(false);
+      if (retryQueued) {
+        setRetryQueued(false);
+        setLastSyncAt(Date.now());
+      }
+    };
+    const onOffline = () => setIsOffline(true);
+    if (typeof navigator !== "undefined") {
+      setIsOffline(!navigator.onLine);
+    }
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, [retryQueued]);
 
   useEffect(() => {
     if (!studentCode) {
@@ -709,6 +737,23 @@ function DashboardPageContent() {
         : null,
     [activeAssessment.sectionCode]
   );
+  const releasedTopicCard = useMemo(() => {
+    if (activeAssessment.id === "gate-01b") {
+      return {
+        topic: "Topic 2",
+        section: "1A",
+        label: "Network types and coverage classification",
+      };
+    }
+    if (activeAssessment.moduleId?.startsWith("topic4-")) {
+      return {
+        topic: "Topic 4",
+        section: activeAssessment.sectionCode ?? "-",
+        label: "Internet applications and web generation module",
+      };
+    }
+    return null;
+  }, [activeAssessment.id, activeAssessment.moduleId, activeAssessment.sectionCode]);
   useEffect(() => {
     if (!studentCode) {
       return;
@@ -898,6 +943,30 @@ function DashboardPageContent() {
               </p>
             </div>
           ) : null}
+          {isOffline ? (
+            <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-4 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
+              <div className="text-xs font-black uppercase tracking-[0.16em]">Offline Mode</div>
+              <p className="mt-2">
+                Connection is unstable. Actions may fail to sync. Keep working, then retry sync when online.
+              </p>
+              <button
+                type="button"
+                onClick={() => setRetryQueued(true)}
+                className="mt-3 rounded-lg border border-amber-300 px-3 py-2 text-xs font-bold hover:bg-amber-100 dark:border-amber-700 dark:hover:bg-amber-900/30"
+              >
+                Queue Retry
+              </button>
+              {retryQueued ? <div className="mt-2 text-xs">Retry queued for reconnect.</div> : null}
+            </div>
+          ) : null}
+          {releasedTopicCard ? (
+            <div className="mb-6 rounded-xl border border-blue-200 bg-blue-50 px-4 py-4 text-sm text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200">
+              <div className="text-xs font-black uppercase tracking-[0.16em]">Released Topic Module</div>
+              <div className="mt-2 font-semibold">
+                {releasedTopicCard.topic} {releasedTopicCard.section}: {releasedTopicCard.label}
+              </div>
+            </div>
+          ) : null}
 
         <div className="mb-6 flex w-full flex-col gap-3">
           <SubjectSwitcher currentSubject={subjectCode} pathname={pathname} />
@@ -997,6 +1066,27 @@ function DashboardPageContent() {
           <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-200">
             Next action coach: {microCoach}
           </div>
+          {topLeaks.length ? (
+            <div className="mb-6 rounded-xl border border-slate-200 bg-white px-4 py-4 text-xs dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
+                Theory Glossary (Based On Current Leaks)
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {topLeaks.slice(0, 3).map(([leak]) => (
+                  <div
+                    key={`glossary-${leak}`}
+                    className="rounded-full border border-slate-300 px-3 py-1 text-[11px] dark:border-zinc-700"
+                    title={THEORY_GLOSSARY[leak] ?? "Use instruction + concept explanation"}
+                  >
+                    {(interventionLeakGuidance[leak as keyof typeof interventionLeakGuidance]?.title ??
+                      leak.replaceAll("_", " "))}:
+                    {" "}
+                    {THEORY_GLOSSARY[leak] ?? "Use precise definition and scenario-based justification."}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           {error ? <div className="mb-6 text-red-600">{error}</div> : null}
           {loading ? (

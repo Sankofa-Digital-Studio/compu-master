@@ -416,6 +416,15 @@ function getUploadKindLabel(kind: ScriptUploadState["uploadKind"]) {
   }
 }
 
+function getTopicSectionSupportAssessmentId(topicCode: string, sectionCode: string) {
+  const key = `${topicCode.toLowerCase()}::${sectionCode.toUpperCase()}`;
+  if (key === "topic2::1A") return "gate-01b";
+  if (key === "topic4::1A") return "topic4_s1a_challenge";
+  if (key === "topic4::1B") return "topic4_s1b_challenge";
+  if (key === "topic4::1C") return "topic4_s1c_challenge";
+  return "";
+}
+
 function getRiskTrendLabel(percent: number | null) {
   if (percent === null) {
     return "no_data";
@@ -1465,6 +1474,22 @@ export default function AdminPage() {
         .slice(0, 12),
     [data.events]
   );
+  const yesterdayDigest = useMemo(() => {
+    const now = Date.now();
+    const yesterday = now - 24 * 60 * 60 * 1000;
+    const recent = data.events.filter((event) => event.createdAt >= yesterday);
+    const gateSubmitted = recent.filter((event) => event.eventName === "gate_submitted").length;
+    const recoveryCompleted = recent.filter(
+      (event) => event.eventName === "recovery_completed"
+    ).length;
+    const issueReported = recent.filter((event) => event.eventName === "issue_reported").length;
+    const topicPromotions = recent.filter(
+      (event) =>
+        event.eventName === "topic_section_state_changed" &&
+        String(event.metadata.contentState ?? "") === "released"
+    ).length;
+    return { gateSubmitted, recoveryCompleted, issueReported, topicPromotions };
+  }, [data.events]);
   const uploadAssessmentOptions = useMemo(() => {
     const seeded = semesterAssessmentOptionsBySubject[uploadSubject] ?? [];
     const dynamic = (assessmentsBySubject[uploadSubject] ?? []).map((assessment) => ({
@@ -1668,6 +1693,25 @@ export default function AdminPage() {
               </div>
             </div>
           ))}
+        </div>
+      </div>
+      <div className="mt-4 rounded-xl border border-violet-200 bg-violet-50 p-5 dark:border-violet-900/40 dark:bg-violet-950/20">
+        <div className="text-xs font-bold uppercase tracking-[0.16em] text-violet-700 dark:text-violet-300">
+          What Changed Since Yesterday
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-4">
+          <div className="rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs dark:border-violet-900/40 dark:bg-zinc-950">
+            Gate submissions: <strong>{yesterdayDigest.gateSubmitted}</strong>
+          </div>
+          <div className="rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs dark:border-violet-900/40 dark:bg-zinc-950">
+            Recovery done: <strong>{yesterdayDigest.recoveryCompleted}</strong>
+          </div>
+          <div className="rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs dark:border-violet-900/40 dark:bg-zinc-950">
+            Issues reported: <strong>{yesterdayDigest.issueReported}</strong>
+          </div>
+          <div className="rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs dark:border-violet-900/40 dark:bg-zinc-950">
+            Topic promotions: <strong>{yesterdayDigest.topicPromotions}</strong>
+          </div>
         </div>
       </div>
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.15fr,0.85fr]">
@@ -2103,7 +2147,32 @@ export default function AdminPage() {
               )}
             </div>
           </div>
-          <table className="min-w-full text-sm">
+          <div className="space-y-2 p-3 md:hidden">
+            {filteredReleaseStudents.map((student) => {
+              const percent = getAttemptPercent(student.latestAttempt);
+              const previousAttempt =
+                previousAttemptByStudent.get(`${student.studentCode}::${student.subjectCode}`) ??
+                null;
+              const previousPercent = getAttemptPercent(previousAttempt);
+              return (
+                <div
+                  key={`mobile-${student.studentCode}-${student.subjectCode}`}
+                  className="rounded-lg border border-slate-200 px-3 py-3 text-xs dark:border-zinc-800"
+                >
+                  <div className="font-semibold text-slate-900 dark:text-white">
+                    {getStudentDisplayName(student.identity, student.studentCode)}
+                  </div>
+                  <div className="mt-1 text-slate-500">
+                    {student.subjectCode.toUpperCase()} • Latest: {percent ?? "--"}%
+                  </div>
+                  <div className="text-slate-500">
+                    Previous: {previousPercent ?? "--"}%
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <table className="hidden min-w-full text-sm md:table">
             <thead className="bg-slate-50 dark:bg-zinc-950">
               <tr>
                 <th className="px-4 py-3 text-left">Student</th>
@@ -3075,6 +3144,31 @@ export default function AdminPage() {
                       >
                         Release
                       </button>
+                      {section.contentState === "released" ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActivePanel("support");
+                            setSupportSubject("n5");
+                            const topicAssessmentId = getTopicSectionSupportAssessmentId(
+                              section.topicCode,
+                              section.sectionCode
+                            );
+                            setSupportAssessmentId(
+                              topicAssessmentId
+                            );
+                            setSupportNote(
+                              `Auto-link remediation: assign worked example first for ${section.topicCode.toUpperCase()} ${section.sectionCode}, then run challenge test evidence cycle.`
+                            );
+                            setSupportMessage(
+                              `${section.topicCode.toUpperCase()} ${section.sectionCode} support shortcut loaded. Select learner and save assignment.`
+                            );
+                          }}
+                          className="rounded-md border border-amber-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-900"
+                        >
+                          Open Support Shortcut
+                        </button>
+                      ) : null}
                     </div>
                   </div>
                 ))
