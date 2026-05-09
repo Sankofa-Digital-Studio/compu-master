@@ -30,6 +30,10 @@ const topic4SectionAssessmentPrefix: Record<string, string> = {
 
 const topic2SectionAssessmentPrefix: Record<string, string> = {
   topic2_s1a: "1A",
+  topic2_s2a: "2A",
+  topic2_s2b: "2B",
+  topic2_s3: "3",
+  topic2_mastery: "Mastery",
 };
 
 export function inferTopic4SectionCode(assessmentCode: string) {

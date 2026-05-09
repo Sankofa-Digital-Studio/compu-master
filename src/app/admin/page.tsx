@@ -6,6 +6,7 @@ import type { InterventionAssessment } from "@/lib/n5Intervention";
 import type { AttemptState, SubjectCode } from "@/lib/interventionAttempt";
 import { getAssessmentCodePresets } from "@/lib/assessmentCodePresets";
 import { getTopic1Modules } from "@/lib/topic1Modules";
+import { topicTaskCatalogN5 } from "@/lib/topicTaskCatalog";
 import {
   TOPIC4_CODE,
   TOPIC4_REQUIRED_ARTIFACTS,
@@ -419,10 +420,37 @@ function getUploadKindLabel(kind: ScriptUploadState["uploadKind"]) {
 function getTopicSectionSupportAssessmentId(topicCode: string, sectionCode: string) {
   const key = `${topicCode.toLowerCase()}::${sectionCode.toUpperCase()}`;
   if (key === "topic2::1A") return "gate-01b";
+  if (key === "topic2::2A") return "gate-01c";
+  if (key === "topic2::2B") return "gate-01d";
+  if (key === "topic2::3") return "gate-01e";
+  if (key === "topic2::MASTERY") return "gate-01f";
   if (key === "topic4::1A") return "topic4_s1a_challenge";
   if (key === "topic4::1B") return "topic4_s1b_challenge";
   if (key === "topic4::1C") return "topic4_s1c_challenge";
   return "";
+}
+
+function buildTopicLifecycleAuditMarkdown(input: {
+  snapshots: Array<{
+    topicCode: string;
+    sectionCode: string;
+    contentState: string;
+    requiredArtifacts: string[];
+    presentArtifacts: string[];
+    missingArtifacts: string[];
+  }>;
+  generatedAt: number;
+}) {
+  const header = `# Topic Lifecycle Audit\n\nGenerated: ${new Date(input.generatedAt).toISOString()}\n\n`;
+  const tableHead =
+    "| Topic | Section | State | Required | Present | Missing |\n|---|---|---|---|---|---|\n";
+  const rows = input.snapshots
+    .map(
+      (row) =>
+        `| ${row.topicCode.toUpperCase()} | ${row.sectionCode} | ${row.contentState} | ${row.requiredArtifacts.join(", ")} | ${row.presentArtifacts.join(", ") || "-"} | ${row.missingArtifacts.join(", ") || "-"} |`
+    )
+    .join("\n");
+  return `${header}${tableHead}${rows}\n`;
 }
 
 function getRiskTrendLabel(percent: number | null) {
@@ -1577,6 +1605,29 @@ export default function AdminPage() {
     } finally {
       setReportLoading(false);
     }
+  };
+  const downloadTopicLifecycleAudit = () => {
+    const markdown = buildTopicLifecycleAuditMarkdown({
+      snapshots: topicSectionSnapshots.map((item) => ({
+        topicCode: item.topicCode,
+        sectionCode: item.sectionCode,
+        contentState: item.contentState,
+        requiredArtifacts: item.requiredArtifacts,
+        presentArtifacts: item.presentArtifacts,
+        missingArtifacts: item.missingArtifacts,
+      })),
+      generatedAt: Date.now(),
+    });
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `topic-lifecycle-audit-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    setTopic4StateMessage("Topic lifecycle audit downloaded.");
   };
 
   return (
@@ -2914,6 +2965,33 @@ export default function AdminPage() {
             <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
               Upload marked script photos, memos/rubrics, lecturer comments, and leak-tag files by subject stream and student.
             </p>
+            <details className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
+              <summary className="cursor-pointer text-xs font-bold uppercase tracking-[0.14em] text-slate-700 dark:text-slate-200">
+                Topic 1 + 2 Upload Task Matrix
+              </summary>
+              <div className="mt-3 overflow-x-auto">
+                <table className="min-w-full text-xs">
+                  <thead>
+                    <tr className="text-left text-slate-500">
+                      <th className="px-2 py-1">Code</th>
+                      <th className="px-2 py-1">Label</th>
+                      <th className="px-2 py-1">Topic</th>
+                      <th className="px-2 py-1">Section</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {topicTaskCatalogN5.map((task) => (
+                      <tr key={task.code} className="border-t border-slate-200 dark:border-zinc-800">
+                        <td className="px-2 py-1 font-mono">{task.code}</td>
+                        <td className="px-2 py-1">{task.label}</td>
+                        <td className="px-2 py-1 uppercase">{task.topic}</td>
+                        <td className="px-2 py-1">{task.section}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
             <div className="mb-4 grid gap-3 md:grid-cols-3">
               <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-zinc-700 dark:bg-zinc-950">
                 <div className="font-bold uppercase tracking-[0.12em] text-slate-700 dark:text-slate-300">
@@ -3068,6 +3146,13 @@ export default function AdminPage() {
                   {topic4StateMessage}
                 </div>
               ) : null}
+              <button
+                type="button"
+                onClick={downloadTopicLifecycleAudit}
+                className="w-full rounded-lg border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-800"
+              >
+                Download Topic Lifecycle Audit (MD)
+              </button>
             </div>
           </div>
 
@@ -3157,6 +3242,18 @@ export default function AdminPage() {
                             setSupportAssessmentId(
                               topicAssessmentId
                             );
+                            const suggestedAssets = getSubjectAssets("n5")
+                              .filter((asset) => {
+                                const label = `${asset.shortLabel} ${asset.description}`.toLowerCase();
+                                const topicMatch = label.includes(section.topicCode.toLowerCase());
+                                const sectionMatch = label.includes(section.sectionCode.toLowerCase());
+                                const workedMatch =
+                                  label.includes("worked example") || label.includes("worked");
+                                return topicMatch && sectionMatch && workedMatch;
+                              })
+                              .map((asset) => asset.id)
+                              .slice(0, 6);
+                            setSupportAssetIds(suggestedAssets);
                             setSupportNote(
                               `Auto-link remediation: assign worked example first for ${section.topicCode.toUpperCase()} ${section.sectionCode}, then run challenge test evidence cycle.`
                             );

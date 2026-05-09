@@ -33,6 +33,15 @@ const topic2Presets: AssessmentCodePreset[] = [
   { value: "topic2_s1a_guide", label: "Topic 2 - Section 1A Guide" },
   { value: "topic2_s1a_worked", label: "Topic 2 - Section 1A Worked Example" },
   { value: "topic2_s1a_challenge", label: "Topic 2 - Section 1A Challenge Test" },
+  { value: "topic2_s2a_guide", label: "Topic 2 - Section 2A Guide" },
+  { value: "topic2_s2a_worked", label: "Topic 2 - Section 2A Worked Example" },
+  { value: "topic2_s2a_challenge", label: "Topic 2 - Section 2A Challenge Test" },
+  { value: "topic2_s2b_guide", label: "Topic 2 - Section 2B Guide" },
+  { value: "topic2_s2b_worked", label: "Topic 2 - Section 2B Worked Example" },
+  { value: "topic2_s2b_challenge", label: "Topic 2 - Section 2B Challenge Test" },
+  { value: "topic2_s2b_extra_practice", label: "Topic 2 - Section 2B Extra Practice" },
+  { value: "topic2_s3_revision_map", label: "Topic 2 - Section 3 Revision Map" },
+  { value: "topic2_mastery_150", label: "Topic 2 - Mastery 150 Marks" },
 ];
 
 const presetsBySubject: Record<SubjectCode, AssessmentCodePreset[]> = {
