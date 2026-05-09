@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { AttemptState } from "@/lib/interventionAttempt";
 import type { StudentIdentity } from "@/lib/studentIdentity";
+import { getCriticalLearnerRows } from "@/lib/criticalLearners";
 
 type Payload = {
   attempts: AttemptState[];
@@ -31,45 +32,21 @@ export default function AdminCriticalCockpitPage() {
   }, []);
 
   const criticalRows = useMemo(() => {
-    const byStudent = new Map<string, AttemptState>();
-    for (const attempt of data.attempts) {
-      const key = `${attempt.studentCode}::${attempt.subjectCode ?? "n5"}`;
-      const existing = byStudent.get(key);
-      if (!existing || (attempt.updatedAt ?? 0) > (existing.updatedAt ?? 0)) {
-        byStudent.set(key, attempt);
-      }
-    }
-    return Array.from(byStudent.entries())
-      .map(([key, attempt]) => {
-        const [studentCode, subjectCode] = key.split("::");
-        const percent =
-          attempt.result?.percent ??
-          (attempt.total ? Math.round(((attempt.score ?? 0) / attempt.total) * 100) : null);
-        const readiness = attempt.result?.readinessBand ?? "not_submitted";
-        const critical = readiness === "critical" || (percent !== null && percent <= 40);
-        if (!critical) return null;
+    return getCriticalLearnerRows(data.attempts)
+      .map((row) => {
         const identity = data.identities.find(
-          (item) => item.studentCode === studentCode && item.subjectCode === subjectCode
+          (item) => item.studentCode === row.studentCode && item.subjectCode === row.subjectCode
         );
         return {
-          studentCode,
-          subjectCode,
+          studentCode: row.studentCode,
+          subjectCode: row.subjectCode,
           learner:
-            `${identity?.firstName ?? ""} ${identity?.lastName ?? ""}`.trim() || studentCode,
-          percent,
-          readiness,
-          assessmentId: attempt.assessmentId,
+            `${identity?.firstName ?? ""} ${identity?.lastName ?? ""}`.trim() || row.studentCode,
+          percent: row.percent,
+          readiness: row.readiness,
+          assessmentId: row.assessmentId,
         };
-      })
-      .filter(Boolean)
-      .sort((a, b) => ((a?.percent ?? 999) - (b?.percent ?? 999))) as Array<{
-      studentCode: string;
-      subjectCode: string;
-      learner: string;
-      percent: number | null;
-      readiness: string;
-      assessmentId: string;
-    }>;
+      });
   }, [data.attempts, data.identities]);
 
   return (

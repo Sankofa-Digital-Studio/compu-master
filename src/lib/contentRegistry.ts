@@ -171,6 +171,90 @@ const contentAssets: ContentAsset[] = [
     recommendedUse: ["teacher_reference"],
   },
   {
+    id: "topic2-s1a-student-cbt",
+    title: "Topic 2 Section 1A Student CBT Guide",
+    shortLabel: "T2 1A CBT",
+    subjectCodes: ["n5"],
+    kind: "guide",
+    format: "html",
+    relativePath: "public/topic2-section1a-student-cbt.html",
+    description:
+      "Mobile-responsive CBT guide for LAN, MAN, WAN, and Internet classification with clue-first answer discipline.",
+    competencies: ["network_types", "scenario_classification", "instruction_control"],
+    paperTags: ["n5", "topic2", "section1a", "cbt"],
+    recommendedUse: ["recovery", "gate"],
+  },
+  {
+    id: "topic2-s1a-lecturer-script",
+    title: "Topic 2 Section 1A Lecturer Script and Marking Guide",
+    shortLabel: "T2 1A Lecturer",
+    subjectCodes: ["n5"],
+    kind: "guide",
+    format: "md",
+    relativePath: "docs/topic2-section1a-lecturer-script.md",
+    description:
+      "Lecturer script, conceptual explanation, marking map, and leak identifier for the Topic 2 Section 1A path.",
+    competencies: ["teaching_script", "leak_mapping", "network_classification"],
+    paperTags: ["n5", "topic2", "section1a", "lecturer"],
+    recommendedUse: ["teacher_reference", "gate"],
+  },
+  {
+    id: "topic2-s1a-lecturer-docx",
+    title: "Topic 2 Section 1A Lecturer Pack",
+    shortLabel: "T2 1A DOCX",
+    subjectCodes: ["n5"],
+    kind: "guide",
+    format: "docx",
+    relativePath: "docs/Topic_2_Section_1A_Lecturer_Pack.docx",
+    description:
+      "Professionally formatted lecturer pack with table of contents, script, CBT framing, marking guide, and learning-path decisions.",
+    competencies: ["teaching_script", "marking", "student_progression"],
+    paperTags: ["n5", "topic2", "section1a", "lecturer"],
+    recommendedUse: ["teacher_reference", "gate"],
+  },
+  {
+    id: "topic2-s1b-student-cbt",
+    title: "Topic 2 Section 1B Student CBT Guide",
+    shortLabel: "T2 1B CBT",
+    subjectCodes: ["n5"],
+    kind: "guide",
+    format: "html",
+    relativePath: "public/topic2-section1b-student-cbt.html",
+    description:
+      "Mobile-responsive CBT guide for identifying network components, connection devices, and their scenario roles.",
+    competencies: ["network_components", "connection_devices", "scenario_interpretation"],
+    paperTags: ["n5", "topic2", "section1b", "cbt"],
+    recommendedUse: ["recovery", "gate"],
+  },
+  {
+    id: "topic2-s1b-lecturer-script",
+    title: "Topic 2 Section 1B Lecturer Script and Marking Guide",
+    shortLabel: "T2 1B Lecturer",
+    subjectCodes: ["n5"],
+    kind: "guide",
+    format: "md",
+    relativePath: "docs/topic2-section1b-lecturer-script.md",
+    description:
+      "Lecturer script, conceptual explanation, marking map, and leak identifier for the Topic 2 Section 1B path.",
+    competencies: ["teaching_script", "leak_mapping", "network_components"],
+    paperTags: ["n5", "topic2", "section1b", "lecturer"],
+    recommendedUse: ["teacher_reference", "gate"],
+  },
+  {
+    id: "topic2-s1b-lecturer-docx",
+    title: "Topic 2 Section 1B Lecturer Pack",
+    shortLabel: "T2 1B DOCX",
+    subjectCodes: ["n5"],
+    kind: "guide",
+    format: "docx",
+    relativePath: "docs/Topic_2_Section_1B_Lecturer_Pack.docx",
+    description:
+      "Professionally formatted lecturer pack with table of contents, script, CBT framing, marking guide, and learning-path decisions for Section 1B.",
+    competencies: ["teaching_script", "marking", "student_progression"],
+    paperTags: ["n5", "topic2", "section1b", "lecturer"],
+    recommendedUse: ["teacher_reference", "gate"],
+  },
+  {
     id: "n5-paper-mirror",
     title: "N5 Past Paper Mirror",
     shortLabel: "N5 Mirror",
@@ -391,6 +475,36 @@ export const assessmentResourcePlans: Record<string, AssessmentResourcePlan> = {
     sourceRationale:
       "This gate stabilises theory recall and command-location confusion before practical remediation begins.",
   },
+  "gate-01b": {
+    sourceAssetIds: [
+      "syllabus-n4-n6",
+      "n5-theory-guide",
+      "topic2-s1a-student-cbt",
+      "topic2-s1a-lecturer-script",
+    ],
+    remediationAssetIds: [
+      "topic2-s1a-student-cbt",
+      "n5-theory-guide",
+      "topic2-s1a-lecturer-docx",
+    ],
+    sourceRationale:
+      "Topic 2 Section 1A is now a built CBT gate: students classify LAN, MAN, WAN, and Internet scenarios by reading coverage clues before choosing an answer.",
+  },
+  "gate-01b2": {
+    sourceAssetIds: [
+      "syllabus-n4-n6",
+      "n5-theory-guide",
+      "topic2-s1b-student-cbt",
+      "topic2-s1b-lecturer-script",
+    ],
+    remediationAssetIds: [
+      "topic2-s1b-student-cbt",
+      "n5-theory-guide",
+      "topic2-s1b-lecturer-docx",
+    ],
+    sourceRationale:
+      "Topic 2 Section 1B extends classification into network components: students must identify what a device or role does in the scenario before selecting the answer.",
+  },
   "gate-02": {
     sourceAssetIds: ["syllabus-n4-n6", "n5-paper-mirror", "n5-lecturer-guide"],
     remediationAssetIds: ["n5-readiness-guide"],
@@ -507,6 +621,42 @@ const extractedEvidenceItems: ExtractedEvidence[] = [
       "The N5 intervention framework starts with command and theory control before moving into practical gates under locked timing.",
   },
   {
+    id: "ev-topic2-s1a-clue-method",
+    title: "Topic 2 Section 1A marks depend on coverage clues",
+    assetId: "topic2-s1a-lecturer-script",
+    subjectCodes: ["n5"],
+    category: "guide_principle",
+    summary:
+      "The lecturer script requires students to identify the coverage clue first, then name LAN, MAN, WAN, or Internet-as-WAN with a short justification.",
+  },
+  {
+    id: "ev-topic2-s1a-cbt-progression",
+    title: "Topic 2 Section 1A CBT path moves from guided recall to gate evidence",
+    assetId: "topic2-s1a-student-cbt",
+    subjectCodes: ["n5"],
+    category: "lab_pattern",
+    summary:
+      "The student CBT guide frames Section 1A as a progression from guided clue reading into the timed challenge gate and leak-based recovery.",
+  },
+  {
+    id: "ev-topic2-s1b-role-method",
+    title: "Topic 2 Section 1B marks depend on device-role clues",
+    assetId: "topic2-s1b-lecturer-script",
+    subjectCodes: ["n5"],
+    category: "guide_principle",
+    summary:
+      "The lecturer script requires students to identify the role clue first, then choose the correct network component or connection device.",
+  },
+  {
+    id: "ev-topic2-s1b-cbt-progression",
+    title: "Topic 2 Section 1B CBT path moves from role recognition to gate evidence",
+    assetId: "topic2-s1b-student-cbt",
+    subjectCodes: ["n5"],
+    category: "lab_pattern",
+    summary:
+      "The student CBT guide frames Section 1B as a progression from guided component recognition into timed role-based scenario decisions.",
+  },
+  {
     id: "ev-n5-lab-columns",
     title: "Columns lab reinforces Word layout control",
     assetId: "n5-lab-columns",
@@ -618,6 +768,16 @@ const extractedEvidenceItems: ExtractedEvidence[] = [
 
 export const assessmentEvidencePlans: Record<string, string[]> = {
   "gate-01": ["ev-n5-intervention-order", "ev-n5-file-print-loss"],
+  "gate-01b": [
+    "ev-topic2-s1a-clue-method",
+    "ev-topic2-s1a-cbt-progression",
+    "ev-n5-intervention-order",
+  ],
+  "gate-01b2": [
+    "ev-topic2-s1b-role-method",
+    "ev-topic2-s1b-cbt-progression",
+    "ev-n5-intervention-order",
+  ],
   "gate-02": ["ev-n5-file-print-loss", "ev-n5-intervention-order"],
   "gate-03": ["ev-n5-word-method", "ev-n5-lab-columns", "ev-n5-lab-tables", "ev-n5-lab-labels"],
   "gate-04": ["ev-n5-spreadsheet-method", "ev-n5-func-auditor"],
@@ -722,7 +882,5 @@ export function buildContentAssetHref(assetId: string) {
     return "#";
   }
 
-  return asset.format === "html"
-    ? `/resources/${asset.id}`
-    : `/api/intervention/assets/${asset.id}`;
+  return `/api/intervention/assets/${asset.id}`;
 }

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Topic 2 Section 1A CBT Guide</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: #172033;
+        --muted: #5d677a;
+        --paper: #ffffff;
+        --line: #d8dee9;
+        --accent: #0f766e;
+        --accent-soft: #e6fffb;
+        --warn: #92400e;
+        --warn-soft: #fff7ed;
+        --dark: #111827;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f7f8fb;
+        color: var(--ink);
+        line-height: 1.55;
+      }
+
+      main {
+        width: min(1080px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 24px 0 44px;
+      }
+
+      header {
+        border: 1px solid var(--line);
+        background: var(--paper);
+        padding: clamp(20px, 4vw, 36px);
+        border-radius: 8px;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        letter-spacing: 0;
+      }
+
+      h1 {
+        max-width: 860px;
+        font-size: clamp(2rem, 6vw, 4rem);
+        line-height: 1;
+      }
+
+      h2 {
+        font-size: clamp(1.35rem, 3vw, 2rem);
+        margin-bottom: 12px;
+      }
+
+      h3 {
+        font-size: 1rem;
+        margin-bottom: 8px;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      .eyebrow {
+        margin-bottom: 12px;
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .lead {
+        margin-top: 18px;
+        max-width: 760px;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .chips,
+      .grid,
+      .flow,
+      .questions {
+        display: grid;
+        gap: 12px;
+      }
+
+      .chips {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        margin-top: 22px;
+      }
+
+      .chip,
+      section,
+      .card,
+      .question {
+        border: 1px solid var(--line);
+        background: var(--paper);
+        border-radius: 8px;
+      }
+
+      .chip {
+        padding: 12px;
+        font-weight: 800;
+        text-align: center;
+      }
+
+      section {
+        margin-top: 18px;
+        padding: clamp(18px, 3vw, 28px);
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .card strong {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--accent);
+      }
+
+      .flow {
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        counter-reset: steps;
+      }
+
+      .step {
+        border-left: 4px solid var(--accent);
+        padding: 14px 14px 14px 16px;
+        background: var(--accent-soft);
+        border-radius: 6px;
+      }
+
+      .step::before {
+        counter-increment: steps;
+        content: counter(steps);
+        display: inline-grid;
+        width: 28px;
+        height: 28px;
+        margin-bottom: 8px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 800;
+      }
+
+      .question {
+        padding: 16px;
+      }
+
+      details {
+        margin-top: 10px;
+      }
+
+      summary {
+        cursor: pointer;
+        font-weight: 800;
+      }
+
+      .warning {
+        border-color: #fed7aa;
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+
+      @media (max-width: 640px) {
+        main {
+          width: min(100% - 20px, 1080px);
+          padding-top: 12px;
+        }
+
+        header,
+        section {
+          border-radius: 6px;
+        }
+
+        .chip {
+          text-align: left;
+        }
+      }
+
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #09090b;
+          color: #f4f4f5;
+        }
+
+        header,
+        section,
+        .card,
+        .chip,
+        .question {
+          background: var(--dark);
+          border-color: #374151;
+        }
+
+        .lead,
+        .card,
+        .question {
+          color: #cbd5e1;
+        }
+
+        .step {
+          background: #062f2b;
+        }
+
+        .warning {
+          background: #2b1705;
+          border-color: #92400e;
+          color: #fed7aa;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="eyebrow">Computer Practice N5 | Topic 2 Section 1A</div>
+        <h1>Network Classification CBT Guide</h1>
+        <p class="lead">
+          This guide prepares you for Gate 01B. Your job is not to guess acronyms.
+          Your job is to find the coverage clue, classify the network, and justify
+          the answer in one clear sentence.
+        </p>
+        <div class="chips" aria-label="CBT framing">
+          <div class="chip">ELIM 15: remove impossible options</div>
+          <div class="chip">ELIM 18: choose with evidence</div>
+          <div class="chip">Level 4/5: justify the answer</div>
+        </div>
+      </header>
+
+      <section>
+        <h2>Classification Map</h2>
+        <div class="grid">
+          <div class="card">
+            <strong>LAN</strong>
+            One room, one office, one building, or one local campus-sized area.
+          </div>
+          <div class="card">
+            <strong>MAN</strong>
+            Several sites across one town, city, or metropolitan area.
+          </div>
+          <div class="card">
+            <strong>WAN</strong>
+            Branches across provinces, countries, or very large distances.
+          </div>
+          <div class="card">
+            <strong>Internet</strong>
+            Treated as a global WAN context for this section.
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Answer Method</h2>
+        <div class="flow">
+          <div class="step">
+            <h3>Read the place words</h3>
+            <p>Underline words such as building, city, branch, province, country, or global.</p>
+          </div>
+          <div class="step">
+            <h3>Match the coverage</h3>
+            <p>Local means LAN, city means MAN, very wide distance means WAN.</p>
+          </div>
+          <div class="step">
+            <h3>Check the distractor</h3>
+            <p>Do not choose MAN just because a business has many computers. Coverage decides.</p>
+          </div>
+          <div class="step">
+            <h3>Write the reason</h3>
+            <p>Use this frame: It is a ___ because the scenario covers ___.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Practice Before Gate 01B</h2>
+        <div class="questions">
+          <div class="question">
+            <p><strong>1. A school links computers in one computer lab.</strong></p>
+            <details>
+              <summary>Show answer</summary>
+              <p>LAN. The clue is one local lab.</p>
+            </details>
+          </div>
+          <div class="question">
+            <p><strong>2. A municipality links offices across one city.</strong></p>
+            <details>
+              <summary>Show answer</summary>
+              <p>MAN. The clue is one city or metropolitan area.</p>
+            </details>
+          </div>
+          <div class="question">
+            <p><strong>3. A bank links branches in different countries.</strong></p>
+            <details>
+              <summary>Show answer</summary>
+              <p>WAN. The clue is distance across countries.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="warning">
+        <h2>Leak Check</h2>
+        <p>
+          If you missed a question, name the leak before retrying: theory recall
+          if you forgot the definition, instruction control if you ignored the
+          coverage clue, or time discipline if you rushed before reading.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

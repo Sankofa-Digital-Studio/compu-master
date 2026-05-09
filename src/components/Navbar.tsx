@@ -15,6 +15,7 @@ import {
   readStoredSubjectCode,
   subscribeToStudentSession,
 } from "@/lib/studentSession";
+import { getCriticalLearnerRows } from "@/lib/criticalLearners";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -104,17 +105,7 @@ export default function Navbar() {
         if (cancelled || !payload?.attempts) {
           return;
         }
-        const count = payload.attempts.filter((attempt: { result?: { readinessBand?: string; percent?: number }; total?: number; score?: number }) => {
-          const explicit = attempt.result?.percent;
-          const percent =
-            typeof explicit === "number"
-              ? explicit
-              : attempt.total
-                ? Math.round(((attempt.score ?? 0) / attempt.total) * 100)
-                : null;
-          return attempt.result?.readinessBand === "critical" || (percent !== null && percent <= 40);
-        }).length;
-        setCriticalCount(count);
+        setCriticalCount(getCriticalLearnerRows(payload.attempts).length);
       })
       .catch(() => {
         if (!cancelled) {

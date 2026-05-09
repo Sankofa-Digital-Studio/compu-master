@@ -1,7 +1,7 @@
 export type TopicTaskEntry = {
   code: string;
   label: string;
-  topic: "topic1" | "topic2";
+  topic: "topic1" | "topic2" | "topic4";
   section: string;
   type: "section_pack" | "mastery" | "guide" | "worked_example" | "challenge_test";
 };
@@ -22,6 +22,9 @@ export const topicTaskCatalogN5: TopicTaskEntry[] = [
   { code: "topic2_s1a_guide", label: "Topic 2 - Section 1A Guide", topic: "topic2", section: "1A", type: "guide" },
   { code: "topic2_s1a_worked", label: "Topic 2 - Section 1A Worked Example", topic: "topic2", section: "1A", type: "worked_example" },
   { code: "topic2_s1a_challenge", label: "Topic 2 - Section 1A Challenge Test", topic: "topic2", section: "1A", type: "challenge_test" },
+  { code: "topic2_s1b_guide", label: "Topic 2 - Section 1B Guide", topic: "topic2", section: "1B", type: "guide" },
+  { code: "topic2_s1b_worked", label: "Topic 2 - Section 1B Worked Example", topic: "topic2", section: "1B", type: "worked_example" },
+  { code: "topic2_s1b_challenge", label: "Topic 2 - Section 1B Challenge Test", topic: "topic2", section: "1B", type: "challenge_test" },
   { code: "topic2_s2a_guide", label: "Topic 2 - Section 2A Guide", topic: "topic2", section: "2A", type: "guide" },
   { code: "topic2_s2a_worked", label: "Topic 2 - Section 2A Worked Example", topic: "topic2", section: "2A", type: "worked_example" },
   { code: "topic2_s2a_challenge", label: "Topic 2 - Section 2A Challenge Test", topic: "topic2", section: "2A", type: "challenge_test" },
@@ -31,4 +34,13 @@ export const topicTaskCatalogN5: TopicTaskEntry[] = [
   { code: "topic2_s2b_extra_practice", label: "Topic 2 - Section 2B Extra Practice", topic: "topic2", section: "2B", type: "worked_example" },
   { code: "topic2_s3_revision_map", label: "Topic 2 - Section 3 Consolidation Revision Map", topic: "topic2", section: "3", type: "section_pack" },
   { code: "topic2_mastery_150", label: "Topic 2 - Mastery Assessment 150 Marks", topic: "topic2", section: "Mastery", type: "mastery" },
+  { code: "topic4_s1a_guide", label: "Topic 4 - Section 1A Guide", topic: "topic4", section: "1A", type: "guide" },
+  { code: "topic4_s1a_worked", label: "Topic 4 - Section 1A Worked Example", topic: "topic4", section: "1A", type: "worked_example" },
+  { code: "topic4_s1a_challenge", label: "Topic 4 - Section 1A Challenge Test", topic: "topic4", section: "1A", type: "challenge_test" },
+  { code: "topic4_s1b_guide", label: "Topic 4 - Section 1B Guide", topic: "topic4", section: "1B", type: "guide" },
+  { code: "topic4_s1b_worked", label: "Topic 4 - Section 1B Worked Example", topic: "topic4", section: "1B", type: "worked_example" },
+  { code: "topic4_s1b_challenge", label: "Topic 4 - Section 1B Challenge Test", topic: "topic4", section: "1B", type: "challenge_test" },
+  { code: "topic4_s1c_guide", label: "Topic 4 - Section 1C Guide", topic: "topic4", section: "1C", type: "guide" },
+  { code: "topic4_s1c_worked", label: "Topic 4 - Section 1C Worked Example", topic: "topic4", section: "1C", type: "worked_example" },
+  { code: "topic4_s1c_challenge", label: "Topic 4 - Section 1C Challenge Test", topic: "topic4", section: "1C", type: "challenge_test" },
 ];
