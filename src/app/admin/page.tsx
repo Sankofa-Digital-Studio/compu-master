@@ -453,6 +453,43 @@ function buildTopicLifecycleAuditMarkdown(input: {
   return `${header}${tableHead}${rows}\n`;
 }
 
+function buildTopicLifecycleAuditCsv(input: {
+  snapshots: Array<{
+    topicCode: string;
+    sectionCode: string;
+    contentState: string;
+    requiredArtifacts: string[];
+    presentArtifacts: string[];
+    missingArtifacts: string[];
+  }>;
+}) {
+  const head = "topicCode,sectionCode,contentState,requiredArtifacts,presentArtifacts,missingArtifacts";
+  const lines = input.snapshots.map((row) =>
+    [
+      row.topicCode,
+      row.sectionCode,
+      row.contentState,
+      row.requiredArtifacts.join("|"),
+      row.presentArtifacts.join("|"),
+      row.missingArtifacts.join("|"),
+    ]
+      .map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
+      .join(",")
+  );
+  return [head, ...lines].join("\n");
+}
+
+const strictTopicAssetKeywordMap: Record<string, string[]> = {
+  "topic2::1A": ["topic 2", "section 1a", "worked"],
+  "topic2::2A": ["topic 2", "section 2a", "worked"],
+  "topic2::2B": ["topic 2", "section 2b", "worked"],
+  "topic2::3": ["topic 2", "section 3"],
+  "topic2::MASTERY": ["topic 2", "mastery"],
+  "topic4::1A": ["topic 4", "section 1a", "worked"],
+  "topic4::1B": ["topic 4", "section 1b", "worked"],
+  "topic4::1C": ["topic 4", "section 1c", "worked"],
+};
+
 function getRiskTrendLabel(percent: number | null) {
   if (percent === null) {
     return "no_data";
@@ -1628,6 +1665,28 @@ export default function AdminPage() {
     anchor.remove();
     URL.revokeObjectURL(url);
     setTopic4StateMessage("Topic lifecycle audit downloaded.");
+  };
+  const downloadTopicLifecycleAuditCsv = () => {
+    const csv = buildTopicLifecycleAuditCsv({
+      snapshots: topicSectionSnapshots.map((item) => ({
+        topicCode: item.topicCode,
+        sectionCode: item.sectionCode,
+        contentState: item.contentState,
+        requiredArtifacts: item.requiredArtifacts,
+        presentArtifacts: item.presentArtifacts,
+        missingArtifacts: item.missingArtifacts,
+      })),
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `topic-lifecycle-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    setTopic4StateMessage("Topic lifecycle audit CSV downloaded.");
   };
 
   return (
@@ -3153,6 +3212,28 @@ export default function AdminPage() {
               >
                 Download Topic Lifecycle Audit (MD)
               </button>
+              <button
+                type="button"
+                onClick={downloadTopicLifecycleAuditCsv}
+                className="w-full rounded-lg border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-800"
+              >
+                Download Topic Lifecycle Audit (CSV)
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const template = "assessment_code,upload_kind,expected_file\\ntask_3,semester_review,Task_3_Correction.docx";
+                  try {
+                    await navigator.clipboard.writeText(template);
+                    setUploadMessage("Task 3 upload template copied.");
+                  } catch {
+                    setUploadMessage("Could not copy Task 3 template.");
+                  }
+                }}
+                className="w-full rounded-lg border border-amber-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-amber-900 hover:bg-amber-50 dark:border-amber-700 dark:text-amber-200 dark:hover:bg-amber-900/30"
+              >
+                Copy Task 3 Template
+              </button>
             </div>
           </div>
 
@@ -3242,14 +3323,17 @@ export default function AdminPage() {
                             setSupportAssessmentId(
                               topicAssessmentId
                             );
+                            const key = `${section.topicCode.toLowerCase()}::${section.sectionCode.toUpperCase()}`;
+                            const strictKeywords = strictTopicAssetKeywordMap[key] ?? [];
                             const suggestedAssets = getSubjectAssets("n5")
                               .filter((asset) => {
                                 const label = `${asset.shortLabel} ${asset.description}`.toLowerCase();
-                                const topicMatch = label.includes(section.topicCode.toLowerCase());
-                                const sectionMatch = label.includes(section.sectionCode.toLowerCase());
-                                const workedMatch =
-                                  label.includes("worked example") || label.includes("worked");
-                                return topicMatch && sectionMatch && workedMatch;
+                                if (!strictKeywords.length) {
+                                  return false;
+                                }
+                                return strictKeywords.every((keyword) =>
+                                  label.includes(keyword.toLowerCase())
+                                );
                               })
                               .map((asset) => asset.id)
                               .slice(0, 6);
@@ -3258,7 +3342,11 @@ export default function AdminPage() {
                               `Auto-link remediation: assign worked example first for ${section.topicCode.toUpperCase()} ${section.sectionCode}, then run challenge test evidence cycle.`
                             );
                             setSupportMessage(
-                              `${section.topicCode.toUpperCase()} ${section.sectionCode} support shortcut loaded. Select learner and save assignment.`
+                              `${section.topicCode.toUpperCase()} ${section.sectionCode} support shortcut loaded. ${
+                                suggestedAssets.length
+                                  ? `${suggestedAssets.length} strict-matched assets preselected.`
+                                  : "No strict asset match found; upload/map worked asset first."
+                              }`
                             );
                           }}
                           className="rounded-md border border-amber-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-900"

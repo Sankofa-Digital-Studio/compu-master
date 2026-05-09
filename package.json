@@ -1,6 +1,6 @@
 {
   "name": "computer-master-class",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -19,6 +19,7 @@
     "validate:pilot-rollout": "node scripts/validate-pilot-rollout.mjs",
     "backup:db": "node scripts/backup-intervention-db.mjs",
     "verify:rollback": "node scripts/verify-rollback-readiness.mjs",
+    "test:topic-lifecycle-contract": "node scripts/topic-lifecycle-contract.mjs",
     "audit:microcopy": "node scripts/microcopy-audit.mjs",
     "deploy:preview": "vercel deploy --yes",
     "deploy:prod": "vercel deploy --prod --yes",
