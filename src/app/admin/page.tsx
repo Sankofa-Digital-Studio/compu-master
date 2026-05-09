@@ -11,6 +11,7 @@ import {
   TOPIC4_CODE,
   TOPIC4_REQUIRED_ARTIFACTS,
   buildTopicSectionSnapshot,
+  inferTopic2SectionCode,
   inferTopic4SectionCode,
   type TopicContentState,
 } from "@/lib/topicContentLifecycle";
@@ -82,6 +83,7 @@ type AdminPayload = {
   };
   storageMode?: "file" | "memory";
   topicSectionStates?: Array<{
+    subjectCode: SubjectCode;
     topicCode: string;
     sectionCode: string;
     contentState: TopicContentState;
@@ -300,6 +302,7 @@ async function saveSupportAssignment(payload: {
 }
 
 async function setTopicSectionState(payload: {
+  subjectCode: SubjectCode;
   topicCode: string;
   sectionCode: string;
   contentState: TopicContentState;
@@ -420,6 +423,7 @@ function getUploadKindLabel(kind: ScriptUploadState["uploadKind"]) {
 function getTopicSectionSupportAssessmentId(topicCode: string, sectionCode: string) {
   const key = `${topicCode.toLowerCase()}::${sectionCode.toUpperCase()}`;
   if (key === "topic2::1A") return "gate-01b";
+  if (key === "topic2::1B") return "gate-01b2";
   if (key === "topic2::2A") return "gate-01c";
   if (key === "topic2::2B") return "gate-01d";
   if (key === "topic2::3") return "gate-01e";
@@ -812,7 +816,7 @@ export default function AdminPage() {
     const map = new Map<string, TopicContentState>();
     for (const state of data.topicSectionStates ?? []) {
       map.set(
-        `${state.topicCode.toLowerCase()}::${state.sectionCode.toUpperCase()}`,
+        `${state.subjectCode}::${state.topicCode.toLowerCase()}::${state.sectionCode.toUpperCase()}`,
         state.contentState
       );
     }
@@ -825,19 +829,28 @@ export default function AdminPage() {
     const keys = new Set<string>();
     topicUploads.forEach((upload) => {
       if (upload.topicCode && upload.sectionCode) {
-        keys.add(`${upload.topicCode.toLowerCase()}::${upload.sectionCode.toUpperCase()}`);
+        keys.add(
+          `${upload.subjectCode}::${upload.topicCode.toLowerCase()}::${upload.sectionCode.toUpperCase()}`
+        );
       }
     });
     const snapshots = Array.from(keys).map((key) => {
-      const [topicCode, sectionCode] = key.split("::");
-      return buildTopicSectionSnapshot({
+      const [subjectCode, topicCode, sectionCode] = key.split("::") as [
+        SubjectCode,
+        string,
+        string,
+      ];
+      return {
+        subjectCode,
+        ...buildTopicSectionSnapshot({
         topicCode,
         sectionCode,
         contentState: topicSectionStatesMap.get(key) ?? "draft",
-        uploads: topicUploads,
+        uploads: topicUploads.filter((upload) => upload.subjectCode === subjectCode),
         updatedAt: Date.now(),
         updatedBy: "teacher",
-      });
+        }),
+      };
     });
     return snapshots.sort((a, b) =>
       `${a.topicCode}-${a.sectionCode}`.localeCompare(`${b.topicCode}-${b.sectionCode}`)
@@ -1171,7 +1184,8 @@ export default function AdminPage() {
   const handleTopicSectionStateChange = async (
     topicCode: string,
     sectionCode: string,
-    contentState: TopicContentState
+    contentState: TopicContentState,
+    subjectCode: SubjectCode = "n5"
   ) => {
     const snapshot = topicSectionSnapshots.find(
       (item) =>
@@ -1186,7 +1200,7 @@ export default function AdminPage() {
     }
     try {
       setTopic4StateMessage("");
-      await setTopicSectionState({ topicCode, sectionCode, contentState });
+      await setTopicSectionState({ subjectCode, topicCode, sectionCode, contentState });
       setTopic4StateMessage(
         `${topicCode.toUpperCase()} ${sectionCode} state set to ${contentState.replaceAll("_", " ")}.`
       );
@@ -1572,8 +1586,7 @@ export default function AdminPage() {
     if (topic4Section) {
       return { topicCode: TOPIC4_CODE, sectionCode: topic4Section };
     }
-    const topic2Section =
-      uploadAssessmentCode.trim().toLowerCase().startsWith("topic2_s1a") ? "1A" : null;
+    const topic2Section = inferTopic2SectionCode(uploadAssessmentCode);
     if (topic2Section) {
       return { topicCode: "topic2", sectionCode: topic2Section };
     }
@@ -1616,9 +1629,9 @@ export default function AdminPage() {
       setUploadTopicContentState("draft");
       return;
     }
-    const key = `${uploadTopicInference.topicCode.toLowerCase()}::${uploadTopicInference.sectionCode.toUpperCase()}`;
+    const key = `${uploadSubject}::${uploadTopicInference.topicCode.toLowerCase()}::${uploadTopicInference.sectionCode.toUpperCase()}`;
     setUploadTopicContentState(topicSectionStatesMap.get(key) ?? "draft");
-  }, [topicSectionStatesMap, uploadTopicInference]);
+  }, [topicSectionStatesMap, uploadSubject, uploadTopicInference]);
 
   const downloadWeeklyReport = async () => {
     setReportLoading(true);
@@ -3277,7 +3290,8 @@ export default function AdminPage() {
                           void handleTopicSectionStateChange(
                             section.topicCode,
                             section.sectionCode,
-                            "draft"
+                            "draft",
+                            section.subjectCode
                           )
                         }
                         className="rounded-md border border-slate-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em]"
@@ -3290,7 +3304,8 @@ export default function AdminPage() {
                           void handleTopicSectionStateChange(
                             section.topicCode,
                             section.sectionCode,
-                            "ready_for_review"
+                            "ready_for_review",
+                            section.subjectCode
                           )
                         }
                         className="rounded-md border border-blue-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-blue-800"
@@ -3303,7 +3318,8 @@ export default function AdminPage() {
                           void handleTopicSectionStateChange(
                             section.topicCode,
                             section.sectionCode,
-                            "released"
+                            "released",
+                            section.subjectCode
                           )
                         }
                         className="rounded-md border border-emerald-300 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-800"

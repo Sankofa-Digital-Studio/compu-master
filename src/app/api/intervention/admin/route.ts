@@ -80,6 +80,7 @@ export async function POST(request: Request) {
     action?: string;
     entries?: Array<{ subjectCode: string; studentCode: string }>;
     isActive?: boolean;
+    subjectCode?: string;
     topicCode?: string;
     sectionCode?: string;
     contentState?: "draft" | "ready_for_review" | "released";
@@ -115,9 +116,10 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+    const subjectCode = resolveSubjectCode(payload.subjectCode ?? "n5", null);
 
     if (payload.contentState === "released") {
-      const uploads = await listScriptUploads({ limit: 600 });
+      const uploads = await listScriptUploads({ subjectCode, limit: 600 });
       const snapshot = buildTopicSectionSnapshot({
         topicCode: payload.topicCode,
         sectionCode: payload.sectionCode,
@@ -141,6 +143,7 @@ export async function POST(request: Request) {
     }
 
     const saved = await setTopicSectionState({
+      subjectCode,
       topicCode: payload.topicCode,
       sectionCode: payload.sectionCode,
       contentState: payload.contentState,
@@ -155,6 +158,7 @@ export async function POST(request: Request) {
       metadata: {
         topicCode: saved.topicCode,
         sectionCode: saved.sectionCode,
+        subjectCode: saved.subjectCode,
         contentState: saved.contentState,
       },
     });

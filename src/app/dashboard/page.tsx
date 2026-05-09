@@ -745,6 +745,13 @@ function DashboardPageContent() {
         label: "Network types and coverage classification",
       };
     }
+    if (activeAssessment.id === "gate-01b2") {
+      return {
+        topic: "Topic 2",
+        section: "1B",
+        label: "Network components and role classification",
+      };
+    }
     if (activeAssessment.moduleId?.startsWith("topic4-")) {
       return {
         topic: "Topic 4",

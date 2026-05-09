@@ -111,6 +111,7 @@ export type ScriptUploadState = {
 const TOPIC_SECTION_STATES_META_KEY = "topic_section_states_v1";
 
 export type TopicSectionStateRecord = {
+  subjectCode: SubjectCode;
   topicCode: string;
   sectionCode: string;
   contentState: TopicContentState;
@@ -372,8 +373,12 @@ function setMetadataValue(metaKey: string, metaValue: string) {
   ).run(metaKey, metaValue);
 }
 
-function buildTopicSectionKey(topicCode: string, sectionCode: string) {
-  return `${topicCode.trim().toLowerCase()}::${sectionCode.trim().toUpperCase()}`;
+function buildTopicSectionKey(
+  topicCode: string,
+  sectionCode: string,
+  subjectCode: SubjectCode = "n5"
+) {
+  return `${resolveSubjectCode(subjectCode, null)}::${topicCode.trim().toLowerCase()}::${sectionCode.trim().toUpperCase()}`;
 }
 
 function readTopicSectionStateMap() {
@@ -388,7 +393,9 @@ function readTopicSectionStateMap() {
       if (!record?.topicCode || !record?.sectionCode || !record?.contentState) {
         continue;
       }
-      map.set(buildTopicSectionKey(record.topicCode, record.sectionCode), {
+      const subjectCode = resolveSubjectCode(record.subjectCode ?? "n5", null);
+      map.set(buildTopicSectionKey(record.topicCode, record.sectionCode, subjectCode), {
+        subjectCode,
         topicCode: record.topicCode.trim().toLowerCase(),
         sectionCode: record.sectionCode.trim().toUpperCase(),
         contentState:
@@ -1892,6 +1899,7 @@ export async function listTopicSectionStates() {
 }
 
 export async function setTopicSectionState(input: {
+  subjectCode?: SubjectCode;
   topicCode: string;
   sectionCode: string;
   contentState: TopicContentState;
@@ -1899,8 +1907,10 @@ export async function setTopicSectionState(input: {
 }) {
   await ensureLegacyMigration();
   const map = readTopicSectionStateMap();
-  const key = buildTopicSectionKey(input.topicCode, input.sectionCode);
+  const subjectCode = resolveSubjectCode(input.subjectCode ?? "n5", null);
+  const key = buildTopicSectionKey(input.topicCode, input.sectionCode, subjectCode);
   const record: TopicSectionStateRecord = {
+    subjectCode,
     topicCode: input.topicCode.trim().toLowerCase(),
     sectionCode: input.sectionCode.trim().toUpperCase(),
     contentState: input.contentState,
@@ -1912,8 +1922,12 @@ export async function setTopicSectionState(input: {
   return record;
 }
 
-export async function getTopicSectionState(topicCode: string, sectionCode: string) {
+export async function getTopicSectionState(
+  topicCode: string,
+  sectionCode: string,
+  subjectCode: SubjectCode = "n5"
+) {
   await ensureLegacyMigration();
   const map = readTopicSectionStateMap();
-  return map.get(buildTopicSectionKey(topicCode, sectionCode)) ?? null;
+  return map.get(buildTopicSectionKey(topicCode, sectionCode, subjectCode)) ?? null;
 }

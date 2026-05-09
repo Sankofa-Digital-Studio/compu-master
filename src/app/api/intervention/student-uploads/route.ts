@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   const sectionStates = await listTopicSectionStates();
   const stateMap = new Map(
     sectionStates.map((state) => [
-      `${state.topicCode.toLowerCase()}::${state.sectionCode.toUpperCase()}`,
+      `${state.subjectCode}::${state.topicCode.toLowerCase()}::${state.sectionCode.toUpperCase()}`,
       state.contentState,
     ])
   );
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
     if (!upload.sectionCode) {
       return false;
     }
-    const key = `${topicCode}::${upload.sectionCode.toUpperCase()}`;
+    const key = `${upload.subjectCode}::${topicCode}::${upload.sectionCode.toUpperCase()}`;
     return stateMap.get(key) === "released";
   });
 

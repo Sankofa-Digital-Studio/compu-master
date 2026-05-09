@@ -20,6 +20,7 @@ import {
   TOPIC4_CODE,
   TOPIC4_REQUIRED_ARTIFACTS,
   buildTopicSectionSnapshot,
+  inferTopicArtifactTypeFromAssessmentCode,
   inferTopic2SectionCode,
   inferTopic4SectionCode,
   inferTopicArtifactTypeFromFileName,
@@ -179,6 +180,18 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
+  const validFiles = files.slice(0, 8).filter((file) => {
+    if (file.size > MAX_FILE_BYTES) {
+      return false;
+    }
+    return Boolean(getExtension(file.name || ""));
+  });
+  if (!validFiles.length) {
+    return NextResponse.json(
+      { error: "No valid files were uploaded. Allowed: images, PDF, DOCX, TXT, CSV, MD." },
+      { status: 400 }
+    );
+  }
   const baseDir = getScriptUploadDirectory();
   const studentDir = path.join(
     baseDir,
@@ -198,7 +211,7 @@ export async function POST(request: NextRequest) {
       : undefined;
   const sectionCode = inferredTopic4SectionCode ?? inferredTopic2SectionCode ?? undefined;
   const sectionState = topicCode && sectionCode
-    ? await getTopicSectionState(topicCode, sectionCode)
+    ? await getTopicSectionState(topicCode, sectionCode, subjectCode)
     : null;
   const contentState: TopicContentState | undefined =
     topicCode && sectionCode
@@ -209,16 +222,85 @@ export async function POST(request: NextRequest) {
         : sectionState?.contentState ?? "draft"
       : undefined;
 
-  for (const file of files.slice(0, 8)) {
-    if (file.size > MAX_FILE_BYTES) {
-      continue;
-    }
+  let topicSectionSnapshot = null;
+  if (topicCode && sectionCode) {
+    const existingSectionUploads = await listScriptUploads({
+      subjectCode,
+      limit: 600,
+    });
+    const prospectiveUploads: ScriptUploadState[] = validFiles.map((file) => ({
+      id: `pending-${file.name}`,
+      uploadKind,
+      studentCode,
+      subjectCode,
+      assessmentCode,
+      note,
+      originalFileName: file.name,
+      mimeType: file.type || "application/octet-stream",
+      sizeBytes: file.size,
+      relativePath: "",
+      uploadedAt: Date.now(),
+      uploadedBy: "teacher",
+      topicCode,
+      sectionCode,
+      artifactType:
+        inferTopicArtifactTypeFromFileName(file.name) === "unknown"
+          ? inferTopicArtifactTypeFromAssessmentCode(assessmentCode)
+          : inferTopicArtifactTypeFromFileName(file.name),
+      contentState,
+    }));
+    const generatedProspectiveUploads: ScriptUploadState[] = autoGenerateCorrections
+      ? [
+          {
+            id: "pending-generated-guide",
+            uploadKind: "semester_review",
+            studentCode,
+            subjectCode,
+            assessmentCode,
+            note,
+            originalFileName: `${assessmentCode}-semester_review-auto-guide.md`,
+            mimeType: "text/markdown",
+            sizeBytes: 0,
+            relativePath: "",
+            uploadedAt: Date.now(),
+            uploadedBy: "system",
+            topicCode,
+            sectionCode,
+            artifactType: "guide",
+            contentState,
+          },
+        ]
+      : [];
+    const snapshot = buildTopicSectionSnapshot({
+      topicCode,
+      sectionCode,
+      contentState: contentState ?? "draft",
+      uploads: [
+        ...existingSectionUploads,
+        ...prospectiveUploads,
+        ...generatedProspectiveUploads,
+      ],
+      updatedAt: Date.now(),
+      updatedBy: "teacher",
+    });
 
+    if (contentState === "released" && snapshot.missingArtifacts.length > 0) {
+      return NextResponse.json(
+        {
+          error: "topic_section_release_blocked_missing_artifacts",
+          topicCode,
+          sectionCode,
+          requiredArtifacts: TOPIC4_REQUIRED_ARTIFACTS,
+          missingArtifacts: snapshot.missingArtifacts,
+        },
+        { status: 400 }
+      );
+    }
+    topicSectionSnapshot = snapshot;
+  }
+
+  for (const file of validFiles) {
     const extension = getExtension(file.name || "");
-    if (!extension) {
-      continue;
-    }
-
     const id = randomBytes(12).toString("hex");
     const safeName = sanitizeSegment(path.basename(file.name, extension), "upload");
     const persistedName = `${Date.now()}-${safeName}-${id}${extension}`;
@@ -229,7 +311,11 @@ export async function POST(request: NextRequest) {
     const bytes = Buffer.from(await file.arrayBuffer());
     await writeFile(absolutePath, bytes);
 
-    const artifactType = inferTopicArtifactTypeFromFileName(file.name);
+    const fileArtifactType = inferTopicArtifactTypeFromFileName(file.name);
+    const artifactType =
+      fileArtifactType === "unknown"
+        ? inferTopicArtifactTypeFromAssessmentCode(assessmentCode)
+        : fileArtifactType;
     const saved = await saveScriptUpload({
       id,
       uploadKind,
@@ -297,11 +383,10 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  let topicSectionSnapshot = null;
   if (topicCode && sectionCode) {
     const allSectionUploads = await listScriptUploads({
       subjectCode,
-      limit: 300,
+      limit: 600,
     });
     const snapshot = buildTopicSectionSnapshot({
       topicCode,
@@ -312,20 +397,8 @@ export async function POST(request: NextRequest) {
       updatedBy: "teacher",
     });
 
-    if (contentState === "released" && snapshot.missingArtifacts.length > 0) {
-      return NextResponse.json(
-        {
-          error: "topic_section_release_blocked_missing_artifacts",
-          topicCode,
-          sectionCode,
-          requiredArtifacts: TOPIC4_REQUIRED_ARTIFACTS,
-          missingArtifacts: snapshot.missingArtifacts,
-        },
-        { status: 400 }
-      );
-    }
-
     await setTopicSectionState({
+      subjectCode,
       topicCode,
       sectionCode,
       contentState:
@@ -335,13 +408,6 @@ export async function POST(request: NextRequest) {
       updatedBy: "teacher",
     });
     topicSectionSnapshot = snapshot;
-  }
-
-  if (!savedUploads.length) {
-    return NextResponse.json(
-      { error: "No valid files were uploaded. Allowed: images, PDF, DOCX, TXT, CSV, MD." },
-      { status: 400 }
-    );
   }
 
   await saveInterventionEvent({

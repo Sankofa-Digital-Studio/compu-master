@@ -21,6 +21,7 @@ export const TOPIC4_REQUIRED_ARTIFACTS: TopicArtifactType[] = [
   "worked_example",
   "challenge_test",
 ];
+export const TOPIC_REQUIRED_ARTIFACTS = TOPIC4_REQUIRED_ARTIFACTS;
 
 const topic4SectionAssessmentPrefix: Record<string, string> = {
   topic4_s1a: "1A",
@@ -30,6 +31,7 @@ const topic4SectionAssessmentPrefix: Record<string, string> = {
 
 const topic2SectionAssessmentPrefix: Record<string, string> = {
   topic2_s1a: "1A",
+  topic2_s1b: "1B",
   topic2_s2a: "2A",
   topic2_s2b: "2B",
   topic2_s3: "3",
@@ -61,16 +63,35 @@ export function inferTopicArtifactTypeFromFileName(fileName: string): TopicArtif
   if (!normalized) {
     return "unknown";
   }
-  if (normalized.includes("challenge_test") || normalized.includes("challenge test")) {
+  if (
+    normalized.includes("challenge_test") ||
+    normalized.includes("challenge test") ||
+    normalized.includes("_challenge") ||
+    normalized.includes("-challenge")
+  ) {
     return "challenge_test";
   }
-  if (normalized.includes("worked_examples") || normalized.includes("worked example")) {
+  if (
+    normalized.includes("worked_examples") ||
+    normalized.includes("worked example") ||
+    normalized.includes("_worked") ||
+    normalized.includes("-worked")
+  ) {
     return "worked_example";
   }
-  if (normalized.includes("cbt_guide") || normalized.includes("cbt guide")) {
+  if (
+    normalized.includes("cbt_guide") ||
+    normalized.includes("cbt guide") ||
+    normalized.includes("_guide") ||
+    normalized.includes("-guide")
+  ) {
     return "guide";
   }
   return "unknown";
+}
+
+export function inferTopicArtifactTypeFromAssessmentCode(assessmentCode: string) {
+  return inferTopicArtifactTypeFromFileName(assessmentCode);
 }
 
 export function collectTopicSectionArtifacts(
@@ -103,11 +124,7 @@ export function buildTopicSectionSnapshot(input: {
   updatedAt: number;
   updatedBy: string;
 }) {
-  const requiredArtifacts =
-    input.topicCode.toLowerCase() === TOPIC4_CODE ||
-    input.topicCode.toLowerCase() === TOPIC2_CODE
-      ? TOPIC4_REQUIRED_ARTIFACTS
-      : TOPIC4_REQUIRED_ARTIFACTS;
+  const requiredArtifacts = TOPIC_REQUIRED_ARTIFACTS;
   const presentArtifacts = Array.from(
     collectTopicSectionArtifacts(input.uploads, input.topicCode, input.sectionCode)
   ).filter(

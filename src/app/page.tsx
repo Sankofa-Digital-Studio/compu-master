@@ -5,7 +5,6 @@ import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "re
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   getSubjectCatalog,
-  resolveSubjectCode,
 } from "@/lib/interventionCatalog";
 import {
   readStoredStudentCode,
