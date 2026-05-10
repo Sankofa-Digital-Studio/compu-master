@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-05-10T05:12:43",
+  "generatedAt": "2026-05-10T11:29:21",
   "syllabusSource": "theory_and_guides/Nated/N4-N6 Computer Practice Syllabus.pdf",
   "sourceRoot": "theory_and_guides/Nated/Nated_5",
   "strategy": "Extract snippets; do not publish full uploaded source documents unless the gate requires a data file or assessment reference.",
@@ -1216,7 +1216,7 @@
       "evidence": [
         "source evaluation table",
         "worked example correction",
-        "reliability explanation"
+        "35-mark challenge response"
       ],
       "progression": [
         "ELIM 15: identify weak source clues",
@@ -1242,7 +1242,189 @@
           "role": "support"
         }
       ],
-      "assessmentSources": [],
+      "assessmentSources": [
+        {
+          "label": "Topic 4 3A Challenge 35 Marks",
+          "relative_path": "external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic4-section3b",
+      "topic": "Topic 4",
+      "section": "Section 3B",
+      "gateLabel": "Topic 4 Gate H",
+      "learnerTitle": "Search Queries and Website Evaluation",
+      "syllabusFocus": "Topic 4: use the World Wide Web to obtain information, control search results, evaluate website quality, and avoid plagiarism.",
+      "syllabusSnippet": [
+        "tool to learn, research, organise, evaluate and communicate information."
+      ],
+      "primarySnippet": [
+        "Advanced Search Engine Queries and Website Evaluation",
+        "Evidence boundary: This file uses only the supplied Topic 4 material on Internet information sources, advanced search queries, Boolean operators, website evaluation, and plagiarism awareness.",
+        "CBT framing: The goal is accurate reasoning, not panic memorisation. Read the clue, name the concept, then justify it in one clean sentence.",
+        "Worked Examples: Search Queries and Website Evaluation",
+        "Evidence boundary: This file uses only the supplied Topic 4 material on Internet information sources, advanced search queries, Boolean operators, website evaluation, and plagiarism awareness.",
+        "CBT framing: The goal is accurate reasoning, not panic memorisation. Read the clue, name the concept, then justify it in one clean sentence."
+      ],
+      "learnerTask": "Choose the correct search query type or operator, then evaluate a website using authority, accuracy, objectivity, and currency.",
+      "lecturerAssessment": "Mark query control, operator choice, website-evaluation criteria, and whether the learner can explain plagiarism risk in plain language.",
+      "leakCode": "VERIFICATION_DISCIPLINE",
+      "evidence": [
+        "search operator table",
+        "website evaluation paragraph",
+        "45-mark challenge response"
+      ],
+      "progression": [
+        "ELIM 15: identify the search need",
+        "ELIM 18: choose the correct operator or evaluation criterion",
+        "Level 4/5: justify the query and website decision"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 4 3B Search Evaluation Guide",
+          "relative_path": "external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 4 3B Worked Examples",
+          "relative_path": "external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Topic 4 3B Challenge 45 Marks",
+          "relative_path": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic4-section4",
+      "topic": "Topic 4",
+      "section": "Section 4",
+      "gateLabel": "Topic 4 Gate I",
+      "learnerTitle": "Topic 4 Consolidation and Revision Map",
+      "syllabusFocus": "Topic 4: consolidate internet applications, internet service technologies, sources of information, search queries, and website evaluation.",
+      "syllabusSnippet": [
+        "The diagram below illustrates how the main topic areas of the computer practice subject support the"
+      ],
+      "primarySnippet": [
+        "Consolidation and Revision Map",
+        "Name: __________________________ Date: _______________ Class: __________",
+        "Plan reference: This consolidates all Topic 4 sections after 3B_2."
+      ],
+      "learnerTask": "Build a revision map that links each Topic 4 keyword to a scenario clue, common wrong answer, and correction rule.",
+      "lecturerAssessment": "Mark whether the learner connects definitions, examples, and scenario clues instead of listing labels without reasons.",
+      "leakCode": "INSTRUCTION_CONTROL",
+      "evidence": [
+        "Topic 4 revision map",
+        "keyword correction bank",
+        "scenario clue table"
+      ],
+      "progression": [
+        "ELIM 15: find the weak Topic 4 block",
+        "ELIM 18: correct the clue-to-concept match",
+        "Level 4/5: explain the answer path across sections"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 4 Section 4 Consolidation",
+          "relative_path": "external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        },
+        {
+          "label": "N5 Readiness Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Topic 4 3A Challenge 35 Marks",
+          "relative_path": "external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+          "role": "assessment"
+        },
+        {
+          "label": "Topic 4 3B Challenge 45 Marks",
+          "relative_path": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic4-mastery",
+      "topic": "Topic 4",
+      "section": "Mastery",
+      "gateLabel": "Topic 4 Mastery Gate",
+      "learnerTitle": "Internet and Communication Skills Mastery",
+      "syllabusFocus": "Topic 4: final readiness across syllabus blocks 4.1, 4.2, and 4.3 using theory, scenarios, and integrated search evaluation.",
+      "syllabusSnippet": [
+        "Internet and"
+      ],
+      "primarySnippet": [
+        "Consolidation and Revision Map",
+        "Name: __________________________ Date: _______________ Class: __________",
+        "Plan reference: This consolidates all Topic 4 sections after 3B_2."
+      ],
+      "learnerTask": "Complete the 150-mark mastery assessment and produce a learning-path decision from the repeated leak categories.",
+      "lecturerAssessment": "Use the mastery score, scenario explanations, and leak evidence to decide whether the learner progresses or returns to a targeted Topic 4 gate.",
+      "leakCode": "TIME_DISCIPLINE",
+      "evidence": [
+        "150-mark mastery script",
+        "leak correction table",
+        "lecturer readiness decision"
+      ],
+      "progression": [
+        "ELIM 15: isolate the weakest Topic 4 block",
+        "ELIM 18: close repeated search, service, or evaluation leaks",
+        "Level 4/5: sustain timed scenario reasoning across Topic 4"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 4 Section 4 Consolidation",
+          "relative_path": "external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        },
+        {
+          "label": "N5 Readiness Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Topic 4 Mastery 150 Marks",
+          "relative_path": "external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+          "role": "assessment"
+        }
+      ],
       "dataFolders": []
     }
   ],
@@ -2565,6 +2747,54 @@
     }
   ],
   "externalPrimaryEvidence": [
+    {
+      "relativePath": "external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38836
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38859
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38738
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39144
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38939
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39131
+    },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx",
       "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx",

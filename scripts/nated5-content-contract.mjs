@@ -59,6 +59,9 @@ const requiredGateIds = [
   "topic4-section2b",
   "topic4-section2c",
   "topic4-section3a",
+  "topic4-section3b",
+  "topic4-section4",
+  "topic4-mastery",
 ];
 
 for (const gateId of requiredGateIds) {
@@ -120,6 +123,12 @@ const requiredExternalTopic4 = [
   "CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx",
   "CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx",
   "CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx",
+  "CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+  "CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+  "CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+  "CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+  "CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+  "CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
 ];
 
 const externalEvidence = nated5Data.externalPrimaryEvidence ?? [];

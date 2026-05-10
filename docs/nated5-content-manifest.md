@@ -36,6 +36,9 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 | Topic 4 Section 2B - Website Types: Static and Dynamic | Topic 4 2B Website Types Guide<br>Topic 4 2B Worked Examples | None | INSTRUCTION_CONTROL |
 | Topic 4 Section 2C - Location, Mobile, and E-commerce | Topic 4 2C Location Mobile Ecommerce Guide<br>Topic 4 2C Worked Examples | None | INSTRUCTION_CONTROL |
 | Topic 4 Section 3A - Sources of Information on the Internet | Topic 4 3A Internet Information Sources Guide<br>Topic 4 3A Worked Examples | None | VERIFICATION_DISCIPLINE |
+| Topic 4 Section 3B - Search Queries and Website Evaluation | Topic 4 3B Search Evaluation Guide<br>Topic 4 3B Worked Examples | None | VERIFICATION_DISCIPLINE |
+| Topic 4 Section 4 - Topic 4 Consolidation and Revision Map | Topic 4 Section 4 Consolidation | None | INSTRUCTION_CONTROL |
+| Topic 4 Mastery - Internet and Communication Skills Mastery | Topic 4 Section 4 Consolidation | None | TIME_DISCIPLINE |
 
 ## File Inventory
 
@@ -234,6 +237,12 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 
 | Classification | Snippet | File | Source | Size |
 | --- | --- | --- | --- | ---: |
+| assessment | true | `external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx` | 38836 |
+| primary | true | `external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx` | 38859 |
+| assessment | true | `external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx` | 38738 |
+| primary | true | `external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx` | 39144 |
+| assessment | true | `external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx` | 38939 |
+| primary | true | `external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | 39131 |
 | primary | true | `external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx` | 39966 |
 | assessment | true | `external/Topic4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx` | 39076 |
 | primary | true | `external/Topic4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx` | 40810 |

@@ -48,6 +48,19 @@ export function markNated5GateSubmission(submission) {
 }
 
 function runSelfTest() {
+  for (const gate of nated5Data.gates) {
+    const pass = markNated5GateSubmission({
+      gateId: gate.id,
+      evidence: gate.evidence,
+      progressionConfirmed: true,
+      explanation:
+        "The learner explains the concept in plain language and links the correct term to the scenario clue before moving on.",
+    });
+    if (pass.percentage !== 100 || pass.leakCodes.length !== 0) {
+      throw new Error(`Expected complete evidence submission to score 100% for ${gate.id}.`);
+    }
+  }
+
   const firstGate = nated5Data.gates[0];
   const pass = markNated5GateSubmission({
     gateId: firstGate.id,
@@ -70,7 +83,20 @@ function runSelfTest() {
     throw new Error("Expected incomplete evidence submission to fail and include the gate leak code.");
   }
 
-  console.log("Nated_5 marking and leak self-test passed.");
+  const topic4Mastery = markNated5GateSubmission({
+    gateId: "topic4-mastery",
+    evidence: ["150-mark mastery script"],
+    progressionConfirmed: false,
+    explanation: "Needs more work.",
+  });
+  if (
+    topic4Mastery.percentage >= 80 ||
+    !topic4Mastery.leakCodes.includes("TIME_DISCIPLINE")
+  ) {
+    throw new Error("Expected Topic 4 mastery partial submission to produce a learning path.");
+  }
+
+  console.log(`Nated_5 marking and leak self-test passed for ${nated5Data.gates.length} gates.`);
 }
 
 if (process.argv.includes("--self-test")) {

@@ -54,4 +54,10 @@ export const topicTaskCatalogN5: TopicTaskEntry[] = [
   { code: "topic4_s2c_challenge", label: "Topic 4 - Section 2C Challenge Test", topic: "topic4", section: "2C", type: "challenge_test" },
   { code: "topic4_s3a_guide", label: "Topic 4 - Section 3A Guide", topic: "topic4", section: "3A", type: "guide" },
   { code: "topic4_s3a_worked", label: "Topic 4 - Section 3A Worked Example", topic: "topic4", section: "3A", type: "worked_example" },
+  { code: "topic4_s3a_challenge", label: "Topic 4 - Section 3A Challenge Test", topic: "topic4", section: "3A", type: "challenge_test" },
+  { code: "topic4_s3b_guide", label: "Topic 4 - Section 3B Search Evaluation Guide", topic: "topic4", section: "3B", type: "guide" },
+  { code: "topic4_s3b_worked", label: "Topic 4 - Section 3B Worked Example", topic: "topic4", section: "3B", type: "worked_example" },
+  { code: "topic4_s3b_challenge", label: "Topic 4 - Section 3B Challenge Test", topic: "topic4", section: "3B", type: "challenge_test" },
+  { code: "topic4_s4_consolidation", label: "Topic 4 - Section 4 Consolidation", topic: "topic4", section: "4", type: "section_pack" },
+  { code: "topic4_mastery_150", label: "Topic 4 - Mastery Assessment 150 Marks", topic: "topic4", section: "Mastery", type: "mastery" },
 ];

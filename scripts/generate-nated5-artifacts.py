@@ -20,6 +20,7 @@ N5_ROOT = NATED_ROOT / "Nated_5"
 TOPIC4_EXTERNAL_ROOT = Path(
     "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4"
 )
+DOWNLOADS_ROOT = Path("C:/Users/thoso/Downloads")
 SYLLABUS_PATH = NATED_ROOT / "N4-N6 Computer Practice Syllabus.pdf"
 DATA_OUT = ROOT / "src" / "data" / "nated5GateSnippets.json"
 PUBLIC_OUT = ROOT / "public" / "nated5" / "learner-gates.html"
@@ -215,6 +216,36 @@ TOPIC4_SOURCES = {
         "Topic 4 3A Worked Examples",
         topic4 / "CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx",
         "primary",
+    ),
+    "3a_challenge": external_src(
+        "Topic 4 3A Challenge 35 Marks",
+        DOWNLOADS_ROOT / "CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+        "assessment",
+    ),
+    "3b_guide": external_src(
+        "Topic 4 3B Search Evaluation Guide",
+        DOWNLOADS_ROOT / "CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+        "primary",
+    ),
+    "3b_worked": external_src(
+        "Topic 4 3B Worked Examples",
+        DOWNLOADS_ROOT / "CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+        "primary",
+    ),
+    "3b_challenge": external_src(
+        "Topic 4 3B Challenge 45 Marks",
+        DOWNLOADS_ROOT / "CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+        "assessment",
+    ),
+    "section4_consolidation": external_src(
+        "Topic 4 Section 4 Consolidation",
+        DOWNLOADS_ROOT / "CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+        "primary",
+    ),
+    "mastery_150": external_src(
+        "Topic 4 Mastery 150 Marks",
+        DOWNLOADS_ROOT / "CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+        "assessment",
     ),
 }
 
@@ -615,11 +646,62 @@ GATES: list[GateSpec] = [
         learner_task="Evaluate internet information sources for usefulness, reliability, and scenario fit.",
         lecturer_assessment="Mark source evaluation, reliability reasoning, and whether the learner can reject weak sources with evidence.",
         leak_code="VERIFICATION_DISCIPLINE",
-        evidence=["source evaluation table", "worked example correction", "reliability explanation"],
+        evidence=["source evaluation table", "worked example correction", "35-mark challenge response"],
         progression=["ELIM 15: identify weak source clues", "ELIM 18: select the better source", "Level 4/5: justify reliability and usefulness"],
         primary_sources=[TOPIC4_SOURCES["3a_guide"], TOPIC4_SOURCES["3a_worked"]],
         support_sources=[SUPPORT_SOURCES[2]],
-        assessment_sources=[],
+        assessment_sources=[TOPIC4_SOURCES["3a_challenge"]],
+        data_folders=[],
+    ),
+    GateSpec(
+        id="topic4-section3b",
+        topic="Topic 4",
+        section="Section 3B",
+        gate_label="Topic 4 Gate H",
+        learner_title="Search Queries and Website Evaluation",
+        syllabus_focus="Topic 4: use the World Wide Web to obtain information, control search results, evaluate website quality, and avoid plagiarism.",
+        learner_task="Choose the correct search query type or operator, then evaluate a website using authority, accuracy, objectivity, and currency.",
+        lecturer_assessment="Mark query control, operator choice, website-evaluation criteria, and whether the learner can explain plagiarism risk in plain language.",
+        leak_code="VERIFICATION_DISCIPLINE",
+        evidence=["search operator table", "website evaluation paragraph", "45-mark challenge response"],
+        progression=["ELIM 15: identify the search need", "ELIM 18: choose the correct operator or evaluation criterion", "Level 4/5: justify the query and website decision"],
+        primary_sources=[TOPIC4_SOURCES["3b_guide"], TOPIC4_SOURCES["3b_worked"]],
+        support_sources=[SUPPORT_SOURCES[2]],
+        assessment_sources=[TOPIC4_SOURCES["3b_challenge"]],
+        data_folders=[],
+    ),
+    GateSpec(
+        id="topic4-section4",
+        topic="Topic 4",
+        section="Section 4",
+        gate_label="Topic 4 Gate I",
+        learner_title="Topic 4 Consolidation and Revision Map",
+        syllabus_focus="Topic 4: consolidate internet applications, internet service technologies, sources of information, search queries, and website evaluation.",
+        learner_task="Build a revision map that links each Topic 4 keyword to a scenario clue, common wrong answer, and correction rule.",
+        lecturer_assessment="Mark whether the learner connects definitions, examples, and scenario clues instead of listing labels without reasons.",
+        leak_code="INSTRUCTION_CONTROL",
+        evidence=["Topic 4 revision map", "keyword correction bank", "scenario clue table"],
+        progression=["ELIM 15: find the weak Topic 4 block", "ELIM 18: correct the clue-to-concept match", "Level 4/5: explain the answer path across sections"],
+        primary_sources=[TOPIC4_SOURCES["section4_consolidation"]],
+        support_sources=SUPPORT_SOURCES[2:],
+        assessment_sources=[TOPIC4_SOURCES["3a_challenge"], TOPIC4_SOURCES["3b_challenge"]],
+        data_folders=[],
+    ),
+    GateSpec(
+        id="topic4-mastery",
+        topic="Topic 4",
+        section="Mastery",
+        gate_label="Topic 4 Mastery Gate",
+        learner_title="Internet and Communication Skills Mastery",
+        syllabus_focus="Topic 4: final readiness across syllabus blocks 4.1, 4.2, and 4.3 using theory, scenarios, and integrated search evaluation.",
+        learner_task="Complete the 150-mark mastery assessment and produce a learning-path decision from the repeated leak categories.",
+        lecturer_assessment="Use the mastery score, scenario explanations, and leak evidence to decide whether the learner progresses or returns to a targeted Topic 4 gate.",
+        leak_code="TIME_DISCIPLINE",
+        evidence=["150-mark mastery script", "leak correction table", "lecturer readiness decision"],
+        progression=["ELIM 15: isolate the weakest Topic 4 block", "ELIM 18: close repeated search, service, or evaluation leaks", "Level 4/5: sustain timed scenario reasoning across Topic 4"],
+        primary_sources=[TOPIC4_SOURCES["section4_consolidation"]],
+        support_sources=SUPPORT_SOURCES[2:],
+        assessment_sources=[TOPIC4_SOURCES["mastery_150"]],
         data_folders=[],
     ),
 ]
@@ -822,7 +904,10 @@ def write_html(gates: list[dict]) -> None:
 </body>
 </html>
 """
-    PUBLIC_OUT.write_text(html_doc, encoding="utf-8")
+    PUBLIC_OUT.write_text(
+        "\n".join(line.rstrip() for line in html_doc.splitlines()) + "\n",
+        encoding="utf-8",
+    )
 
 
 def write_manifest_md(manifest: list[dict], gates: list[dict], external_evidence: list[dict]) -> None:
@@ -876,13 +961,13 @@ def write_critic_md(gates: list[dict], manifest: list[dict], external_evidence: 
         "# Nated 5 Critic Loop",
         "",
         "## Pass 1 - Syllabus Against Sources",
-        "Topic 1 and Topic 2 are directly backed by Nated_5 textbook folders. Topic 4 is now backed by the supplied OneDrive primary-evidence DOCX files. Topic 5 is held until matching source files are supplied.",
+        "Topic 1 and Topic 2 are directly backed by Nated_5 textbook folders. Topic 4 is backed by supplied primary-evidence DOCX files from OneDrive and the 2026-05-10 Downloads safe files. Topic 5 is held until matching source files are supplied.",
         "",
         "## Pass 2 - Gate Completeness",
         "Every implemented gate has a primary source, learner task, lecturer assessment cue, leak identifier, evidence list, and CBT progression.",
         "",
         "## Pass 3 - Space Control",
-        "Generated learner and lecturer artifacts use snippets. Full public source copies are not required for the online route. Topic 4 full DOCX files remain in OneDrive and are not copied into public.",
+        "Generated learner and lecturer artifacts use snippets. Full public source copies are not required for the online route. Topic 4 full DOCX files remain in their source folders and are not copied into public.",
         "",
         "## Gaps",
     ]
