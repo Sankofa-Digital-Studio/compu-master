@@ -20,6 +20,7 @@ import {
 import {
   readStoredStudentCode,
   readStoredSubjectCode,
+  recoverStudentAccessOrRedirect,
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
 import { trackStudentEvent } from "@/lib/studentEventClient";
@@ -200,7 +201,11 @@ function PracticePageContent() {
       } catch (error) {
         if (!cancelled) {
           if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
-            window.location.href = `/students?subject=${subjectCode}`;
+            await recoverStudentAccessOrRedirect(
+              subjectCode,
+              `${pathname}${window.location.search}`,
+              { reloadOnRecovery: true }
+            );
             return;
           }
           const reason =
@@ -230,7 +235,7 @@ function PracticePageContent() {
     return () => {
       cancelled = true;
     };
-  }, [studentCode, subjectCode]);
+  }, [pathname, studentCode, subjectCode]);
 
   const activeAssessmentId =
     release?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);

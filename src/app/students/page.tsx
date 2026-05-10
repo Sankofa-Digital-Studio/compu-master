@@ -12,11 +12,13 @@ import type { SubjectCode } from "@/lib/interventionAttempt";
 import type { StudentIdentity } from "@/lib/studentIdentity";
 import {
   clearStoredStudentIdentity,
+  ensureStudentServerSession,
   readOrCreateDeviceId,
   readStoredAllocatedNumber,
   readStoredStudentCode,
   readStoredStudentName,
   readStoredSubjectCode,
+  sanitizeStudentNextPath,
   writeStoredAllocatedNumber,
   writeStoredStudentCode,
   writeStoredStudentName,
@@ -122,6 +124,7 @@ function StudentAccessContent() {
   const [claiming, setClaiming] = useState(false);
   const [overrideClaiming, setOverrideClaiming] = useState(false);
   const [clearingLock, setClearingLock] = useState(false);
+  const [continuingLock, setContinuingLock] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const [toastMessage, setToastMessage] = useState("");
   const alertRef = useRef<HTMLDivElement | null>(null);
@@ -197,12 +200,47 @@ function StudentAccessContent() {
   const lockedAllocatedNumber = readStoredAllocatedNumber();
   const lockedSubjectCode = readStoredSubjectCode();
   const isStreamFixedByLock = Boolean(lockedStudentCode);
+  const requestedNextPath = sanitizeStudentNextPath(
+    searchParams.get("next"),
+    lockedStudentCode ? lockedSubjectCode : subjectCode
+  );
 
   const lockIdentity = (identity: StudentIdentity) => {
     writeStoredStudentCode(identity.studentCode);
     writeStoredSubjectCode(identity.subjectCode);
     writeStoredStudentName(formatStudentName(identity));
     writeStoredAllocatedNumber(identity.allocatedNumber);
+  };
+
+  const redirectAfterStudentLock = (identity: StudentIdentity) => {
+    window.location.href = sanitizeStudentNextPath(
+      searchParams.get("next"),
+      identity.subjectCode
+    );
+  };
+
+  const handleContinueCurrentLock = async () => {
+    if (!lockedStudentCode) {
+      return;
+    }
+
+    setContinuingLock(true);
+    setError("");
+    setToastMessage("");
+
+    const restored = await ensureStudentServerSession();
+    if (restored) {
+      window.location.href = sanitizeStudentNextPath(
+        searchParams.get("next"),
+        lockedSubjectCode
+      );
+      return;
+    }
+
+    setContinuingLock(false);
+    setError(
+      "This device still has a local learner lock, but the secure server session could not be restored. Re-select the profile once to rebuild access."
+    );
   };
 
   const handleClaimExisting = async () => {
@@ -222,7 +260,7 @@ function StudentAccessContent() {
         verificationAllocatedNumber,
       });
       lockIdentity(claimed.identity);
-      window.location.href = `/dashboard?subject=${claimed.identity.subjectCode}`;
+      redirectAfterStudentLock(claimed.identity);
     } catch (claimError) {
       const message =
         claimError instanceof Error ? claimError.message : "Could not verify student";
@@ -283,7 +321,7 @@ function StudentAccessContent() {
         lecturerOverride: true,
       });
       lockIdentity(claimed.identity);
-      window.location.href = `/dashboard?subject=${claimed.identity.subjectCode}`;
+      redirectAfterStudentLock(claimed.identity);
     } catch (claimError) {
       const message =
         claimError instanceof Error ? claimError.message : "Could not apply lecturer override";
@@ -363,33 +401,48 @@ function StudentAccessContent() {
 
         {lockedStudentCode ? (
           <div className="mt-6 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-900 dark:border-green-800 dark:bg-green-950/20 dark:text-green-200">
-            Current device lock: <strong>{lockedStudentName || lockedStudentCode}</strong>
-            {lockedAllocatedNumber ? ` (${lockedAllocatedNumber})` : ""}
-            <button
-              type="button"
-              onClick={() => {
-                setClearingLock(true);
-                setError("");
-                setToastMessage("");
-                clearServerStudentSession()
-                  .catch(() => {
-                    setError("Could not clear server lock right now. Local lock will still be cleared.");
-                  })
-                  .finally(() => {
-                    clearStoredStudentIdentity();
-                    setSelectedIdentity(null);
-                    setVerificationAllocatedNumber("");
-                    setVerificationLastName("");
-                    setToastMessage("Student lock cleared. You can now select a profile.");
-                    setRefreshNonce((current) => current + 1);
-                    setClearingLock(false);
-                  });
-              }}
-              disabled={clearingLock}
-              className="ml-4 rounded-lg border border-green-300 px-3 py-1 text-xs font-semibold hover:bg-green-100 dark:border-green-700 dark:hover:bg-green-900/30"
-            >
-              {clearingLock ? "Clearing..." : "Log out student"}
-            </button>
+            <div>
+              Current device lock: <strong>{lockedStudentName || lockedStudentCode}</strong>
+              {lockedAllocatedNumber ? ` (${lockedAllocatedNumber})` : ""}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleContinueCurrentLock}
+                disabled={continuingLock || clearingLock}
+                className="rounded-lg bg-green-700 px-3 py-2 text-xs font-bold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {continuingLock ? "Opening..." : "Continue current profile"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setClearingLock(true);
+                  setError("");
+                  setToastMessage("");
+                  clearServerStudentSession()
+                    .catch(() => {
+                      setError("Could not clear server lock right now. Local lock will still be cleared.");
+                    })
+                    .finally(() => {
+                      clearStoredStudentIdentity();
+                      setSelectedIdentity(null);
+                      setVerificationAllocatedNumber("");
+                      setVerificationLastName("");
+                      setToastMessage("Student lock cleared. You can now select a profile.");
+                      setRefreshNonce((current) => current + 1);
+                      setClearingLock(false);
+                    });
+                }}
+                disabled={clearingLock || continuingLock}
+                className="rounded-lg border border-green-300 px-3 py-2 text-xs font-semibold hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-green-700 dark:hover:bg-green-900/30"
+              >
+                {clearingLock ? "Clearing..." : "Log out student"}
+              </button>
+            </div>
+            <p className="mt-2 text-xs font-medium text-green-800 dark:text-green-200">
+              Continue returns to {requestedNextPath}.
+            </p>
           </div>
         ) : null}
 
@@ -568,10 +621,10 @@ function StudentAccessContent() {
           </div>
 
           <Link
-            href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
+            href={requestedNextPath}
             className="block rounded-xl border border-slate-300 bg-white px-5 py-3 text-center font-semibold text-slate-900 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
           >
-            Open dashboard with current lock
+            Open requested learner page
           </Link>
         </section>
       </div>

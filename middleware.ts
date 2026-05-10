@@ -2,10 +2,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const TEACHER_ACCESS_COOKIE = "sankofa-teacher-access";
-const STUDENT_ACCESS_COOKIE = "sankofa-student-access";
 const DEV_BYPASS_COOKIE = "sankofa-dev-bypass-v2";
 const API_PREFIX = "/api/";
-const STUDENT_PROTECTED_PATHS = ["/dashboard", "/exam", "/practice", "/resources"];
 const SITE_BLOCKED = true;
 const MAINTENANCE_PATH = "/maintenance";
 const MAINTENANCE_UNLOCK_API = "/api/maintenance-unlock";
@@ -68,22 +66,6 @@ export function middleware(request: NextRequest) {
     applySecurityHeaders(response, requestId);
     applyCorsHeaders(request, response);
     return response;
-  }
-
-  if (
-    STUDENT_PROTECTED_PATHS.some((prefix) =>
-      request.nextUrl.pathname.startsWith(prefix)
-    )
-  ) {
-    const teacherToken = request.cookies.get(TEACHER_ACCESS_COOKIE)?.value;
-    const studentToken = request.cookies.get(STUDENT_ACCESS_COOKIE)?.value;
-    if (!teacherToken && !studentToken) {
-      const url = new URL("/students", request.url);
-      url.searchParams.set("next", request.nextUrl.pathname);
-      const response = NextResponse.redirect(url);
-      applySecurityHeaders(response, requestId);
-      return response;
-    }
   }
 
   if (!request.nextUrl.pathname.startsWith("/admin")) {

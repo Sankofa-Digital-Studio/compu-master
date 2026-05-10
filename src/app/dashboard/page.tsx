@@ -25,6 +25,7 @@ import {
   readStoredStudentCode,
   readStoredStudentName,
   readStoredSubjectCode,
+  recoverStudentAccessOrRedirect,
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
 import { trackStudentEvent } from "@/lib/studentEventClient";
@@ -488,7 +489,11 @@ function DashboardPageContent() {
       } catch (error) {
         if (!cancelled) {
           if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
-            window.location.href = `/students?subject=${subjectCode}`;
+            await recoverStudentAccessOrRedirect(
+              subjectCode,
+              `${pathname}${window.location.search}`,
+              { reloadOnRecovery: true }
+            );
             return;
           }
           const reason =
@@ -526,7 +531,7 @@ function DashboardPageContent() {
     return () => {
       cancelled = true;
     };
-  }, [academicEnabled, studentCode, subjectCode]);
+  }, [academicEnabled, pathname, studentCode, subjectCode]);
 
   useEffect(() => {
     if (!studentCode) {
@@ -814,7 +819,13 @@ function DashboardPageContent() {
       setProfileMessage("Academic marks and target saved.");
     } catch (error) {
       if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
-        window.location.href = `/students?subject=${subjectCode}`;
+        const recovered = await recoverStudentAccessOrRedirect(
+          subjectCode,
+          `${pathname}${window.location.search}`
+        );
+        if (recovered) {
+          setProfileMessage("Secure student access was restored. Save again to sync these marks.");
+        }
         return;
       }
       setProfileMessage("Could not save academic marks right now.");

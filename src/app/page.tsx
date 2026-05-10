@@ -7,6 +7,8 @@ import {
   getSubjectCatalog,
 } from "@/lib/interventionCatalog";
 import {
+  buildStudentAccessHref,
+  ensureStudentServerSession,
   readStoredStudentCode,
   readStoredStudentName,
   readStoredSubjectCodeOptional,
@@ -274,8 +276,9 @@ function HomeContent() {
 
   async function openWithSessionPreflight(target: "dashboard" | "practice") {
     const fallbackSubject = subjectCode ?? lockedSubjectCode ?? "n5";
+    const targetPath = `/${target}?subject=${encodeURIComponent(fallbackSubject)}`;
     if (!lockedStudentCode) {
-      window.location.href = `/students?subject=${fallbackSubject}`;
+      window.location.href = buildStudentAccessHref(fallbackSubject, targetPath);
       return;
     }
     setRouteChecking(true);
@@ -285,7 +288,10 @@ function HomeContent() {
         cache: "no-store",
       });
       if (!response.ok) {
-        window.location.href = `/students?subject=${fallbackSubject}`;
+        const restored = await ensureStudentServerSession();
+        window.location.href = restored
+          ? targetPath
+          : buildStudentAccessHref(fallbackSubject, targetPath);
         return;
       }
       const payload = (await response.json()) as {
@@ -296,12 +302,18 @@ function HomeContent() {
       const resolvedSubject =
         payload.session?.subjectCode ?? lockedSubjectCode ?? fallbackSubject;
       if (!activeSession) {
-        window.location.href = `/students?subject=${resolvedSubject}`;
+        const restored = await ensureStudentServerSession();
+        window.location.href = restored
+          ? `/${target}?subject=${resolvedSubject}`
+          : buildStudentAccessHref(resolvedSubject as SubjectCode, `/${target}?subject=${resolvedSubject}`);
         return;
       }
       window.location.href = `/${target}?subject=${resolvedSubject}`;
     } catch {
-      window.location.href = `/students?subject=${fallbackSubject}`;
+      const restored = await ensureStudentServerSession();
+      window.location.href = restored
+        ? targetPath
+        : buildStudentAccessHref(fallbackSubject, targetPath);
     } finally {
       setRouteChecking(false);
     }

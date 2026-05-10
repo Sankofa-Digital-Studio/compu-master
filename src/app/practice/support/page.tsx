@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
 import EvidenceCollection from "@/components/EvidenceCollection";
 import StudentHelpFab from "@/components/StudentHelpFab";
@@ -18,7 +18,11 @@ import {
 } from "@/lib/interventionCatalog";
 import type { AttemptState, LeakCode, SubjectCode } from "@/lib/interventionAttempt";
 import { getRemediationQuestions } from "@/lib/remediationPractice";
-import { readStoredStudentCode, readStoredSubjectCode } from "@/lib/studentSession";
+import {
+  readStoredStudentCode,
+  readStoredSubjectCode,
+  recoverStudentAccessOrRedirect,
+} from "@/lib/studentSession";
 import { trackStudentEvent } from "@/lib/studentEventClient";
 
 type ReleaseState = {
@@ -29,6 +33,7 @@ type ReleaseState = {
 };
 
 type StorageMode = "file" | "memory";
+const STUDENT_ACCESS_REQUIRED = "student_access_required";
 type SupportAssignment = {
   studentCode: string;
   subjectCode: SubjectCode;
@@ -44,6 +49,10 @@ async function loadRelease(studentCode: string, subjectCode: SubjectCode) {
     `/api/intervention/release?studentCode=${encodeURIComponent(studentCode)}&subjectCode=${encodeURIComponent(subjectCode)}`,
     { cache: "no-store" }
   );
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(STUDENT_ACCESS_REQUIRED);
+  }
 
   if (!response.ok) {
     throw new Error("Failed to load release");
@@ -64,6 +73,10 @@ async function loadAttempt(
     `/api/intervention/attempt?studentCode=${encodeURIComponent(studentCode)}&assessmentId=${encodeURIComponent(assessmentId)}&subjectCode=${encodeURIComponent(subjectCode)}`,
     { cache: "no-store" }
   );
+
+  if (response.status === 401 || response.status === 403) {
+    throw new Error(STUDENT_ACCESS_REQUIRED);
+  }
 
   if (!response.ok) {
     throw new Error("Failed to load attempt");
@@ -98,6 +111,7 @@ async function loadSupportAssignments(
 }
 
 function PracticeSupportContent() {
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const subjectCode =
     resolveSubjectCode(searchParams.get("subject"), null) ?? readStoredSubjectCode();
@@ -142,8 +156,16 @@ function PracticeSupportContent() {
           setAttempt(attemptData.attempt);
           setSupportAssignment(supportData.assignments[0] ?? null);
         }
-      } catch {
+      } catch (error) {
         if (!cancelled) {
+          if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
+            await recoverStudentAccessOrRedirect(
+              subjectCode,
+              `${pathname}${window.location.search}`,
+              { reloadOnRecovery: true }
+            );
+            return;
+          }
           setError("Could not load support materials for the active recovery set.");
           setSupportAssignment(null);
         }
@@ -159,7 +181,7 @@ function PracticeSupportContent() {
     return () => {
       cancelled = true;
     };
-  }, [studentCode, subjectCode]);
+  }, [pathname, studentCode, subjectCode]);
 
   const activeAssessmentId =
     release?.releasedAssessmentId ?? getDefaultAssessmentId(subjectCode);

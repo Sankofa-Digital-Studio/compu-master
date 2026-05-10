@@ -32,6 +32,7 @@ import {
   readStoredStudentCode,
   readStoredStudentName,
   readStoredSubjectCode,
+  recoverStudentAccessOrRedirect,
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
 
@@ -210,7 +211,11 @@ function ExamPageContent() {
       } catch (error) {
         if (!cancelled) {
           if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
-            window.location.href = `/students?subject=${subjectCode}`;
+            await recoverStudentAccessOrRedirect(
+              subjectCode,
+              `${pathname}${window.location.search}`,
+              { reloadOnRecovery: true }
+            );
             return;
           }
           const reason =
@@ -241,7 +246,7 @@ function ExamPageContent() {
     return () => {
       cancelled = true;
     };
-  }, [assessments, studentCode, subjectCode]);
+  }, [assessments, pathname, studentCode, subjectCode]);
 
   const persistAttempt = useCallback(async (nextAttempt: AttemptState) => {
     setSaveState("saving");
@@ -253,7 +258,14 @@ function ExamPageContent() {
       setLastSyncAt(Date.now());
     } catch (error) {
       if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
-        window.location.href = `/students?subject=${subjectCode}`;
+        const recovered = await recoverStudentAccessOrRedirect(
+          subjectCode,
+          `${pathname}${window.location.search}`
+        );
+        if (recovered) {
+          setSyncError("Secure student access was restored. Retry the save while keeping this tab open.");
+          setSaveState("failed");
+        }
         return;
       }
       setSyncError(
@@ -261,7 +273,7 @@ function ExamPageContent() {
       );
       setSaveState("failed");
     }
-  }, [subjectCode]);
+  }, [pathname, subjectCode]);
 
   const handleSubmit = useCallback(() => {
     if (!attempt || releasedButNotBuilt) {

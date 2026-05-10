@@ -26,6 +26,7 @@
     "test:nated5-marking": "node scripts/nated5-marking-and-leaks.mjs --self-test",
     "test:topic2-s1a-marking": "node scripts/topic2-s1a-marking-and-leaks.mjs --self-test",
     "test:topic2-s1b-marking": "node scripts/topic2-s1b-marking-and-leaks.mjs --self-test",
+    "test:student-access-navigation": "node scripts/student-access-navigation-contract.mjs",
     "audit:microcopy": "node scripts/microcopy-audit.mjs",
     "deploy:preview": "vercel deploy --yes",
     "deploy:prod": "vercel deploy --prod --yes",
