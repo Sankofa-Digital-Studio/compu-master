@@ -1,0 +1,2749 @@
+{
+  "generatedAt": "2026-05-10T05:12:43",
+  "syllabusSource": "theory_and_guides/Nated/N4-N6 Computer Practice Syllabus.pdf",
+  "sourceRoot": "theory_and_guides/Nated/Nated_5",
+  "strategy": "Extract snippets; do not publish full uploaded source documents unless the gate requires a data file or assessment reference.",
+  "gates": [
+    {
+      "id": "topic1-section1",
+      "topic": "Topic 1",
+      "section": "Section 1",
+      "gateLabel": "Gate 01 Variant A",
+      "learnerTitle": "Computing Concepts",
+      "syllabusFocus": "Topic 1: computing concepts and application skills; learners must use correct terminology before tool work.",
+      "syllabusSnippet": [
+        "Computing concepts and application skills"
+      ],
+      "primarySnippet": [
+        "Computer Practice N5 - Topic 1",
+        "Section 1: Computing Concepts and ICT Foundations",
+        "Weak-Learner Guided Notes | Detailed Explanations | Exam Keywords | Practice"
+      ],
+      "learnerTask": "Build a 12-term concept ladder, then answer short scenario prompts without guessing.",
+      "lecturerAssessment": "Mark for correct terminology, plain-language explanation, and whether the learner can link each term to a real computer task.",
+      "leakCode": "THEORY_RECALL",
+      "evidence": [
+        "12-term concept ladder",
+        "three short scenario answers",
+        "one-minute oral terminology check"
+      ],
+      "progression": [
+        "ELIM 15: remove wrong or vague terms",
+        "ELIM 18: choose the best definition from close distractors",
+        "Level 4/5: explain why the term fits the scenario"
+      ],
+      "primarySources": [
+        {
+          "label": "Section 1 Weak Learner Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 1/CPN5_Topic1_Section1_Computing_Concepts_Weak_Learner_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Study Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Study Guide.pptx",
+          "role": "support"
+        },
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        },
+        {
+          "label": "N5 Readiness Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [],
+      "dataFolders": []
+    },
+    {
+      "id": "topic1-section2",
+      "topic": "Topic 1",
+      "section": "Section 2",
+      "gateLabel": "Gate 01 Variant B",
+      "learnerTitle": "Systems Technologies",
+      "syllabusFocus": "Topic 1: system parts, hardware, software, input, processing, output, and storage.",
+      "syllabusSnippet": [
+        "- Systems technologies which refer to the physical and non-physical components of a"
+      ],
+      "primarySnippet": [
+        "CPN5 COMPUTER PRACTICE - TOPIC 1, SECTION 2",
+        "Systems Technologies: PCs, Mobile Devices, Hardware, Software, Memory, Storage, Ports and Wireless",
+        "Draft | Review | Publish: 3-Pass Learning Design"
+      ],
+      "learnerTask": "Match system parts to scenario clues, then justify the role each part plays.",
+      "lecturerAssessment": "Mark role accuracy and whether the student explains function rather than memorising disconnected labels.",
+      "leakCode": "THEORY_RECALL",
+      "evidence": [
+        "systems role table",
+        "five clue-to-part justifications",
+        "correction note"
+      ],
+      "progression": [
+        "ELIM 15: remove wrong system role",
+        "ELIM 18: match the role to the clue",
+        "Level 4/5: justify the match using the scenario"
+      ],
+      "primarySources": [
+        {
+          "label": "Section 2 Weak Learner Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 2/CPN5_Topic1_Section2_Systems_Technologies_Weak_Learner_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Study Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Study Guide.pptx",
+          "role": "support"
+        },
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        },
+        {
+          "label": "N5 Readiness Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [],
+      "dataFolders": []
+    },
+    {
+      "id": "topic1-section3",
+      "topic": "Topic 1",
+      "section": "Section 3",
+      "gateLabel": "Gate 02 Variant",
+      "learnerTitle": "Operating System and File Management",
+      "syllabusFocus": "Topic 1: file operations, folder structure, saving, naming, and verification discipline.",
+      "syllabusSnippet": [
+        "Topic 1 covers computing concepts and application skills.",
+        "Topic 2 covers networking and communication skills.",
+        "Topic 4 covers internet and communication skills."
+      ],
+      "primarySnippet": [
+        "CPN5 COMPUTER PRACTICE - TOPIC 1, SECTION 3",
+        "Operating System and File Management - Weak Learner Guide",
+        "Draft | Review | Publish: 3-Pass Learning Design",
+        "CPN5 Topic 1 \u2014 Section 3B File Management Worked Example",
+        "A practical, step-by-step CBT guide for Windows file management, properties, searching, compression and safe organisation",
+        "1. Core terms before the practical task"
+      ],
+      "learnerTask": "Complete a file-control drill: identify, rename, copy, move, compress, and prove the final folder state.",
+      "lecturerAssessment": "Mark exact filenames, extensions, folder paths, before/after proof, and copy-vs-move explanation.",
+      "leakCode": "FILE_MGMT",
+      "evidence": [
+        "folder screenshot",
+        "before/after file list",
+        "copy-vs-move explanation"
+      ],
+      "progression": [
+        "ELIM 15: identify the required file action",
+        "ELIM 18: execute the action exactly",
+        "Level 4/5: verify path, name, and extension"
+      ],
+      "primarySources": [
+        {
+          "label": "Section 3 Weak Learner Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 3/CPN5_Topic1_Section3_OS_File_Management_Weak_Learner_Guide.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Section 3 Worked Example",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 3/CPN5_Topic1_Section3B_File_Management_Worked_Example_CBT_Guide_v3.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Readiness Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [],
+      "dataFolders": [
+        "1_3 DATA FILES"
+      ]
+    },
+    {
+      "id": "topic1-section4",
+      "topic": "Topic 1",
+      "section": "Section 4",
+      "gateLabel": "Gate 03 Variant A",
+      "learnerTitle": "Word Processing Foundations and Layout",
+      "syllabusFocus": "Topic 1: word processing concepts, page setup, formatting, layout, and object controls.",
+      "syllabusSnippet": [
+        "the form of word processing documents, spreadsheets, notebooks, databases, presentations"
+      ],
+      "primarySnippet": [
+        "Computer Practice N5 \u2014 Topic 1",
+        "Section 4A: Word Processing Foundations",
+        "CBT-framed learner guide: calm steps, exact words, confidence through structure",
+        "CPN5 Topic 1 - Section 4B Word Processing: Formatting and Page Layout",
+        "CBT-framed learner guide: calm steps, exact command language, and exam trigger practice",
+        "1. Text formatting: changing the appearance of selected characters"
+      ],
+      "learnerTask": "Produce a clean Word document from instructions, showing page setup, formatting, and object control.",
+      "lecturerAssessment": "Mark command choice, document structure, layout accuracy, object control, and visible correction discipline.",
+      "leakCode": "WORD_LAYOUT",
+      "evidence": [
+        "finished Word output",
+        "layout proof",
+        "object/control proof"
+      ],
+      "progression": [
+        "ELIM 15: identify the Word tool",
+        "ELIM 18: apply the command accurately",
+        "Level 4/5: verify output against instruction"
+      ],
+      "primarySources": [
+        {
+          "label": "4A Foundations",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 4/CPN5_Topic1_Section4A_Word_Processing_Foundations_CBT_Guide.docx",
+          "role": "primary"
+        },
+        {
+          "label": "4B Formatting and Layout",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 4/CPN5_Topic1_Section4B_Word_Processing_Formatting_Page_Layout_CBT_Guide.docx",
+          "role": "primary"
+        },
+        {
+          "label": "4C Objects and Controls",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 4/CPN5_Topic1_Section4C_Word_Processing_Objects_Professional_Controls_CBT_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Lecturer Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/COMPUTER PRACTICE LECTURER GUIDE DE VILLIERS N5-EduCoast.pdf",
+          "role": "support"
+        },
+        {
+          "label": "N5 Readiness Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [],
+      "dataFolders": [
+        "1_4 DATA FILES"
+      ]
+    },
+    {
+      "id": "topic1-section5",
+      "topic": "Topic 1",
+      "section": "Section 5",
+      "gateLabel": "Gate 03 Variant B",
+      "learnerTitle": "Mail Merge and External Data",
+      "syllabusFocus": "Topic 1: integration between word processing documents and external data sources.",
+      "syllabusSnippet": [
+        "Topic 1 covers computing concepts and application skills.",
+        "Topic 2 covers networking and communication skills.",
+        "Topic 4 covers internet and communication skills."
+      ],
+      "primarySnippet": [
+        "CPN5 COMPUTER PRACTICE - TOPIC 1",
+        "Section 5: Mail Merge and External Data Integration",
+        "CBT-framed step-by-step guide for building confidence, accuracy and exam language",
+        "CPN5 Topic 1 - Section 5B Mail Merge Worked Example",
+        "A slow, step-by-step guide showing exactly how to complete a mail merge task",
+        "You are asked to create personalised letters for students who must attend a Computer Practice support session. The students details are stored in an Excel worksheet. Use mail merge to create one letter for each student."
+      ],
+      "learnerTask": "Complete the merge path: choose source, insert fields, preview records, finish output, and verify.",
+      "lecturerAssessment": "Mark data-source selection, field placement, preview discipline, final output, and print/output readiness.",
+      "leakCode": "MAIL_MERGE",
+      "evidence": [
+        "merge source proof",
+        "field insertion proof",
+        "final merged document"
+      ],
+      "progression": [
+        "ELIM 15: identify source and output",
+        "ELIM 18: insert merge fields correctly",
+        "Level 4/5: finish and verify merge output"
+      ],
+      "primarySources": [
+        {
+          "label": "Mail Merge Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 4/CPN5_Topic1_Section5_Mail_Merge_External_Data_CBT_Guide.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Mail Merge Worked Example",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 4/CPN5_Topic1_Section5B_Mail_Merge_Worked_Example_CBT_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Lecturer Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/COMPUTER PRACTICE LECTURER GUIDE DE VILLIERS N5-EduCoast.pdf",
+          "role": "support"
+        },
+        {
+          "label": "N5 Readiness Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [],
+      "dataFolders": [
+        "1_5 DATA FILES"
+      ]
+    },
+    {
+      "id": "topic1-section6",
+      "topic": "Topic 1",
+      "section": "Section 6",
+      "gateLabel": "Gate 04 Variant",
+      "learnerTitle": "Spreadsheet Foundations to Formulas",
+      "syllabusFocus": "Topic 1: spreadsheet basics, editing, formatting, formula logic, functions, and output checking.",
+      "syllabusSnippet": [
+        "the form of word processing documents, spreadsheets, notebooks, databases, presentations"
+      ],
+      "primarySnippet": [
+        "CPN5 Topic 1 \u2014 Section 6A Spreadsheet Foundations",
+        "CBT-Framed Learner Guide | Excel Language Before Formulas",
+        "This section slows Excel down before formulas. Many learners lose marks because they rush into calculations without knowing the spreadsheet language: workbook, worksheet, cell, range, row, column, formula bar, name box and cell reference. This guide builds that language first, then prepares learners for formatting, data handling and formulas in Sections 6B and 6C.",
+        "Spreadsheet Foundations Worked Example: MTBS Stationery Cost Register",
+        "CBT-framed step-by-step practical guide for accurate execution and faster completion",
+        "Part A \u2014 Know the spreadsheet parts before you click"
+      ],
+      "learnerTask": "Complete formula and function drills, then submit a workbook with formula evidence and checked results.",
+      "lecturerAssessment": "Mark formulas, function choice, copied references, data handling, formatting, and verification comments.",
+      "leakCode": "EXCEL_FUNCTIONS",
+      "evidence": [
+        "formula workbook",
+        "function explanation",
+        "challenge workbook"
+      ],
+      "progression": [
+        "ELIM 15: identify the calculation",
+        "ELIM 18: choose formula or function",
+        "Level 4/5: copy, check, and explain the result"
+      ],
+      "primarySources": [
+        {
+          "label": "6A Spreadsheet Foundations",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6A_Spreadsheet_Foundations_CBT_Guide.docx",
+          "role": "primary"
+        },
+        {
+          "label": "6A Worked Example",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6A1_Spreadsheet_Foundations_Worked_Example_CBT_Guide.docx",
+          "role": "primary"
+        },
+        {
+          "label": "6B Editing Formatting Data",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6B_Spreadsheet_Editing_Formatting_Data_Handling_CBT_Guide.docx",
+          "role": "primary"
+        },
+        {
+          "label": "6C Formula Function Exam Logic",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6C_Spreadsheet_Formulas_Functions_Exam_Logic_CBT_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Lecturer Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/COMPUTER PRACTICE LECTURER GUIDE DE VILLIERS N5-EduCoast.pdf",
+          "role": "support"
+        },
+        {
+          "label": "N5 Readiness Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "6A Challenge",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6A2_Spreadsheet_Foundations_Challenge_Test_30_Marks.xlsx",
+          "role": "assessment"
+        },
+        {
+          "label": "6B Challenge",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6B2_Spreadsheet_Editing_Formatting_Data_Handling_Challenge_Test_30_Marks.docx",
+          "role": "assessment"
+        },
+        {
+          "label": "6C Integrated Challenge",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6C2_Integrated_Spreadsheet_Challenge_Test_100_Marks.xlsx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": [
+        "1_6 DATA FILES"
+      ]
+    },
+    {
+      "id": "topic1-section7",
+      "topic": "Topic 1",
+      "section": "Section 7",
+      "gateLabel": "Gate 05 Variant",
+      "learnerTitle": "Notebook and File Management Integration",
+      "syllabusFocus": "Topic 1: integrated application skills, notebook evidence, and file-management proof.",
+      "syllabusSnippet": [
+        "the form of word processing documents, spreadsheets, notebooks, databases, presentations"
+      ],
+      "primarySnippet": [
+        "CPN5 Topic 1 \u2014 Section 7A Electronic Notebook + File Management Integration 100-Mark Extended Practice Guide",
+        "CBT framing: this section trains a process. Freezing does not mean failure; it usually means the learner needs a visible checklist, smaller steps, and permission to verify one action at a time.",
+        "3-Pass Analysis Before the Task",
+        "CPN5 Topic 1 - Section 7B Notebook + File Management Integration Worked Example",
+        "A step-by-step model for building a complete Topic 1 evidence pack using File Explorer, Word, Excel and OneNote/Notebook.",
+        "1. Why this worked example exists"
+      ],
+      "learnerTask": "Create structured notebook/file evidence and prove that it can be found again quickly.",
+      "lecturerAssessment": "Mark notebook structure, file naming, evidence placement, retrieval speed, and explanation quality.",
+      "leakCode": "FILE_MGMT",
+      "evidence": [
+        "notebook proof",
+        "file management proof",
+        "integration output"
+      ],
+      "progression": [
+        "ELIM 15: identify evidence required",
+        "ELIM 18: place proof correctly",
+        "Level 4/5: retrieve and explain the proof"
+      ],
+      "primarySources": [
+        {
+          "label": "7A Integration Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 7/CPN5_Topic1_Section7A_Notebook_File_Management_Integration_100_Marks_CBT_Guide.docx",
+          "role": "primary"
+        },
+        {
+          "label": "7B Worked Example",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 7/CPN5_Topic1_Section7B_Notebook_File_Management_Worked_Example_CBT_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Readiness Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [],
+      "dataFolders": [
+        "1_7 DATA FILES"
+      ]
+    },
+    {
+      "id": "topic1-section8",
+      "topic": "Topic 1",
+      "section": "Section 8",
+      "gateLabel": "Gate 06 Variant",
+      "learnerTitle": "Topic 1 Consolidation",
+      "syllabusFocus": "Topic 1: consolidate concepts, word processing, mail merge, spreadsheets, notebook, and file management.",
+      "syllabusSnippet": [
+        "The diagram below illustrates how the main topic areas of the computer practice subject support the"
+      ],
+      "primarySnippet": [
+        "CPN5 Topic 1 - Section 8 Consolidation, Revision Map and Exam Readiness",
+        "CBT-framed final bridge after Sections 1-7",
+        "Purpose: This section does not teach a brand-new package. It helps students connect all Topic 1 sections into one exam-ready mental map."
+      ],
+      "learnerTask": "Complete a revision map that identifies weak links, recovery action, and final readiness evidence.",
+      "lecturerAssessment": "Mark honesty of weakness diagnosis, correctness of selected recovery action, and readiness proof.",
+      "leakCode": "INSTRUCTION_CONTROL",
+      "evidence": [
+        "revision map",
+        "weakness list",
+        "next-action plan"
+      ],
+      "progression": [
+        "ELIM 15: find the weak area",
+        "ELIM 18: choose the correction path",
+        "Level 4/5: prove readiness"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 1 Consolidation Map",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Section 8/CPN5_Topic1_Section8_Topic1_Consolidation_Revision_Map_CBT_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Lecturer Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/COMPUTER PRACTICE LECTURER GUIDE DE VILLIERS N5-EduCoast.pdf",
+          "role": "support"
+        },
+        {
+          "label": "N5 Study Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Study Guide.pptx",
+          "role": "support"
+        },
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        },
+        {
+          "label": "N5 Readiness Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [],
+      "dataFolders": [
+        "1_8 DATA FILES",
+        "SampleExam PAPER A_DATA"
+      ]
+    },
+    {
+      "id": "topic1-mastery",
+      "topic": "Topic 1",
+      "section": "Mastery",
+      "gateLabel": "Topic 1 Mastery Gate",
+      "learnerTitle": "Topic 1 Ultimate Mastery",
+      "syllabusFocus": "Topic 1: full-topic practical and concept readiness under a 300-mark structure.",
+      "syllabusSnippet": [
+        "The diagram below illustrates how the main topic areas of the computer practice subject support the"
+      ],
+      "primarySnippet": [
+        "Sankofa Digital Edu-Labs CPN5 Topic 1 Ultimate Mastery Assessment",
+        "300 Marks | Unique Topic 1 Readiness Simulation | Theory 100 + Practical 200",
+        "Read the whole section before starting. Circle command words such as define, explain, create, export, filter, sort and merge.",
+        "Ultimate Readiness Framework | Sankofa Digital Edu-Labs",
+        "Topic 1 connects computer theory with practical application. The learning chain is: ICT concepts -> systems technologies -> file management -> Word processing -> mail merge -> spreadsheets -> electronic notebooks -> integrated evidence pack.",
+        "Before doing the task, identify the correct concept: copy, move, filter, sort, merge field, absolute reference, hyperlink, etc."
+      ],
+      "learnerTask": "Complete the mastery assessment and submit a readiness decision with corrected leak areas.",
+      "lecturerAssessment": "Use the tracker to score readiness, identify leaks, and decide whether the learner can progress.",
+      "leakCode": "TIME_DISCIPLINE",
+      "evidence": [
+        "mastery script",
+        "rubric tracker",
+        "readiness decision"
+      ],
+      "progression": [
+        "ELIM 15: isolate weak sections",
+        "ELIM 18: close repeated leaks",
+        "Level 4/5: complete mastery proof"
+      ],
+      "primarySources": [
+        {
+          "label": "Mastery Assessment 300 Marks",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Mastery Assessment/CPN5_Topic1_Ultimate_Mastery_Assessment_300_Marks.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Master Readiness Framework",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Mastery Assessment/CPN5_Topic1_Master_Map_Ultimate_Readiness_Framework.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "Rubric Tracker",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_1/Mastery Assessment/CPN5_Topic1_Source_Data_and_Rubric_Tracker.xlsx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "N5 June 2019 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2019.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2019 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2019 Memorandum.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2019 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice November 2019.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2019 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice November 2019 Memorandum.pdf",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": [
+        "SampleExam PAPER A_DATA"
+      ]
+    },
+    {
+      "id": "topic2-section1a",
+      "topic": "Topic 2",
+      "section": "Section 1A",
+      "gateLabel": "Topic 2 Gate A",
+      "learnerTitle": "Network Types and Coverage",
+      "syllabusFocus": "Topic 2: networking and communication skills at non-technical to low-technical depth.",
+      "syllabusSnippet": [
+        "(ICTs). ICTs are the combination of networks, hardware and software as well as the means of"
+      ],
+      "primarySnippet": [
+        "CPN5 Topic 2 - Section 1A Network Types and Coverage",
+        "Networking and Communication Skills | CBT Guide | Sankofa Digital Edu-Labs",
+        "A network is a collection of connected devices that can communicate and share data or resources. In exams, students must not only remember acronyms. They must identify the coverage area and explain why the chosen network type fits the situation.",
+        "Worked Examples: LAN, MAN and WAN",
+        "1. Purpose of this worked example",
+        "Students often memorise LAN, MAN and WAN, but still fail scenario questions because they do not read the coverage clue. This worked example trains the thinking pattern: find the area, classify the network, then justify the answer with exam language."
+      ],
+      "learnerTask": "Classify LAN, MAN, WAN, and Internet scenarios by coverage clue before choosing an answer.",
+      "lecturerAssessment": "Mark coverage clue reading, classification accuracy, and explanation discipline.",
+      "leakCode": "THEORY_RECALL",
+      "evidence": [
+        "coverage-clue table",
+        "worked example response",
+        "challenge response"
+      ],
+      "progression": [
+        "ELIM 15: remove wrong network type",
+        "ELIM 18: match coverage clue",
+        "Level 4/5: justify the classification"
+      ],
+      "primarySources": [
+        {
+          "label": "1A Network Types Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_1/Section_1A/CPN5_Topic2_Section1_1A_A_Network_Types_Coverage_CBT_Guide.docx",
+          "role": "primary"
+        },
+        {
+          "label": "1A Worked Examples",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_1/Section_1A/CPN5_Topic2_Section1_1A_B_Worked_Examples_LAN_MAN_WAN_CBT_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "1A Challenge Test",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_1/Section_1A/CPN5_Topic2_Section1_1A_C_Challenge_Test.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic2-section1b",
+      "topic": "Topic 2",
+      "section": "Section 1B",
+      "gateLabel": "Topic 2 Gate B",
+      "learnerTitle": "Network Architectures",
+      "syllabusFocus": "Topic 2: network components, architectures, and communication roles.",
+      "syllabusSnippet": [
+        "(ICTs). ICTs are the combination of networks, hardware and software as well as the means of"
+      ],
+      "primarySnippet": [
+        "CPN5 Topic 2 \u2014 Section 1B Network Architectures: Client-Server, Peer-to-Peer and Internet Peer-to-Peer",
+        "CBT-framed guide | Scenario reasoning | Exam-ready vocabulary",
+        "In Section 1A, the learner classified networks by coverage area: LAN, MAN and WAN. In this section, the learner classifies how computers are organised inside a network. This is called network architecture.",
+        "Worked Examples: Choosing the Correct Network Architecture",
+        "CBT framing: This section trains decision-making. You are not \u201cbad at networks\u201d when you hesitate. You are probably missing the clue. Slow down, name the clue, then choose the architecture.",
+        "Use this five-step method for every scenario:"
+      ],
+      "learnerTask": "Identify the network architecture or component from scenario behaviour, then justify the role.",
+      "lecturerAssessment": "Mark scenario interpretation, device/component role, and architecture explanation.",
+      "leakCode": "THEORY_RECALL",
+      "evidence": [
+        "architecture table",
+        "component role answer",
+        "40-mark challenge"
+      ],
+      "progression": [
+        "ELIM 15: remove wrong component",
+        "ELIM 18: match component to role",
+        "Level 4/5: justify with scenario evidence"
+      ],
+      "primarySources": [
+        {
+          "label": "1B Network Architectures Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_1/Section_1B/CPN5_Topic2_Section1B_Network_Architectures_CBT_Guide.docx",
+          "role": "primary"
+        },
+        {
+          "label": "1B Worked Examples",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_1/Section_1B/CPN5_Topic2_Section1B1_Worked_Examples_Network_Architectures_CBT_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "1B Challenge Test",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_1/Section_1B/CPN5_Topic2_Section1B2_Network_Architectures_Challenge_Test_40_Marks.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic2-section2",
+      "topic": "Topic 2",
+      "section": "Section 2",
+      "gateLabel": "Topic 2 Gate C",
+      "learnerTitle": "Networks in the Digital Era",
+      "syllabusFocus": "Topic 2: network use cases, e-concepts, communication benefits, and digital-era reasoning.",
+      "syllabusSnippet": [
+        "(ICTs). ICTs are the combination of networks, hardware and software as well as the means of"
+      ],
+      "primarySnippet": [
+        "Computer Practice N5: Topic 2",
+        "Section 2A - Networks and the Digital Era",
+        "CBT-Framed Study Guide | Sankofa Digital Edu-Labs",
+        "CPN5 Topic 2 - Section 2B Reasons for Using Networks",
+        "CBT Guide | Networking and Communication Skills | Sankofa Digital Edu-Labs",
+        "1. The main reasons for using networks"
+      ],
+      "learnerTask": "Explain why networks are used in a scenario and separate benefit, risk, and purpose.",
+      "lecturerAssessment": "Mark use-case reasoning, correct e-concept language, and scenario justification.",
+      "leakCode": "INSTRUCTION_CONTROL",
+      "evidence": [
+        "e-concept summary",
+        "network-use case table",
+        "challenge response"
+      ],
+      "progression": [
+        "ELIM 15: identify the network purpose",
+        "ELIM 18: match reason to use case",
+        "Level 4/5: defend benefit and risk"
+      ],
+      "primarySources": [
+        {
+          "label": "2A Digital Era Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2A_Networks_Digital_Era_CBT_Guide_REGENERATED.docx",
+          "role": "primary"
+        },
+        {
+          "label": "2B Reasons for Networks Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2B_Reasons_for_Using_Networks_CBT_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "2A Challenge",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2A2_E_Concepts_Digital_Era_Challenge_Test_30_Marks_EXPANDED.docx",
+          "role": "assessment"
+        },
+        {
+          "label": "2B Challenge",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2B2_Reasons_for_Using_Networks_Challenge_Test_40_Marks.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": [
+        "3_1 DATA FILES",
+        "3_3 DATA FILES",
+        "3_4 DATA FILES",
+        "3_6 DATA FILES"
+      ]
+    },
+    {
+      "id": "topic2-mastery",
+      "topic": "Topic 2",
+      "section": "Mastery",
+      "gateLabel": "Topic 2 Mastery Gate",
+      "learnerTitle": "Networking and Communication Mastery",
+      "syllabusFocus": "Topic 2: consolidate network classifications, architectures, uses, and digital communication reasoning.",
+      "syllabusSnippet": [
+        "players, GPS, etc.), communication and networking tools. In addition, aspects such as the use"
+      ],
+      "primarySnippet": [
+        "CPN5 Topic 2 Mastery Assessment",
+        "Unique Sankofa Digital Edu-Labs Assessment",
+        "Evidence boundary: This document uses only the supplied Topic 2 images and the agreed Topic 2 plan. It does not add new textbook areas beyond networking types, architectures, digital era concepts and reasons for using networks.",
+        "Consolidation and Revision Map",
+        "Evidence boundary: This document uses only the supplied Topic 2 images and the agreed Topic 2 plan. It does not add new textbook areas beyond networking types, architectures, digital era concepts and reasons for using networks.",
+        "Topic 2 has two big movements: first, understand network types and architectures; second, explain how networks enable digital services and why people use them."
+      ],
+      "learnerTask": "Complete the Topic 2 mastery path and produce a correction map for all repeated leaks.",
+      "lecturerAssessment": "Mark concept accuracy, scenario justification, and whether the learner can correct repeated leak types.",
+      "leakCode": "TIME_DISCIPLINE",
+      "evidence": [
+        "150-mark mastery",
+        "revision map",
+        "leak correction table"
+      ],
+      "progression": [
+        "ELIM 15: isolate wrong concept",
+        "ELIM 18: correct scenario matching",
+        "Level 4/5: sustain timed explanation"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 2 Mastery 150 Marks",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_2/CPN5_Topic2_Mastery_Assessment_150_Marks.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 2 Consolidation Map",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_2/Section_2/CPN5_Topic2_Section3_Consolidation_Revision_Map.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        },
+        {
+          "label": "N5 Readiness Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "N5 June 2021 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2021.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2021 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2021 Memorandum.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2022 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/COMPUTER PRACTICE N5 QP JUNE 2022-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2022 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/COMPUTER PRACTICE N5 QP NOV 2022-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2022 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/COMPUTER PRACTICE N5 MEMO NOV 2022-EduCoast.pdf",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": [
+        "3_1 DATA FILES",
+        "3_3 DATA FILES",
+        "3_4 DATA FILES",
+        "3_6 DATA FILES"
+      ]
+    },
+    {
+      "id": "topic4-section1a",
+      "topic": "Topic 4",
+      "section": "Section 1A",
+      "gateLabel": "Topic 4 Gate A",
+      "learnerTitle": "Internet Applications and Plugins",
+      "syllabusFocus": "Topic 4: internet and communication skills, including software and services that render internet use practical.",
+      "syllabusSnippet": [
+        "Internet and"
+      ],
+      "primarySnippet": [
+        "CPN5 Topic 4 - Section 1A Internet Applications and Plug-ins",
+        "Evidence boundary: This guide is built from the supplied Topic 4 images and the listed syllabus outcomes 4.1.1 to 4.1.3. It focuses on Internet applications and plug-in applications only. Web 1.0 to Web 4.0, social media, multimedia, website types and search queries come in later sections.",
+        "CBT framing: This section is not about memorising a list of old software names. Your job is to recognise the purpose: what extra Internet or browser function is being added? Once you can explain the purpose, the names become easier to remember.",
+        "Worked Examples: Internet Applications and Plug-in Scenarios",
+        "Evidence boundary and syllabus check: This worked-example file supports Topic 4 outcomes 4.1.1 to 4.1.3 only: Internet applications, plug-in applications, and examples/purposes of browser plug-ins. It uses the supplied pages for PDF converters, Flash Player, Java, QuickTime player, RealPlayer and Silverlight. It does not move into Web 1.0 to Web 4.0 yet.",
+        "Read what the user wants to do."
+      ],
+      "learnerTask": "Classify an internet application or plugin by purpose, scenario clue, and user need.",
+      "lecturerAssessment": "Mark correct application/plugin identification, scenario justification, and whether the learner avoids memorised one-word answers.",
+      "leakCode": "THEORY_RECALL",
+      "evidence": [
+        "application-purpose table",
+        "worked example corrections",
+        "30-mark challenge response"
+      ],
+      "progression": [
+        "ELIM 15: remove wrong application or plugin",
+        "ELIM 18: match the use case to the tool",
+        "Level 4/5: justify the choice using scenario evidence"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 4 1A CBT Guide",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 4 1A Worked Examples",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Topic 4 1A Challenge 30 Marks",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic4-section1b",
+      "topic": "Topic 4",
+      "section": "Section 1B",
+      "gateLabel": "Topic 4 Gate B",
+      "learnerTitle": "Internet Applications and Web Generations",
+      "syllabusFocus": "Topic 4: internet communication skills and how internet services change user behaviour and interaction.",
+      "syllabusSnippet": [
+        "Internet and"
+      ],
+      "primarySnippet": [
+        "CPN5 Topic 4 - Section 1B Web Evolution: Web 1.0 to Web 4.0",
+        "CBT Guide | Internet and Communication Skills | Sankofa Digital Edu-Labs",
+        "1. What does web evolution mean?"
+      ],
+      "learnerTask": "Read a web-use scenario and explain which generation or application behaviour is being shown.",
+      "lecturerAssessment": "Mark scenario clue reading, correct classification, and quality of explanation.",
+      "leakCode": "INSTRUCTION_CONTROL",
+      "evidence": [
+        "web-generation clue table",
+        "scenario paragraph",
+        "lecturer oral check"
+      ],
+      "progression": [
+        "ELIM 15: remove wrong generation or behaviour",
+        "ELIM 18: match the behaviour clue",
+        "Level 4/5: explain what changed for the user"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 4 1B CBT Guide",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [],
+      "dataFolders": []
+    },
+    {
+      "id": "topic4-section1c",
+      "topic": "Topic 4",
+      "section": "Section 1C",
+      "gateLabel": "Topic 4 Gate C",
+      "learnerTitle": "Social Platforms and Multimedia Challenge",
+      "syllabusFocus": "Topic 4: social network use, multimedia communication, and responsible internet participation.",
+      "syllabusSnippet": [
+        "of social networks to appropriately access, manage, integrate, evaluate and create"
+      ],
+      "primarySnippet": [
+        "Challenge Test: Social Media, Social Platforms and Website Multimedia (30 Marks)",
+        "This test closes Topic 4 block 4.1. It only assesses social media, social platforms and website multimedia from the supplied pages. It does not move into Internet service technologies.",
+        "Name any two website multimedia elements. (2)"
+      ],
+      "learnerTask": "Use the challenge prompts to classify platform purpose, multimedia use, and safe digital choices.",
+      "lecturerAssessment": "Mark terminology, platform-purpose classification, and whether the learner can justify safe use.",
+      "leakCode": "THEORY_RECALL",
+      "evidence": [
+        "30-mark challenge response",
+        "platform-purpose correction",
+        "safe-use explanation"
+      ],
+      "progression": [
+        "ELIM 15: identify the platform category",
+        "ELIM 18: match platform to purpose",
+        "Level 4/5: justify multimedia or safe-use decision"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 4 1C Social Platforms Challenge",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx",
+          "role": "assessment"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Topic 4 1C Social Platforms Challenge",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic4-section2a",
+      "topic": "Topic 4",
+      "section": "Section 2A",
+      "gateLabel": "Topic 4 Gate D",
+      "learnerTitle": "Internet Service Technologies",
+      "syllabusFocus": "Topic 4: software and services involved in rendering internet access and communication.",
+      "syllabusSnippet": [
+        "Internet and"
+      ],
+      "primarySnippet": [
+        "Internet Service Technologies CBT Guide",
+        "This file starts Topic 4 block 4.2. It covers Internet service technologies from the supplied images: HTTP, HTTPS, web development, website production/design, networking, e-commerce, website maintenance, database management, graphic design, domain registration, content management, internet marketing, email services, SEO, web hosting and maintenance.",
+        "Internet service technologies are the services, tools and technical activities that allow websites and online services to be created, hosted, maintained, found and used safely.",
+        "Worked Examples: Internet Service Technologies",
+        "This file follows Section 2A and remains inside Topic 4 block 4.2. It shows how to choose the correct Internet service technology from a practical scenario.",
+        "Step 1: Identify what the user wants to do. Step 2: Choose the correct service or technology. Step 3: Explain the purpose using a marker keyword."
+      ],
+      "learnerTask": "Identify the internet service technology in a scenario and explain what role it performs.",
+      "lecturerAssessment": "Mark service role, correct term use, and whether the learner separates service, device, and user action.",
+      "leakCode": "THEORY_RECALL",
+      "evidence": [
+        "service-role table",
+        "worked example response",
+        "35-mark challenge response"
+      ],
+      "progression": [
+        "ELIM 15: remove wrong service term",
+        "ELIM 18: match service to role",
+        "Level 4/5: explain why that service fits the scenario"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 4 2A Internet Service Technologies Guide",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 4 2A Worked Examples",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Topic 4 2A Challenge 35 Marks",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic4-section2b",
+      "topic": "Topic 4",
+      "section": "Section 2B",
+      "gateLabel": "Topic 4 Gate E",
+      "learnerTitle": "Website Types: Static and Dynamic",
+      "syllabusFocus": "Topic 4: internet communication tools and website behaviour at a non-technical to low-technical level.",
+      "syllabusSnippet": [
+        "Topic 1 covers computing concepts and application skills.",
+        "Topic 2 covers networking and communication skills.",
+        "Topic 4 covers internet and communication skills."
+      ],
+      "primarySnippet": [
+        "Website Types and Static vs Dynamic Websites CBT Guide",
+        "CBT framing: This test checks the current skill pattern. Corrections are data, not identity.",
+        "A website type is the category or purpose of a website. In exam answers, do not only name a site. Explain what the site is used for.",
+        "Worked Examples: Website Type Classification",
+        "CBT framing: This test checks the current skill pattern. Corrections are data, not identity.",
+        "Use this method: 1) Find the purpose clue. 2) Identify the website type. 3) Decide static or dynamic if asked. 4) Justify using one precise feature."
+      ],
+      "learnerTask": "Classify websites as static or dynamic from behaviour clues and explain the evidence.",
+      "lecturerAssessment": "Mark classification, clue selection, and whether the explanation fits the website behaviour.",
+      "leakCode": "INSTRUCTION_CONTROL",
+      "evidence": [
+        "static/dynamic classification table",
+        "worked example corrections",
+        "40-mark challenge response"
+      ],
+      "progression": [
+        "ELIM 15: remove wrong website type",
+        "ELIM 18: match behaviour clue",
+        "Level 4/5: justify classification with evidence"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 4 2B Website Types Guide",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 4 2B Worked Examples",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Topic 4 2B Challenge 40 Marks",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic4-section2c",
+      "topic": "Topic 4",
+      "section": "Section 2C",
+      "gateLabel": "Topic 4 Gate F",
+      "learnerTitle": "Location, Mobile, and E-commerce",
+      "syllabusFocus": "Topic 4: internet-enabled services, mobile access, location-aware use, and e-commerce decisions.",
+      "syllabusSnippet": [
+        "Topic 1 covers computing concepts and application skills.",
+        "Topic 2 covers networking and communication skills.",
+        "Topic 4 covers internet and communication skills."
+      ],
+      "primarySnippet": [
+        "Location-Based Services, Mobile Accessibility and E-Commerce | CBT Guide",
+        "1. Location-based service sites",
+        "A location-based service uses the user's location to provide relevant information or services. The service becomes useful because the networked device can connect place, user and service.",
+        "Worked Examples: Location-Based Services, Mobile Accessibility and E-Commerce",
+        "Step 1: Read the scenario and find the clue.",
+        "Step 2: Decide whether the clue points to location, mobile access or online buying."
+      ],
+      "learnerTask": "Read a mobile/e-commerce scenario and classify the location, mobile, or transaction service being used.",
+      "lecturerAssessment": "Mark concept distinction, scenario clue use, and whether the learner can explain user benefit and risk.",
+      "leakCode": "INSTRUCTION_CONTROL",
+      "evidence": [
+        "mobile/e-commerce scenario table",
+        "worked example response",
+        "40-mark challenge response"
+      ],
+      "progression": [
+        "ELIM 15: remove wrong service category",
+        "ELIM 18: match service to user action",
+        "Level 4/5: justify benefit and risk"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 4 2C Location Mobile Ecommerce Guide",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 4 2C Worked Examples",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Topic 4 2C Challenge 40 Marks",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic4-section3a",
+      "topic": "Topic 4",
+      "section": "Section 3A",
+      "gateLabel": "Topic 4 Gate G",
+      "learnerTitle": "Sources of Information on the Internet",
+      "syllabusFocus": "Topic 4: access, manage, integrate, evaluate, and create information using internet sources.",
+      "syllabusSnippet": [
+        "Topic 1 covers computing concepts and application skills.",
+        "Topic 2 covers networking and communication skills.",
+        "Topic 4 covers internet and communication skills."
+      ],
+      "primarySnippet": [
+        "Sources of Information on the Internet \u2014 CBT Guide",
+        "CBT framing: This task measures current skill, not identity. Read the clue, choose the correct concept, then justify using textbook keywords.",
+        "This begins the 4.3 block: obtaining information and using the World Wide Web. It covers source types only; advanced search and website evaluation are handled in Section 3B.",
+        "Worked Examples: Internet Information Sources",
+        "CBT framing: This task measures current skill, not identity. Read the clue, choose the correct concept, then justify using textbook keywords.",
+        "This worked-example file follows Section 3A and prepares learners for the challenge test. It trains source-choice reasoning, not memorised lists."
+      ],
+      "learnerTask": "Evaluate internet information sources for usefulness, reliability, and scenario fit.",
+      "lecturerAssessment": "Mark source evaluation, reliability reasoning, and whether the learner can reject weak sources with evidence.",
+      "leakCode": "VERIFICATION_DISCIPLINE",
+      "evidence": [
+        "source evaluation table",
+        "worked example correction",
+        "reliability explanation"
+      ],
+      "progression": [
+        "ELIM 15: identify weak source clues",
+        "ELIM 18: select the better source",
+        "Level 4/5: justify reliability and usefulness"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 4 3A Internet Information Sources Guide",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 4 3A Worked Examples",
+          "relative_path": "external/Topic4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "N5 Theory Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [],
+      "dataFolders": []
+    }
+  ],
+  "manifest": [
+    {
+      "relativePath": "COMPUTER PRACTICE LECTURER GUIDE DE VILLIERS N5-EduCoast.pdf",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 22103870
+    },
+    {
+      "relativePath": "Computer Practice N5 Study Guide.pptx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 2909041
+    },
+    {
+      "relativePath": "Computer Practice N5 Theory Guide.pptx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 390234
+    },
+    {
+      "relativePath": "N5_Student_Exam_Readiness_Guide.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 37579
+    },
+    {
+      "relativePath": "Past_Papers/COMPUTER PRACTICE N5 MEMO NOV 2022-EduCoast.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 971663
+    },
+    {
+      "relativePath": "Past_Papers/COMPUTER PRACTICE N5 QP JUNE 2022-EduCoast (1).pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 689464
+    },
+    {
+      "relativePath": "Past_Papers/COMPUTER PRACTICE N5 QP JUNE 2022-EduCoast.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 689464
+    },
+    {
+      "relativePath": "Past_Papers/COMPUTER PRACTICE N5 QP NOV 2022-EduCoast.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 578614
+    },
+    {
+      "relativePath": "Past_Papers/COMPUTER PRACTICE N6 MEMO JUNE 2022-EduCoast.pdf",
+      "classification": "exclude",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1085949
+    },
+    {
+      "relativePath": "Past_Papers/COMPUTER PRACTICE N6 NOV MEMO 2022-EduCoast.pdf",
+      "classification": "exclude",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1349274
+    },
+    {
+      "relativePath": "Past_Papers/COMPUTER PRACTICE N6 QP NOV 2022-EduCoast.pdf",
+      "classification": "exclude",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 896076
+    },
+    {
+      "relativePath": "Past_Papers/N5 Computer Practice June 2019 Memorandum.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 1369233
+    },
+    {
+      "relativePath": "Past_Papers/N5 Computer Practice June 2019.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 722170
+    },
+    {
+      "relativePath": "Past_Papers/N5 Computer Practice June 2021 Memorandum.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 921396
+    },
+    {
+      "relativePath": "Past_Papers/N5 Computer Practice June 2021.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 489069
+    },
+    {
+      "relativePath": "Past_Papers/N5 Computer Practice November 2019 Memorandum.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 1690738
+    },
+    {
+      "relativePath": "Past_Papers/N5 Computer Practice November 2019.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 649060
+    },
+    {
+      "relativePath": "Recovery_Pack/datasets/desktop.ini",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 246
+    },
+    {
+      "relativePath": "Recovery_Pack/datasets/inventory.csv",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 562
+    },
+    {
+      "relativePath": "Recovery_Pack/datasets/payroll.csv",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 764
+    },
+    {
+      "relativePath": "Recovery_Pack/datasets/sales.csv",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14508
+    },
+    {
+      "relativePath": "Recovery_Pack/Excel_Practice_Workbook.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 22844
+    },
+    {
+      "relativePath": "Recovery_Pack/README.txt",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 974
+    },
+    {
+      "relativePath": "Recovery_Pack/Student_Workbook.html",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 10659
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_A/desktop.ini",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 246
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_A/N5_Mock_Exam_Datasets_Retail_Corporate.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 10802
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_A/N5_Practical_Master_Workbook_v2_With_Mocks.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13819
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_A/N5_SectionA_Theory_Distinction.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38152
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_A/N5_SectionA_Theory_Standard.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38078
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_A/N5_SectionB_Practical_Mock_Distinction.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38202
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_A/N5_SectionB_Practical_Mock_Standard.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38203
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_A/Retail_Sales_Import_STD.csv",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 178
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_A/~$N5_Mock_Exam_Datasets_Retail_Corporate.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 165
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_A/~$N5_Practical_Master_Workbook_v2_With_Mocks.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 165
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_B/desktop.ini",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 246
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_B/N5_Excel_Theory_Module_Office2016.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38149
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_B/N5_MailMerge_Letter_Template.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 37403
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_B/N5_MailMerge_QuickGuide_Word2016.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 37067
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_B/N5_MailMerge_RetailClients_Data.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 5798
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_B/N5_N6_Mastery_Tracking_Checklist.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 10692
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_B/N5_Practical_Master_Workbook_Retail_Corporate.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 19049
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_C/desktop.ini",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 246
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_C/N5_BranchSales_Import_NEW.csv",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 361
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_C/N5_MailMerge_VIP_Template_NEW.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 36935
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_C/N5_Missing_Sections_New_Datasets_Student_AddOn.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38694
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_C/N5_New_Datasets_Missing_Skills_Pack.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 10521
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_C/N5_Retail_Sales_Import_New.csv",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 395
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_C/N5_Word_Report_Template_NEW.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 36890
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_D/desktop.ini",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 246
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_D/N5_BranchSales_Import_V2.csv",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 363
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_D/N5_MailMerge_Overdue_Template_V2.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 36915
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_D/N5_MailMerge_VIP_Template_V2.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 36884
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_D/N5_Master_Exam_Datasets_CorporateRetail_V2.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11807
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_D/N5_Master_Integrated_Practical_Paper_V2_FullSaturation.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38967
+    },
+    {
+      "relativePath": "Recovery_Pack/Task_D/N5_Word_Report_Template_V2.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 36863
+    },
+    {
+      "relativePath": "Recovery_Pack/Word_Practice_Text.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 37508
+    },
+    {
+      "relativePath": "Recovery_Pack/Word_Practice_Text.txt",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 578
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_3 DATA FILES/t1u3act3Compress/cans.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14889
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_3 DATA FILES/t1u3act3Compress/Logo.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 55092
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_3 DATA FILES/t1u3act3Compress/Map.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 370559
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_3 DATA FILES/t1u3act3Compress/new.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13044
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_3 DATA FILES/t1u3act3Compress/test.txt",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 2332
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_3 DATA FILES/t1u3act3Compress/trees.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7528
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_3 DATA FILES/t1u3act4IdentifyFiles.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 140163
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act11Logo.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 35574
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act12Invoice.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 79067
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act13Embed.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 22512
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act13Project.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 25844
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act13Security.pptx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 207930
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act15Birds.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 315966
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act15Object.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 10681
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act16SheetSusie.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 27401
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act1Layout.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 58473
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act2OrientPath.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 575238
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act3Pages.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 315951
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act4Exercise.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 46447
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act5TypesOfComputers.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1185107
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act6BulletList.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14802
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act6NumberList.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 17124
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act7TabStops.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11235
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act8Order.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11132
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4act9Letter.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 41856
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4ExamPrep/Chart.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14001
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4ExamPrep/Ex.accdb",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 675840
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4ExamPrep/Funds.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 42827
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4ExamPrep/Link.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 18698
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4ExamPrep/Pie.pptx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 190396
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4ExamPrep/Plagiarism.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 82413
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_4 DATA FILES/t1u4ExamPrep/School.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8152
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5act2Clients.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 10356
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5act2TechComp.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 25719
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5act3Medals/t1u5act3Abstract.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 10088
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5act3Medals/t1u5act3ScienceExpo.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 41746
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5act4Envelopes/t1u5act4Envelope.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7386
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5act4Envelopes/t1u5act4Label.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7004
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5act4Envelopes/t1u5act4Logo.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 33733
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5act5Newsletter/t1u5act5Club.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8447
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5act5Newsletter/t1u5act5Letter.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 45524
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5act6BdayInvite.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 2243348
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5ExamPrep/t1u5ExamPrepAddress.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7844
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_5 DATA FILES/t1u5ExamPrep/t1u5ExamPrepMerge.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 183452
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_6 DATA FILES/t1u6act10Test.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 18524
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_6 DATA FILES/t1u6act3Budget.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 283175
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_6 DATA FILES/t1u6act4Art.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8960
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_6 DATA FILES/t1u6act4ArtPicture.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 47878
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_6 DATA FILES/t1u6act5Editing.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 12005
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_6 DATA FILES/t1u6act6Calculator.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8011
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_6 DATA FILES/t1u6act7Calendar.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 805743
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_6 DATA FILES/t1u6act8Toys.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8739
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_6 DATA FILES/t1u6act9DataTypes.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 9995
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_7 DATA FILES/t1u7act2MathsScience.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8003
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_7 DATA FILES/t1u7act3Fruit.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7974
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_7 DATA FILES/t1u7act4Sales.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8350
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_7 DATA FILES/t1u7act5Movies.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8318
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_7 DATA FILES/t1u7act6Exercise.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8287
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_7 DATA FILES/t1u7act7Textbooks.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7925
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_7 DATA FILES/t1u7act8Skills.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 12631
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_8 DATA FILES/t1u8act1Stock.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 9990
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_8 DATA FILES/t1u8act2SRC.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13637
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_8 DATA FILES/t1u8act3Orders.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7819
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_8 DATA FILES/t1u8act4Raffle.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 9098
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_8 DATA FILES/t1u8act5Codes.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 16468
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_8 DATA FILES/t1u8act6Promotion.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8457
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_8 DATA FILES/t1u8act7Members.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 12174
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_8 DATA FILES/t1u8act8MusicShop.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 9435
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_8 DATA FILES/t1u8ExamPrep.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 12134
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_9 DATA FILES/SpinachFeta Quiche.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 12904
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_1 DATA FILES/t3u1act3Sudoku.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1048620
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_3 DATA FILES/t3u3act2WiFiImage.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 25494
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_3 DATA FILES/t3u3act3Drinks.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 188529
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_3 DATA FILES/t3u3act3Header.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 168373
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_4 DATA FILES/t3u4act1Collaborate.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 4058766
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_6 DATA FILES/t3u6act1Users.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 19658
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_6 DATA FILES/t3u6act2Contributors.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11648
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_6 DATA FILES/t3u6act2Elephant.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11697
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_6 DATA FILES/t3u6act2Frog.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 9635
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_6 DATA FILES/t3u6act2Fundraising.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 16444
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_6 DATA FILES/t3u6act2Koala.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 17144
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/3_6 DATA FILES/t3u6act2Tiger.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14988
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/SampleExam PAPER A_DATA/10Funds.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11816
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/SampleExam PAPER A_DATA/10Letter.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14327
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/SampleExam PAPER A_DATA/10Participants.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7495
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/SampleExam PAPER A_DATA/10PriceList.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7821
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/SampleExam PAPER A_DATA/7Form.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 83034
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/SampleExam PAPER A_DATA/7Skills.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1009164
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/SampleExam PAPER A_DATA/8Survey.xlsx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 27287
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/SampleExam PAPER A_DATA/9Notes.onepkg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 125405
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/SampleExam PAPER A_DATA/9OfficeChair.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1889523
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/SampleExam PAPER A_DATA/9ThingsNeeded.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 12032
+    },
+    {
+      "relativePath": "Text_Book/CP N5 DATA FILES STUDENT_S BOOK/SampleExam PAPER A_QuestionPaper/SampleExam PAPER A_Question Paper.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 532928
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Mastery Assessment/CPN5_Topic1_Master_Map_Ultimate_Readiness_Framework.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40058
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Mastery Assessment/CPN5_Topic1_Source_Data_and_Rubric_Tracker.xlsx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 11920
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Mastery Assessment/CPN5_Topic1_Ultimate_Mastery_Assessment_300_Marks.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 41236
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 1/CPN5_Topic1_Section1_Computing_Concepts_Weak_Learner_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 45458
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 2/CPN5_Topic1_Section2_Systems_Technologies_Weak_Learner_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 47837
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 3/CPN5_Topic1_Section3_OS_File_Management_Weak_Learner_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 46142
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 3/CPN5_Topic1_Section3B_File_Management_Worked_Example_CBT_Guide_v3.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 43163
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 4/CPN5_Topic1_Section4A_Word_Processing_Foundations_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 46011
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 4/CPN5_Topic1_Section4B_Word_Processing_Formatting_Page_Layout_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 41940
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 4/CPN5_Topic1_Section4C_Word_Processing_Objects_Professional_Controls_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 45225
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 4/CPN5_Topic1_Section5_Mail_Merge_External_Data_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 44157
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 4/CPN5_Topic1_Section5B_Mail_Merge_Worked_Example_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40802
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6A1_Spreadsheet_Foundations_Worked_Example_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40588
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6A2_Spreadsheet_Foundations_Challenge_Test_30_Marks.xlsx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 9963
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6A_Spreadsheet_Foundations_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39890
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6B2_Spreadsheet_Editing_Formatting_Data_Handling_Challenge_Test_30_Marks.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40211
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6B_Spreadsheet_Editing_Formatting_Data_Handling_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 42381
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6C2_Integrated_Spreadsheet_Challenge_Test_100_Marks.xlsx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 24189
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6C_Formula_Function_Sheet_Exam_Drills_CBT_Guide.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 43062
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 6/CPN5_Topic1_Section6C_Spreadsheet_Formulas_Functions_Exam_Logic_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 42284
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 7/CPN5_Topic1_Section7A_Notebook_File_Management_Integration_100_Marks_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 41838
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 7/CPN5_Topic1_Section7B_Notebook_File_Management_Worked_Example_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40934
+    },
+    {
+      "relativePath": "Text_Book/Topic_1/Section 8/CPN5_Topic1_Section8_Topic1_Consolidation_Revision_Map_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 41137
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_1/Section_1A/CPN5_Topic2_Section1_1A_A_Network_Types_Coverage_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40514
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_1/Section_1A/CPN5_Topic2_Section1_1A_B_Worked_Examples_LAN_MAN_WAN_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39797
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_1/Section_1A/CPN5_Topic2_Section1_1A_C_Challenge_Test.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40680
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_1/Section_1B/CPN5_Topic2_Section1B1_Worked_Examples_Network_Architectures_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40172
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_1/Section_1B/CPN5_Topic2_Section1B2_Network_Architectures_Challenge_Test_40_Marks.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39865
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_1/Section_1B/CPN5_Topic2_Section1B_Network_Architectures_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40898
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_2/CPN5_Topic2_Mastery_Assessment_150_Marks.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 37728
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2A1_Worked_Examples_E_Concepts_Digital_Era_CBT_Guide.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39174
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2A2_E_Concepts_Digital_Era_Challenge_Test_30_Marks_EXPANDED.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39710
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2A_Networks_Digital_Era_CBT_Guide_REGENERATED.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 42629
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2B1_Worked_Examples_Network_Use_Cases_CBT_Guide_NEW.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 40337
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2B2_Reasons_for_Using_Networks_Challenge_Test_40_Marks.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39550
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2B3_Extra_Practice_Network_Use_Cases.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38760
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2B_Reasons_for_Using_Networks_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40975
+    },
+    {
+      "relativePath": "Text_Book/Topic_2/Section_2/CPN5_Topic2_Section3_Consolidation_Revision_Map.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38126
+    }
+  ],
+  "externalPrimaryEvidence": [
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39966
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39076
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40810
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39340
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38212
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38325
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38437
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38739
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38256
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38546
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38621
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38762
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38347
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39318
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38258
+    },
+    {
+      "relativePath": "external/Topic4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx",
+      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38548
+    }
+  ],
+  "pastPaperMastery": {
+    "priority": "last",
+    "executionWindow": "2 days after core Nated_5 gates are verified",
+    "questionTypeRule": "Use two examples of each recurring question type across N5 2019, 2021, and 2022 papers.",
+    "sources": [
+      {
+        "label": "N5 June 2019 Paper",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2019.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N5 June 2019 Memo",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2019 Memorandum.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N5 November 2019 Paper",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice November 2019.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N5 November 2019 Memo",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice November 2019 Memorandum.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N5 June 2021 Paper",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2021.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N5 June 2021 Memo",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2021 Memorandum.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N5 June 2022 Paper",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/COMPUTER PRACTICE N5 QP JUNE 2022-EduCoast.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N5 November 2022 Paper",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/COMPUTER PRACTICE N5 QP NOV 2022-EduCoast.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N5 November 2022 Memo",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/COMPUTER PRACTICE N5 MEMO NOV 2022-EduCoast.pdf",
+        "role": "assessment"
+      }
+    ]
+  }
+}

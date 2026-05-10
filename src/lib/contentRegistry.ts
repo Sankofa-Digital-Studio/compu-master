@@ -129,6 +129,48 @@ const contentAssets: ContentAsset[] = [
     recommendedUse: ["recovery", "teacher_reference"],
   },
   {
+    id: "nated5-learner-gates",
+    title: "Nated 5 Source-Led Learner Gates",
+    shortLabel: "Nated 5 Gates",
+    subjectCodes: ["n5"],
+    kind: "guide",
+    format: "html",
+    relativePath: "public/nated5/learner-gates.html",
+    description:
+      "Mobile-responsive learner gate library built from syllabus-aligned Nated_5 textbook snippets with CBT progression and evidence requirements.",
+    competencies: ["source_led_learning", "cbt_progression", "student_evidence"],
+    paperTags: ["n5", "nated5", "gate_library"],
+    recommendedUse: ["recovery", "gate", "teacher_reference"],
+  },
+  {
+    id: "nated5-lecturer-pack",
+    title: "Nated 5 Lecturer Gate Pack",
+    shortLabel: "Nated 5 Lecturer",
+    subjectCodes: ["n5"],
+    kind: "guide",
+    format: "docx",
+    relativePath: "docs/Nated_5_Lecturer_Gate_Pack.docx",
+    description:
+      "Lecturer script, conceptual why, marking cues, evidence table, and leak identifiers for the Nated_5 source-led gates.",
+    competencies: ["teaching_script", "marking", "leak_mapping"],
+    paperTags: ["n5", "nated5", "lecturer"],
+    recommendedUse: ["teacher_reference", "gate"],
+  },
+  {
+    id: "nated5-content-manifest",
+    title: "Nated 5 Content Manifest",
+    shortLabel: "Nated 5 Manifest",
+    subjectCodes: ["n5"],
+    kind: "framework",
+    format: "md",
+    relativePath: "docs/nated5-content-manifest.md",
+    description:
+      "File-by-file classification of the Nated_5 upload set showing primary, support, assessment, data, archive, and excluded material.",
+    competencies: ["source_audit", "syllabus_alignment", "space_control"],
+    paperTags: ["n5", "nated5", "manifest"],
+    recommendedUse: ["teacher_reference"],
+  },
+  {
     id: "n6-guide-doc",
     title: "Computer Practice N6 Guide",
     shortLabel: "N6 Guide",
@@ -470,14 +512,15 @@ const contentAssets: ContentAsset[] = [
 
 export const assessmentResourcePlans: Record<string, AssessmentResourcePlan> = {
   "gate-01": {
-    sourceAssetIds: ["syllabus-n4-n6", "n5-theory-guide", "n5-framework-spec"],
-    remediationAssetIds: ["n5-theory-guide", "n5-readiness-guide"],
+    sourceAssetIds: ["syllabus-n4-n6", "nated5-learner-gates", "nated5-content-manifest"],
+    remediationAssetIds: ["nated5-learner-gates", "n5-theory-guide", "n5-readiness-guide"],
     sourceRationale:
-      "This gate stabilises theory recall and command-location confusion before practical remediation begins.",
+      "This gate now starts from Nated_5 textbook snippets and stabilises theory recall before practical remediation begins.",
   },
   "gate-01b": {
     sourceAssetIds: [
       "syllabus-n4-n6",
+      "nated5-learner-gates",
       "n5-theory-guide",
       "topic2-s1a-student-cbt",
       "topic2-s1a-lecturer-script",
@@ -493,6 +536,7 @@ export const assessmentResourcePlans: Record<string, AssessmentResourcePlan> = {
   "gate-01b2": {
     sourceAssetIds: [
       "syllabus-n4-n6",
+      "nated5-learner-gates",
       "n5-theory-guide",
       "topic2-s1b-student-cbt",
       "topic2-s1b-lecturer-script",
@@ -506,20 +550,21 @@ export const assessmentResourcePlans: Record<string, AssessmentResourcePlan> = {
       "Topic 2 Section 1B extends classification into network components: students must identify what a device or role does in the scenario before selecting the answer.",
   },
   "gate-02": {
-    sourceAssetIds: ["syllabus-n4-n6", "n5-paper-mirror", "n5-lecturer-guide"],
-    remediationAssetIds: ["n5-readiness-guide"],
+    sourceAssetIds: ["syllabus-n4-n6", "nated5-learner-gates", "nated5-lecturer-pack"],
+    remediationAssetIds: ["nated5-learner-gates", "n5-readiness-guide"],
     sourceRationale:
-      "Gate 02 targets high-loss file, path, and print control patterns repeatedly identified in N5 paper structures.",
+      "Gate 02 targets file and path control using the Nated_5 Topic 1 Section 3 source snippets and lecturer evidence cues.",
   },
   "gate-03": {
-    sourceAssetIds: ["n5-lecturer-guide", "n5-paper-mirror", "n5-study-guide"],
-    remediationAssetIds: ["n5-lab-columns", "n5-lab-tables", "n5-lab-labels"],
+    sourceAssetIds: ["nated5-learner-gates", "nated5-lecturer-pack", "n5-study-guide"],
+    remediationAssetIds: ["nated5-learner-gates", "n5-lab-columns", "n5-lab-tables", "n5-lab-labels"],
     sourceRationale:
       "The Word gate is backed by N5 guide material and practical layout labs rather than generic formatting drills.",
   },
   "gate-04": {
-    sourceAssetIds: ["n5-lecturer-guide", "n5-paper-mirror", "n5-study-guide"],
+    sourceAssetIds: ["nated5-learner-gates", "nated5-lecturer-pack", "n5-study-guide"],
     remediationAssetIds: [
+      "nated5-learner-gates",
       "n5-function-auditor-01",
       "n5-function-auditor-04a",
       "n5-spreadsheet-test-2",
@@ -528,14 +573,14 @@ export const assessmentResourcePlans: Record<string, AssessmentResourcePlan> = {
       "The spreadsheet gate is grounded in formula choice, referencing, and checking patterns that drive N5 mark loss.",
   },
   "gate-05": {
-    sourceAssetIds: ["syllabus-n4-n6", "n5-paper-mirror", "n5-study-guide"],
-    remediationAssetIds: ["n5-spreadsheet-test-3", "n5-final-boss-p1"],
+    sourceAssetIds: ["syllabus-n4-n6", "nated5-learner-gates", "nated5-lecturer-pack"],
+    remediationAssetIds: ["nated5-learner-gates", "n5-spreadsheet-test-3", "n5-final-boss-p1"],
     sourceRationale:
       "This later-model gate mirrors notebook and integration behaviour rather than treating N5 as a static older-paper format.",
   },
   "gate-06": {
-    sourceAssetIds: ["n5-paper-mirror", "syllabus-n4-n6", "n5-readiness-guide"],
-    remediationAssetIds: ["n5-final-boss-p1", "n5-spreadsheet-test-3"],
+    sourceAssetIds: ["nated5-learner-gates", "nated5-lecturer-pack", "syllabus-n4-n6", "n5-readiness-guide"],
+    remediationAssetIds: ["nated5-learner-gates", "n5-final-boss-p1", "n5-spreadsheet-test-3"],
     sourceRationale:
       "The final N5 gate should behave like a paper mirror with full-rubric pressure and targeted remedial fallback.",
   },

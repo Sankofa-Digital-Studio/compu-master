@@ -475,6 +475,14 @@ function HomeContent() {
                   >
                     Find My Profile
                   </Link>
+                  {subjectCode === "n5" ? (
+                    <Link
+                      href="/n5-gates"
+                      className="w-full rounded-2xl border border-emerald-300 bg-emerald-50 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-emerald-900 transition hover:bg-emerald-100 sm:w-auto"
+                    >
+                      Open N5 Gate Library
+                    </Link>
+                  ) : null}
                 </>
               )}
             </div>

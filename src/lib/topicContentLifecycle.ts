@@ -27,6 +27,10 @@ const topic4SectionAssessmentPrefix: Record<string, string> = {
   topic4_s1a: "1A",
   topic4_s1b: "1B",
   topic4_s1c: "1C",
+  topic4_s2a: "2A",
+  topic4_s2b: "2B",
+  topic4_s2c: "2C",
+  topic4_s3a: "3A",
 };
 
 const topic2SectionAssessmentPrefix: Record<string, string> = {

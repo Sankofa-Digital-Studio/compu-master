@@ -233,6 +233,7 @@ export default function Navbar() {
                     { label: "Home", href: "/" },
                     { label: "My Marks", href: `/dashboard?subject=${subjectCode}#dashboard-marks-priority` },
                     { label: "Active Gate", href: `/exam?subject=${subjectCode}` },
+                    { label: "N5 Gates", href: "/n5-gates" },
                     { label: "Recovery", href: `/practice?subject=${subjectCode}` },
                     {
                       label: "Support (assigned)",
@@ -314,6 +315,13 @@ export default function Navbar() {
                     className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
                   >
                     Active Gate
+                  </Link>
+                  <Link
+                    href="/n5-gates"
+                    onClick={closeMenu}
+                    className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
+                  >
+                    N5 Online Gate Library
                   </Link>
                   <Link
                     href={{ pathname: "/practice", query: { subject: subjectCode } }}

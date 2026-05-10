@@ -1,0 +1,165 @@
+import fs from "node:fs";
+import path from "node:path";
+import nated5Data from "../src/data/nated5GateSnippets.json" with { type: "json" };
+
+const root = process.cwd();
+const nated5Root = path.join(root, "theory_and_guides", "Nated", "Nated_5");
+const publicBulkRoot = path.join(root, "public", "n5-source");
+const failures = [];
+
+function walkFiles(dir) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  return entries.flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      return walkFiles(full);
+    }
+    return [full];
+  });
+}
+
+const actualFiles = walkFiles(nated5Root).map((file) =>
+  path.relative(nated5Root, file).split(path.sep).join("/")
+);
+const manifestFiles = new Set(nated5Data.manifest.map((item) => item.relativePath));
+
+for (const file of actualFiles) {
+  if (!manifestFiles.has(file)) {
+    failures.push(`Nated_5 file is not classified in manifest: ${file}`);
+  }
+}
+
+for (const entry of nated5Data.manifest) {
+  if (!actualFiles.includes(entry.relativePath)) {
+    failures.push(`Manifest references a missing Nated_5 file: ${entry.relativePath}`);
+  }
+  if (!["primary", "support", "assessment", "data", "archive", "exclude"].includes(entry.classification)) {
+    failures.push(`Invalid classification for ${entry.relativePath}: ${entry.classification}`);
+  }
+}
+
+const requiredGateIds = [
+  "topic1-section1",
+  "topic1-section2",
+  "topic1-section3",
+  "topic1-section4",
+  "topic1-section5",
+  "topic1-section6",
+  "topic1-section7",
+  "topic1-section8",
+  "topic1-mastery",
+  "topic2-section1a",
+  "topic2-section1b",
+  "topic2-section2",
+  "topic2-mastery",
+  "topic4-section1a",
+  "topic4-section1b",
+  "topic4-section1c",
+  "topic4-section2a",
+  "topic4-section2b",
+  "topic4-section2c",
+  "topic4-section3a",
+];
+
+for (const gateId of requiredGateIds) {
+  const gate = nated5Data.gates.find((item) => item.id === gateId);
+  if (!gate) {
+    failures.push(`Missing gate: ${gateId}`);
+    continue;
+  }
+  for (const field of [
+    "syllabusFocus",
+    "learnerTask",
+    "lecturerAssessment",
+    "leakCode",
+  ]) {
+    if (!gate[field]) {
+      failures.push(`${gateId} is missing ${field}`);
+    }
+  }
+  if (!gate.primarySources.length) {
+    failures.push(`${gateId} has no primary source`);
+  }
+  if (!gate.primarySnippet.length) {
+    failures.push(`${gateId} has no extracted source snippet`);
+  }
+  if (gate.progression.length !== 3 || !gate.progression.join(" ").includes("ELIM 15")) {
+    failures.push(`${gateId} does not carry the required ELIM progression`);
+  }
+  if (!gate.evidence.length) {
+    failures.push(`${gateId} has no lecturer-markable evidence`);
+  }
+}
+
+const publicArtifacts = [
+  "public/nated5/learner-gates.html",
+  "public/nated5/Nated_5_Lecturer_Gate_Pack.docx",
+  "public/nated5/nated5-content-manifest.md",
+  "public/nated5/nated5-critic-loop.md",
+  "public/nated5/nated5-exam-mastery-outline.md",
+  "docs/Nated_5_Lecturer_Gate_Pack.docx",
+  "docs/nated5-content-manifest.md",
+  "docs/nated5-critic-loop.md",
+  "docs/nated5-exam-mastery-outline.md",
+];
+
+const requiredExternalTopic4 = [
+  "CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx",
+  "CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx",
+  "CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx",
+  "CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx",
+  "CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx",
+  "CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx",
+  "CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx",
+  "CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx",
+  "CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx",
+  "CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx",
+  "CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx",
+  "CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx",
+  "CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx",
+  "CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx",
+  "CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx",
+  "CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx",
+];
+
+const externalEvidence = nated5Data.externalPrimaryEvidence ?? [];
+for (const fileName of requiredExternalTopic4) {
+  const evidence = externalEvidence.find((item) => item.relativePath.endsWith(`/${fileName}`));
+  if (!evidence) {
+    failures.push(`Missing external Topic 4 primary evidence: ${fileName}`);
+    continue;
+  }
+  if (!fs.existsSync(evidence.sourcePath)) {
+    failures.push(`External Topic 4 source path is missing: ${evidence.sourcePath}`);
+  }
+  if (!evidence.snippetUsed) {
+    failures.push(`External Topic 4 source was not snippet-processed: ${fileName}`);
+  }
+}
+
+for (const artifact of publicArtifacts) {
+  if (!fs.existsSync(path.join(root, artifact))) {
+    failures.push(`Missing generated artifact: ${artifact}`);
+  }
+}
+
+const appPage = fs.readFileSync(path.join(root, "src", "app", "n5-gates", "page.tsx"), "utf8");
+if (appPage.includes("/n5-source") || appPage.includes("sourceHref")) {
+  failures.push("The N5 gate page still references the old bulk /n5-source flow.");
+}
+
+if (fs.existsSync(publicBulkRoot)) {
+  failures.push("Obsolete public/n5-source bulk source copy still exists.");
+}
+
+if (failures.length) {
+  console.error("Nated_5 content contract failed:");
+  for (const failure of failures) {
+    console.error(`- ${failure}`);
+  }
+  process.exit(1);
+}
+
+console.log(
+  `Nated_5 content contract passed: ${nated5Data.gates.length} gates, ${nated5Data.manifest.length} classified files, ${externalEvidence.length} external Topic 4 evidence files.`
+);
