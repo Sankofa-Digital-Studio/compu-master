@@ -18,8 +18,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-slate-50">
+    <html lang="en" className="dark h-full antialiased">
+      <body className="min-h-full flex flex-col bg-[#060402] text-slate-50">
         <a
           href="#app-main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[300] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-900"
@@ -36,7 +36,7 @@ export default function RootLayout({
         <main id="app-main-content" tabIndex={-1} className="flex-1 flex flex-col">
           {children}
         </main>
-        <footer className="border-t border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 py-6 text-center text-sm text-gray-500">
+        <footer className="border-t border-amber-900/30 bg-[#060402] py-6 text-center text-sm text-amber-100/60">
           <p>Copyright 2026 Sankofa Digital Edu_Labs. Computer Mastery System for CAT, N5, and N6.</p>
         </footer>
       </body>

@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #060402;
+  --foreground: #f8ead2;
+  --sankofa-gold: #d39a2f;
+  --sankofa-amber: #f6c35f;
+  --sankofa-panel: rgba(12, 9, 5, 0.9);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -12,15 +16,87 @@
   --font-mono: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+.sankofa-app-shell {
+  background:
+    radial-gradient(circle at top, rgba(246, 195, 95, 0.18), transparent 34rem),
+    linear-gradient(180deg, rgba(6, 4, 2, 0.96), rgba(12, 8, 4, 0.98));
+}
+
+.sankofa-hero-bg {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-image:
+    linear-gradient(180deg, rgba(6, 4, 2, 0.64), rgba(6, 4, 2, 0.94) 52%, #060402),
+    url("/sankofa/sankofa-tech-mobile.png");
+  background-position: top center;
+  background-size: cover;
+}
+
+.sankofa-hero-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(246, 195, 95, 0.18), transparent 28rem),
+    linear-gradient(90deg, rgba(6, 4, 2, 0.88), rgba(6, 4, 2, 0.42), rgba(6, 4, 2, 0.88));
+}
+
+.sankofa-panel {
+  border-color: rgba(246, 195, 95, 0.26);
+  background: linear-gradient(145deg, rgba(10, 8, 5, 0.92), rgba(21, 14, 7, 0.86));
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+}
+
+.sankofa-card {
+  border-color: rgba(246, 195, 95, 0.22);
+  background: rgba(12, 9, 5, 0.82);
+}
+
+html.dark .bg-white,
+html.dark .bg-slate-50 {
+  background-color: rgba(12, 9, 5, 0.92) !important;
+}
+
+html.dark .bg-slate-100 {
+  background-color: rgba(31, 22, 12, 0.88) !important;
+}
+
+html.dark .border-slate-200,
+html.dark .border-slate-300,
+html.dark .border-white,
+html.dark .border-white\/70,
+html.dark .border-white\/80 {
+  border-color: rgba(246, 195, 95, 0.24) !important;
+}
+
+html.dark .text-slate-950,
+html.dark .text-slate-900 {
+  color: #fff7e6 !important;
+}
+
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-slate-600 {
+  color: rgba(255, 247, 230, 0.78) !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: rgba(255, 247, 230, 0.58) !important;
+}
+
+@media (min-width: 768px) {
+  .sankofa-hero-bg {
+    background-image:
+      linear-gradient(180deg, rgba(6, 4, 2, 0.58), rgba(6, 4, 2, 0.92) 58%, #060402),
+      url("/sankofa/sankofa-tech-wide.png");
+  }
 }

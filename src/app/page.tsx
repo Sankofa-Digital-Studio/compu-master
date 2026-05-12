@@ -321,15 +321,15 @@ function HomeContent() {
 
   if (streamBootstrapLoading) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center bg-[radial-gradient(circle_at_top,rgba(217,119,6,0.16),transparent_30%),linear-gradient(180deg,#fff8ef_0%,#f8fafc_34%,#fefce8_100%)] px-4 py-10 sm:px-6 lg:px-8">
-        <div className="w-full max-w-md rounded-3xl border border-amber-200 bg-white p-8 text-center shadow-lg">
-          <div className="text-xs font-bold uppercase tracking-[0.24em] text-amber-700">
+      <div className="sankofa-hero-bg flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+        <div className="sankofa-panel w-full max-w-md rounded-3xl p-8 text-center">
+          <div className="text-xs font-bold uppercase tracking-[0.24em] text-amber-300">
             Loading Stream Access
           </div>
-          <div className="mt-3 text-lg font-semibold text-slate-900">
+          <div className="mt-3 text-lg font-semibold text-amber-50">
             Preparing your learner view...
           </div>
-          <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+          <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-amber-950/60">
             <div className="h-full w-1/2 animate-pulse rounded-full bg-amber-500" />
           </div>
         </div>
@@ -339,33 +339,33 @@ function HomeContent() {
 
   if (!selectedSubjectCode) {
     return (
-      <div className="flex flex-1 flex-col bg-[radial-gradient(circle_at_top,rgba(217,119,6,0.16),transparent_30%),linear-gradient(180deg,#fff8ef_0%,#f8fafc_34%,#fefce8_100%)] px-4 py-10 sm:px-6 lg:px-8">
+      <div className="sankofa-hero-bg flex flex-1 flex-col px-4 py-10 sm:px-6 lg:px-8">
         <main className="mx-auto w-full max-w-6xl">
-          <section className="rounded-[2rem] border border-white/80 bg-white/92 p-8 shadow-2xl shadow-amber-100/50 backdrop-blur">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-amber-600">
+          <section className="sankofa-panel rounded-[2rem] p-8 backdrop-blur">
+            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-amber-300">
               Sankofa Digital Edu_Labs
             </p>
-            <h1 className="mb-4 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
+            <h1 className="mb-4 text-4xl font-black tracking-tight text-amber-50 sm:text-5xl">
               Sankofa Mastery Philosophy
             </h1>
-            <p className="max-w-3xl text-lg leading-relaxed text-slate-700">
+            <p className="max-w-3xl text-lg leading-relaxed text-amber-100/80">
               We learn by going back to recover what was missed, then moving forward with
               disciplined practice. This platform does not reward guessing; it rewards evidence,
               correction, and repeatable performance under pressure.
             </p>
             {lockedStudentCode ? (
-              <div className="mt-4 text-sm text-slate-500">
+              <div className="mt-4 text-sm text-amber-100/70">
                 Current locked learner:{" "}
-                <span className="font-semibold text-slate-900 dark:text-white">
+                <span className="font-semibold text-amber-50">
                   {lockedStudentName || lockedStudentCode}
                 </span>
               </div>
             ) : null}
           </section>
 
-          <section className="mt-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-2xl font-bold text-slate-900">Select your stream</h2>
-            <p className="mt-2 text-sm text-slate-600">
+          <section className="sankofa-panel mt-8 rounded-[2rem] p-6">
+            <h2 className="text-2xl font-bold text-amber-50">Select your stream</h2>
+            <p className="mt-2 text-sm text-amber-100/70">
               Choose a stream first. The platform only reveals assessments, resources, and
               progression controls after stream selection.
             </p>
@@ -374,23 +374,23 @@ function HomeContent() {
                 <Link
                   key={stream.code}
                   href={{ pathname, query: { subject: stream.code } }}
-                  className="rounded-[1.5rem] border border-slate-200 bg-slate-50 px-4 py-5 transition hover:bg-white"
+                  className="sankofa-card rounded-[1.5rem] px-4 py-5 transition hover:border-amber-300/60"
                 >
-                  <h3 className="font-bold uppercase text-slate-900">{stream.code}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{stream.title}</p>
+                  <h3 className="font-bold uppercase text-amber-100">{stream.code}</h3>
+                  <p className="mt-2 text-sm leading-6 text-amber-100/70">{stream.title}</p>
                 </Link>
               ))}
             </div>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/students"
-                className="w-full rounded-2xl bg-slate-950 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-white hover:bg-slate-800 sm:w-auto"
+                className="w-full rounded-2xl bg-amber-500 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-slate-950 hover:bg-amber-400 sm:w-auto"
               >
                 Open Student Access
               </Link>
               <Link
                 href="/guide"
-                className="w-full rounded-2xl border border-slate-300 bg-white px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-slate-900 hover:bg-slate-50 sm:w-auto"
+                className="w-full rounded-2xl border border-amber-400/50 bg-black/30 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-amber-100 hover:bg-amber-950/40 sm:w-auto"
               >
                 Read Platform Guide
               </Link>
@@ -402,31 +402,31 @@ function HomeContent() {
   }
 
   return (
-    <div className="flex flex-1 flex-col bg-[radial-gradient(circle_at_top,rgba(217,119,6,0.16),transparent_30%),linear-gradient(180deg,#fff8ef_0%,#f8fafc_34%,#fefce8_100%)] px-4 py-10 sm:px-6 lg:px-8">
+    <div className="sankofa-hero-bg flex flex-1 flex-col px-4 py-10 sm:px-6 lg:px-8">
       <main className="mx-auto w-full max-w-6xl">
         <div className="grid gap-8 lg:grid-cols-[1.25fr,0.95fr]">
-          <section className="rounded-[2rem] border border-white/80 bg-white/92 p-8 shadow-2xl shadow-amber-100/50 backdrop-blur">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-amber-600">
+          <section className="sankofa-panel rounded-[2rem] p-8 backdrop-blur">
+            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-amber-300">
               Sankofa Digital Edu_Labs
             </p>
-            <h1 className="mb-4 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
+            <h1 className="mb-4 text-4xl font-black tracking-tight text-amber-50 sm:text-5xl">
               Computer Mastery System
             </h1>
-            <p className="max-w-3xl text-lg leading-relaxed text-slate-700">
+            <p className="max-w-3xl text-lg leading-relaxed text-amber-100/80">
               {blueprint.mantra} This system exists because the class is now at the
               critical stage. Goals are not being met by hope, late starts, missed
               class submissions, or unstable exam discipline.
             </p>
-            <div className="mt-6 rounded-[1.5rem] border border-amber-200 bg-amber-50 px-5 py-5 text-sm leading-6 text-amber-950">
-              <strong className="block text-xs uppercase tracking-[0.22em] text-amber-700">
+            <div className="mt-6 rounded-[1.5rem] border border-amber-400/30 bg-black/45 px-5 py-5 text-sm leading-6 text-amber-100">
+              <strong className="block text-xs uppercase tracking-[0.22em] text-amber-300">
                 Current Stream
               </strong>
-              <span className="mt-2 block text-lg font-bold text-slate-950">
+              <span className="mt-2 block text-lg font-bold text-amber-50">
                 {blueprint.title}
               </span>
               <span className="mt-2 block">{blueprint.streamNote}</span>
               {lockedStudentCode ? (
-                <div className="mt-4 rounded-xl border border-amber-300 bg-white px-3 py-3 text-xs font-semibold text-amber-900">
+                <div className="mt-4 rounded-xl border border-amber-400/40 bg-black/40 px-3 py-3 text-xs font-semibold text-amber-100">
                   Stream switching is disabled while this learner profile is locked.
                 </div>
               ) : (
@@ -437,8 +437,8 @@ function HomeContent() {
                       href={{ pathname, query: { subject: stream.code } }}
                       className={`rounded-xl border px-3 py-3 text-xs font-bold uppercase tracking-[0.14em] transition ${
                         stream.code === subjectCode
-                          ? "border-amber-500 bg-white text-amber-900"
-                          : "border-amber-200 bg-amber-100/50 text-amber-900 hover:bg-white"
+                          ? "border-amber-500 bg-amber-400 text-slate-950"
+                          : "border-amber-400/30 bg-black/30 text-amber-100 hover:bg-amber-950/40"
                       }`}
                     >
                       {stream.title}
@@ -454,7 +454,7 @@ function HomeContent() {
                     type="button"
                     disabled={routeChecking}
                     onClick={() => void openWithSessionPreflight("dashboard")}
-                    className="w-full rounded-2xl bg-slate-950 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-800 disabled:opacity-60 sm:w-auto"
+                    className="w-full rounded-2xl bg-amber-500 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-950 transition hover:bg-amber-400 disabled:opacity-60 sm:w-auto"
                   >
                     {routeChecking ? "Checking Access..." : "Open My Dashboard"}
                   </button>
@@ -462,7 +462,7 @@ function HomeContent() {
                     type="button"
                     disabled={routeChecking}
                     onClick={() => void openWithSessionPreflight("practice")}
-                    className="w-full rounded-2xl border border-slate-300 bg-white px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-900 transition hover:bg-slate-50 disabled:opacity-60 sm:w-auto"
+                    className="w-full rounded-2xl border border-amber-400/50 bg-black/30 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-amber-100 transition hover:bg-amber-950/40 disabled:opacity-60 sm:w-auto"
                   >
                     Open Recovery
                   </button>
@@ -474,14 +474,14 @@ function HomeContent() {
                       pathname: "/students",
                       query: { subject: subjectCode },
                     }}
-                    className="w-full rounded-2xl bg-slate-950 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-800 sm:w-auto"
+                    className="w-full rounded-2xl bg-amber-500 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-950 transition hover:bg-amber-400 sm:w-auto"
                   >
                     Open Student Access
                   </Link>
                   {subjectCode === "n5" ? (
                     <Link
                       href="/n5-gates"
-                      className="w-full rounded-2xl border border-emerald-300 bg-emerald-50 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-emerald-900 transition hover:bg-emerald-100 sm:w-auto"
+                      className="w-full rounded-2xl border border-emerald-400/50 bg-emerald-950/40 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-emerald-100 transition hover:bg-emerald-900/50 sm:w-auto"
                     >
                       Open N5 Gate Library
                     </Link>
@@ -490,9 +490,9 @@ function HomeContent() {
               )}
             </div>
             {lockedStudentCode ? (
-              <div className="mt-4 text-sm text-slate-500">
+              <div className="mt-4 text-sm text-amber-100/70">
                 Current locked learner:{" "}
-                <span className="font-semibold text-slate-900 dark:text-white">
+                <span className="font-semibold text-amber-50">
                   {lockedStudentName || lockedStudentCode}
                 </span>
               </div>
@@ -500,14 +500,14 @@ function HomeContent() {
             <div className="mt-4">
               <Link
                 href={{ pathname: "/guide", query: { subject: subjectCode } }}
-                className="text-sm font-semibold text-amber-700 hover:text-amber-800"
+                className="text-sm font-semibold text-amber-300 hover:text-amber-200"
               >
                 Read the full app guide
               </Link>
             </div>
           </section>
 
-          <aside className="rounded-[2rem] border border-slate-200 bg-slate-950 p-8 text-left text-slate-100 shadow-2xl shadow-slate-300/20">
+          <aside className="sankofa-panel rounded-[2rem] p-8 text-left">
             <div className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-amber-300">
               Readiness Route
             </div>
@@ -533,22 +533,22 @@ function HomeContent() {
         </div>
 
         <div className="mt-8">
-          <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="sankofa-panel rounded-[2rem] p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
                 <div className="text-xs font-black uppercase tracking-[0.2em] text-amber-700">
                   Required First
                 </div>
-                <h2 className="mt-2 text-2xl font-bold text-slate-900">Readiness Map</h2>
+                <h2 className="mt-2 text-2xl font-bold text-amber-50">Readiness Map</h2>
               </div>
               <Link
                 href="/students"
-                className="rounded-xl border border-slate-300 px-4 py-3 text-xs font-black uppercase tracking-[0.14em] text-slate-800 hover:bg-slate-50"
+                className="rounded-xl border border-amber-400/50 px-4 py-3 text-xs font-black uppercase tracking-[0.14em] text-amber-100 hover:bg-amber-950/40"
               >
                 Open Student Access
               </Link>
             </div>
-            <p className="mt-3 text-sm leading-6 text-slate-600">
+            <p className="mt-3 text-sm leading-6 text-amber-100/70">
               Set your confidence honestly. The map routes learners into different support
               paths, so a 70% learner is not treated like a 20% learner. Lower confidence
               creates more support tasks; stronger confidence moves toward proof and release.
@@ -557,21 +557,21 @@ function HomeContent() {
               {readinessCards.map(({ section, confidence, plan }) => (
                 <details
                   key={section.id}
-                  className="group rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5 open:bg-white"
+                  className="group sankofa-card rounded-[1.5rem] p-5 open:border-amber-300/50"
                 >
                   <summary className="flex cursor-pointer list-none items-start justify-between gap-4">
                     <div>
                       <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-600">
                         {section.paperLabel}
                       </div>
-                      <h3 className="mt-2 text-lg font-bold text-slate-900">{section.title}</h3>
+                      <h3 className="mt-2 text-lg font-bold text-amber-50">{section.title}</h3>
                     </div>
-                    <span className="rounded-full bg-slate-900 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
+                    <span className="rounded-full bg-amber-500 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950">
                       {confidence}
                     </span>
                   </summary>
-                  <p className="mt-4 text-sm leading-6 text-slate-600">{section.focus}</p>
-                  <p className="mt-3 text-sm leading-6 text-slate-500">{section.support}</p>
+                  <p className="mt-4 text-sm leading-6 text-amber-100/75">{section.focus}</p>
+                  <p className="mt-3 text-sm leading-6 text-amber-100/60">{section.support}</p>
                   <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {confidenceLabels.map((option) => (
                       <button
@@ -580,22 +580,22 @@ function HomeContent() {
                         onClick={() => updateConfidence(section.id, option)}
                         className={`rounded-xl px-3 py-3 text-xs font-bold uppercase tracking-[0.18em] transition ${
                           option === confidence
-                            ? "bg-amber-500 text-white"
-                            : "bg-white text-slate-700 hover:bg-slate-100"
+                            ? "bg-amber-500 text-slate-950"
+                            : "bg-black/30 text-amber-100 hover:bg-amber-950/40"
                         }`}
                       >
                         {option}
                       </button>
                     ))}
                   </div>
-                  <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
-                    <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700">
+                  <div className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-950/30 px-4 py-4">
+                    <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
                       Required Task Load
                     </div>
-                    <div className="mt-2 text-2xl font-black text-slate-950">
+                    <div className="mt-2 text-2xl font-black text-amber-50">
                       {plan.taskLoad} task{plan.taskLoad === 1 ? "" : "s"}
                     </div>
-                    <p className="mt-2 text-sm text-slate-700">{plan.message}</p>
+                    <p className="mt-2 text-sm text-amber-100/75">{plan.message}</p>
                   </div>
                 </details>
               ))}

@@ -138,6 +138,37 @@ export default function Navbar() {
     const normalized = href.split("?")[0].split("#")[0];
     return normalized === "/" ? pathname === "/" : pathname.startsWith(normalized);
   };
+  const lecturerNavigationItems = [
+    { label: "Overview", href: "/admin" },
+    { label: "Roster", href: "/admin#roster" },
+    { label: "Releases", href: "/admin#release" },
+    { label: "Interventions", href: "/admin#support" },
+    { label: "Uploads", href: "/admin#uploads" },
+  ];
+  const publicStudentNavigationItems = [
+    { label: "Home", href: "/" },
+    { label: "Student Access", href: `/students?subject=${subjectCode}` },
+  ];
+  const lockedStudentNavigationItems = [
+    { label: "My Marks", href: `/dashboard?subject=${subjectCode}#dashboard-marks-priority` },
+    { label: "Active Gate", href: `/exam?subject=${subjectCode}` },
+    { label: "N5 Gates", href: "/n5-gates" },
+    { label: "Recovery", href: `/practice?subject=${subjectCode}` },
+    {
+      label: "Support (assigned)",
+      href: `/practice/support?subject=${subjectCode}&mode=support`,
+    },
+    {
+      label: "Resources (reading)",
+      href: `/practice/support?subject=${subjectCode}&mode=resources`,
+    },
+  ];
+  const primaryNavigationItems = isLecturerArea
+    ? lecturerNavigationItems
+    : [
+        ...publicStudentNavigationItems,
+        ...(hasProfile ? lockedStudentNavigationItems : []),
+      ];
 
   const clearStudentSession = async () => {
     if (!window.confirm("Log out the current student on this device?")) {
@@ -203,48 +234,25 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="relative z-[120] isolate border-b border-amber-100 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+    <nav className="relative z-[120] isolate border-b border-amber-500/20 bg-[#060402]/92 text-amber-50 shadow-lg shadow-black/30 backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex min-h-16 items-center justify-between gap-4 py-3">
           <div className="min-w-0 flex-1">
             <Link
               href="/"
-              className="text-xl font-black tracking-tight text-slate-900 dark:text-white"
+              className="text-xl font-black tracking-tight text-amber-100"
               onClick={closeMenu}
             >
               Sankofa Digital
             </Link>
-            <div className="mt-1 text-xs font-medium uppercase tracking-[0.22em] text-slate-400">
+            <div className="mt-1 text-xs font-medium uppercase tracking-[0.22em] text-amber-300/70">
               Computer Mastery
             </div>
           </div>
 
           {examUxBundle ? (
             <div className="hidden md:flex items-center gap-2">
-              {(isLecturerArea
-                ? [
-                    { label: "Overview", href: "/admin" },
-                    { label: "Roster", href: "/admin#roster" },
-                    { label: "Releases", href: "/admin#release" },
-                    { label: "Interventions", href: "/admin#support" },
-                    { label: "Uploads", href: "/admin#uploads" },
-                  ]
-                : [
-                    { label: "Home", href: "/" },
-                    { label: "My Marks", href: `/dashboard?subject=${subjectCode}#dashboard-marks-priority` },
-                    { label: "Active Gate", href: `/exam?subject=${subjectCode}` },
-                    { label: "N5 Gates", href: "/n5-gates" },
-                    { label: "Recovery", href: `/practice?subject=${subjectCode}` },
-                    {
-                      label: "Support (assigned)",
-                      href: `/practice/support?subject=${subjectCode}&mode=support`,
-                    },
-                    {
-                      label: "Resources (reading)",
-                      href: `/practice/support?subject=${subjectCode}&mode=resources`,
-                    },
-                  ]
-              ).map((item) => (
+              {primaryNavigationItems.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
@@ -301,55 +309,22 @@ export default function Navbar() {
               </div>
 
               <div className="space-y-3">
-                <div className="grid grid-cols-1 gap-2">
-                  <Link
-                    href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
-                    onClick={closeMenu}
-                    className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
-                  >
-                    Dashboard
-                  </Link>
-                  <Link
-                    href={{ pathname: "/exam", query: { subject: subjectCode } }}
-                    onClick={closeMenu}
-                    className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
-                  >
-                    Active Gate
-                  </Link>
-                  <Link
-                    href="/n5-gates"
-                    onClick={closeMenu}
-                    className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
-                  >
-                    N5 Online Gate Library
-                  </Link>
-                  <Link
-                    href={{ pathname: "/practice", query: { subject: subjectCode } }}
-                    onClick={closeMenu}
-                    className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
-                  >
-                    Recovery
-                  </Link>
-                  <Link
-                    href={{
-                      pathname: "/practice/support",
-                      query: { subject: subjectCode, mode: "support" },
-                    }}
-                    onClick={closeMenu}
-                    className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
-                  >
-                    Support (assigned)
-                  </Link>
-                  <Link
-                    href={{
-                      pathname: "/practice/support",
-                      query: { subject: subjectCode, mode: "resources" },
-                    }}
-                    onClick={closeMenu}
-                    className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
-                  >
-                    Resources (reading)
-                  </Link>
+                <div className="grid grid-cols-1 gap-2 md:hidden">
+                  {primaryNavigationItems.map((item) => (
+                    <Link
+                      key={`mobile-${item.label}`}
+                      href={item.href}
+                      onClick={closeMenu}
+                      className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
+                    >
+                      {item.label}
+                      {isLecturerArea && item.label === "Overview" && typeof criticalCount === "number" ? (
+                        <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-black text-red-700">
+                          {criticalCount}
+                        </span>
+                      ) : null}
+                    </Link>
+                  ))}
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 dark:border-zinc-800 dark:bg-zinc-950">
