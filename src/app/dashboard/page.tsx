@@ -327,7 +327,7 @@ function buildSevenDayPlan(
     `Day 3: Use support pack assets linked to ${second}.`,
     "Day 4: Perform timed mini-practice and validate output against memo logic.",
     "Day 5: Complete one strict review cycle (setup, correction, final evidence).",
-    "Day 6: Reattempt weak leak steps with no prompts.",
+    "Day 6: Reattempt priority leak steps with no prompts.",
     "Day 7: Reflect and prepare release request evidence for lecturer review.",
   ];
 
@@ -713,7 +713,7 @@ function DashboardPageContent() {
       return "You are release-ready. Review your gate once, then request next release.";
     }
     if (!recoveryLoopSignal) return "Complete one recovery cycle focused on your top leak.";
-    return "Repeat recovery only on weak points, then recheck readiness.";
+    return "Repeat recovery only on priority points, then recheck readiness.";
   }, [attempt?.submittedAt, integrityHold, progressionDecision.status, recoveryLoopSignal]);
   const recoveryChecklist = useMemo(() => {
     const items = [
@@ -1018,7 +1018,7 @@ function DashboardPageContent() {
                   onClick={dismissFirstUseGuide}
                   className="rounded-lg border border-blue-300 px-3 py-2 text-xs font-bold hover:bg-blue-100 dark:border-blue-700 dark:hover:bg-blue-900/30"
                 >
-                  Dismiss
+                  Do Not Show Again
                 </button>
               </div>
             </div>
@@ -1281,7 +1281,7 @@ function DashboardPageContent() {
                   {recoveryLoopSignal ? (
                     <p className="mt-2 text-xs font-semibold text-blue-700 dark:text-blue-300">
                       Recovery loop {recoveryLoopSignal.percent}% ({recoveryLoopSignal.strong}
-                      S/{recoveryLoopSignal.partial} P/{recoveryLoopSignal.weak} W)
+                      S/{recoveryLoopSignal.partial} P/{recoveryLoopSignal.weak} support)
                     </p>
                   ) : null}
                 </div>
@@ -1532,7 +1532,7 @@ function DashboardPageContent() {
 
                     <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
                       <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                        Weak / Leak Areas
+                        Priority / Leak Areas
                       </h3>
                       <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
                         These are the places where marks are being lost most often right now.

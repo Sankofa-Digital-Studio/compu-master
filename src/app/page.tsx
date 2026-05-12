@@ -41,14 +41,14 @@ const streamBlueprints: Record<
     title: "CAT Grade 12",
     mantra: "Go back, fetch strength, then move with control.",
     urgency:
-      "This is the correction phase. CAT cannot be left to luck, half-finished practice, or weak interpretation. Each application must now become deliberate and independent.",
+      "This is the correction phase. CAT cannot be left to luck, half-finished practice, or uncertain interpretation. Each application must now become deliberate and independent.",
     streamNote:
-      "Paper 1 is practical control across applications. Paper 2 is theory and decision-making. Final mastery is cross-application integration under pressure.",
+      "Paper 1 is practical control across Word, Excel, Access, PowerPoint, HTML, screenshots, and file handling. Paper 2 is theory and decision-making.",
     sections: [
       {
         id: "cat-paper1-apps",
-        title: "Paper 1 Applications",
-        focus: "Word, Excel, Access, HTML, screenshots, file control, and practical sequencing.",
+        title: "Paper 1: Word, Excel, Access, PowerPoint, HTML",
+        focus: "Application-specific drills before cross-application practical combinations.",
         support: "Low confidence adds more application drills before the full practical combination unlocks.",
         paperLabel: "Practical",
       },
@@ -61,7 +61,7 @@ const streamBlueprints: Record<
       },
       {
         id: "cat-mastery",
-        title: "Cross-Application Mastery",
+        title: "Practical Integration",
         focus: "Final integrated execution when all application gates are complete.",
         support: "This only opens once the application foundations are no longer leaking.",
         paperLabel: "Mastery",
@@ -72,9 +72,9 @@ const streamBlueprints: Record<
     title: "Computer Practice N5",
     mantra: "Discipline first. Marks follow structure.",
     urgency:
-      "This is the last intervention window before internal and external pressure closes in. Missing class submissions and weak routine are already costing marks.",
+      "This is the last intervention window before internal and external pressure closes in. Missing class submissions and inconsistent routine are already costing marks.",
     streamNote:
-      "Paper structure stays practical and theory-linked. Coursework matters, but entry to the external exam still depends on securing the required threshold.",
+      "Paper 1 and Paper 2 stay split by topic group. Coursework matters, but entry to the external exam still depends on securing the required threshold.",
     sections: [
       {
         id: "n5-paper1",
@@ -94,7 +94,7 @@ const streamBlueprints: Record<
         id: "n5-internal",
         title: "Internal Exam Readiness",
         focus: "Full-paper control, timing discipline, and the quality needed to protect the 40% qualification line.",
-        support: "Any weak area below 70% triggers extra lesson pressure.",
+        support: "Any priority area below 70% routes the learner into extra lesson pressure.",
         paperLabel: "Internal",
       },
     ],
@@ -118,7 +118,7 @@ const streamBlueprints: Record<
         id: "n6-paper2",
         title: "Paper 2 Theory and Communication",
         focus: "Communication technologies, theory explanation, and technical interpretation.",
-        support: "Concept weakness here feeds back into practical correction where needed.",
+        support: "Concept gaps here feed back into practical correction where needed.",
         paperLabel: "Paper 2",
       },
       {
@@ -150,22 +150,22 @@ function getConfidencePlan(confidence: ConfidenceBand) {
     case "low":
       return {
         taskLoad: 4,
-        message: "Heavy intervention. More scaffolded assessments are required before progression.",
+        message: "Guided recovery route. This learner needs scaffolded practice before progression.",
       };
     case "unstable":
       return {
         taskLoad: 3,
-        message: "Confidence is not stable yet. The section stays active until output becomes repeatable.",
+        message: "Coached practice route. The section stays active until output becomes repeatable.",
       };
     case "working":
       return {
         taskLoad: 2,
-        message: "Standard task pressure. The student still has to prove consistency under timing.",
+        message: "Targeted proof route. The learner still has to prove consistency under timing.",
       };
     case "strong":
       return {
         taskLoad: 1,
-        message: "Minimal task load. One strong assessment can be enough before the next release.",
+        message: "Mastery confirmation route. One strong assessment can be enough before the next release.",
       };
   }
 }
@@ -241,7 +241,7 @@ function HomeContent() {
       setStreamBootstrapLoading(false);
       return;
     }
-    const timer = window.setTimeout(() => setStreamBootstrapLoading(false), 800);
+    const timer = window.setTimeout(() => setStreamBootstrapLoading(false), 3000);
     return () => window.clearTimeout(timer);
   }, [lockedStudentCode]);
 
@@ -415,7 +415,7 @@ function HomeContent() {
             <p className="max-w-3xl text-lg leading-relaxed text-slate-700">
               {blueprint.mantra} This system exists because the class is now at the
               critical stage. Goals are not being met by hope, late starts, missed
-              class submissions, or weak exam discipline.
+              class submissions, or unstable exam discipline.
             </p>
             <div className="mt-6 rounded-[1.5rem] border border-amber-200 bg-amber-50 px-5 py-5 text-sm leading-6 text-amber-950">
               <strong className="block text-xs uppercase tracking-[0.22em] text-amber-700">
@@ -478,15 +478,6 @@ function HomeContent() {
                   >
                     Open Student Access
                   </Link>
-                  <Link
-                    href={{
-                      pathname: "/students",
-                      query: { subject: subjectCode },
-                    }}
-                    className="w-full rounded-2xl border border-slate-300 bg-white px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-900 transition hover:bg-slate-50 sm:w-auto"
-                  >
-                    Find My Profile
-                  </Link>
                   {subjectCode === "n5" ? (
                     <Link
                       href="/n5-gates"
@@ -518,30 +509,49 @@ function HomeContent() {
 
           <aside className="rounded-[2rem] border border-slate-200 bg-slate-950 p-8 text-left text-slate-100 shadow-2xl shadow-slate-300/20">
             <div className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-amber-300">
-              Intervention Notice
+              Readiness Route
             </div>
-            <h2 className="mb-4 text-2xl font-bold">What This Means For Students</h2>
+            <h2 className="mb-4 text-2xl font-bold">Your Workload Follows Your Map</h2>
             <div className="space-y-4 text-sm leading-6 text-slate-300">
+              <p>
+                The readiness map is not a gate. It is the route selector that decides how much
+                support, practice, recovery, and proof each learner receives.
+              </p>
+              <p>
+                A learner sitting near 70% should not receive the same workload as a learner
+                sitting near 20%. Choose honestly so the system can route you as an individual.
+              </p>
               <p>{blueprint.urgency}</p>
-              <p>
-                You are not forced to use the system, but the textbook will not now
-                be walked through line by line for you.
-              </p>
-              <p>
-                Your work has to show punctuality, interpretation, and honest effort.
-                If not, the pressure increases.
-              </p>
+              <Link
+                href="/register"
+                className="inline-flex rounded-xl border border-amber-300 px-4 py-3 text-xs font-black uppercase tracking-[0.16em] text-amber-100 hover:bg-slate-900"
+              >
+                Open Online Register
+              </Link>
             </div>
           </aside>
         </div>
 
         <div className="mt-8">
           <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-2xl font-bold text-slate-900">Readiness Map</h2>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <div className="text-xs font-black uppercase tracking-[0.2em] text-amber-700">
+                  Required First
+                </div>
+                <h2 className="mt-2 text-2xl font-bold text-slate-900">Readiness Map</h2>
+              </div>
+              <Link
+                href="/students"
+                className="rounded-xl border border-slate-300 px-4 py-3 text-xs font-black uppercase tracking-[0.14em] text-slate-800 hover:bg-slate-50"
+              >
+                Open Student Access
+              </Link>
+            </div>
             <p className="mt-3 text-sm leading-6 text-slate-600">
-              Set your confidence honestly. Lower confidence creates more tasks. Any
-              task below 70% triggers an extra lesson within 12 hours, followed by a
-              short difficulty survey and, where needed, another assessment on the same concept.
+              Set your confidence honestly. The map routes learners into different support
+              paths, so a 70% learner is not treated like a 20% learner. Lower confidence
+              creates more support tasks; stronger confidence moves toward proof and release.
             </p>
             <div className="mt-6 space-y-4">
               {readinessCards.map(({ section, confidence, plan }) => (

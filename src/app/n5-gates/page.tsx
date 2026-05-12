@@ -1,12 +1,8 @@
 import Link from "next/link";
 import {
   nated5Gates,
-  nated5ExternalPrimaryEvidence,
   nated5GeneratedAt,
-  nated5Manifest,
   nated5PastPaperMastery,
-  nated5PublicArtifactHref,
-  nated5Strategy,
   nated5SyllabusSource,
   type Nated5Gate,
 } from "@/lib/nated5GateLibrary";
@@ -17,23 +13,7 @@ const topicStyles = {
   "Topic 4": "border-amber-200 bg-amber-50 text-amber-950",
 } as const;
 
-const roleStyles = {
-  primary: "bg-slate-950 text-white",
-  support: "bg-amber-100 text-amber-900",
-  assessment: "bg-red-100 text-red-800",
-} as const;
-
-function classificationCount(classification: string) {
-  return nated5Manifest.filter((entry) => entry.classification === classification).length;
-}
-
 function GateCard({ gate }: { gate: Nated5Gate }) {
-  const allSources = [
-    ...gate.primarySources,
-    ...gate.supportSources.slice(0, 2),
-    ...gate.assessmentSources.slice(0, 2),
-  ];
-
   return (
     <article
       id={gate.id}
@@ -81,12 +61,6 @@ function GateCard({ gate }: { gate: Nated5Gate }) {
           <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
             {gate.learnerTask}
           </p>
-          <div className="mt-4 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
-            Lecturer Assessment
-          </div>
-          <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
-            {gate.lecturerAssessment}
-          </p>
         </div>
       </div>
 
@@ -132,29 +106,6 @@ function GateCard({ gate }: { gate: Nated5Gate }) {
         </div>
       ) : null}
 
-      <div className="mt-5">
-        <div className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
-          Processed Source Map
-        </div>
-        <div className="mt-3 grid gap-2 md:grid-cols-2">
-          {allSources.map((source) => (
-            <div
-              key={`${gate.id}-${source.relative_path}`}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm text-slate-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-slate-200"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-semibold">{source.label}</span>
-                <span
-                  className={`rounded-full px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${roleStyles[source.role]}`}
-                >
-                  {source.role}
-                </span>
-              </div>
-              <div className="mt-2 break-words text-xs text-slate-500">{source.relative_path}</div>
-            </div>
-          ))}
-        </div>
-      </div>
     </article>
   );
 }
@@ -163,7 +114,6 @@ export default function N5GatesPage() {
   const topic1Count = nated5Gates.filter((gate) => gate.topic === "Topic 1").length;
   const topic2Count = nated5Gates.filter((gate) => gate.topic === "Topic 2").length;
   const topic4Count = nated5Gates.filter((gate) => gate.topic === "Topic 4").length;
-  const manifestCount = nated5Manifest.length;
 
   return (
     <main className="min-h-screen bg-[linear-gradient(180deg,#f8fafc_0%,#fff7ed_48%,#f0fdfa_100%)] px-4 py-8 text-slate-950 dark:bg-zinc-950 dark:text-white sm:px-6 lg:px-8">
@@ -175,17 +125,15 @@ export default function N5GatesPage() {
           <div className="mt-4 grid gap-6 lg:grid-cols-[1.35fr,0.85fr] lg:items-end">
             <div>
               <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
-                Textbook snippets, CBT gates, lecturer-ready evidence
+                N5 Gates For Today&apos;s Practice
               </h1>
               <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">
-                This page presents the Nated_5 textbook-driven path without exposing bulky
-                uploaded source files to learners. Each gate shows the syllabus focus,
-                a small source snippet, the learner task, lecturer assessment cue, leak
-                identifier, evidence list, and ELIM 15 to ELIM 18 to Level 4/5 progression.
+                Open the gate that matches your current route, read the small source clue,
+                complete the learner task, and submit the evidence listed on the card. The
+                lecturer-only files stay out of this view.
               </p>
               <p className="mt-3 text-sm leading-6 text-slate-500">
                 Syllabus source: {nated5SyllabusSource}. Generated: {nated5GeneratedAt}.
-                Strategy: {nated5Strategy}
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -200,14 +148,6 @@ export default function N5GatesPage() {
               <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-950">
                 <div className="text-2xl font-black">{topic4Count}</div>
                 <div className="text-xs font-bold uppercase tracking-[0.12em]">Topic 4 gates</div>
-              </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-950">
-                <div className="text-2xl font-black">{manifestCount}</div>
-                <div className="text-xs font-bold uppercase tracking-[0.12em]">Files classified</div>
-              </div>
-              <div className="rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 text-purple-950">
-                <div className="text-2xl font-black">{nated5ExternalPrimaryEvidence.length}</div>
-                <div className="text-xs font-bold uppercase tracking-[0.12em]">Topic 4 evidence</div>
               </div>
             </div>
           </div>
@@ -232,36 +172,6 @@ export default function N5GatesPage() {
         </section>
 
         <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="grid gap-3 md:grid-cols-5">
-            {(["primary", "support", "assessment", "data", "exclude"] as const).map((kind) => (
-              <div key={kind} className="rounded-xl border border-slate-200 px-4 py-3 dark:border-zinc-800">
-                <div className="text-2xl font-black">{classificationCount(kind)}</div>
-                <div className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
-                  {kind}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {[
-              ["Learner HTML", nated5PublicArtifactHref("learner")],
-              ["Lecturer DOCX", nated5PublicArtifactHref("lecturer")],
-              ["Manifest MD", nated5PublicArtifactHref("manifest")],
-              ["Critic Loop", nated5PublicArtifactHref("critic")],
-              ["Exam Mastery Outline", nated5PublicArtifactHref("exam")],
-            ].map(([label, href]) => (
-              <a
-                key={label}
-                href={href}
-                className="rounded-full border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200"
-              >
-                {label}
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <div className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">
             Jump To Gate
           </div>
@@ -278,7 +188,7 @@ export default function N5GatesPage() {
           </div>
         </section>
 
-        <section className="mt-6 grid gap-5">
+        <section className="mt-6 grid gap-5 xl:grid-cols-2">
           {nated5Gates.map((gate) => (
             <GateCard key={gate.id} gate={gate} />
           ))}

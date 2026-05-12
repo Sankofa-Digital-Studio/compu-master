@@ -97,8 +97,32 @@ async function clearServerStudentSession() {
   }
 }
 
+async function fetchTeacherAccessStatus() {
+  const response = await fetch("/api/teacher-access/session", { cache: "no-store" });
+  if (!response.ok) {
+    return false;
+  }
+  const data = (await response.json()) as { active?: boolean };
+  return data.active === true;
+}
+
 function formatStudentName(identity: Pick<StudentIdentity, "firstName" | "lastName">) {
   return [identity.firstName, identity.lastName].filter(Boolean).join(" ").trim();
+}
+
+const profileClusterRanges = [
+  { label: "A-D", start: "A", end: "D" },
+  { label: "E-H", start: "E", end: "H" },
+  { label: "I-L", start: "I", end: "L" },
+  { label: "M-P", start: "M", end: "P" },
+  { label: "Q-T", start: "Q", end: "T" },
+  { label: "U-Z", start: "U", end: "Z" },
+];
+
+function getProfileCluster(identity: StudentIdentity) {
+  const letter = (identity.lastName || identity.firstName || "").trim().charAt(0).toUpperCase();
+  const range = profileClusterRanges.find((item) => letter >= item.start && letter <= item.end);
+  return range?.label ?? "Other";
 }
 
 function StudentAccessContent() {
@@ -128,6 +152,7 @@ function StudentAccessContent() {
   const [overrideClaiming, setOverrideClaiming] = useState(false);
   const [clearingLock, setClearingLock] = useState(false);
   const [continuingLock, setContinuingLock] = useState(false);
+  const [lecturerAccessActive, setLecturerAccessActive] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const [toastMessage, setToastMessage] = useState("");
   const alertRef = useRef<HTMLDivElement | null>(null);
@@ -135,6 +160,19 @@ function StudentAccessContent() {
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
   }, [subjectCode]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchTeacherAccessStatus().then((active) => {
+      if (!cancelled) {
+        setLecturerAccessActive(active);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!error || !alertRef.current) {
@@ -187,12 +225,23 @@ function StudentAccessContent() {
     };
   }, [refreshNonce, selectedAllocatedNumber, subjectCode]);
 
-  const grouped = useMemo(() => {
-    return studentSubjectCatalog.map((subject) => ({
-      subject,
-      students: identities.filter((item) => item.subjectCode === subject.code),
-    }));
-  }, [identities]);
+  const profileClusters = useMemo(() => {
+    const students = identities
+      .filter((item) => item.subjectCode === subjectCode)
+      .sort((left, right) =>
+        `${left.lastName} ${left.firstName}`.localeCompare(`${right.lastName} ${right.firstName}`)
+      );
+    const groups = new Map<string, StudentIdentity[]>();
+    [...profileClusterRanges.map((item) => item.label), "Other"].forEach((label) =>
+      groups.set(label, [])
+    );
+    students.forEach((identity) => {
+      groups.get(getProfileCluster(identity))?.push(identity);
+    });
+    return Array.from(groups.entries())
+      .map(([label, studentsInCluster]) => ({ label, students: studentsInCluster }))
+      .filter((group) => group.students.length > 0);
+  }, [identities, subjectCode]);
   const selectedSubjectMeta = useMemo(
     () => studentSubjectCatalog.find((subject) => subject.code === subjectCode) ?? null,
     [subjectCode]
@@ -347,7 +396,7 @@ function StudentAccessContent() {
   };
 
   return (
-    <div className="mx-auto mt-8 max-w-6xl p-4 sm:p-8">
+    <div id="top" className="mx-auto mt-8 max-w-6xl p-4 sm:p-8">
       <div className="mb-6 rounded-3xl border border-amber-200 bg-[linear-gradient(120deg,#fff7ed_0%,#fffbeb_45%,#f8fafc_100%)] p-6 shadow-sm dark:border-amber-900/40 dark:bg-zinc-900">
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-300">
           Welcome to student access
@@ -498,45 +547,59 @@ function StudentAccessContent() {
             Choose your profile
           </h2>
           <div className="space-y-3">
-            {grouped
-              .find((group) => group.subject.code === subjectCode)
-              ?.students.map((identity) => (
-                <button
-                  key={`${identity.subjectCode}-${identity.studentCode}`}
-                  type="button"
-                  onClick={() => {
-                    setSelectedIdentity(identity);
-                    setAccessCode("");
-                    setVerificationAllocatedNumber("");
-                  }}
-                  className={`w-full rounded-[1.75rem] border px-5 py-5 text-left transition-colors ${
-                    selectedIdentity?.studentCode === identity.studentCode
-                      ? "border-amber-500 bg-amber-50 shadow-sm dark:border-amber-400 dark:bg-amber-950/20"
-                      : "border-slate-200 hover:bg-slate-50 dark:border-zinc-800 dark:hover:bg-zinc-950"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                        {formatStudentName(identity)}
+            {profileClusters.map((cluster, index) => (
+              <details
+                key={cluster.label}
+                open={
+                  index === 0 ||
+                  cluster.students.some((item) => item.studentCode === selectedIdentity?.studentCode)
+                }
+                className="rounded-2xl border border-slate-200 bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950"
+              >
+                <summary className="cursor-pointer list-none px-4 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-700 dark:text-slate-200">
+                  {cluster.label} Profiles ({cluster.students.length})
+                </summary>
+                <div className="space-y-3 px-3 pb-3">
+                  {cluster.students.map((identity) => (
+                    <button
+                      key={`${identity.subjectCode}-${identity.studentCode}`}
+                      type="button"
+                      onClick={() => {
+                        setSelectedIdentity(identity);
+                        setAccessCode("");
+                        setVerificationAllocatedNumber("");
+                      }}
+                      className={`w-full rounded-[1.25rem] border bg-white px-5 py-5 text-left transition-colors dark:bg-zinc-900 ${
+                        selectedIdentity?.studentCode === identity.studentCode
+                          ? "border-amber-500 bg-amber-50 shadow-sm dark:border-amber-400 dark:bg-amber-950/20"
+                          : "border-slate-200 hover:bg-slate-50 dark:border-zinc-800 dark:hover:bg-zinc-950"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-4">
+                        <div>
+                          <div className="text-lg font-semibold text-slate-900 dark:text-white">
+                            {formatStudentName(identity)}
+                          </div>
+                          <div className="mt-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                            Learner access
+                          </div>
+                          <div className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                            Private code required
+                          </div>
+                        </div>
+                        {selectedIdentity?.studentCode === identity.studentCode ? (
+                          <span className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
+                            Selected
+                          </span>
+                        ) : null}
                       </div>
-                      <div className="mt-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
-                        Learner access
-                      </div>
-                      <div className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-                        Code required
-                      </div>
-                    </div>
-                    {selectedIdentity?.studentCode === identity.studentCode ? (
-                      <span className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
-                        Selected
-                      </span>
-                    ) : null}
-                  </div>
-                </button>
-              ))}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            ))}
 
-            {!grouped.find((group) => group.subject.code === subjectCode)?.students.length ? (
+            {!profileClusters.length ? (
               <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-sm text-slate-500 dark:border-zinc-700">
                 No saved students for this subject yet. Ask the lecturer to add the roster entry in teacher control.
               </div>
@@ -580,22 +643,25 @@ function StudentAccessContent() {
                 >
                   {claiming ? "Opening student access..." : "Open Student Access"}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => void handleLecturerOverride()}
-                  disabled={overrideClaiming}
-                  className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
-                >
-                  {overrideClaiming
-                    ? "Applying lecturer override..."
-                    : "Lecturer Override (Owner Access)"}
-                </button>
-                <Link
-                  href={`/teacher-access?next=${encodeURIComponent(`/students?subject=${subjectCode}`)}`}
-                  className="mt-3 block w-full rounded-xl border border-dashed border-slate-300 px-5 py-3 text-center text-xs font-bold uppercase tracking-[0.16em] text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
-                >
-                  Open Teacher Access (Required for Lecturer Override)
-                </Link>
+                {lecturerAccessActive ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleLecturerOverride()}
+                    disabled={overrideClaiming}
+                    className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
+                  >
+                    {overrideClaiming
+                      ? "Applying lecturer override..."
+                      : "Lecturer Override (Owner Access)"}
+                  </button>
+                ) : (
+                  <Link
+                    href={`/teacher-access?next=${encodeURIComponent(`/students?subject=${subjectCode}`)}`}
+                    className="mt-3 block w-full rounded-xl border border-dashed border-slate-300 px-5 py-3 text-center text-xs font-bold uppercase tracking-[0.16em] text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
+                  >
+                    Open Teacher Access
+                  </Link>
+                )}
                 <details className="mt-4 rounded-2xl border border-slate-200 px-4 py-4 dark:border-zinc-800">
                   <summary className="cursor-pointer list-none text-sm font-semibold text-slate-700 dark:text-slate-200">
                     Used another device?
@@ -641,14 +707,22 @@ function StudentAccessContent() {
             </Link>
           </div>
 
-          <Link
-            href={requestedNextPath}
-            className="block rounded-xl border border-slate-300 bg-white px-5 py-3 text-center font-semibold text-slate-900 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
-          >
-            Open requested learner page
-          </Link>
+          {lockedStudentCode ? (
+            <Link
+              href={requestedNextPath}
+              className="block rounded-xl border border-slate-300 bg-white px-5 py-3 text-center font-semibold text-slate-900 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
+            >
+              Continue to requested learner page
+            </Link>
+          ) : null}
         </section>
       </div>
+      <a
+        href="#top"
+        className="fixed bottom-4 right-4 rounded-full bg-slate-950 px-4 py-3 text-xs font-black uppercase tracking-[0.14em] text-white shadow-lg hover:bg-slate-800"
+      >
+        Back To Top
+      </a>
     </div>
   );
 }
