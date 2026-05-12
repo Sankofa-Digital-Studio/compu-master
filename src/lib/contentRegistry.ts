@@ -1,4 +1,5 @@
 import type { SubjectCode } from "@/lib/interventionAttempt";
+import { nated5Gates } from "@/lib/nated5GateLibrary";
 
 export type ContentAssetKind =
   | "lab"
@@ -64,7 +65,7 @@ const contentAssets: ContentAsset[] = [
     subjectCodes: ["n5", "n6"],
     kind: "syllabus",
     format: "pdf",
-    relativePath: "theory_and_guides/N4-N6 Computer Practice Syllabus.pdf",
+    relativePath: "theory_and_guides/Nated/N4-N6 Computer Practice Syllabus.pdf",
     description:
       "Core syllabus boundary document for N5 and N6 topic coverage, progression, and paper expectations.",
     competencies: ["syllabus_scope", "topic_mapping", "paper_alignment"],
@@ -79,7 +80,7 @@ const contentAssets: ContentAsset[] = [
     kind: "guide",
     format: "pdf",
     relativePath:
-      "theory_and_guides/COMPUTER PRACTICE LECTURER GUIDE DE VILLIERS N5-EduCoast.pdf",
+      "theory_and_guides/Nated/Nated_5/COMPUTER PRACTICE LECTURER GUIDE DE VILLIERS N5-EduCoast.pdf",
     description:
       "Lecturer-level teaching and explanation guide for N5 concepts, task interpretation, and classroom framing.",
     competencies: ["theory", "word_processing", "spreadsheets", "teaching_script"],
@@ -93,7 +94,7 @@ const contentAssets: ContentAsset[] = [
     subjectCodes: ["n5"],
     kind: "guide",
     format: "pptx",
-    relativePath: "theory_and_guides/Computer Practice N5 Study Guide.pptx",
+    relativePath: "theory_and_guides/Nated/Nated_5/Computer Practice N5 Study Guide.pptx",
     description:
       "Student-facing N5 study guide material suitable for concept revision, classroom walkthroughs, and controlled remediation.",
     competencies: ["theory", "word_processing", "spreadsheets", "revision"],
@@ -107,7 +108,7 @@ const contentAssets: ContentAsset[] = [
     subjectCodes: ["n5"],
     kind: "guide",
     format: "pptx",
-    relativePath: "theory_and_guides/Computer Practice N5 Theory Guide.pptx",
+    relativePath: "theory_and_guides/Nated/Nated_5/Computer Practice N5 Theory Guide.pptx",
     description:
       "N5 theory-focused revision guide covering recall, definitions, and interpretation support.",
     competencies: ["theory_recall", "terminology", "interpretation"],
@@ -121,7 +122,7 @@ const contentAssets: ContentAsset[] = [
     subjectCodes: ["n5"],
     kind: "guide",
     format: "docx",
-    relativePath: "theory_and_guides/N5_Student_Exam_Readiness_Guide.docx",
+    relativePath: "theory_and_guides/Nated/Nated_5/N5_Student_Exam_Readiness_Guide.docx",
     description:
       "Student readiness framing for discipline, preparation, and exam-week behaviour in the N5 stream.",
     competencies: ["exam_readiness", "time_discipline", "study_habits"],
@@ -177,7 +178,7 @@ const contentAssets: ContentAsset[] = [
     subjectCodes: ["n6"],
     kind: "guide",
     format: "docx",
-    relativePath: "theory_and_guides/Computer Practice N6.docx",
+    relativePath: "theory_and_guides/Nated/Nated_6/Computer Practice N6.docx",
     description:
       "N6 guidance material supporting advanced practical framing, communication topics, and theory support.",
     competencies: ["advanced_practical", "communication", "theory"],
@@ -191,7 +192,7 @@ const contentAssets: ContentAsset[] = [
     subjectCodes: ["n6"],
     kind: "guide",
     format: "pdf",
-    relativePath: "theory_and_guides/CPN6-Theory-questions.pdf",
+    relativePath: "theory_and_guides/Nated/Nated_6/CPN6-Theory-questions.pdf",
     description:
       "N6 question bank for theory interpretation, written responses, and lecturer-led diagnostic use.",
     competencies: ["communication_theory", "theory_explanation", "interpretation"],
@@ -510,7 +511,22 @@ const contentAssets: ContentAsset[] = [
   },
 ];
 
+const nated5AssessmentResourcePlans: Record<string, AssessmentResourcePlan> =
+  Object.fromEntries(
+    nated5Gates.map((gate) => [
+      gate.id,
+      {
+        sourceAssetIds: ["syllabus-n4-n6", "nated5-learner-gates", "nated5-lecturer-pack", "nated5-content-manifest"],
+        remediationAssetIds: ["nated5-learner-gates", "nated5-lecturer-pack", "n5-readiness-guide"],
+        sourceRationale: `${gate.gateLabel} is source-led from ${gate.primarySources
+          .map((source) => source.label)
+          .join(", ") || "the Nated_5 source library"} and is marked through learner evidence, lecturer assessment, and leak identifier ${gate.leakCode}.`,
+      } satisfies AssessmentResourcePlan,
+    ])
+  );
+
 export const assessmentResourcePlans: Record<string, AssessmentResourcePlan> = {
+  ...nated5AssessmentResourcePlans,
   "gate-01": {
     sourceAssetIds: ["syllabus-n4-n6", "nated5-learner-gates", "nated5-content-manifest"],
     remediationAssetIds: ["nated5-learner-gates", "n5-theory-guide", "n5-readiness-guide"],
@@ -811,7 +827,15 @@ const extractedEvidenceItems: ExtractedEvidence[] = [
   },
 ];
 
+const nated5AssessmentEvidencePlans: Record<string, string[]> = Object.fromEntries(
+  nated5Gates.map((gate) => [
+    gate.id,
+    ["ev-n5-intervention-order", "ev-n5-file-print-loss"],
+  ])
+);
+
 export const assessmentEvidencePlans: Record<string, string[]> = {
+  ...nated5AssessmentEvidencePlans,
   "gate-01": ["ev-n5-intervention-order", "ev-n5-file-print-loss"],
   "gate-01b": [
     "ev-topic2-s1a-clue-method",

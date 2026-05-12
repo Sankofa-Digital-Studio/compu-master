@@ -1,0 +1,181 @@
+SaleID,Date,Region,Channel,Product,Units,UnitPrice,DiscountPct,SalesRep,Gross,Discount,NetSales
+S1000,2026-01-03,North West,Retail,Pollen Jar,9,180,0,Lebeko,1620,0.0,1620.0
+S1001,2026-01-04,Mpumalanga,Market,Comb Honey,8,99,15,Siya,792,118.8,673.2
+S1002,2026-01-05,Eastern Cape,Market,Pollen Jar,10,89,5,Dandiso,890,44.5,845.5
+S1003,2026-01-06,KwaZulu-Natal,Retail,Raw Honey 1kg,1,150,0,Dlamini,150,0.0,150.0
+S1004,2026-01-07,Northern Cape,Retail,Pollen Jar,7,220,0,Dlamini,1540,0.0,1540.0
+S1005,2026-01-08,Gauteng,Online,Raw Honey 500g,7,120,0,Thulo,840,0.0,840.0
+S1006,2026-01-09,Mpumalanga,Online,Propolis Tincture,6,150,10,Lebeko,900,90.0,810.0
+S1007,2026-01-10,Gauteng,Online,Propolis Tincture,2,120,10,Siya,240,24.0,216.0
+S1008,2026-01-11,North West,Wholesale,Propolis Tincture,7,150,0,Thulo,1050,0.0,1050.0
+S1009,2026-01-12,Western Cape,Online,Honey Soap,11,99,0,Dandiso,1089,0.0,1089.0
+S1010,2026-01-13,Mpumalanga,Retail,Raw Honey 500g,5,89,0,Dandiso,445,0.0,445.0
+S1011,2026-01-14,Limpopo,Online,Raw Honey 500g,7,220,5,Dlamini,1540,77.0,1463.0
+S1012,2026-01-15,Northern Cape,Market,Raw Honey 1kg,11,120,0,Siya,1320,0.0,1320.0
+S1013,2026-01-16,Eastern Cape,Market,Honey Soap,9,89,0,Dlamini,801,0.0,801.0
+S1014,2026-01-17,Free State,Market,Beeswax Block,5,120,0,Masilela,600,0.0,600.0
+S1015,2026-01-18,Gauteng,Wholesale,Comb Honey,4,99,0,Siya,396,0.0,396.0
+S1016,2026-01-19,North West,Wholesale,Raw Honey 1kg,3,120,10,Dandiso,360,36.0,324.0
+S1017,2026-01-20,KwaZulu-Natal,Online,Honey Soap,12,89,10,Dlamini,1068,106.8,961.2
+S1018,2026-01-21,Free State,Retail,Raw Honey 1kg,4,220,0,Masilela,880,0.0,880.0
+S1019,2026-01-22,Gauteng,Online,Propolis Tincture,2,99,10,Masilela,198,19.8,178.2
+S1020,2026-01-23,KwaZulu-Natal,Market,Comb Honey,11,220,0,Thulo,2420,0.0,2420.0
+S1021,2026-01-24,Western Cape,Online,Honey Soap,9,150,5,Siya,1350,67.5,1282.5
+S1022,2026-01-25,Limpopo,Retail,Pollen Jar,8,180,0,Siya,1440,0.0,1440.0
+S1023,2026-01-26,Free State,Market,Comb Honey,6,220,10,Thulo,1320,132.0,1188.0
+S1024,2026-01-27,North West,Online,Pollen Jar,5,150,0,Dlamini,750,0.0,750.0
+S1025,2026-01-28,Gauteng,Market,Raw Honey 1kg,9,99,5,Lebeko,891,44.55,846.45
+S1026,2026-01-29,Eastern Cape,Online,Beeswax Block,8,75,10,Masilela,600,60.0,540.0
+S1027,2026-01-30,Free State,Market,Beeswax Block,7,150,0,Siya,1050,0.0,1050.0
+S1028,2026-01-31,Eastern Cape,Retail,Comb Honey,11,180,5,Masilela,1980,99.0,1881.0
+S1029,2026-02-01,KwaZulu-Natal,Market,Pollen Jar,12,89,0,Dlamini,1068,0.0,1068.0
+S1030,2026-02-02,Western Cape,Wholesale,Propolis Tincture,4,220,5,Dlamini,880,44.0,836.0
+S1031,2026-02-03,Limpopo,Online,Comb Honey,5,220,15,Thulo,1100,165.0,935.0
+S1032,2026-02-04,Northern Cape,Wholesale,Propolis Tincture,10,75,0,Masilela,750,0.0,750.0
+S1033,2026-02-05,Mpumalanga,Online,Raw Honey 500g,7,99,0,Dlamini,693,0.0,693.0
+S1034,2026-02-06,Limpopo,Online,Pollen Jar,2,180,0,Dandiso,360,0.0,360.0
+S1035,2026-02-07,KwaZulu-Natal,Wholesale,Comb Honey,3,75,0,Siya,225,0.0,225.0
+S1036,2026-02-08,North West,Wholesale,Raw Honey 1kg,1,180,10,Dandiso,180,18.0,162.0
+S1037,2026-02-09,North West,Online,Comb Honey,2,89,0,Dandiso,178,0.0,178.0
+S1038,2026-02-10,Limpopo,Retail,Honey Soap,4,180,5,Dandiso,720,36.0,684.0
+S1039,2026-02-11,Eastern Cape,Online,Propolis Tincture,12,99,0,Masilela,1188,0.0,1188.0
+S1040,2026-02-12,North West,Wholesale,Propolis Tincture,9,220,15,Lebeko,1980,297.0,1683.0
+S1041,2026-02-13,North West,Wholesale,Honey Soap,1,220,0,Siya,220,0.0,220.0
+S1042,2026-02-14,Northern Cape,Wholesale,Propolis Tincture,11,120,15,Dlamini,1320,198.0,1122.0
+S1043,2026-02-15,Western Cape,Retail,Comb Honey,12,75,0,Siya,900,0.0,900.0
+S1044,2026-02-16,Limpopo,Retail,Raw Honey 1kg,3,120,0,Masilela,360,0.0,360.0
+S1045,2026-02-17,KwaZulu-Natal,Retail,Beeswax Block,1,120,0,Dandiso,120,0.0,120.0
+S1046,2026-02-18,Mpumalanga,Retail,Beeswax Block,10,99,0,Lebeko,990,0.0,990.0
+S1047,2026-02-19,Free State,Market,Honey Soap,11,150,5,Siya,1650,82.5,1567.5
+S1048,2026-02-20,Mpumalanga,Retail,Comb Honey,7,220,5,Siya,1540,77.0,1463.0
+S1049,2026-02-21,Mpumalanga,Wholesale,Honey Soap,3,89,0,Dandiso,267,0.0,267.0
+S1050,2026-02-22,Western Cape,Retail,Propolis Tincture,1,220,15,Thulo,220,33.0,187.0
+S1051,2026-02-23,Limpopo,Retail,Honey Soap,3,220,0,Lebeko,660,0.0,660.0
+S1052,2026-02-24,Gauteng,Retail,Raw Honey 500g,1,220,0,Lebeko,220,0.0,220.0
+S1053,2026-02-25,KwaZulu-Natal,Online,Pollen Jar,5,89,0,Dandiso,445,0.0,445.0
+S1054,2026-02-26,Northern Cape,Market,Propolis Tincture,2,99,15,Siya,198,29.7,168.3
+S1055,2026-02-27,Northern Cape,Online,Beeswax Block,2,150,0,Thulo,300,0.0,300.0
+S1056,2026-02-28,KwaZulu-Natal,Wholesale,Propolis Tincture,8,180,0,Siya,1440,0.0,1440.0
+S1057,2026-03-01,Limpopo,Wholesale,Honey Soap,7,150,0,Thulo,1050,0.0,1050.0
+S1058,2026-03-02,Free State,Market,Raw Honey 1kg,8,220,0,Thulo,1760,0.0,1760.0
+S1059,2026-03-03,Western Cape,Wholesale,Propolis Tincture,7,150,0,Dlamini,1050,0.0,1050.0
+S1060,2026-01-03,KwaZulu-Natal,Retail,Raw Honey 500g,4,75,5,Dlamini,300,15.0,285.0
+S1061,2026-01-04,Gauteng,Market,Raw Honey 1kg,1,75,15,Thulo,75,11.25,63.75
+S1062,2026-01-05,Gauteng,Online,Propolis Tincture,8,180,0,Siya,1440,0.0,1440.0
+S1063,2026-01-06,Limpopo,Wholesale,Pollen Jar,9,220,0,Lebeko,1980,0.0,1980.0
+S1064,2026-01-07,Mpumalanga,Market,Pollen Jar,10,99,0,Thulo,990,0.0,990.0
+S1065,2026-01-08,Limpopo,Online,Comb Honey,2,120,10,Lebeko,240,24.0,216.0
+S1066,2026-01-09,Free State,Market,Raw Honey 1kg,4,75,5,Siya,300,15.0,285.0
+S1067,2026-01-10,Limpopo,Wholesale,Honey Soap,6,99,10,Siya,594,59.4,534.6
+S1068,2026-01-11,North West,Retail,Raw Honey 1kg,10,180,10,Masilela,1800,180.0,1620.0
+S1069,2026-01-12,Limpopo,Market,Raw Honey 1kg,6,120,0,Masilela,720,0.0,720.0
+S1070,2026-01-13,KwaZulu-Natal,Wholesale,Pollen Jar,5,99,0,Siya,495,0.0,495.0
+S1071,2026-01-14,Western Cape,Market,Pollen Jar,10,180,5,Lebeko,1800,90.0,1710.0
+S1072,2026-01-15,Limpopo,Online,Propolis Tincture,10,150,0,Siya,1500,0.0,1500.0
+S1073,2026-01-16,Limpopo,Retail,Comb Honey,6,99,10,Masilela,594,59.4,534.6
+S1074,2026-01-17,North West,Market,Raw Honey 1kg,10,120,0,Dandiso,1200,0.0,1200.0
+S1075,2026-01-18,Limpopo,Retail,Honey Soap,3,99,0,Dandiso,297,0.0,297.0
+S1076,2026-01-19,Mpumalanga,Market,Propolis Tincture,6,180,10,Dlamini,1080,108.0,972.0
+S1077,2026-01-20,Northern Cape,Market,Honey Soap,5,89,5,Dlamini,445,22.25,422.75
+S1078,2026-01-21,Free State,Online,Honey Soap,8,89,0,Dlamini,712,0.0,712.0
+S1079,2026-01-22,Eastern Cape,Online,Raw Honey 1kg,5,180,0,Thulo,900,0.0,900.0
+S1080,2026-01-23,Eastern Cape,Online,Beeswax Block,12,99,5,Lebeko,1188,59.4,1128.6
+S1081,2026-01-24,North West,Wholesale,Beeswax Block,8,120,0,Dandiso,960,0.0,960.0
+S1082,2026-01-25,Eastern Cape,Online,Propolis Tincture,9,220,15,Siya,1980,297.0,1683.0
+S1083,2026-01-26,Northern Cape,Retail,Comb Honey,7,99,0,Dlamini,693,0.0,693.0
+S1084,2026-01-27,Western Cape,Retail,Beeswax Block,11,99,5,Lebeko,1089,54.45,1034.55
+S1085,2026-01-28,Northern Cape,Wholesale,Propolis Tincture,6,89,0,Siya,534,0.0,534.0
+S1086,2026-01-29,Mpumalanga,Market,Raw Honey 1kg,1,120,0,Masilela,120,0.0,120.0
+S1087,2026-01-30,Free State,Online,Raw Honey 1kg,4,75,10,Siya,300,30.0,270.0
+S1088,2026-01-31,Northern Cape,Wholesale,Comb Honey,10,75,0,Lebeko,750,0.0,750.0
+S1089,2026-02-01,Eastern Cape,Wholesale,Honey Soap,9,99,10,Dandiso,891,89.1,801.9
+S1090,2026-02-02,Eastern Cape,Online,Raw Honey 1kg,9,75,0,Dandiso,675,0.0,675.0
+S1091,2026-02-03,Gauteng,Wholesale,Raw Honey 500g,8,150,10,Lebeko,1200,120.0,1080.0
+S1092,2026-02-04,Gauteng,Wholesale,Comb Honey,1,120,5,Dandiso,120,6.0,114.0
+S1093,2026-02-05,Mpumalanga,Market,Raw Honey 500g,9,150,5,Masilela,1350,67.5,1282.5
+S1094,2026-02-06,Northern Cape,Wholesale,Propolis Tincture,1,220,10,Dandiso,220,22.0,198.0
+S1095,2026-02-07,Mpumalanga,Online,Raw Honey 500g,6,220,0,Masilela,1320,0.0,1320.0
+S1096,2026-02-08,Free State,Retail,Raw Honey 1kg,5,120,0,Masilela,600,0.0,600.0
+S1097,2026-02-09,Mpumalanga,Market,Honey Soap,11,180,0,Dandiso,1980,0.0,1980.0
+S1098,2026-02-10,Limpopo,Retail,Comb Honey,2,180,0,Dlamini,360,0.0,360.0
+S1099,2026-02-11,Western Cape,Online,Raw Honey 500g,10,89,0,Masilela,890,0.0,890.0
+S1100,2026-02-12,Northern Cape,Online,Raw Honey 1kg,9,220,0,Lebeko,1980,0.0,1980.0
+S1101,2026-02-13,Mpumalanga,Market,Pollen Jar,3,99,5,Masilela,297,14.85,282.15
+S1102,2026-02-14,North West,Retail,Honey Soap,3,220,0,Dlamini,660,0.0,660.0
+S1103,2026-02-15,Free State,Wholesale,Honey Soap,7,89,0,Dlamini,623,0.0,623.0
+S1104,2026-02-16,Limpopo,Retail,Comb Honey,2,150,5,Dandiso,300,15.0,285.0
+S1105,2026-02-17,Mpumalanga,Retail,Comb Honey,1,150,0,Masilela,150,0.0,150.0
+S1106,2026-02-18,Northern Cape,Market,Comb Honey,10,220,10,Dandiso,2200,220.0,1980.0
+S1107,2026-02-19,KwaZulu-Natal,Market,Comb Honey,4,150,15,Thulo,600,90.0,510.0
+S1108,2026-02-20,Eastern Cape,Market,Raw Honey 500g,2,150,0,Thulo,300,0.0,300.0
+S1109,2026-02-21,Mpumalanga,Retail,Comb Honey,1,120,0,Dandiso,120,0.0,120.0
+S1110,2026-02-22,Limpopo,Retail,Raw Honey 500g,11,99,15,Thulo,1089,163.35,925.65
+S1111,2026-02-23,North West,Online,Honey Soap,4,150,0,Dlamini,600,0.0,600.0
+S1112,2026-02-24,North West,Wholesale,Honey Soap,3,150,0,Thulo,450,0.0,450.0
+S1113,2026-02-25,North West,Wholesale,Pollen Jar,6,89,15,Lebeko,534,80.1,453.9
+S1114,2026-02-26,KwaZulu-Natal,Wholesale,Pollen Jar,8,89,0,Lebeko,712,0.0,712.0
+S1115,2026-02-27,Mpumalanga,Online,Raw Honey 1kg,5,150,0,Dandiso,750,0.0,750.0
+S1116,2026-02-28,North West,Wholesale,Propolis Tincture,2,120,15,Siya,240,36.0,204.0
+S1117,2026-03-01,Eastern Cape,Online,Honey Soap,10,180,0,Thulo,1800,0.0,1800.0
+S1118,2026-03-02,KwaZulu-Natal,Market,Propolis Tincture,12,89,15,Dandiso,1068,160.2,907.8
+S1119,2026-03-03,KwaZulu-Natal,Market,Raw Honey 1kg,8,180,5,Thulo,1440,72.0,1368.0
+S1120,2026-01-03,KwaZulu-Natal,Online,Raw Honey 500g,8,150,15,Masilela,1200,180.0,1020.0
+S1121,2026-01-04,Northern Cape,Online,Raw Honey 1kg,8,220,0,Dandiso,1760,0.0,1760.0
+S1122,2026-01-05,Northern Cape,Online,Propolis Tincture,11,99,0,Dlamini,1089,0.0,1089.0
+S1123,2026-01-06,Mpumalanga,Online,Propolis Tincture,5,150,10,Thulo,750,75.0,675.0
+S1124,2026-01-07,Gauteng,Wholesale,Propolis Tincture,1,120,10,Lebeko,120,12.0,108.0
+S1125,2026-01-08,Eastern Cape,Wholesale,Honey Soap,9,89,15,Dlamini,801,120.15,680.85
+S1126,2026-01-09,Gauteng,Market,Raw Honey 500g,12,150,0,Siya,1800,0.0,1800.0
+S1127,2026-01-10,Free State,Online,Raw Honey 500g,8,180,15,Masilela,1440,216.0,1224.0
+S1128,2026-01-11,Western Cape,Online,Honey Soap,5,75,0,Siya,375,0.0,375.0
+S1129,2026-01-12,Gauteng,Retail,Raw Honey 500g,3,75,0,Dlamini,225,0.0,225.0
+S1130,2026-01-13,Free State,Retail,Comb Honey,5,180,0,Dlamini,900,0.0,900.0
+S1131,2026-01-14,KwaZulu-Natal,Wholesale,Propolis Tincture,12,75,15,Siya,900,135.0,765.0
+S1132,2026-01-15,Mpumalanga,Retail,Comb Honey,6,75,0,Dandiso,450,0.0,450.0
+S1133,2026-01-16,Free State,Online,Pollen Jar,6,99,5,Siya,594,29.7,564.3
+S1134,2026-01-17,Limpopo,Market,Raw Honey 500g,2,120,0,Lebeko,240,0.0,240.0
+S1135,2026-01-18,Eastern Cape,Wholesale,Beeswax Block,11,150,5,Thulo,1650,82.5,1567.5
+S1136,2026-01-19,Mpumalanga,Market,Raw Honey 500g,3,150,5,Lebeko,450,22.5,427.5
+S1137,2026-01-20,North West,Retail,Propolis Tincture,5,180,0,Dlamini,900,0.0,900.0
+S1138,2026-01-21,Gauteng,Online,Comb Honey,8,120,10,Dandiso,960,96.0,864.0
+S1139,2026-01-22,KwaZulu-Natal,Online,Honey Soap,2,120,0,Dlamini,240,0.0,240.0
+S1140,2026-01-23,Limpopo,Wholesale,Raw Honey 500g,6,120,0,Dandiso,720,0.0,720.0
+S1141,2026-01-24,Western Cape,Retail,Comb Honey,6,75,0,Dandiso,450,0.0,450.0
+S1142,2026-01-25,Mpumalanga,Online,Comb Honey,4,75,5,Lebeko,300,15.0,285.0
+S1143,2026-01-26,Eastern Cape,Market,Pollen Jar,4,99,0,Dlamini,396,0.0,396.0
+S1144,2026-01-27,KwaZulu-Natal,Market,Honey Soap,6,150,0,Dandiso,900,0.0,900.0
+S1145,2026-01-28,Eastern Cape,Online,Beeswax Block,10,75,0,Dlamini,750,0.0,750.0
+S1146,2026-01-29,Northern Cape,Retail,Honey Soap,8,89,0,Thulo,712,0.0,712.0
+S1147,2026-01-30,KwaZulu-Natal,Wholesale,Comb Honey,7,75,0,Thulo,525,0.0,525.0
+S1148,2026-01-31,KwaZulu-Natal,Retail,Beeswax Block,2,75,0,Siya,150,0.0,150.0
+S1149,2026-02-01,Gauteng,Market,Propolis Tincture,12,89,0,Thulo,1068,0.0,1068.0
+S1150,2026-02-02,Gauteng,Retail,Raw Honey 1kg,9,120,15,Siya,1080,162.0,918.0
+S1151,2026-02-03,Western Cape,Retail,Honey Soap,2,75,5,Thulo,150,7.5,142.5
+S1152,2026-02-04,Western Cape,Market,Beeswax Block,11,120,10,Dandiso,1320,132.0,1188.0
+S1153,2026-02-05,Northern Cape,Wholesale,Beeswax Block,7,150,0,Masilela,1050,0.0,1050.0
+S1154,2026-02-06,North West,Wholesale,Raw Honey 1kg,11,89,10,Dlamini,979,97.9,881.1
+S1155,2026-02-07,North West,Retail,Raw Honey 1kg,12,89,5,Dandiso,1068,53.4,1014.6
+S1156,2026-02-08,Northern Cape,Market,Raw Honey 1kg,3,220,0,Masilela,660,0.0,660.0
+S1157,2026-02-09,Gauteng,Online,Beeswax Block,9,220,15,Siya,1980,297.0,1683.0
+S1158,2026-02-10,Eastern Cape,Wholesale,Pollen Jar,7,89,0,Thulo,623,0.0,623.0
+S1159,2026-02-11,Limpopo,Wholesale,Comb Honey,11,89,5,Lebeko,979,48.95,930.05
+S1160,2026-02-12,Gauteng,Market,Honey Soap,4,220,10,Dandiso,880,88.0,792.0
+S1161,2026-02-13,Mpumalanga,Retail,Beeswax Block,6,180,5,Siya,1080,54.0,1026.0
+S1162,2026-02-14,Western Cape,Market,Raw Honey 500g,11,180,15,Masilela,1980,297.0,1683.0
+S1163,2026-02-15,Western Cape,Market,Raw Honey 1kg,4,150,0,Dlamini,600,0.0,600.0
+S1164,2026-02-16,Western Cape,Wholesale,Beeswax Block,8,150,0,Masilela,1200,0.0,1200.0
+S1165,2026-02-17,North West,Wholesale,Raw Honey 500g,3,99,0,Lebeko,297,0.0,297.0
+S1166,2026-02-18,Mpumalanga,Market,Comb Honey,11,180,10,Dandiso,1980,198.0,1782.0
+S1167,2026-02-19,Mpumalanga,Online,Pollen Jar,7,89,0,Lebeko,623,0.0,623.0
+S1168,2026-02-20,Western Cape,Online,Raw Honey 1kg,12,120,10,Siya,1440,144.0,1296.0
+S1169,2026-02-21,Eastern Cape,Online,Pollen Jar,2,150,0,Dlamini,300,0.0,300.0
+S1170,2026-02-22,KwaZulu-Natal,Wholesale,Honey Soap,7,99,0,Masilela,693,0.0,693.0
+S1171,2026-02-23,Mpumalanga,Wholesale,Propolis Tincture,11,120,0,Thulo,1320,0.0,1320.0
+S1172,2026-02-24,Eastern Cape,Online,Comb Honey,8,120,0,Thulo,960,0.0,960.0
+S1173,2026-02-25,Limpopo,Retail,Raw Honey 500g,4,89,15,Masilela,356,53.4,302.6
+S1174,2026-02-26,Mpumalanga,Online,Raw Honey 500g,1,120,0,Masilela,120,0.0,120.0
+S1175,2026-02-27,Free State,Retail,Raw Honey 1kg,3,75,0,Masilela,225,0.0,225.0
+S1176,2026-02-28,North West,Wholesale,Raw Honey 500g,12,99,0,Thulo,1188,0.0,1188.0
+S1177,2026-03-01,Gauteng,Online,Comb Honey,10,220,10,Masilela,2200,220.0,1980.0
+S1178,2026-03-02,North West,Online,Raw Honey 1kg,8,99,10,Masilela,792,79.2,712.8
+S1179,2026-03-03,Gauteng,Market,Honey Soap,8,99,0,Siya,792,0.0,792.0

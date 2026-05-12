@@ -11,6 +11,7 @@ import {
   TOPIC4_CODE,
   TOPIC4_REQUIRED_ARTIFACTS,
   buildTopicSectionSnapshot,
+  inferTopic1SectionCode,
   inferTopic2SectionCode,
   inferTopic4SectionCode,
   type TopicContentState,
@@ -428,9 +429,25 @@ function getTopicSectionSupportAssessmentId(topicCode: string, sectionCode: stri
   if (key === "topic2::2B") return "gate-01d";
   if (key === "topic2::3") return "gate-01e";
   if (key === "topic2::MASTERY") return "gate-01f";
-  if (key === "topic4::1A") return "topic4_s1a_challenge";
-  if (key === "topic4::1B") return "topic4_s1b_challenge";
-  if (key === "topic4::1C") return "topic4_s1c_challenge";
+  if (key === "topic1::1") return "topic1-section1";
+  if (key === "topic1::2") return "topic1-section2";
+  if (key === "topic1::3") return "topic1-section3";
+  if (key === "topic1::4") return "topic1-section4";
+  if (key === "topic1::5") return "topic1-section5";
+  if (key === "topic1::6") return "topic1-section6";
+  if (key === "topic1::7") return "topic1-section7";
+  if (key === "topic1::8") return "topic1-section8";
+  if (key === "topic1::MASTERY") return "topic1-mastery";
+  if (key === "topic4::1A") return "topic4-section1a";
+  if (key === "topic4::1B") return "topic4-section1b";
+  if (key === "topic4::1C") return "topic4-section1c";
+  if (key === "topic4::2A") return "topic4-section2a";
+  if (key === "topic4::2B") return "topic4-section2b";
+  if (key === "topic4::2C") return "topic4-section2c";
+  if (key === "topic4::3A") return "topic4-section3a";
+  if (key === "topic4::3B") return "topic4-section3b";
+  if (key === "topic4::4") return "topic4-section4";
+  if (key === "topic4::MASTERY") return "topic4-mastery";
   return "";
 }
 
@@ -1589,6 +1606,10 @@ export default function AdminPage() {
     const topic2Section = inferTopic2SectionCode(uploadAssessmentCode);
     if (topic2Section) {
       return { topicCode: "topic2", sectionCode: topic2Section };
+    }
+    const topic1Section = inferTopic1SectionCode(uploadAssessmentCode);
+    if (topic1Section) {
+      return { topicCode: "topic1", sectionCode: topic1Section };
     }
     return null;
   }, [uploadAssessmentCode]);

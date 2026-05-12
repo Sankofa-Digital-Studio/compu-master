@@ -1300,6 +1300,7 @@ export async function getStudentIdentity(
 export async function claimStudentIdentity(payload: {
   subjectCode: SubjectCode;
   allocatedNumber: string;
+  accessCode?: string;
   firstName?: string;
   lastName?: string;
   studentCode?: string;
@@ -1312,6 +1313,7 @@ export async function claimStudentIdentity(payload: {
 
   const subjectCode = resolveSubjectCode(payload.subjectCode, null);
   const allocatedNumber = normalizeAllocatedNumber(payload.allocatedNumber);
+  const accessCode = normalizeAllocatedNumber(payload.accessCode ?? "");
   const studentCode =
     normalizeStudentCode(payload.studentCode ?? "") ||
     buildStudentCode(subjectCode, allocatedNumber);
@@ -1365,6 +1367,16 @@ export async function claimStudentIdentity(payload: {
   const existing = await getStudentIdentity(studentCode, subjectCode);
 
   if (existing) {
+    if (!allowDeviceOverride) {
+      if (!accessCode) {
+        throw new Error("access_code_required");
+      }
+
+      if (accessCode !== existing.allocatedNumber) {
+        throw new Error("invalid_access_code");
+      }
+    }
+
     const verificationLastName = normalizePersonName(
       payload.verificationLastName ?? ""
     ).toLowerCase();
@@ -1446,6 +1458,7 @@ export async function bulkClaimStudentIdentities(
     const claimed = await claimStudentIdentity({
       subjectCode: payload.subjectCode,
       allocatedNumber: payload.allocatedNumber,
+      accessCode: payload.allocatedNumber,
       firstName: payload.firstName,
       lastName: payload.lastName,
     });

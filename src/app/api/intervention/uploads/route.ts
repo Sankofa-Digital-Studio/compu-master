@@ -16,11 +16,13 @@ import {
 } from "@/lib/interventionStore";
 import { getTeacherAccess } from "@/lib/routeAuth";
 import {
+  TOPIC1_CODE,
   TOPIC2_CODE,
   TOPIC4_CODE,
   TOPIC4_REQUIRED_ARTIFACTS,
   buildTopicSectionSnapshot,
   inferTopicArtifactTypeFromAssessmentCode,
+  inferTopic1SectionCode,
   inferTopic2SectionCode,
   inferTopic4SectionCode,
   inferTopicArtifactTypeFromFileName,
@@ -204,12 +206,16 @@ export async function POST(request: NextRequest) {
   const sourceFileNames: string[] = [];
   const inferredTopic4SectionCode = inferTopic4SectionCode(assessmentCode);
   const inferredTopic2SectionCode = inferTopic2SectionCode(assessmentCode);
+  const inferredTopic1SectionCode = inferTopic1SectionCode(assessmentCode);
   const topicCode = inferredTopic4SectionCode
     ? TOPIC4_CODE
     : inferredTopic2SectionCode
       ? TOPIC2_CODE
-      : undefined;
-  const sectionCode = inferredTopic4SectionCode ?? inferredTopic2SectionCode ?? undefined;
+      : inferredTopic1SectionCode
+        ? TOPIC1_CODE
+        : undefined;
+  const sectionCode =
+    inferredTopic4SectionCode ?? inferredTopic2SectionCode ?? inferredTopic1SectionCode ?? undefined;
   const sectionState = topicCode && sectionCode
     ? await getTopicSectionState(topicCode, sectionCode, subjectCode)
     : null;

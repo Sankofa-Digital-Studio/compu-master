@@ -1,3 +1,5 @@
+import { nated5Gates } from "@/lib/nated5GateLibrary";
+
 export type TopicTaskEntry = {
   code: string;
   label: string;
@@ -6,7 +8,23 @@ export type TopicTaskEntry = {
   type: "section_pack" | "mastery" | "guide" | "worked_example" | "challenge_test";
 };
 
-export const topicTaskCatalogN5: TopicTaskEntry[] = [
+function normalizeNatedTopic(topic: string): TopicTaskEntry["topic"] {
+  if (topic === "Topic 2") return "topic2";
+  if (topic === "Topic 4") return "topic4";
+  return "topic1";
+}
+
+function buildNated5TopicTaskEntries(): TopicTaskEntry[] {
+  return nated5Gates.map((gate) => ({
+    code: gate.id,
+    label: `${gate.topic} - ${gate.section} Source-Led Gate`,
+    topic: normalizeNatedTopic(gate.topic),
+    section: gate.section.replace(/^Section\s+/i, ""),
+    type: gate.id.endsWith("mastery") ? "mastery" : "challenge_test",
+  }));
+}
+
+const baseTopicTaskCatalogN5: TopicTaskEntry[] = [
   { code: "topic1_s1", label: "Topic 1 - Section 1", topic: "topic1", section: "1", type: "section_pack" },
   { code: "topic1_s2", label: "Topic 1 - Section 2", topic: "topic1", section: "2", type: "section_pack" },
   { code: "topic1_s3", label: "Topic 1 - Section 3", topic: "topic1", section: "3", type: "section_pack" },
@@ -60,4 +78,9 @@ export const topicTaskCatalogN5: TopicTaskEntry[] = [
   { code: "topic4_s3b_challenge", label: "Topic 4 - Section 3B Challenge Test", topic: "topic4", section: "3B", type: "challenge_test" },
   { code: "topic4_s4_consolidation", label: "Topic 4 - Section 4 Consolidation", topic: "topic4", section: "4", type: "section_pack" },
   { code: "topic4_mastery_150", label: "Topic 4 - Mastery Assessment 150 Marks", topic: "topic4", section: "Mastery", type: "mastery" },
+];
+
+export const topicTaskCatalogN5: TopicTaskEntry[] = [
+  ...baseTopicTaskCatalogN5,
+  ...buildNated5TopicTaskEntries(),
 ];

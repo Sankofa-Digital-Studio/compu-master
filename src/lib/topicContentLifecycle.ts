@@ -16,6 +16,7 @@ export type TopicSectionLifecycle = {
 
 export const TOPIC4_CODE = "topic4";
 export const TOPIC2_CODE = "topic2";
+export const TOPIC1_CODE = "topic1";
 export const TOPIC4_REQUIRED_ARTIFACTS: TopicArtifactType[] = [
   "guide",
   "worked_example",
@@ -45,8 +46,35 @@ const topic2SectionAssessmentPrefix: Record<string, string> = {
   topic2_mastery: "Mastery",
 };
 
+const topic1SectionAssessmentPrefix: Record<string, string> = {
+  topic1_s1: "1",
+  topic1_s2: "2",
+  topic1_s3: "3",
+  topic1_s4a: "4A",
+  topic1_s4b: "4B",
+  topic1_s4c: "4C",
+  topic1_s6a: "6A",
+  topic1_s6b: "6B",
+  topic1_s6c: "6C",
+  topic1_s7a: "7A",
+  topic1_s7b: "7B",
+  topic1_section1: "1",
+  topic1_section2: "2",
+  topic1_section3: "3",
+  topic1_section4: "4",
+  topic1_section5: "5",
+  topic1_section6: "6",
+  topic1_section7: "7",
+  topic1_section8: "8",
+  topic1_mastery: "Mastery",
+};
+
+function normalizeAssessmentCode(assessmentCode: string) {
+  return assessmentCode.trim().toLowerCase().replaceAll("-", "_");
+}
+
 export function inferTopic4SectionCode(assessmentCode: string) {
-  const normalized = assessmentCode.trim().toLowerCase();
+  const normalized = normalizeAssessmentCode(assessmentCode);
   for (const [prefix, sectionCode] of Object.entries(topic4SectionAssessmentPrefix)) {
     if (normalized.startsWith(prefix)) {
       return sectionCode;
@@ -56,8 +84,18 @@ export function inferTopic4SectionCode(assessmentCode: string) {
 }
 
 export function inferTopic2SectionCode(assessmentCode: string) {
-  const normalized = assessmentCode.trim().toLowerCase();
+  const normalized = normalizeAssessmentCode(assessmentCode);
   for (const [prefix, sectionCode] of Object.entries(topic2SectionAssessmentPrefix)) {
+    if (normalized.startsWith(prefix)) {
+      return sectionCode;
+    }
+  }
+  return null;
+}
+
+export function inferTopic1SectionCode(assessmentCode: string) {
+  const normalized = normalizeAssessmentCode(assessmentCode);
+  for (const [prefix, sectionCode] of Object.entries(topic1SectionAssessmentPrefix)) {
     if (normalized.startsWith(prefix)) {
       return sectionCode;
     }

@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 const TEACHER_ACCESS_COOKIE = "sankofa-teacher-access";
 const DEV_BYPASS_COOKIE = "sankofa-dev-bypass-v2";
 const API_PREFIX = "/api/";
-const SITE_BLOCKED = true;
+const SITE_BLOCKED = false;
 const MAINTENANCE_PATH = "/maintenance";
 const MAINTENANCE_UNLOCK_API = "/api/maintenance-unlock";
 

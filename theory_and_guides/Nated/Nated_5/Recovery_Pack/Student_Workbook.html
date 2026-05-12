@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>N5 Recovery Pack • Word + Excel</title>
+<style>
+:root{
+  --bg:#0b0f14; --card:#111826; --muted:#9aa4b2; --text:#e8eef6;
+  --accent:#f59e0b; --accent2:#60a5fa; --good:#34d399; --warn:#fbbf24; --bad:#fb7185;
+  --line:#223044; --shadow:0 10px 30px rgba(0,0,0,.35); --radius:18px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f5f6f8; --card:#ffffff; --muted:#495464; --text:#111827; --line:#e5e7eb; --shadow:0 10px 26px rgba(17,24,39,.08); }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Arial;background:var(--bg);color:var(--text);}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0));backdrop-filter: blur(10px);}
+.wrap{max-width:1050px;margin:0 auto;padding:18px;}
+.brand{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.25);padding:6px 10px;border-radius:999px;color:var(--text);font-weight:700;}
+.badge span{opacity:.9;font-weight:650}
+h1{margin:10px 0 6px;font-size:22px}
+p{line-height:1.55;color:var(--muted);margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width: 900px){ .grid{grid-template-columns: 1.15fr .85fr} }
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+.kbd{font-family:var(--mono);font-size:12px;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.25);padding:2px 6px;border-radius:8px;color:var(--text)}
+.list{margin:0;padding-left:18px;color:var(--muted)}
+.li{margin:8px 0}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);padding:6px 10px;border-radius:999px;color:var(--muted)}
+a{color:inherit}
+details{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(0,0,0,.06)}
+summary{cursor:pointer;font-weight:800}
+.callout{border-left:4px solid var(--accent2);padding:10px 12px;background:rgba(96,165,250,.10);border-radius:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border:1px solid var(--line);padding:10px;vertical-align:top}
+th{text-align:left}
+.good{color:var(--good);font-weight:800}
+.warn{color:var(--warn);font-weight:800}
+.bad{color:var(--bad);font-weight:800}
+.small{font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="badge">🧠 <span>N5 Recovery System</span></div>
+      <div class="chip">Word + Excel • Medium → Hard</div>
+      <div class="chip">Stop silly marks</div>
+      <div class="chip">35‑minute self-work blocks</div>
+    </div>
+    <h1>Student Workbook (use with the Excel workbook + your pictures)</h1>
+    <p><b>Goal:</b> you stop losing marks for instructions you “kind of” did. We build a habit: <b>Read → Plan → Execute → Verify</b>.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2>1) The “Silly Marks” Leak Map 🕳️</h2>
+      <p>Most fails aren’t “no knowledge”. It’s <b>missed instructions</b>. Every task below includes a <b>verification step</b> like a pilot checklist.</p>
+
+      <table>
+        <tr><th>Leak</th><th>What it looks like</th><th>Fix (non-negotiable)</th></tr>
+        <tr><td class="bad">Skipped instruction</td><td>Did the right formula but wrong range / wrong sheet / wrong output place</td><td>Underline verbs + numbers: <span class="kbd">SORT</span>, <span class="kbd">FILTER</span>, <span class="kbd">ROUND 2</span>, <span class="kbd">IN CELL D8</span></td></tr>
+        <tr><td class="bad">Wrong format</td><td>Correct answer but currency/percent/date wrong → marks leak</td><td>After every calc: apply format immediately (currency/percent/date)</td></tr>
+        <tr><td class="warn">No checks</td><td>#N/A, #DIV/0!, totals don’t match, negative stock</td><td>Use IFERROR and sanity checks (min/max, totals, flags)</td></tr>
+        <tr><td class="warn">Copy/paste chaos</td><td>Formulas break when copied</td><td>Absolute/relative references: <span class="kbd">$A$2</span> vs <span class="kbd">A2</span> (know why)</td></tr>
+      </table>
+
+      <hr/>
+      <h2>2) Your exam routine (90 seconds before you touch Excel/Word) ⏱️</h2>
+      <ol class="list">
+        <li class="li"><b>Scan for verbs</b>: calculate, use, format, sort, filter, insert, align, reference.</li>
+        <li class="li"><b>Circle constraints</b>: “2 decimals”, “use function”, “no manual”, “use table”, “use header/footer”.</li>
+        <li class="li"><b>Mark the deliverables</b>: which cells must contain what; what the final output must look like.</li>
+        <li class="li"><b>Plan</b>: which functions + where your answers will live.</li>
+      </ol>
+
+      <div class="callout">
+        <b>Small flex, big marks:</b> If the instruction says “use a function”, and you type the answer manually… you can lose most marks even if it’s “correct”. 😭
+      </div>
+
+      <hr/>
+      <h2>3) Excel: medium→hard skill ladder (what examiners love) 🧰</h2>
+      <details open>
+        <summary>Core calculations (must be automatic)</summary>
+        <ul class="list">
+          <li class="li">Percent discount, VAT, totals, subtotals</li>
+          <li class="li">ROUND / ROUNDUP / ROUNDDOWN (format ≠ rounding)</li>
+          <li class="li">IF + AND/OR (flags like “REORDER”, “BONUS”, “LOW STOCK”)</li>
+          <li class="li">SUMIF/SUMIFS, COUNTIF/COUNTIFS, AVERAGEIF/AVERAGEIFS</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Lookups + error control (marks jackpot)</summary>
+        <ul class="list">
+          <li class="li">VLOOKUP (or XLOOKUP if taught) for prices/regions/categories</li>
+          <li class="li">IFERROR(lookup, "Not found") to avoid #N/A</li>
+          <li class="li">INDEX+MATCH (optional bonus weapon)</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Data handling (where students bleed marks)</summary>
+        <ul class="list">
+          <li class="li">Sort (single + multi-level)</li>
+          <li class="li">Filter (AutoFilter) + clear filter correctly</li>
+          <li class="li">Freeze panes / print titles</li>
+          <li class="li">Charts with correct titles + axis labels</li>
+        </ul>
+      </details>
+
+      <hr/>
+      <h2>4) Word: “Follow the exact layout” survival kit 🧱</h2>
+      <p>Word marks are strict. The secret is to use the right tool, not “spacebar art”.</p>
+      <details open>
+        <summary>Word non-negotiables</summary>
+        <ul class="list">
+          <li class="li">Use <b>Styles</b> (Heading 1/2) for headings</li>
+          <li class="li">Use <b>bullets/numbering</b>, not manual dashes</li>
+          <li class="li">Use <b>tables</b> for alignment, not tabs/space spam</li>
+          <li class="li">Header/footer + page numbers (consistent)</li>
+          <li class="li">Insert the <b>provided pictures</b> and wrap/position correctly</li>
+        </ul>
+      </details>
+
+      <div class="callout">
+        <b>Reality:</b> If you “eyeball” alignment with spaces, it breaks the moment the marker zooms or prints. Tables/styles don’t break. 🧙‍♂️
+      </div>
+
+    </section>
+
+    <aside class="card">
+      <h2>5) What to work on (35‑minute block) 🎯</h2>
+      <p class="small">Open <b>Excel_Practice_Workbook.xlsx</b>. Do the tasks in order. Your job is to <b>show method</b>, not just answers.</p>
+
+      <hr/>
+      <h3>Leak Control Checklist ✅ (tick as you work)</h3>
+      <ul class="list">
+        <li class="li">I wrote answers in the correct cells/sheets</li>
+        <li class="li">I used a function (not manual typing)</li>
+        <li class="li">My ranges are correct (no missing rows)</li>
+        <li class="li">I used $ references where needed</li>
+        <li class="li">I formatted: currency/percent/date properly</li>
+        <li class="li">I checked for #N/A and #DIV/0! and fixed them</li>
+        <li class="li">I verified with a quick sanity check (totals/flags)</li>
+      </ul>
+
+      <hr/>
+      <h3>Word mini‑mission (15–20 mins)</h3>
+      <ol class="list">
+        <li class="li">Open <b>Word_Practice_Text.docx</b></li>
+        <li class="li">Apply headings, bullets, table, header/footer</li>
+        <li class="li">Insert <b>your provided assignment pictures</b> in the right places</li>
+        <li class="li">Export to PDF and re-check layout</li>
+      </ol>
+
+      <hr/>
+      <h3>Exam-style “How can they test this?” 🧪</h3>
+      <details>
+        <summary>Excel question types (medium → hard)</summary>
+        <ul class="list">
+          <li class="li">Build a summary table using SUMIFS and COUNTIFS</li>
+          <li class="li">Use VLOOKUP + IFERROR to fetch missing values safely</li>
+          <li class="li">Create a chart from filtered data and label it correctly</li>
+          <li class="li">Apply conditional formatting rules based on flags</li>
+          <li class="li">Print setup: fit to 1 page wide, repeat headers</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Word question types (medium → hard)</summary>
+        <ul class="list">
+          <li class="li">Recreate a formal report with heading styles and TOC</li>
+          <li class="li">A table with merged cells + shading + alignment</li>
+          <li class="li">Picture placement + captions + text wrap</li>
+          <li class="li">Header/footer with different first page, page numbering</li>
+        </ul>
+      </details>
+    </aside>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <h2>6) The practice data you’re using 📦</h2>
+    <p>Datasets are in <b>datasets/</b>. Your Excel workbook already imports them as tables on separate sheets.</p>
+    <div class="chiprow">
+      <div class="chip">sales.csv (180 rows)</div>
+      <div class="chip">inventory.csv (product + reorder logic)</div>
+      <div class="chip">payroll.csv (overtime + tax)</div>
+    </div>
+    <hr/>
+    <p class="small"><b>Marker mindset:</b> They award marks for correct method AND correct instruction-following. Treat instructions like legal contracts.</p>
+  </section>
+</main>
+</body>
+</html>

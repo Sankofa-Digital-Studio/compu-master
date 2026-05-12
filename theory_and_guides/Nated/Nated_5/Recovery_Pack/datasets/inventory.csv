@@ -1,0 +1,8 @@
+SKU,Product,Category,ReorderLevel,OnHand,Supplier,LeadTimeDays,CostPrice,SellPrice,ReorderFlag
+GGH-RAWHONEY,Raw Honey 500g,Honey,15,58,Golden Grace Farm,10,95,180,OK
+GGH-RAWHONEY,Raw Honey 1kg,Honey,20,7,ApiaryCo,7,65,89,REORDER
+GGH-COMBHONE,Comb Honey,Honey,25,52,BeeSupply SA,5,35,180,OK
+GGH-BEESWAXB,Beeswax Block,Bee Products,15,4,ApiaryCo,5,80,120,REORDER
+GGH-PROPOLIS,Propolis Tincture,Bee Products,10,19,ApiaryCo,14,35,99,OK
+GGH-POLLENJA,Pollen Jar,Bee Products,25,30,Golden Grace Farm,5,95,89,OK
+GGH-HONEYSOA,Honey Soap,Honey,20,26,ApiaryCo,10,45,180,OK

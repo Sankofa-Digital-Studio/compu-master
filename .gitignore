@@ -22,6 +22,8 @@
 
 # misc
 .DS_Store
+desktop.ini
+~$*
 *.pem
 data/*.db
 data/*.db-shm
@@ -30,6 +32,13 @@ dev-server*.log
 .next-dev.log
 .next-dev.err.log
 output/backups/
+tmp/
+theory_and_guides/CAT_NSC/
+theory_and_guides/Nated/Nated_6/**
+!theory_and_guides/Nated/Nated_6/
+!theory_and_guides/Nated/Nated_6/CPN6-Theory-questions.pdf
+!theory_and_guides/Nated/Nated_6/Computer Practice N6.docx
+theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/
 
 # debug
 npm-debug.log*

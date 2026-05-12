@@ -1,0 +1,13 @@
+theory_and_guides/CAT_NSC/
+theory_and_guides/Nated/Nated_6/**
+!theory_and_guides/Nated/Nated_6/
+!theory_and_guides/Nated/Nated_6/CPN6-Theory-questions.pdf
+!theory_and_guides/Nated/Nated_6/Computer Practice N6.docx
+theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/
+tmp/
+.codex-docx-render/
+output/backups/
+*.log
+*.tmp
+desktop.ini
+~$*

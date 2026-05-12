@@ -1,0 +1,9 @@
+DATE,BRANCH,CATEGORY,SALES,RETURNS
+2026-01-03,Johannesburg,Groceries,15250.75,250.0
+2026-01-04,Durban,Groceries,9840.0,0.0
+2026-01-05,Cape Town,Household,11200.5,120.0
+2026-01-06,Johannesburg,Household,14330.0,80.0
+2026-01-07,Polokwane,Groceries,6550.25,0.0
+2026-01-08,Cape Town,Personal Care,7200.0,50.0
+2026-01-09,Durban,Personal Care,8100.0,0.0
+2026-01-10,Johannesburg,Groceries,9900.0,100.0

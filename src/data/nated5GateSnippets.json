@@ -1245,7 +1245,7 @@
       "assessmentSources": [
         {
           "label": "Topic 4 3A Challenge 35 Marks",
-          "relative_path": "external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
           "role": "assessment"
         }
       ],
@@ -1285,12 +1285,12 @@
       "primarySources": [
         {
           "label": "Topic 4 3B Search Evaluation Guide",
-          "relative_path": "external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
           "role": "primary"
         },
         {
           "label": "Topic 4 3B Worked Examples",
-          "relative_path": "external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
           "role": "primary"
         }
       ],
@@ -1304,7 +1304,7 @@
       "assessmentSources": [
         {
           "label": "Topic 4 3B Challenge 45 Marks",
-          "relative_path": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
           "role": "assessment"
         }
       ],
@@ -1341,7 +1341,7 @@
       "primarySources": [
         {
           "label": "Topic 4 Section 4 Consolidation",
-          "relative_path": "external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
           "role": "primary"
         }
       ],
@@ -1360,12 +1360,12 @@
       "assessmentSources": [
         {
           "label": "Topic 4 3A Challenge 35 Marks",
-          "relative_path": "external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
           "role": "assessment"
         },
         {
           "label": "Topic 4 3B Challenge 45 Marks",
-          "relative_path": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
           "role": "assessment"
         }
       ],
@@ -1402,7 +1402,7 @@
       "primarySources": [
         {
           "label": "Topic 4 Section 4 Consolidation",
-          "relative_path": "external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
           "role": "primary"
         }
       ],
@@ -1421,7 +1421,7 @@
       "assessmentSources": [
         {
           "label": "Topic 4 Mastery 150 Marks",
-          "relative_path": "external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Mastery_File/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
           "role": "assessment"
         }
       ],
@@ -2744,52 +2744,73 @@
       "used": true,
       "snippetUsed": true,
       "sizeBytes": 38126
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1B1_Web_Generations_Worked_Examples_NEW_DOWNLOAD.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39258
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1B2_Web_Generations_Challenge_Test_35_Marks_NEW.docx",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39181
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1C_Social_Media_Platforms_Website_Multimedia_CBT_Guide.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 40297
     }
   ],
   "externalPrimaryEvidence": [
     {
-      "relativePath": "external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
       "sizeBytes": 38836
     },
     {
-      "relativePath": "external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
       "sizeBytes": 38859
     },
     {
-      "relativePath": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
       "sizeBytes": 38738
     },
     {
-      "relativePath": "external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
       "sizeBytes": 39144
     },
     {
-      "relativePath": "external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Mastery_File/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Mastery_File/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
       "sizeBytes": 38939
     },
     {
-      "relativePath": "external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,

@@ -8,6 +8,7 @@
 } from "@/lib/interventionAttempt";
 import { getAssessmentResourcePlan } from "@/lib/contentRegistry";
 import { getAssessmentEvidencePlan } from "@/lib/contentRegistry";
+import { nated5Gates, type Nated5Gate } from "@/lib/nated5GateLibrary";
 
 export type InterventionQuestion = {
   id: string;
@@ -133,6 +134,171 @@ const criticalLeakDeductions: Partial<Record<LeakCode, AttemptDeduction>> = {
   },
 };
 
+const validLeakCodes = new Set<LeakCode>([
+  "RIBBON_NAV",
+  "THEORY_RECALL",
+  "FILE_MGMT",
+  "WORD_LAYOUT",
+  "MAIL_MERGE",
+  "EXCEL_REFERENCING",
+  "EXCEL_FUNCTIONS",
+  "SORT_FILTER",
+  "PRINT_OUTPUT",
+  "INSTRUCTION_CONTROL",
+  "TIME_DISCIPLINE",
+  "NOTEBOOK_WORKFLOW",
+  "COMMUNICATION_THEORY",
+  "CLOUD_COLLAB",
+  "DATABASE_LOGIC",
+  "HTML_SYNTAX",
+  "INTEGRATION_CONTROL",
+  "THEORY_EXPLANATION",
+  "SCREENSHOT_EVIDENCE",
+]);
+
+function asLeakCode(value: string): LeakCode {
+  return validLeakCodes.has(value as LeakCode) ? (value as LeakCode) : "INSTRUCTION_CONTROL";
+}
+
+function buildNatedQuestion(gate: Nated5Gate, index: number): InterventionQuestion {
+  const gateLeak = asLeakCode(gate.leakCode);
+  const sourceCue = gate.primarySnippet[0] ?? gate.syllabusFocus;
+  const evidenceCue = gate.evidence[0] ?? "source-backed evidence";
+
+  return {
+    id: `${gate.id}-q${index + 1}`,
+    prompt: `For ${gate.learnerTitle}, which action best matches the source-led gate requirement?`,
+    options: [
+      `${gate.learnerTask} Evidence: ${evidenceCue}.`,
+      "Skip the source snippet and answer from memory only.",
+      "Submit a generic screenshot without explaining the scenario clue.",
+      "Move to the next gate before lecturer-markable evidence is complete.",
+    ],
+    correctIndex: 0,
+    leak: gateLeak,
+    rationale: `The correct route uses the supplied source cue: ${sourceCue}`,
+    rubricCategory: "INSTRUCTION_CONTROL",
+    marks: 20,
+  };
+}
+
+function buildNated5GateAssessments(gates: Nated5Gate[]): InterventionAssessment[] {
+  return gates.map((gate, index) => {
+    const previousGate = index > 0 ? gates[index - 1] : null;
+    const isMastery = gate.id.endsWith("mastery");
+    const gateLeak = asLeakCode(gate.leakCode);
+
+    return {
+      id: gate.id,
+      moduleId: gate.id,
+      sectionCode: gate.section.replace(/^Section\s+/i, ""),
+      progressState: isMastery ? "Ready for Mini-Exam" : "Practice",
+      evidenceRequired: gate.evidence,
+      nextAction:
+        gate.progression[2] ??
+        "Complete source-backed evidence, then request lecturer release review.",
+      code: gate.gateLabel,
+      title: gate.learnerTitle,
+      description: gate.learnerTask,
+      durationMinutes: isMastery ? 60 : 35,
+      readingWindowMinutes: 8,
+      target: gate.syllabusFocus,
+      rubricFocus: [
+        "Source evidence",
+        "Instruction Control",
+        "Lecturer-markable explanation",
+        gateLeak.replaceAll("_", " "),
+      ],
+      status: "locked",
+      totalMarks: 100,
+      mode: gate.topic === "Topic 1" ? "theory" : "hybrid",
+      applicationLabel: "NATED_5_SOURCE_LED",
+      examScopeLabel: `${gate.topic} ${gate.section}`,
+      examLens:
+        "This live gate is built from the Nated_5 source snippet. The learner must use the snippet, submit the listed evidence, and explain the scenario clue before progression.",
+      descriptors: [
+        gate.syllabusFocus,
+        gate.lecturerAssessment,
+        `Leak identifier: ${gate.leakCode}`,
+      ],
+      progressionSteps: gate.progression,
+      studyGuideReference: [
+        "Nated 5 source-led learner gates",
+        "Nated 5 lecturer gate pack",
+        ...gate.primarySources.map((source) => source.label),
+      ],
+      masteryRole: isMastery ? "mastery_exam" : "application_gate",
+      requiresCompletionOf: previousGate ? [previousGate.id] : ["gate-01"],
+      ...getAssessmentResourcePlan(gate.id),
+      extractedEvidenceIds: getAssessmentEvidencePlan(gate.id),
+      questions: [
+        buildNatedQuestion(gate, 0),
+        {
+          id: `${gate.id}-q2`,
+          prompt: `What must the learner do before ${gate.gateLabel} can progress?`,
+          options: [
+            gate.progression.join(" -> "),
+            "Confirm only that the page was opened.",
+            "Replace the required source evidence with unrelated revision notes.",
+            "Ask for the next release without lecturer evidence.",
+          ],
+          correctIndex: 0,
+          leak: "TIME_DISCIPLINE",
+          rationale: "Progression is controlled by the ELIM 15, ELIM 18, and Level 4/5 ladder.",
+          rubricCategory: "TIME_CONTROL",
+          marks: 20,
+        },
+        {
+          id: `${gate.id}-q3`,
+          prompt: "Which lecturer evidence bundle is acceptable for this gate?",
+          options: [
+            gate.evidence.join(", "),
+            "One unsourced answer copied from memory.",
+            "Any screenshot, even if it does not match the task.",
+            "A verbal promise to revise later.",
+          ],
+          correctIndex: 0,
+          leak: gateLeak,
+          rationale: gate.lecturerAssessment,
+          rubricCategory: "VERIFICATION_DISCIPLINE",
+          marks: 20,
+        },
+        {
+          id: `${gate.id}-q4`,
+          prompt: `Which leak identifier should the lecturer watch if this gate fails?`,
+          options: [
+            gate.leakCode,
+            "NO_LEAK_RECORDED",
+            "ATTENDANCE_ONLY",
+            "UNRELATED_TOPIC",
+          ],
+          correctIndex: 0,
+          leak: gateLeak,
+          rationale: `This source-led gate is mapped to ${gate.leakCode}.`,
+          rubricCategory: "ACCURACY",
+          marks: 20,
+        },
+        {
+          id: `${gate.id}-q5`,
+          prompt: "What is the strongest learner explanation style for this source-led gate?",
+          options: [
+            "Name the concept, quote the scenario clue in own words, and explain why the evidence proves it.",
+            "Write only the final answer word.",
+            "Describe a different topic that feels easier.",
+            "Use formatting to hide an incomplete answer.",
+          ],
+          correctIndex: 0,
+          leak: "THEORY_EXPLANATION",
+          rationale:
+            "The lecturer pack expects a simple conceptual why that can be marked against source evidence.",
+          rubricCategory: "MANIPULATION",
+          marks: 20,
+        },
+      ],
+    };
+  });
+}
+
 export const interventionRubric = rubricDescriptors;
 
 export const leakGuidance: Partial<Record<LeakCode, { title: string; action: string }>> = {
@@ -182,7 +348,7 @@ export const leakGuidance: Partial<Record<LeakCode, { title: string; action: str
   },
 };
 
-export const n5Assessments: InterventionAssessment[] = [
+const coreN5Assessments: InterventionAssessment[] = [
   {
     id: "gate-01",
     moduleId: "topic1-section1",
@@ -1800,6 +1966,11 @@ export const n5Assessments: InterventionAssessment[] = [
       },
     ],
   },
+];
+
+export const n5Assessments: InterventionAssessment[] = [
+  ...coreN5Assessments,
+  ...buildNated5GateAssessments(nated5Gates),
 ];
 
 function buildRubricScores(assessment: InterventionAssessment, attempt: AttemptState) {

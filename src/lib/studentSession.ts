@@ -276,6 +276,7 @@ export async function ensureStudentServerSession() {
       body: JSON.stringify({
         subjectCode,
         allocatedNumber,
+        accessCode: allocatedNumber,
         studentCode,
         deviceId: readOrCreateDeviceId(),
         verificationAllocatedNumber: allocatedNumber,

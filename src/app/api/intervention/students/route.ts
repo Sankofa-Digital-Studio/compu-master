@@ -9,6 +9,7 @@ import {
   saveInterventionEvent,
 } from "@/lib/interventionStore";
 import { resolveSubjectCode } from "@/lib/interventionCatalog";
+import type { StudentIdentity } from "@/lib/studentIdentity";
 import {
   STUDENT_ACCESS_COOKIE,
   TEACHER_ACCESS_COOKIE,
@@ -17,6 +18,15 @@ import {
 import { checkRateLimit } from "@/lib/rateLimit";
 import { getApiMeta, isSameOriginWrite, jsonError, jsonOk } from "@/lib/apiRuntime";
 import { isPilotAllowed } from "@/lib/pilotCohort";
+
+function redactStudentAccessCode(identity: StudentIdentity): StudentIdentity {
+  return {
+    ...identity,
+    allocatedNumber: "",
+    activeDeviceId: undefined,
+    lastVerifiedAt: undefined,
+  };
+}
 
 export async function GET(request: NextRequest) {
   const meta = getApiMeta(request);
@@ -39,7 +49,16 @@ export async function GET(request: NextRequest) {
     : await listActiveStudentIdentities(subjectCode);
   const storageMode = await getStorageMode();
 
-  return jsonOk({ identities, storageMode }, request, meta);
+  return jsonOk(
+    {
+      identities: teacherAccess
+        ? identities
+        : identities.map(redactStudentAccessCode),
+      storageMode,
+    },
+    request,
+    meta
+  );
 }
 
 export async function OPTIONS(request: NextRequest) {
@@ -62,6 +81,7 @@ export async function POST(request: NextRequest) {
   const payload = (await request.json()) as {
     subjectCode: string;
     allocatedNumber: string;
+    accessCode?: string;
     firstName?: string;
     lastName?: string;
     studentCode?: string;
@@ -109,6 +129,7 @@ export async function POST(request: NextRequest) {
     const claimed = await claimStudentIdentity({
       subjectCode: resolveSubjectCode(payload.subjectCode, null),
       allocatedNumber: payload.allocatedNumber,
+      accessCode: payload.accessCode || (teacherAccess ? payload.allocatedNumber : ""),
       firstName: payload.firstName,
       lastName: payload.lastName,
       studentCode: payload.studentCode,
@@ -187,6 +208,8 @@ export async function POST(request: NextRequest) {
     const status =
       code === "verification_required" || code === "registration_fields_required"
         ? 400
+        : code === "access_code_required" || code === "invalid_access_code"
+          ? 403
         : 500;
 
     return jsonError(request, meta, status, code);

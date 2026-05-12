@@ -1,4 +1,5 @@
 import type { SubjectCode } from "@/lib/interventionAttempt";
+import { topicTaskCatalogN5 } from "@/lib/topicTaskCatalog";
 
 export type AssessmentCodePreset = { value: string; label: string };
 
@@ -47,6 +48,13 @@ const topic2Presets: AssessmentCodePreset[] = [
   { value: "topic2_mastery_150", label: "Topic 2 - Mastery 150 Marks" },
 ];
 
+const nated5SourceLedPresets: AssessmentCodePreset[] = topicTaskCatalogN5
+  .filter((task) => task.code.includes("-"))
+  .map((task) => ({
+    value: task.code,
+    label: task.label,
+  }));
+
 const presetsBySubject: Record<SubjectCode, AssessmentCodePreset[]> = {
   cat: [
     { value: "semester_marks", label: "Semester Marks" },
@@ -72,6 +80,7 @@ const presetsBySubject: Record<SubjectCode, AssessmentCodePreset[]> = {
     ...commonTopic1Presets,
     ...topic2Presets,
     ...topic4Presets,
+    ...nated5SourceLedPresets,
   ],
   n6: [
     { value: "semester_marks", label: "Semester Marks" },

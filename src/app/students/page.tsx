@@ -49,8 +49,10 @@ async function fetchStudents(subjectCode?: SubjectCode) {
 async function claimStudent(payload: {
   subjectCode: SubjectCode;
   allocatedNumber: string;
+  accessCode?: string;
   firstName?: string;
   lastName?: string;
+  studentCode?: string;
   deviceId: string;
   verificationLastName?: string;
   verificationAllocatedNumber?: string;
@@ -117,6 +119,7 @@ function StudentAccessContent() {
   const [error, setError] = useState("");
   const [storageMode, setStorageMode] = useState<StorageMode | null>(null);
   const [selectedIdentity, setSelectedIdentity] = useState<StudentIdentity | null>(null);
+  const [accessCode, setAccessCode] = useState("");
   const [verificationLastName, setVerificationLastName] = useState("");
   const [verificationAllocatedNumber, setVerificationAllocatedNumber] = useState(
     selectedAllocatedNumber
@@ -161,7 +164,7 @@ function StudentAccessContent() {
             ) ?? null;
           setSelectedIdentity(match);
           if (match) {
-            setVerificationAllocatedNumber(match.allocatedNumber);
+            setVerificationAllocatedNumber("");
           }
         } else {
           setSelectedIdentity(null);
@@ -255,9 +258,11 @@ function StudentAccessContent() {
       const claimed = await claimStudent({
         subjectCode: selectedIdentity.subjectCode,
         allocatedNumber: selectedIdentity.allocatedNumber,
+        accessCode,
+        studentCode: selectedIdentity.studentCode,
         deviceId: readOrCreateDeviceId(),
         verificationLastName,
-        verificationAllocatedNumber,
+        verificationAllocatedNumber: verificationAllocatedNumber || accessCode,
       });
       lockIdentity(claimed.identity);
       redirectAfterStudentLock(claimed.identity);
@@ -296,6 +301,10 @@ function StudentAccessContent() {
             ? "Teacher PIN access is required before lecturer override can be used."
           : message === "pilot_cohort_restricted"
             ? "This student profile is currently not enabled in the active pilot cohort."
+          : message === "access_code_required"
+            ? "Enter the learner access code provided by the lecturer."
+          : message === "invalid_access_code"
+            ? "Access code does not match this learner profile."
             : message === "rate_limited"
               ? "Too many attempts. Wait a minute and try again."
               : "Could not verify this student."
@@ -427,6 +436,7 @@ function StudentAccessContent() {
                     .finally(() => {
                       clearStoredStudentIdentity();
                       setSelectedIdentity(null);
+                      setAccessCode("");
                       setVerificationAllocatedNumber("");
                       setVerificationLastName("");
                       setToastMessage("Student lock cleared. You can now select a profile.");
@@ -496,7 +506,8 @@ function StudentAccessContent() {
                   type="button"
                   onClick={() => {
                     setSelectedIdentity(identity);
-                    setVerificationAllocatedNumber(identity.allocatedNumber);
+                    setAccessCode("");
+                    setVerificationAllocatedNumber("");
                   }}
                   className={`w-full rounded-[1.75rem] border px-5 py-5 text-left transition-colors ${
                     selectedIdentity?.studentCode === identity.studentCode
@@ -510,10 +521,10 @@ function StudentAccessContent() {
                         {formatStudentName(identity)}
                       </div>
                       <div className="mt-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
-                        Access number
+                        Learner access
                       </div>
                       <div className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-                        {identity.allocatedNumber}
+                        Code required
                       </div>
                     </div>
                     {selectedIdentity?.studentCode === identity.studentCode ? (
@@ -545,16 +556,26 @@ function StudentAccessContent() {
                     {formatStudentName(selectedIdentity)}
                   </div>
                   <div className="text-sm text-slate-500">
-                    {selectedIdentity.subjectCode.toUpperCase()} / {selectedIdentity.allocatedNumber}
+                    {selectedIdentity.subjectCode.toUpperCase()} / Access code required
                   </div>
                 </div>
                 <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
                   This profile will be used on this device for dashboard, active gate, and recovery drills.
                 </p>
+                <label className="mb-4 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  Learner access code
+                  <input
+                    value={accessCode}
+                    onChange={(e) => setAccessCode(e.target.value)}
+                    placeholder="Enter code from lecturer"
+                    autoComplete="one-time-code"
+                    className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono tracking-[0.12em] dark:border-zinc-700 dark:bg-zinc-900"
+                  />
+                </label>
                 <button
                   type="button"
                   onClick={() => void handleClaimExisting()}
-                  disabled={claiming}
+                  disabled={claiming || !accessCode.trim()}
                   className="mt-4 w-full rounded-xl bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
                 >
                   {claiming ? "Opening student access..." : "Open Student Access"}
@@ -592,7 +613,7 @@ function StudentAccessContent() {
                     <input
                       value={verificationAllocatedNumber}
                       onChange={(e) => setVerificationAllocatedNumber(e.target.value)}
-                      placeholder="Allocated number"
+                      placeholder="Access code"
                       className="rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
                     />
                   </div>
