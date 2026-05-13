@@ -6,6 +6,14 @@
   --sankofa-gold: #d39a2f;
   --sankofa-amber: #f6c35f;
   --sankofa-panel: rgba(12, 9, 5, 0.9);
+  --surface-light: #ffffff;
+  --surface-light-muted: #f8fafc;
+  --surface-light-text: #0f172a;
+  --surface-light-text-muted: #475569;
+  --surface-dark: rgba(12, 9, 5, 0.92);
+  --surface-dark-muted: rgba(31, 22, 12, 0.88);
+  --surface-dark-text: #fff7e6;
+  --surface-dark-text-muted: rgba(255, 247, 230, 0.78);
   color-scheme: dark;
 }
 
@@ -20,6 +28,22 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+body :is(.bg-white, .bg-slate-50, [class*="bg-white/"], [class*="bg-slate-50/"]):not([class*="dark:bg-"]) {
+  color: var(--surface-light-text);
+}
+
+body :is(.bg-white, .bg-slate-50, [class*="bg-white/"], [class*="bg-slate-50/"]):not([class*="dark:bg-"]) :is(input, textarea, select) {
+  color: var(--surface-light-text);
+}
+
+html.dark body :is(.bg-white, .bg-slate-50, [class*="bg-white/"], [class*="bg-slate-50/"])[class*="dark:bg-"] {
+  color: var(--surface-dark-text);
+}
+
+html.dark body :is(.bg-white, .bg-slate-50, [class*="bg-white/"], [class*="bg-slate-50/"])[class*="dark:bg-"] :is(input, textarea, select) {
+  color: var(--surface-dark-text);
 }
 
 .sankofa-app-shell {
@@ -62,11 +86,11 @@ body {
 
 html.dark .bg-white,
 html.dark .bg-slate-50 {
-  background-color: rgba(12, 9, 5, 0.92) !important;
+  background-color: var(--surface-dark) !important;
 }
 
 html.dark .bg-slate-100 {
-  background-color: rgba(31, 22, 12, 0.88) !important;
+  background-color: var(--surface-dark-muted) !important;
 }
 
 html.dark .border-slate-200,
@@ -79,13 +103,13 @@ html.dark .border-white\/80 {
 
 html.dark .text-slate-950,
 html.dark .text-slate-900 {
-  color: #fff7e6 !important;
+  color: var(--surface-dark-text) !important;
 }
 
 html.dark .text-slate-800,
 html.dark .text-slate-700,
 html.dark .text-slate-600 {
-  color: rgba(255, 247, 230, 0.78) !important;
+  color: var(--surface-dark-text-muted) !important;
 }
 
 html.dark .text-slate-500,

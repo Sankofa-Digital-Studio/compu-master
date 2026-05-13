@@ -4,9 +4,6 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
-  getSubjectCatalog,
-} from "@/lib/interventionCatalog";
-import {
   buildStudentAccessHref,
   ensureStudentServerSession,
   readStoredStudentCode,
@@ -18,6 +15,7 @@ import {
 import type { SubjectCode } from "@/lib/interventionAttempt";
 
 type ConfidenceBand = "low" | "unstable" | "working" | "strong";
+type LearningPathCode = SubjectCode | "comptia" | "cisco";
 
 type StreamSection = {
   id: string;
@@ -133,12 +131,46 @@ const streamBlueprints: Record<
 };
 
 const confidenceLabels: ConfidenceBand[] = ["low", "unstable", "working", "strong"];
-const studentSubjectCatalog = getSubjectCatalog().filter(
-  (subject) => subject.code === "n5" || subject.code === "n6"
-);
+const learningPathCards: Array<{
+  code: LearningPathCode;
+  title: string;
+  note: string;
+  status: "live" | "locked" | "roadmap";
+}> = [
+  {
+    code: "n5",
+    title: "Computer Practice N5",
+    note: "Live CBT gates, dashboard, recovery, and lecturer-controlled release path.",
+    status: "live",
+  },
+  {
+    code: "n6",
+    title: "Computer Practice N6",
+    note: "Live learner access shell with N6 progression controls.",
+    status: "live",
+  },
+  {
+    code: "cat",
+    title: "CAT Grade 12",
+    note: "CAT route mapping is visible; student access remains lecturer-controlled.",
+    status: "locked",
+  },
+  {
+    code: "comptia",
+    title: "CompTIA",
+    note: "Certification learning path reserved for a later build pass.",
+    status: "roadmap",
+  },
+  {
+    code: "cisco",
+    title: "Cisco",
+    note: "Networking learning path reserved for a later build pass.",
+    status: "roadmap",
+  },
+];
 
 function parseSubjectSelection(value: string | null | undefined): SubjectCode | null {
-  if (value === "n5" || value === "n6") {
+  if (value === "cat" || value === "n5" || value === "n6") {
     return value;
   }
 
@@ -194,7 +226,9 @@ function HomeContent() {
   const [selectedSubjectCode, setSelectedSubjectCode] = useState<SubjectCode | null>(() => {
     const storedSubjectCode = readStoredSubjectCodeOptional();
     const sanitizedStoredSubjectCode =
-      storedSubjectCode === "n5" || storedSubjectCode === "n6" ? storedSubjectCode : null;
+      storedSubjectCode === "cat" || storedSubjectCode === "n5" || storedSubjectCode === "n6"
+        ? storedSubjectCode
+        : null;
     return requestedSubjectCode ?? sanitizedStoredSubjectCode;
   });
   const subjectCode = selectedSubjectCode ?? null;
@@ -324,7 +358,7 @@ function HomeContent() {
       <div className="sankofa-hero-bg flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
         <div className="sankofa-panel w-full max-w-md rounded-3xl p-8 text-center">
           <div className="text-xs font-bold uppercase tracking-[0.24em] text-amber-300">
-            Loading Stream Access
+            Loading Learning Path Access
           </div>
           <div className="mt-3 text-lg font-semibold text-amber-50">
             Preparing your learner view...
@@ -364,21 +398,37 @@ function HomeContent() {
           </section>
 
           <section className="sankofa-panel mt-8 rounded-[2rem] p-6">
-            <h2 className="text-2xl font-bold text-amber-50">Select your stream</h2>
+            <h2 className="text-2xl font-bold text-amber-50">Select your learning path</h2>
             <p className="mt-2 text-sm text-amber-100/70">
-              Choose a stream first. The platform only reveals assessments, resources, and
-              progression controls after stream selection.
+              Choose a learning path first. Live paths open student access, resources, and
+              progression controls; roadmap paths show where the platform is going next.
             </p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {studentSubjectCatalog.map((stream) => (
-                <Link
-                  key={stream.code}
-                  href={{ pathname, query: { subject: stream.code } }}
-                  className="sankofa-card rounded-[1.5rem] px-4 py-5 transition hover:border-amber-300/60"
-                >
-                  <h3 className="font-bold uppercase text-amber-100">{stream.code}</h3>
-                  <p className="mt-2 text-sm leading-6 text-amber-100/70">{stream.title}</p>
-                </Link>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {learningPathCards.map((path) => (
+                path.status === "roadmap" ? (
+                  <div
+                    key={path.code}
+                    className="sankofa-card rounded-[1.25rem] border border-dashed border-amber-400/20 px-4 py-5 opacity-75"
+                  >
+                    <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-500">
+                      Roadmap
+                    </div>
+                    <h3 className="mt-2 font-bold uppercase text-amber-100">{path.title}</h3>
+                    <p className="mt-2 text-xs leading-5 text-amber-100/65">{path.note}</p>
+                  </div>
+                ) : (
+                  <Link
+                    key={path.code}
+                    href={{ pathname, query: { subject: path.code } }}
+                    className="sankofa-card rounded-[1.25rem] px-4 py-5 transition hover:border-amber-300/60"
+                  >
+                    <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-500">
+                      {path.status === "live" ? "Live" : "Lecturer gated"}
+                    </div>
+                    <h3 className="mt-2 font-bold uppercase text-amber-100">{path.title}</h3>
+                    <p className="mt-2 text-xs leading-5 text-amber-100/70">{path.note}</p>
+                  </Link>
+                )
               ))}
             </div>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -419,7 +469,7 @@ function HomeContent() {
             </p>
             <div className="mt-6 rounded-[1.5rem] border border-amber-400/30 bg-black/45 px-5 py-5 text-sm leading-6 text-amber-100">
               <strong className="block text-xs uppercase tracking-[0.22em] text-amber-300">
-                Current Stream
+                Current Learning Path
               </strong>
               <span className="mt-2 block text-lg font-bold text-amber-50">
                 {blueprint.title}
@@ -427,22 +477,34 @@ function HomeContent() {
               <span className="mt-2 block">{blueprint.streamNote}</span>
               {lockedStudentCode ? (
                 <div className="mt-4 rounded-xl border border-amber-400/40 bg-black/40 px-3 py-3 text-xs font-semibold text-amber-100">
-                  Stream switching is disabled while this learner profile is locked.
+                  Learning path switching is disabled while this learner profile is locked.
                 </div>
               ) : (
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {studentSubjectCatalog.map((stream) => (
-                    <Link
-                      key={stream.code}
-                      href={{ pathname, query: { subject: stream.code } }}
-                      className={`rounded-xl border px-3 py-3 text-xs font-bold uppercase tracking-[0.14em] transition ${
-                        stream.code === subjectCode
-                          ? "border-amber-500 bg-amber-400 text-slate-950"
-                          : "border-amber-400/30 bg-black/30 text-amber-100 hover:bg-amber-950/40"
-                      }`}
-                    >
-                      {stream.title}
-                    </Link>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  {learningPathCards.map((path) => (
+                    path.status === "roadmap" ? (
+                      <div
+                        key={path.code}
+                        className="rounded-xl border border-dashed border-amber-400/20 bg-black/20 px-3 py-3 text-xs font-bold uppercase tracking-[0.14em] text-amber-100/55"
+                      >
+                        {path.title}
+                        <span className="mt-1 block text-[10px] font-semibold tracking-[0.12em]">
+                          Roadmap
+                        </span>
+                      </div>
+                    ) : (
+                      <Link
+                        key={path.code}
+                        href={{ pathname, query: { subject: path.code } }}
+                        className={`rounded-xl border px-3 py-3 text-xs font-bold uppercase tracking-[0.14em] transition ${
+                          path.code === subjectCode
+                            ? "border-amber-500 bg-amber-400 text-slate-950"
+                            : "border-amber-400/30 bg-black/30 text-amber-100 hover:bg-amber-950/40"
+                        }`}
+                      >
+                        {path.title}
+                      </Link>
+                    )
                   ))}
                 </div>
               )}

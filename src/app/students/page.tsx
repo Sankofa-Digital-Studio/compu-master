@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
@@ -97,15 +96,6 @@ async function clearServerStudentSession() {
   }
 }
 
-async function fetchTeacherAccessStatus() {
-  const response = await fetch("/api/teacher-access/session", { cache: "no-store" });
-  if (!response.ok) {
-    return false;
-  }
-  const data = (await response.json()) as { active?: boolean };
-  return data.active === true;
-}
-
 function formatStudentName(identity: Pick<StudentIdentity, "firstName" | "lastName">) {
   return [identity.firstName, identity.lastName].filter(Boolean).join(" ").trim();
 }
@@ -129,13 +119,16 @@ function StudentAccessContent() {
   const searchParams = useSearchParams();
   const resolvedRequestedSubject = resolveSubjectCode(searchParams.get("subject"), null);
   const requestedSubject =
-    resolvedRequestedSubject === "n5" || resolvedRequestedSubject === "n6"
+    resolvedRequestedSubject === "cat" ||
+    resolvedRequestedSubject === "n5" ||
+    resolvedRequestedSubject === "n6"
       ? resolvedRequestedSubject
       : readStoredSubjectCode() === "n6"
         ? "n6"
         : "n5";
   const isCatLockedRequest = resolvedRequestedSubject === "cat";
   const selectedAllocatedNumber = searchParams.get("allocatedNumber") ?? "";
+  const hasSelectedLearningPath = Boolean(searchParams.get("subject"));
 
   const [subjectCode, setSubjectCode] = useState<SubjectCode>(requestedSubject);
   const [identities, setIdentities] = useState<StudentIdentity[]>([]);
@@ -149,30 +142,18 @@ function StudentAccessContent() {
     selectedAllocatedNumber
   );
   const [claiming, setClaiming] = useState(false);
-  const [overrideClaiming, setOverrideClaiming] = useState(false);
   const [clearingLock, setClearingLock] = useState(false);
   const [continuingLock, setContinuingLock] = useState(false);
-  const [lecturerAccessActive, setLecturerAccessActive] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const [toastMessage, setToastMessage] = useState("");
+  const [profileReportStatus, setProfileReportStatus] = useState<
+    "idle" | "sending" | "sent" | "failed"
+  >("idle");
   const alertRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
   }, [subjectCode]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetchTeacherAccessStatus().then((active) => {
-      if (!cancelled) {
-        setLecturerAccessActive(active);
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     if (!error || !alertRef.current) {
@@ -295,6 +276,37 @@ function StudentAccessContent() {
     );
   };
 
+  const handleMissingProfileReport = async () => {
+    setProfileReportStatus("sending");
+    setError("");
+
+    try {
+      const response = await fetch("/api/intervention/missing-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          subjectCode,
+          metadata: {
+            issueType: "missing_student_profile",
+            route: "/students",
+            learningPath: subjectCode,
+            details:
+              "Student reports that their lecturer-created profile is missing from Student Access.",
+            timestamp: Date.now(),
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("missing_profile_report_failed");
+      }
+
+      setProfileReportStatus("sent");
+    } catch {
+      setProfileReportStatus("failed");
+    }
+  };
+
   const handleClaimExisting = async () => {
     if (!selectedIdentity) {
       return;
@@ -347,7 +359,7 @@ function StudentAccessContent() {
         message === "verification_required"
           ? "This student was used on another device. Enter the surname and allocated number to verify."
           : message === "teacher_access_required"
-            ? "Teacher PIN access is required before lecturer override can be used."
+            ? "Lecturer access is required for this action."
           : message === "pilot_cohort_restricted"
             ? "This student profile is currently not enabled in the active pilot cohort."
           : message === "access_code_required"
@@ -363,38 +375,6 @@ function StudentAccessContent() {
     }
   };
 
-  const handleLecturerOverride = async () => {
-    if (!selectedIdentity) {
-      return;
-    }
-
-    setOverrideClaiming(true);
-    setError("");
-
-    try {
-      const claimed = await claimStudent({
-        subjectCode: selectedIdentity.subjectCode,
-        allocatedNumber: selectedIdentity.allocatedNumber,
-        deviceId: readOrCreateDeviceId(),
-        lecturerOverride: true,
-      });
-      lockIdentity(claimed.identity);
-      redirectAfterStudentLock(claimed.identity);
-    } catch (claimError) {
-      const message =
-        claimError instanceof Error ? claimError.message : "Could not apply lecturer override";
-      setError(
-        message === "teacher_access_required"
-          ? "Open Teacher Access first, then use Lecturer Override."
-          : message === "rate_limited"
-            ? "Too many attempts. Wait a minute and try again."
-            : "Could not apply lecturer override."
-      );
-    } finally {
-      setOverrideClaiming(false);
-    }
-  };
-
   return (
     <div id="top" className="mx-auto mt-8 max-w-6xl p-4 sm:p-8">
       <div className="mb-6 rounded-3xl border border-amber-200 bg-[linear-gradient(120deg,#fff7ed_0%,#fffbeb_45%,#f8fafc_100%)] p-6 shadow-sm dark:border-amber-900/40 dark:bg-zinc-900">
@@ -402,24 +382,32 @@ function StudentAccessContent() {
           Welcome to student access
         </p>
         <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
-          {isStreamFixedByLock ? "Your stream is already locked" : "Start by selecting your stream"}
+          {isStreamFixedByLock
+            ? "Your learning path is already locked"
+            : hasSelectedLearningPath
+              ? "Your learning path is selected"
+              : "Start by selecting your learning path"}
         </h2>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
           {isStreamFixedByLock
-            ? "This device is locked to one learner profile and stream. Continue with that stream."
-            : "Your selected stream controls the learner profiles and gates shown on this screen."}
+            ? "This device is locked to one learner profile and learning path. Continue with that path."
+            : "Your selected learning path controls the learner profiles and gates shown on this screen."}
         </p>
         <div className="mt-4 rounded-2xl border border-amber-200 bg-white/80 px-4 py-3 text-sm font-semibold text-slate-800 dark:border-amber-900/30 dark:bg-zinc-950 dark:text-slate-100">
-          Active stream:{" "}
+          Active learning path:{" "}
           <span className="font-black uppercase">
-            {selectedSubjectMeta?.code ?? subjectCode}
+            {isCatLockedRequest ? "cat" : selectedSubjectMeta?.code ?? subjectCode}
           </span>{" "}
-          - {selectedSubjectMeta?.title ?? "Subject stream"}
+          - {isCatLockedRequest ? "CAT Grade 12" : selectedSubjectMeta?.title ?? "Subject learning path"}
         </div>
         {isStreamFixedByLock ? (
           <div className="mt-4 rounded-2xl border border-slate-300 bg-white/80 px-4 py-3 text-xs font-semibold text-slate-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-300">
-            Stream is fixed to <span className="font-black uppercase">{lockedSubjectCode}</span>{" "}
+            Learning path is fixed to <span className="font-black uppercase">{lockedSubjectCode}</span>{" "}
             while this learner profile is locked on the device.
+          </div>
+        ) : hasSelectedLearningPath ? (
+          <div className="mt-4 rounded-2xl border border-slate-300 bg-white/80 px-4 py-3 text-xs font-semibold text-slate-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-300">
+            Other learning path buttons are hidden after selection. Return to the landing page to choose a different path.
           </div>
         ) : (
           <div className="mt-4 flex flex-wrap gap-3">
@@ -441,7 +429,7 @@ function StudentAccessContent() {
         )}
         {isCatLockedRequest ? (
           <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
-            CAT student access is temporarily locked. Please ask the lecturer to assign N5 or N6 stream access.
+            CAT student access is temporarily locked. Please ask the lecturer to assign an active learning path before continuing.
           </div>
         ) : null}
       </div>
@@ -454,7 +442,7 @@ function StudentAccessContent() {
           Select your profile to continue
         </h1>
         <p className="max-w-3xl text-slate-600 dark:text-slate-400">
-          Choose the correct learner profile for this stream. Once selected, the device keeps that identity for the student workflow.
+          Choose the correct learner profile for this learning path. Once selected, the device keeps that identity for the student workflow.
         </p>
 
         {lockedStudentCode ? (
@@ -554,10 +542,29 @@ function StudentAccessContent() {
                   index === 0 ||
                   cluster.students.some((item) => item.studentCode === selectedIdentity?.studentCode)
                 }
-                className="rounded-2xl border border-slate-200 bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950"
+                className="group rounded-2xl border border-slate-200 bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950"
               >
-                <summary className="cursor-pointer list-none px-4 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-700 dark:text-slate-200">
-                  {cluster.label} Profiles ({cluster.students.length})
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-700 dark:text-slate-200">
+                  <span>{cluster.label} Profiles ({cluster.students.length})</span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 transition-transform group-open:rotate-180 dark:border-zinc-700 dark:bg-zinc-900 dark:text-slate-200"
+                  >
+                    <svg
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      className="h-4 w-4"
+                      focusable="false"
+                    >
+                      <path
+                        d="M5 7.5 10 12.5 15 7.5"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
                 </summary>
                 <div className="space-y-3 px-3 pb-3">
                   {cluster.students.map((identity) => (
@@ -601,19 +608,18 @@ function StudentAccessContent() {
 
             {!profileClusters.length ? (
               <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-sm text-slate-500 dark:border-zinc-700">
-                No saved students for this subject yet. Ask the lecturer to add the roster entry in teacher control.
+                No saved students for this subject yet. Use the missing-profile report so the lecturer can add the roster entry.
               </div>
             ) : null}
           </div>
         </section>
 
         <section className="space-y-8">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-              Continue
-            </h2>
-            {selectedIdentity ? (
-              <>
+          {selectedIdentity ? (
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+                Continue
+              </h2>
                 <div className="mb-4 rounded-2xl bg-slate-50 px-4 py-4 dark:bg-zinc-950">
                   <div className="font-semibold text-slate-900 dark:text-white">
                     {formatStudentName(selectedIdentity)}
@@ -643,25 +649,6 @@ function StudentAccessContent() {
                 >
                   {claiming ? "Opening student access..." : "Open Student Access"}
                 </button>
-                {lecturerAccessActive ? (
-                  <button
-                    type="button"
-                    onClick={() => void handleLecturerOverride()}
-                    disabled={overrideClaiming}
-                    className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
-                  >
-                    {overrideClaiming
-                      ? "Applying lecturer override..."
-                      : "Lecturer Override (Owner Access)"}
-                  </button>
-                ) : (
-                  <Link
-                    href={`/teacher-access?next=${encodeURIComponent(`/students?subject=${subjectCode}`)}`}
-                    className="mt-3 block w-full rounded-xl border border-dashed border-slate-300 px-5 py-3 text-center text-xs font-bold uppercase tracking-[0.16em] text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
-                  >
-                    Open Teacher Access
-                  </Link>
-                )}
                 <details className="mt-4 rounded-2xl border border-slate-200 px-4 py-4 dark:border-zinc-800">
                   <summary className="cursor-pointer list-none text-sm font-semibold text-slate-700 dark:text-slate-200">
                     Used another device?
@@ -684,36 +671,49 @@ function StudentAccessContent() {
                     />
                   </div>
                 </details>
-              </>
-            ) : (
-              <p className="text-sm text-slate-500">
-                Select a profile from the roster first.
-              </p>
-            )}
-          </div>
+            </div>
+          ) : null}
 
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
               Profile Not Listed?
             </h2>
             <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
-              Students can only continue with lecturer-created profiles. If the correct name is missing, ask the lecturer to open teacher control and add the learner first.
+              Students can only continue with lecturer-created profiles. If your correct name is missing, send a profile issue so the lecturer can add the learner record.
             </p>
-            <Link
-              href="/teacher-access?next=/admin"
-              className="block w-full rounded-xl border border-dashed border-slate-300 px-5 py-3 text-center font-bold text-slate-900 hover:bg-slate-50 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-800"
+            <button
+              type="button"
+              onClick={() => void handleMissingProfileReport()}
+              disabled={profileReportStatus === "sending" || profileReportStatus === "sent"}
+              className="w-full rounded-xl bg-slate-950 px-5 py-3 text-center text-sm font-black uppercase tracking-[0.14em] text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Lecturer Access For Roster Setup
-            </Link>
+              {profileReportStatus === "sending"
+                ? "Sending profile issue..."
+                : profileReportStatus === "sent"
+                  ? "Profile issue sent"
+                  : "Report missing profile"}
+            </button>
+            {profileReportStatus === "sent" ? (
+              <p className="mt-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                The missing-profile issue was logged for lecturer follow-up.
+              </p>
+            ) : null}
+            {profileReportStatus === "failed" ? (
+              <p className="mt-3 text-sm font-semibold text-red-700 dark:text-red-300">
+                Could not send the profile issue. Use Technical Support from the menu if it fails again.
+              </p>
+            ) : null}
           </div>
 
           {lockedStudentCode ? (
-            <Link
-              href={requestedNextPath}
-              className="block rounded-xl border border-slate-300 bg-white px-5 py-3 text-center font-semibold text-slate-900 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
+            <button
+              type="button"
+              onClick={() => void handleContinueCurrentLock()}
+              disabled={continuingLock || clearingLock}
+              className="w-full rounded-xl border border-slate-300 bg-white px-5 py-3 text-center font-semibold text-slate-900 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
             >
-              Continue to requested learner page
-            </Link>
+              {continuingLock ? "Opening..." : "Continue to requested learner page"}
+            </button>
           ) : null}
         </section>
       </div>
