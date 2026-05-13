@@ -75,7 +75,7 @@ export const n6Assessments: InterventionAssessment[] = [
     code: "N6 Gate 02",
     title: "Advanced Word and Spreadsheet Control",
     description:
-      "Teacher-released practical gate for advanced word processing and spreadsheet logic.",
+      "Lecturer-released practical gate for advanced word processing and spreadsheet logic.",
     durationMinutes: 55,
     readingWindowMinutes: 10,
     target: "Reduce advanced method errors before internal assessment practical blocks.",

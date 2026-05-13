@@ -8,7 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Sankofa Digital Edu_Labs | Computer Mastery System",
   description:
-    "Computer mastery system for CAT, N5, and N6 with teacher-controlled gates, timed intervention, leak tracking, and internal assessment support.",
+    "Computer mastery system for CAT, N5, and N6 with lecturer-controlled gates, timed intervention, leak tracking, and internal assessment support.",
   manifest: "/manifest.webmanifest",
 };
 

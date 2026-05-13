@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useMemo, useState } from "react";
 import {
   nated5Gates,
   nated5GeneratedAt,
@@ -6,6 +9,8 @@ import {
   nated5SyllabusSource,
   type Nated5Gate,
 } from "@/lib/nated5GateLibrary";
+
+const topicOrder = ["Topic 1", "Topic 2", "Topic 3", "Topic 4", "Topic 5"] as const;
 
 const topicStyles = {
   "Topic 1": "border-emerald-200 bg-emerald-50 text-emerald-950",
@@ -114,6 +119,48 @@ export default function N5GatesPage() {
   const topic1Count = nated5Gates.filter((gate) => gate.topic === "Topic 1").length;
   const topic2Count = nated5Gates.filter((gate) => gate.topic === "Topic 2").length;
   const topic4Count = nated5Gates.filter((gate) => gate.topic === "Topic 4").length;
+  const topicJumpGroups = useMemo(
+    () =>
+      topicOrder.map((topic) => ({
+      topic,
+      gates: nated5Gates.filter((gate) => gate.topic === topic),
+      })),
+    []
+  );
+  const [activeTopic, setActiveTopic] = useState<(typeof topicOrder)[number]>("Topic 1");
+  const activeTopicIndex = topicOrder.indexOf(activeTopic);
+  const activeGroup = topicJumpGroups.find((group) => group.topic === activeTopic);
+  const activeTopicGates = activeGroup?.gates ?? [];
+  const [activeGateId, setActiveGateId] = useState(
+    activeTopicGates[0]?.id ?? nated5Gates[0]?.id ?? ""
+  );
+  const activeGate =
+    activeTopicGates.find((gate) => gate.id === activeGateId) ?? activeTopicGates[0];
+  const activeGateIndex = activeGate
+    ? activeTopicGates.findIndex((gate) => gate.id === activeGate.id)
+    : -1;
+
+  const selectTopic = (topic: (typeof topicOrder)[number]) => {
+    const nextGates = topicJumpGroups.find((group) => group.topic === topic)?.gates ?? [];
+    setActiveTopic(topic);
+    setActiveGateId(nextGates[0]?.id ?? "");
+  };
+
+  const selectTopicByOffset = (offset: number) => {
+    const nextTopic = topicOrder[Math.min(topicOrder.length - 1, Math.max(0, activeTopicIndex + offset))];
+    selectTopic(nextTopic);
+  };
+
+  const selectGateByOffset = (offset: number) => {
+    if (activeGateIndex < 0) return;
+    const nextGate =
+      activeTopicGates[
+        Math.min(activeTopicGates.length - 1, Math.max(0, activeGateIndex + offset))
+      ];
+    if (nextGate) {
+      setActiveGateId(nextGate.id);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-[linear-gradient(180deg,#f8fafc_0%,#fff7ed_48%,#f0fdfa_100%)] px-4 py-8 text-slate-950 dark:bg-zinc-950 dark:text-white sm:px-6 lg:px-8">
@@ -122,7 +169,7 @@ export default function N5GatesPage() {
           <div className="text-xs font-black uppercase tracking-[0.2em] text-amber-700 dark:text-amber-300">
             Computer Practice N5 / Nated_5 Source-Led Gates
           </div>
-          <div className="mt-4 grid gap-6 lg:grid-cols-[1.35fr,0.85fr] lg:items-end">
+          <div className="mt-4 grid gap-6">
             <div>
               <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
                 N5 Gates For Today&apos;s Practice
@@ -136,7 +183,7 @@ export default function N5GatesPage() {
                 Syllabus source: {nated5SyllabusSource}. Generated: {nated5GeneratedAt}.
               </p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-950">
                 <div className="text-2xl font-black">{topic1Count}</div>
                 <div className="text-xs font-bold uppercase tracking-[0.12em]">Topic 1 gates</div>
@@ -173,25 +220,116 @@ export default function N5GatesPage() {
 
         <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <div className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">
-            Jump To Gate
+            Topic Navigator
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {nated5Gates.map((gate) => (
-              <a
-                key={`jump-${gate.id}`}
-                href={`#${gate.id}`}
-                className="rounded-full border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-200"
+          <div className="mt-3 grid gap-3 sm:grid-cols-5">
+            {topicJumpGroups.map((group) => (
+              <button
+                key={group.topic}
+                type="button"
+                onClick={() => selectTopic(group.topic)}
+                className={`rounded-lg border p-4 text-left transition ${
+                  activeTopic === group.topic
+                    ? "border-amber-400 bg-amber-50 text-amber-950 dark:border-amber-500/70 dark:bg-amber-950/30 dark:text-amber-100"
+                    : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-white dark:border-zinc-800 dark:bg-zinc-950 dark:text-slate-200 dark:hover:bg-zinc-900"
+                }`}
               >
-                {gate.topic} {gate.section}
-              </a>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-sm font-black uppercase tracking-[0.14em]">
+                    {group.topic}
+                  </span>
+                  <span className="text-xs font-bold text-slate-500">
+                    {group.gates.length || "Staged"}
+                  </span>
+                </div>
+              </button>
             ))}
+          </div>
+
+          <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <div className="text-sm font-black uppercase tracking-[0.14em] text-slate-950 dark:text-white">
+                  {activeTopic} Sections
+                </div>
+                <p className="mt-1 text-sm text-slate-500">
+                  {activeTopicGates.length
+                    ? "Choose one section at a time to keep the page focused."
+                    : "This topic is staged and has no live gate cards yet."}
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:flex">
+                <button
+                  type="button"
+                  onClick={() => selectTopicByOffset(-1)}
+                  disabled={activeTopicIndex === 0}
+                  className="rounded-md border border-slate-300 px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-slate-200"
+                >
+                  Prev Topic
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectTopicByOffset(1)}
+                  disabled={activeTopicIndex === topicOrder.length - 1}
+                  className="rounded-md border border-slate-300 px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-slate-200"
+                >
+                  Next Topic
+                </button>
+              </div>
+            </div>
+
+            {activeTopicGates.length ? (
+              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                {activeTopicGates.map((gate) => (
+                  <button
+                    key={`section-${gate.id}`}
+                    type="button"
+                    onClick={() => setActiveGateId(gate.id)}
+                    className={`rounded-md border px-3 py-2 text-left text-sm font-semibold ${
+                      activeGate?.id === gate.id
+                        ? "border-slate-950 bg-slate-950 text-white dark:border-white dark:bg-white dark:text-slate-950"
+                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200"
+                    }`}
+                  >
+                    {gate.section}
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
         </section>
 
-        <section className="mt-6 grid gap-5 xl:grid-cols-2">
-          {nated5Gates.map((gate) => (
-            <GateCard key={gate.id} gate={gate} />
-          ))}
+        <section className="mt-6">
+          {activeGate ? (
+            <>
+              <div className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-between">
+                <button
+                  type="button"
+                  onClick={() => selectGateByOffset(-1)}
+                  disabled={activeGateIndex <= 0}
+                  className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-slate-200"
+                >
+                  Prev Section
+                </button>
+                <div className="col-span-2 text-center text-sm font-bold text-slate-500 sm:order-none sm:col-auto">
+                  {activeTopic} / {activeGate.section}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => selectGateByOffset(1)}
+                  disabled={activeGateIndex >= activeTopicGates.length - 1}
+                  className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-900 dark:text-slate-200"
+                >
+                  Next Section
+                </button>
+              </div>
+              <GateCard key={activeGate.id} gate={activeGate} />
+            </>
+          ) : (
+            <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-700 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
+              Select another topic to view live gates.
+            </div>
+          )}
         </section>
 
         <section className="mt-6 rounded-2xl border border-purple-200 bg-purple-50 p-5 text-purple-950 dark:border-purple-900/40 dark:bg-purple-950/20 dark:text-purple-200">

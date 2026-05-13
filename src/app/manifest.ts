@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Sankofa Digital Edu_Labs - Computer Mastery",
     short_name: "Sankofa Mastery",
     description:
-      "Teacher-controlled CAT/N5/N6 mastery application with gate progression, recovery, and intervention tracking.",
+      "Lecturer-controlled CAT/N5/N6 mastery application with gate progression, recovery, and intervention tracking.",
     start_url: "/?subject=n6",
     display: "standalone",
     background_color: "#f8fafc",

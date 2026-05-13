@@ -208,7 +208,7 @@ const contentAssets: ContentAsset[] = [
     format: "md",
     relativePath: "docs/n5-intervention-spec.md",
     description:
-      "Teacher-facing intervention framework for N5 gate design, leak mapping, and timing rules.",
+      "Lecturer-facing intervention framework for N5 gate design, leak mapping, and timing rules.",
     competencies: ["intervention_design", "leak_mapping", "timing"],
     paperTags: ["n5", "framework"],
     recommendedUse: ["teacher_reference"],

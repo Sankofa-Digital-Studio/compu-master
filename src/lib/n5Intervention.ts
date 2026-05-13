@@ -1013,7 +1013,7 @@ const coreN5Assessments: InterventionAssessment[] = [
     code: "Gate 02",
     title: "File and Print Control Drill",
     description:
-      "Teacher-released file-management and print discipline gate built from repeated past-paper losses.",
+      "Lecturer-released file-management and print discipline gate built from repeated past-paper losses.",
     durationMinutes: 50,
     readingWindowMinutes: 10,
     target: "Remove avoidable losses from save, rename, file path control, and print setup.",

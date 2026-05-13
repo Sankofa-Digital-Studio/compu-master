@@ -30,6 +30,7 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [clearingStudent, setClearingStudent] = useState(false);
   const [clearingLecturer, setClearingLecturer] = useState(false);
+  const [lecturerSessionActive, setLecturerSessionActive] = useState(false);
   const [installPromptEvent, setInstallPromptEvent] = useState<BeforeInstallPromptEvent | null>(
     null
   );
@@ -79,6 +80,30 @@ export default function Navbar() {
     return () => {
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    let cancelled = false;
+    fetch("/api/teacher-access/session", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (!cancelled) {
+          setLecturerSessionActive(Boolean(payload?.active));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLecturerSessionActive(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
     };
   }, [isOpen]);
 
@@ -139,7 +164,7 @@ export default function Navbar() {
     return normalized === "/" ? pathname === "/" : pathname.startsWith(normalized);
   };
   const lecturerNavigationItems = [
-    { label: "Overview", href: "/admin" },
+    { label: "Overview", href: "/admin#release" },
     { label: "Roster", href: "/admin#roster" },
     { label: "Releases", href: "/admin#release" },
     { label: "Interventions", href: "/admin#support" },
@@ -194,12 +219,13 @@ export default function Navbar() {
     }
     setMenuError("");
     setClearingLecturer(true);
+    setIsOpen(false);
     try {
       await fetch("/api/teacher-access/session", { method: "DELETE" });
-      closeMenu();
       window.location.href = "/teacher-access";
     } catch {
       setMenuError("Lecturer session could not be cleared right now.");
+      setIsOpen(true);
       setClearingLecturer(false);
     }
   };
@@ -250,7 +276,7 @@ export default function Navbar() {
             </div>
           </div>
 
-          {examUxBundle ? (
+          {examUxBundle && !isLecturerArea ? (
             <div className="hidden md:flex items-center gap-2">
               {primaryNavigationItems.map((item) => (
                 <Link
@@ -284,7 +310,11 @@ export default function Navbar() {
             <div
               id="primary-navigation-panel"
               aria-hidden={!isOpen}
-              className={`absolute right-0 top-full z-[140] mt-3 w-[20rem] origin-top-right rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-2xl shadow-slate-200/60 transition-all duration-200 ease-out dark:border-zinc-800 dark:bg-zinc-900 sm:w-[22rem] ${
+              className={`absolute right-0 top-full z-[140] mt-3 w-[20rem] origin-top-right rounded-[1.75rem] border p-4 shadow-2xl transition-all duration-200 ease-out sm:w-[22rem] ${
+                isLecturerArea
+                  ? "border-amber-500/30 bg-[#080501]/95 shadow-black/60 backdrop-blur"
+                  : "border-slate-200 bg-white shadow-slate-200/60 dark:border-zinc-800 dark:bg-zinc-900"
+              } ${
                 isOpen
                   ? "pointer-events-auto translate-y-0 opacity-100"
                   : "pointer-events-none -translate-y-2 opacity-0"
@@ -292,30 +322,38 @@ export default function Navbar() {
             >
               <div className="mb-4 rounded-2xl bg-slate-950 px-4 py-4 text-white">
                 <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-300">
-                  Current Learning Path
+                  {isLecturerArea ? "Lecturer Console" : "Current Learning Path"}
                 </div>
-                <div className="mt-2 text-lg font-bold uppercase">{subjectCode}</div>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <span className="rounded-full bg-amber-200/30 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200">
-                    Recovery = drills
-                  </span>
-                  <span className="rounded-full bg-amber-200/30 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200">
-                    Support = assigned
-                  </span>
-                  <span className="rounded-full bg-amber-200/30 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200">
-                    Resources = reading
-                  </span>
+                <div className="mt-2 text-lg font-bold uppercase">
+                  {isLecturerArea ? "Admin Tools" : subjectCode}
                 </div>
+                {!isLecturerArea ? (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <span className="rounded-full bg-amber-200/30 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200">
+                      Recovery = drills
+                    </span>
+                    <span className="rounded-full bg-amber-200/30 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200">
+                      Support = assigned
+                    </span>
+                    <span className="rounded-full bg-amber-200/30 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200">
+                      Resources = reading
+                    </span>
+                  </div>
+                ) : null}
               </div>
 
               <div className="space-y-3">
-                <div className="grid grid-cols-1 gap-2 md:hidden">
+                <div className={`grid grid-cols-1 gap-2 ${isLecturerArea ? "" : "md:hidden"}`}>
                   {primaryNavigationItems.map((item) => (
                     <Link
                       key={`mobile-${item.label}`}
                       href={item.href}
                       onClick={closeMenu}
-                      className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
+                      className={`rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                        isLecturerArea
+                          ? "border-amber-500/30 bg-black/20 text-amber-100 hover:bg-amber-950/40"
+                          : "border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
+                      }`}
                     >
                       {item.label}
                       {isLecturerArea && item.label === "Overview" && typeof criticalCount === "number" ? (
@@ -327,44 +365,46 @@ export default function Navbar() {
                   ))}
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 dark:border-zinc-800 dark:bg-zinc-950">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-400">
-                    Student Profile
+                {!isLecturerArea ? (
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 dark:border-zinc-800 dark:bg-zinc-950">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-400">
+                      Student Profile
+                    </div>
+                    {hasProfile ? (
+                      <>
+                        <div className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
+                          {studentName}
+                        </div>
+                        <div className="mt-1 text-sm text-slate-500">
+                          Access number: {allocatedNumber || "Not set"}
+                        </div>
+                        <div className="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                          Learning path lock active: {subjectCode.toUpperCase()}
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => void copyValue("Student code", studentCode)}
+                            className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-900"
+                          >
+                            Copy student code
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void copyValue("Access number", allocatedNumber)}
+                            className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-900"
+                          >
+                            Copy access number
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <p className="mt-3 text-sm text-slate-500">
+                        No student profile is locked on this device yet. Open student access to continue.
+                      </p>
+                    )}
                   </div>
-                  {hasProfile ? (
-                    <>
-                      <div className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
-                        {studentName}
-                      </div>
-                      <div className="mt-1 text-sm text-slate-500">
-                        Access number: {allocatedNumber || "Not set"}
-                      </div>
-                      <div className="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
-                        Learning path lock active: {subjectCode.toUpperCase()}
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => void copyValue("Student code", studentCode)}
-                          className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-900"
-                        >
-                          Copy student code
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void copyValue("Access number", allocatedNumber)}
-                          className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-zinc-900"
-                        >
-                          Copy access number
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <p className="mt-3 text-sm text-slate-500">
-                      No student profile is locked on this device yet. Open student access to continue.
-                    </p>
-                  )}
-                </div>
+                ) : null}
 
                 {hasProfile ? (
                   <button
@@ -385,6 +425,7 @@ export default function Navbar() {
                   </p>
                 ) : null}
 
+                {!isLecturerArea ? (
                 <details className="rounded-2xl border border-slate-200 bg-white px-4 py-4 dark:border-zinc-800 dark:bg-zinc-950">
                   <summary className="cursor-pointer list-none text-sm font-bold text-slate-900 dark:text-white">
                     {guide.pageTitle} Guide
@@ -426,14 +467,17 @@ export default function Navbar() {
                     </Link>
                   </div>
                 </details>
+                ) : null}
 
-                <Link
-                  href={{ pathname: "/students", query: { subject: subjectCode } }}
-                  onClick={closeMenu}
-                  className="block rounded-xl bg-amber-600 px-3 py-3 text-center text-sm font-bold text-white hover:bg-amber-700"
-                >
-                  Student Access
-                </Link>
+                {!isLecturerArea ? (
+                  <Link
+                    href={{ pathname: "/students", query: { subject: subjectCode } }}
+                    onClick={closeMenu}
+                    className="block rounded-xl bg-amber-600 px-3 py-3 text-center text-sm font-bold text-white hover:bg-amber-700"
+                  >
+                    Student Access
+                  </Link>
+                ) : null}
 
                 <Link
                   href={{ pathname: "/support", query: { subject: subjectCode } }}
@@ -458,18 +502,22 @@ export default function Navbar() {
                 >
                   {isInstallReady ? "Install App (Browser)" : "Install App (Not Ready)"}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => void clearLecturerSession()}
-                  disabled={clearingLecturer}
-                  aria-describedby="logout-lecturer-hint"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-950"
-                >
-                  {clearingLecturer ? "Logging out lecturer..." : "Log Out Lecturer"}
-                </button>
-                <p id="logout-lecturer-hint" className="text-[10px] text-slate-500">
-                  Ends lecturer-access session on this browser.
-                </p>
+                {lecturerSessionActive ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => void clearLecturerSession()}
+                      disabled={clearingLecturer}
+                      aria-describedby="logout-lecturer-hint"
+                      className="w-full rounded-xl border border-slate-300 px-3 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-950"
+                    >
+                      {clearingLecturer ? "Logging out lecturer..." : "Log Out Lecturer"}
+                    </button>
+                    <p id="logout-lecturer-hint" className="text-[10px] text-slate-500">
+                      Ends lecturer-access session on this browser.
+                    </p>
+                  </>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => setShowHotkeys(true)}
@@ -496,6 +544,24 @@ export default function Navbar() {
         <Suspense fallback={null}>
           <CommandPalette subjectCode={subjectCode} isLecturer={isLecturerArea} />
         </Suspense>
+      ) : null}
+      {clearingLecturer ? (
+        <div
+          role="status"
+          aria-live="assertive"
+          aria-label="Logging out lecturer"
+          className="fixed inset-0 z-[260] flex items-center justify-center bg-black/80 px-4 text-center text-white backdrop-blur-sm"
+        >
+          <div className="w-full max-w-sm rounded-[2rem] border border-amber-400/40 bg-zinc-950 p-7 shadow-2xl shadow-black/50">
+            <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-amber-300/30 border-t-amber-300" />
+            <div className="mt-5 text-sm font-black uppercase tracking-[0.2em] text-amber-200">
+              Logging out lecturer
+            </div>
+            <p className="mt-3 text-sm leading-6 text-slate-300">
+              Please wait while the lecturer session is closed. The login screen will open next.
+            </p>
+          </div>
+        </div>
       ) : null}
       {showHotkeys ? (
         <div

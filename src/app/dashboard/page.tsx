@@ -85,6 +85,7 @@ type ResumeAction = {
   label: string;
   href: string;
 };
+type ReadinessAccessRoute = "working" | "strong";
 const STUDENT_ACCESS_REQUIRED = "student_access_required";
 const THEORY_GLOSSARY: Record<string, string> = {
   THEORY_RECALL: "Recall definitions exactly and use exam language.",
@@ -95,6 +96,32 @@ const THEORY_GLOSSARY: Record<string, string> = {
 
 function readStoredCode() {
   return readStoredStudentCode();
+}
+
+function readReadinessAccessRoute(subjectCode: SubjectCode): ReadinessAccessRoute | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  const raw = window.localStorage.getItem(`readiness-access-route-${subjectCode}`);
+  if (!raw) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as { route?: string };
+    return parsed.route === "working" || parsed.route === "strong" ? parsed.route : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearReadinessAccessRoute(subjectCode: SubjectCode) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.localStorage.removeItem(`readiness-access-route-${subjectCode}`);
 }
 
 async function fetchRelease(studentCode: string, subjectCode: SubjectCode) {
@@ -389,6 +416,8 @@ function DashboardPageContent() {
   const [profileSaving, setProfileSaving] = useState(false);
   const [lastSyncAt, setLastSyncAt] = useState<number | null>(null);
   const [showFirstUseGuide, setShowFirstUseGuide] = useState(false);
+  const [readinessAccessRoute, setReadinessAccessRoute] =
+    useState<ReadinessAccessRoute | null>(null);
   const [isOffline, setIsOffline] = useState(false);
   const [retryQueued, setRetryQueued] = useState(false);
   const trackedDashboardEventKey = useRef("");
@@ -396,6 +425,14 @@ function DashboardPageContent() {
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
   }, [subjectCode]);
+
+  useEffect(() => {
+    if (!studentCode) {
+      setReadinessAccessRoute(null);
+      return;
+    }
+    setReadinessAccessRoute(readReadinessAccessRoute(subjectCode));
+  }, [studentCode, subjectCode]);
 
   useEffect(() => {
     const onOnline = () => {
@@ -841,6 +878,11 @@ function DashboardPageContent() {
     setShowFirstUseGuide(false);
   };
 
+  const dismissReadinessAccessRoute = () => {
+    clearReadinessAccessRoute(subjectCode);
+    setReadinessAccessRoute(null);
+  };
+
   const resumeActions = useMemo<ResumeAction[]>(() => {
     if (!attempt?.submittedAt) {
       return [
@@ -975,6 +1017,27 @@ function DashboardPageContent() {
                 Queue Retry
               </button>
               {retryQueued ? <div className="mt-2 text-xs">Retry queued for reconnect.</div> : null}
+            </div>
+          ) : null}
+          {readinessAccessRoute ? (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+              <div className="max-w-md rounded-3xl border border-emerald-300 bg-emerald-50 px-5 py-5 text-sm text-emerald-950 shadow-2xl dark:border-emerald-900/40 dark:bg-emerald-950 dark:text-emerald-100">
+              <div className="text-xs font-black uppercase tracking-[0.16em]">
+                Readiness Route Selected
+              </div>
+              <p className="mt-2">
+                {readinessAccessRoute === "working"
+                  ? "You selected the Working route. Your next curated step is a mastery assessment designed to move current 70-85% performance toward the 85% target."
+                  : "You selected the Strong route. Your next curated step is three topic-linked exam papers from the question bank to confirm readiness under exam conditions."}
+              </p>
+              <button
+                type="button"
+                onClick={dismissReadinessAccessRoute}
+                className="mt-3 rounded-lg border border-emerald-300 px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] hover:bg-emerald-100 dark:border-emerald-700 dark:hover:bg-emerald-900/30"
+              >
+                Continue
+              </button>
+              </div>
             </div>
           ) : null}
           {releasedTopicCard ? (
@@ -1713,7 +1776,7 @@ function DashboardPageContent() {
                 {!activeAssessment.questions ? (
                   <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
                     This gate has been released but the live assessment build is
-                    not yet loaded. Teacher release is ahead of implementation.
+                    not yet loaded. Lecturer release is ahead of implementation.
                   </div>
                 ) : null}
               </div>
@@ -1831,7 +1894,7 @@ function DashboardPageContent() {
                           {interventionLeakGuidance[
                             leak as keyof typeof interventionLeakGuidance
                           ]?.action ??
-                            "Teacher review should define the next targeted remediation task."}
+                            "Lecturer review should define the next targeted remediation task."}
                         </p>
                       </div>
                     ))

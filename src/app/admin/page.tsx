@@ -111,6 +111,31 @@ type ConsolePanel =
   | "uploads"
   | "content";
 
+const consolePanelHashes: Record<string, ConsolePanel> = {
+  "#release": "release",
+  "#roster": "roster",
+  "#attempts": "attempts",
+  "#leaks": "leaks",
+  "#support": "support",
+  "#uploads": "uploads",
+  "#content": "content",
+};
+
+const consolePanelAnchorByPanel: Record<ConsolePanel, string> = {
+  release: "release",
+  roster: "roster",
+  attempts: "attempts",
+  leaks: "leaks",
+  support: "support",
+  uploads: "uploads",
+  content: "content",
+};
+
+type RosterProfileCodeGroup = {
+  subjectCode: SubjectCode;
+  students: StudentIdentity[];
+};
+
 const semesterAssessmentOptionsBySubject: Record<
   SubjectCode,
   Array<{ value: string; label: string }>
@@ -376,6 +401,128 @@ function preflightRosterRows(
   };
 }
 
+function getSubjectProfileCodePrefix(subjectCode: SubjectCode) {
+  if (subjectCode === "cat") return "CAT";
+  return subjectCode.toUpperCase();
+}
+
+function isMrOttoProfile(firstName: string, lastName: string) {
+  return `${firstName} ${lastName}`.trim().toLowerCase().replace(/\s+/g, " ") === "mr otto";
+}
+
+function buildRosterProfileCode(input: {
+  subjectCode: SubjectCode;
+  firstName: string;
+  lastName: string;
+  existing: StudentIdentity[];
+}) {
+  const prefix = getSubjectProfileCodePrefix(input.subjectCode);
+  const existingCodes = new Set(
+    input.existing
+      .filter((identity) => identity.subjectCode === input.subjectCode)
+      .map((identity) => identity.allocatedNumber.toUpperCase())
+  );
+
+  if (isMrOttoProfile(input.firstName, input.lastName)) {
+    const ottoCode = `${prefix}OTTO1`;
+    if (!existingCodes.has(ottoCode)) {
+      return ottoCode;
+    }
+  }
+
+  const numericSuffixes = input.existing
+    .filter((identity) => identity.subjectCode === input.subjectCode)
+    .map((identity) => identity.allocatedNumber.toUpperCase())
+    .map((code) => code.match(new RegExp(`^${prefix}(\\d+)$`))?.[1])
+    .filter((value): value is string => Boolean(value))
+    .map((value) => Number.parseInt(value, 10))
+    .filter(Number.isFinite);
+  const nextNumber = Math.max(0, ...numericSuffixes) + 1;
+  const width = input.subjectCode === "cat" ? 3 : 4;
+  return `${prefix}${String(nextNumber).padStart(width, "0")}`;
+}
+
+function sortProfileCodesWithMrOttoFirst(left: StudentIdentity, right: StudentIdentity) {
+  const leftIsOtto = isMrOttoProfile(left.firstName, left.lastName);
+  const rightIsOtto = isMrOttoProfile(right.firstName, right.lastName);
+  if (leftIsOtto !== rightIsOtto) {
+    return leftIsOtto ? -1 : 1;
+  }
+  return `${left.lastName} ${left.firstName} ${left.allocatedNumber}`.localeCompare(
+    `${right.lastName} ${right.firstName} ${right.allocatedNumber}`
+  );
+}
+
+function buildRosterProfileCodeGroups(identities: StudentIdentity[]): RosterProfileCodeGroup[] {
+  return (["cat", "n5", "n6"] as SubjectCode[]).map((subjectCode) => ({
+    subjectCode,
+    students: identities
+      .filter((identity) => identity.subjectCode === subjectCode)
+      .sort(sortProfileCodesWithMrOttoFirst),
+  }));
+}
+
+function escapeHtml(value: string | number | boolean | null | undefined) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function escapeCsvValue(value: string | number | boolean | null | undefined) {
+  const text = String(value ?? "");
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function buildRosterProfileCodeCsv(groups: RosterProfileCodeGroup[]) {
+  const rows = [["Subject", "Learner", "Profile code", "Student code", "Status"]];
+  for (const group of groups) {
+    for (const student of group.students) {
+      rows.push([
+        group.subjectCode.toUpperCase(),
+        getStudentDisplayName(student, student.studentCode),
+        student.allocatedNumber,
+        student.studentCode,
+        student.isActive === false ? "Inactive" : "Active",
+      ]);
+    }
+  }
+  return rows.map((row) => row.map(escapeCsvValue).join(",")).join("\r\n");
+}
+
+function buildRosterProfileCodeHandoutHtml(groups: RosterProfileCodeGroup[]) {
+  const generatedAt = new Date().toLocaleString();
+  const sections = groups
+    .map((group) => {
+      const rows =
+        group.students.length > 0
+          ? group.students
+              .map(
+                (student, index) =>
+                  `<tr><td>${index + 1}</td><td>${escapeHtml(
+                    getStudentDisplayName(student, student.studentCode)
+                  )}</td><td class="code">${escapeHtml(
+                    student.allocatedNumber
+                  )}</td><td>${escapeHtml(student.studentCode)}</td><td>${escapeHtml(
+                    student.isActive === false ? "Inactive" : "Active"
+                  )}</td></tr>`
+              )
+              .join("")
+          : `<tr><td colspan="5" class="empty">No roster entries.</td></tr>`;
+
+      return `<section><h2>${escapeHtml(
+        group.subjectCode.toUpperCase()
+      )} Profile Codes</h2><table><thead><tr><th>#</th><th>Learner</th><th>Profile code</th><th>Student code</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+    })
+    .join("");
+
+  return `<!doctype html><html><head><meta charset="utf-8"/><title>Lecturer Profile Code Handout</title><style>@page{margin:14mm}body{font-family:Arial,sans-serif;color:#111827;margin:0;padding:24px}header{border-bottom:3px solid #f59e0b;margin-bottom:20px;padding-bottom:12px}h1{font-size:24px;margin:0 0 6px}h2{font-size:16px;margin:24px 0 8px;text-transform:uppercase;letter-spacing:.08em}p{margin:4px 0;color:#4b5563}.warning{font-weight:700;color:#92400e}.meta{font-size:12px;color:#6b7280}table{border-collapse:collapse;width:100%;page-break-inside:auto}tr{page-break-inside:avoid;page-break-after:auto}th,td{border:1px solid #d1d5db;padding:8px;text-align:left;font-size:12px}th{background:#f3f4f6}.code{font-family:Consolas,monospace;font-size:14px;font-weight:700;letter-spacing:.08em}.empty{color:#6b7280;text-align:center}section{break-inside:avoid}@media print{body{padding:0}.no-print{display:none}}</style></head><body><header><h1>Lecturer Profile Code Handout</h1><p class="warning">Lecturer-only. Give each learner only their own profile code.</p><p class="meta">Generated ${escapeHtml(
+    generatedAt
+  )}. Mr Otto is listed first where present.</p></header>${sections}<button class="no-print" onclick="window.print()" style="margin-top:24px;padding:10px 14px;font-weight:700">Print</button></body></html>`;
+}
+
 function getStudentDisplayName(identity: StudentIdentity | null, studentCode: string) {
   if (!identity) {
     return studentCode;
@@ -607,6 +754,19 @@ export default function AdminPage() {
   const [uploadMessage, setUploadMessage] = useState("");
   const [topic4StateMessage, setTopic4StateMessage] = useState("");
 
+  useEffect(() => {
+    const syncPanelFromHash = () => {
+      const panel = consolePanelHashes[window.location.hash];
+      if (panel) {
+        setActivePanel(panel);
+      }
+    };
+
+    syncPanelFromHash();
+    window.addEventListener("hashchange", syncPanelFromHash);
+    return () => window.removeEventListener("hashchange", syncPanelFromHash);
+  }, []);
+
   const loadAdminData = async () => {
     setRefreshing(true);
     try {
@@ -623,7 +783,7 @@ export default function AdminPage() {
       }
       setError(
         message === "teacher_access_required"
-          ? "Teacher PIN is required before the console can load."
+          ? "Lecturer PIN is required before the console can load."
           : message
       );
     } finally {
@@ -1022,10 +1182,25 @@ export default function AdminPage() {
       setRosterMessage("Roster student saved.");
       await loadAdminData();
     } catch {
-      setRosterMessage("Could not save roster student. Teacher access may have expired.");
+      setRosterMessage("Could not save roster student. Lecturer access may have expired.");
     } finally {
       setRosterSaving(false);
     }
+  };
+
+  const handleGenerateRosterProfileCode = () => {
+    const generatedCode = buildRosterProfileCode({
+      subjectCode: rosterSubject,
+      firstName: rosterFirstName,
+      lastName: rosterLastName,
+      existing: data.identities,
+    });
+    setRosterAllocatedNumber(generatedCode);
+    setRosterMessage(
+      isMrOttoProfile(rosterFirstName, rosterLastName)
+        ? `Generated Mr Otto profile code first: ${generatedCode}`
+        : `Generated profile code: ${generatedCode}`
+    );
   };
 
   const handleRosterBatchSave = async () => {
@@ -1049,7 +1224,7 @@ export default function AdminPage() {
       setRosterMessage(`${studentsBatch.length} students imported.`);
       await loadAdminData();
     } catch {
-      setRosterMessage("Could not import roster batch. Teacher access may have expired.");
+      setRosterMessage("Could not import roster batch. Lecturer access may have expired.");
     } finally {
       setRosterSaving(false);
     }
@@ -1287,6 +1462,33 @@ export default function AdminPage() {
     windowRef.print();
   };
 
+  const downloadRosterProfileCodeHandout = () => {
+    const csv = buildRosterProfileCodeCsv(rosterBySubject);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `lecturer-profile-codes-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setRosterMessage("Lecturer profile code handout downloaded.");
+  };
+
+  const printRosterProfileCodeHandout = () => {
+    const html = buildRosterProfileCodeHandoutHtml(rosterBySubject);
+    const windowRef = window.open("", "_blank", "noopener,noreferrer");
+    if (!windowRef) {
+      setRosterMessage("Could not open print view. Allow pop-ups, then try again.");
+      return;
+    }
+    windowRef.document.open();
+    windowRef.document.write(html);
+    windowRef.document.close();
+    windowRef.focus();
+    windowRef.print();
+    setRosterMessage("Lecturer profile code handout opened for printing.");
+  };
+
   const panelButtonClass = (panel: ConsolePanel) =>
     `rounded-full px-4 py-2 text-sm font-semibold ${
       activePanel === panel
@@ -1294,12 +1496,21 @@ export default function AdminPage() {
         : "bg-white text-slate-700 border border-slate-200 dark:bg-zinc-900 dark:text-slate-300 dark:border-zinc-700"
     }`;
 
+  const openConsolePanel = (panel: ConsolePanel) => {
+    setActivePanel(panel);
+    const hash = `#${consolePanelAnchorByPanel[panel]}`;
+    if (window.location.hash !== hash) {
+      window.history.replaceState(null, "", hash);
+    }
+    window.requestAnimationFrame(() => {
+      document
+        .getElementById("console-panel-stage")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+
   const rosterBySubject = useMemo(
-    () =>
-      (["cat", "n5", "n6"] as SubjectCode[]).map((subjectCode) => ({
-        subjectCode,
-        students: data.identities.filter((identity) => identity.subjectCode === subjectCode),
-      })),
+    () => buildRosterProfileCodeGroups(data.identities),
     [data.identities]
   );
   const duplicateAuditCount = data.duplicateAudit?.length ?? 0;
@@ -1724,7 +1935,7 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="mx-auto mt-6 max-w-7xl p-4 sm:p-8">
+    <div id="lecturer-console-top" className="mx-auto mt-6 max-w-7xl p-4 sm:p-8">
       <div className="rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-600">
           Lecturer Console
@@ -2095,25 +2306,25 @@ export default function AdminPage() {
           </button>
         </div>
         <div className="mt-3 flex flex-wrap gap-3" role="tablist" aria-label="Lecturer console panels">
-          <button role="tab" aria-selected={activePanel === "release"} className={panelButtonClass("release")} onClick={() => setActivePanel("release")}>
+          <button type="button" role="tab" aria-selected={activePanel === "release"} className={panelButtonClass("release")} onClick={() => openConsolePanel("release")}>
             Release Control
           </button>
-          <button role="tab" aria-selected={activePanel === "roster"} className={panelButtonClass("roster")} onClick={() => setActivePanel("roster")}>
+          <button type="button" role="tab" aria-selected={activePanel === "roster"} className={panelButtonClass("roster")} onClick={() => openConsolePanel("roster")}>
             Roster Review
           </button>
-          <button role="tab" aria-selected={activePanel === "attempts"} className={panelButtonClass("attempts")} onClick={() => setActivePanel("attempts")}>
+          <button type="button" role="tab" aria-selected={activePanel === "attempts"} className={panelButtonClass("attempts")} onClick={() => openConsolePanel("attempts")}>
             Attempt Inspection
           </button>
-          <button role="tab" aria-selected={activePanel === "leaks"} className={panelButtonClass("leaks")} onClick={() => setActivePanel("leaks")}>
+          <button type="button" role="tab" aria-selected={activePanel === "leaks"} className={panelButtonClass("leaks")} onClick={() => openConsolePanel("leaks")}>
             Leak Analysis
           </button>
-          <button role="tab" aria-selected={activePanel === "support"} className={panelButtonClass("support")} onClick={() => setActivePanel("support")}>
+          <button type="button" role="tab" aria-selected={activePanel === "support"} className={panelButtonClass("support")} onClick={() => openConsolePanel("support")}>
             Support Assignment
           </button>
-          <button role="tab" aria-selected={activePanel === "uploads"} className={panelButtonClass("uploads")} onClick={() => setActivePanel("uploads")}>
+          <button type="button" role="tab" aria-selected={activePanel === "uploads"} className={panelButtonClass("uploads")} onClick={() => openConsolePanel("uploads")}>
             Lecturer Uploads
           </button>
-          <button role="tab" aria-selected={activePanel === "content"} className={panelButtonClass("content")} onClick={() => setActivePanel("content")}>
+          <button type="button" role="tab" aria-selected={activePanel === "content"} className={panelButtonClass("content")} onClick={() => openConsolePanel("content")}>
             Content Traceability
           </button>
         </div>
@@ -2122,12 +2333,12 @@ export default function AdminPage() {
       {error ? (
         <div role="alert" aria-live="assertive" className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
           <div>{error}</div>
-          {error.includes("Teacher PIN") ? (
+          {error.includes("Lecturer PIN") ? (
             <a
               href="/teacher-access?next=/admin"
               className="mt-3 inline-flex rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold hover:bg-red-100 dark:border-red-800 dark:hover:bg-red-900/30"
             >
-              Open Teacher Access
+              Open Lecturer Access
             </a>
           ) : null}
         </div>
@@ -2155,6 +2366,7 @@ export default function AdminPage() {
         </div>
       ) : null}
 
+      <div id="console-panel-stage" className="min-h-[52rem] scroll-mt-28">
       {activePanel === "release" ? (
         <section className={`mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 ${compactMode ? "text-xs" : ""}`}>
           {releaseMessage ? (
@@ -2494,6 +2706,13 @@ export default function AdminPage() {
               />
               <button
                 type="button"
+                onClick={handleGenerateRosterProfileCode}
+                className="w-full rounded-lg border border-amber-300 bg-amber-50 px-5 py-3 text-sm font-black uppercase tracking-[0.14em] text-amber-900 hover:bg-amber-100 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200 dark:hover:bg-amber-950/40"
+              >
+                Generate Profile Code
+              </button>
+              <button
+                type="button"
                 onClick={() => void handleRosterSave()}
                 disabled={rosterSaving}
                 className="w-full rounded-lg bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
@@ -2548,8 +2767,27 @@ export default function AdminPage() {
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-              Roster by Subject
+              Profile Access Codes
             </h2>
+            <p className="mb-4 text-sm text-slate-500">
+              Lecturer-only list. Give each learner only their own profile code.
+            </p>
+            <div className="mb-5 grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={printRosterProfileCodeHandout}
+                className="rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-900 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white dark:hover:bg-zinc-900"
+              >
+                Print Handout
+              </button>
+              <button
+                type="button"
+                onClick={downloadRosterProfileCodeHandout}
+                className="rounded-lg bg-slate-900 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white hover:bg-slate-800"
+              >
+                Download CSV
+              </button>
+            </div>
             <div className="grid gap-6 md:grid-cols-3">
               {rosterBySubject.map((group) => (
                 <div key={group.subjectCode}>
@@ -3351,7 +3589,7 @@ export default function AdminPage() {
                         <button
                           type="button"
                           onClick={() => {
-                            setActivePanel("support");
+                            openConsolePanel("support");
                             setSupportSubject("n5");
                             const topicAssessmentId = getTopicSectionSupportAssessmentId(
                               section.topicCode,
@@ -3642,6 +3880,13 @@ export default function AdminPage() {
           </div>
         </section>
       ) : null}
+      </div>
+      <a
+        href="#lecturer-console-top"
+        className="fixed bottom-5 right-5 z-50 rounded-full border border-amber-300/70 bg-slate-950 px-4 py-3 text-xs font-black uppercase tracking-[0.14em] text-amber-100 shadow-xl shadow-black/30 transition hover:bg-amber-950"
+      >
+        Back to Top
+      </a>
     </div>
   );
 }

@@ -16,6 +16,7 @@ import type { SubjectCode } from "@/lib/interventionAttempt";
 
 type ConfidenceBand = "low" | "unstable" | "working" | "strong";
 type LearningPathCode = SubjectCode | "comptia" | "cisco";
+type ReadinessAccessRoute = "low" | "unstable" | "working" | "strong";
 
 type StreamSection = {
   id: string;
@@ -47,7 +48,7 @@ const streamBlueprints: Record<
         id: "cat-paper1-apps",
         title: "Paper 1: Word, Excel, Access, PowerPoint, HTML",
         focus: "Application-specific drills before cross-application practical combinations.",
-        support: "Low confidence adds more application drills before the full practical combination unlocks.",
+        support: "Foundation confidence receives guided practice before the full practical combination unlocks.",
         paperLabel: "Practical",
       },
       {
@@ -78,7 +79,7 @@ const streamBlueprints: Record<
         id: "n5-paper1",
         title: "Paper 1 Practical Control",
         focus: "Document production, spreadsheet accuracy, interpretation of instructions, and timed execution.",
-        support: "Low confidence means more coached tasks before a full internal-style paper is released.",
+        support: "Foundation confidence receives coached practice before a full internal-style paper is released.",
         paperLabel: "Paper 1",
       },
       {
@@ -92,7 +93,7 @@ const streamBlueprints: Record<
         id: "n5-internal",
         title: "Internal Exam Readiness",
         focus: "Full-paper control, timing discipline, and the quality needed to protect the 40% qualification line.",
-        support: "Any priority area below 70% routes the learner into extra lesson pressure.",
+        support: "Priority areas below the target threshold receive a curated bridge toward 85%.",
         paperLabel: "Internal",
       },
     ],
@@ -109,7 +110,7 @@ const streamBlueprints: Record<
         id: "n6-paper1",
         title: "Paper 1 Advanced Practical",
         focus: "Higher-level execution, communication layout, data handling, and more consistent accuracy.",
-        support: "Low confidence expands the practical sequence before full-paper release.",
+        support: "Foundation confidence expands the practical sequence before full-paper release.",
         paperLabel: "Paper 1",
       },
       {
@@ -123,7 +124,7 @@ const streamBlueprints: Record<
         id: "n6-internal",
         title: "Internal Exam Readiness",
         focus: "Internal exam weighting, qualification control, and sustained timed performance.",
-        support: "Below-70 performance still triggers lesson and reassessment pressure.",
+        support: "Below-target performance receives a curated bridge toward controlled exam readiness.",
         paperLabel: "Internal",
       },
     ],
@@ -181,25 +182,54 @@ function getConfidencePlan(confidence: ConfidenceBand) {
   switch (confidence) {
     case "low":
       return {
-        taskLoad: 4,
-        message: "Guided recovery route. This learner needs scaffolded practice before progression.",
+        threshold: "45-55%",
+        route: "Foundation stabilising route",
+        message: "Build the missing anchors first, then move into targeted proof.",
       };
     case "unstable":
       return {
-        taskLoad: 3,
-        message: "Coached practice route. The section stays active until output becomes repeatable.",
+        threshold: "60-65%",
+        route: "Stability route",
+        message: "Convert near-misses into repeatable steps before timing pressure increases.",
       };
     case "working":
       return {
-        taskLoad: 2,
-        message: "Targeted proof route. The learner still has to prove consistency under timing.",
+        threshold: "70-85%",
+        route: "85% bridge route",
+        message: "You do not need all the basics. Your path is a mastery assessment aimed at moving 70% toward 85%.",
       };
     case "strong":
       return {
-        taskLoad: 1,
-        message: "Mastery confirmation route. One strong assessment can be enough before the next release.",
+        threshold: "85-90%",
+        route: "Exam proof route",
+        message: "Your path is three topic-linked exam papers from the question bank to confirm durable readiness.",
       };
   }
+}
+
+function getReadinessAccessRoute(confidenceMap: Record<string, ConfidenceBand>) {
+  const selections = Object.values(confidenceMap);
+  if (selections.includes("strong")) return "strong" as const;
+  if (selections.includes("working")) return "working" as const;
+  if (selections.includes("unstable")) return "unstable" as const;
+  return "low" as const;
+}
+
+function writeReadinessAccessRoute(
+  subjectCode: SubjectCode,
+  route: ReadinessAccessRoute
+) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.localStorage.setItem(
+    `readiness-access-route-${subjectCode}`,
+    JSON.stringify({
+      route,
+      selectedAt: Date.now(),
+    })
+  );
 }
 
 function readConfidenceStore(subjectCode: SubjectCode) {
@@ -248,6 +278,7 @@ function HomeContent() {
   const lockedSubjectCode = readStoredSubjectCodeOptional();
   const [streamBootstrapLoading, setStreamBootstrapLoading] = useState(true);
   const [routeChecking, setRouteChecking] = useState(false);
+  const [showReadinessPrompt, setShowReadinessPrompt] = useState(false);
 
   useEffect(() => {
     if (requestedSubjectCode) {
@@ -282,15 +313,17 @@ function HomeContent() {
   const readinessCards = useMemo(
     () =>
       (blueprint?.sections ?? []).map((section) => {
-        const confidence = confidenceMap[section.id] ?? "unstable";
+        const confidence = confidenceMap[section.id] ?? null;
         return {
           section,
           confidence,
-          plan: getConfidencePlan(confidence),
+          plan: confidence ? getConfidencePlan(confidence) : null,
         };
       }),
     [blueprint?.sections, confidenceMap]
   );
+  const readinessMapComplete = readinessCards.every(({ confidence }) => Boolean(confidence));
+  const readinessAccessRoute = getReadinessAccessRoute(confidenceMap);
 
   function updateConfidence(sectionId: string, value: ConfidenceBand) {
     if (!selectedSubjectCode) {
@@ -351,6 +384,27 @@ function HomeContent() {
     } finally {
       setRouteChecking(false);
     }
+  }
+
+  function scrollToReadinessMap() {
+    setShowReadinessPrompt(false);
+    document
+      .getElementById("readiness-map")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function openStudentAccessAfterReadiness() {
+    const fallbackSubject = subjectCode ?? lockedSubjectCode ?? "n5";
+    if (!readinessMapComplete) {
+      setShowReadinessPrompt(true);
+      return;
+    }
+
+    writeReadinessAccessRoute(fallbackSubject, readinessAccessRoute);
+    window.location.href = buildStudentAccessHref(
+      fallbackSubject,
+      `/dashboard?subject=${encodeURIComponent(fallbackSubject)}`
+    );
   }
 
   if (streamBootstrapLoading) {
@@ -432,12 +486,13 @@ function HomeContent() {
               ))}
             </div>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/students"
+              <button
+                type="button"
+                onClick={() => setShowReadinessPrompt(true)}
                 className="w-full rounded-2xl bg-amber-500 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-slate-950 hover:bg-amber-400 sm:w-auto"
               >
                 Open Student Access
-              </Link>
+              </button>
               <Link
                 href="/guide"
                 className="w-full rounded-2xl border border-amber-400/50 bg-black/30 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-amber-100 hover:bg-amber-950/40 sm:w-auto"
@@ -447,6 +502,29 @@ function HomeContent() {
             </div>
           </section>
         </main>
+        {showReadinessPrompt ? (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+            <div className="max-w-md rounded-3xl border border-amber-400/40 bg-zinc-950 p-6 text-amber-50 shadow-2xl">
+              <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
+                Readiness route needed
+              </div>
+              <h2 className="mt-3 text-2xl font-black">Choose your learning path first</h2>
+              <p className="mt-3 text-sm leading-6 text-amber-100/75">
+                Select a live learning path, then complete the readiness map so Student
+                Access can open the right route.
+              </p>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => setShowReadinessPrompt(false)}
+                  className="rounded-xl border border-amber-300/40 px-4 py-3 text-sm font-bold uppercase tracking-[0.14em] text-amber-100"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -464,8 +542,8 @@ function HomeContent() {
             </h1>
             <p className="max-w-3xl text-lg leading-relaxed text-amber-100/80">
               {blueprint.mantra} This system exists because the class is now at the
-              critical stage. Goals are not being met by hope, late starts, missed
-              class submissions, or unstable exam discipline.
+              target-moving stage. The goal is to turn current performance into a clear,
+              curated route toward stronger proof, better timing, and confident exam output.
             </p>
             <div className="mt-6 rounded-[1.5rem] border border-amber-400/30 bg-black/45 px-5 py-5 text-sm leading-6 text-amber-100">
               <strong className="block text-xs uppercase tracking-[0.22em] text-amber-300">
@@ -531,15 +609,13 @@ function HomeContent() {
                 </>
               ) : (
                 <>
-                  <Link
-                    href={{
-                      pathname: "/students",
-                      query: { subject: subjectCode },
-                    }}
+                  <button
+                    type="button"
+                    onClick={openStudentAccessAfterReadiness}
                     className="w-full rounded-2xl bg-amber-500 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-950 transition hover:bg-amber-400 sm:w-auto"
                   >
                     Open Student Access
-                  </Link>
+                  </button>
                   {subjectCode === "n5" ? (
                     <Link
                       href="/n5-gates"
@@ -573,28 +649,30 @@ function HomeContent() {
             <div className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-amber-300">
               Readiness Route
             </div>
-            <h2 className="mb-4 text-2xl font-bold">Your Workload Follows Your Map</h2>
+            <h2 className="mb-4 text-2xl font-bold">Your Route Follows Your Map</h2>
             <div className="space-y-4 text-sm leading-6 text-slate-300">
               <p>
-                The readiness map is not a gate. It is the route selector that decides how much
-                support, practice, recovery, and proof each learner receives.
+                The readiness map is a route selector. It helps choose the right kind of
+                proof, practice, recovery, and exam preparation for each learner.
               </p>
               <p>
-                A learner sitting near 70% should not receive the same workload as a learner
-                sitting near 20%. Choose honestly so the system can route you as an individual.
+                A learner near 70% is not starting again. The route should move that learner
+                toward 85% with curated tasks, while learners who need foundations receive the
+                right support first.
               </p>
               <p>{blueprint.urgency}</p>
-              <Link
-                href="/register"
-                className="inline-flex rounded-xl border border-amber-300 px-4 py-3 text-xs font-black uppercase tracking-[0.16em] text-amber-100 hover:bg-slate-900"
+              <a
+                href="#readiness-map"
+                aria-label="Go to readiness map"
+                className="mx-auto mt-6 flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/70 text-2xl font-black text-amber-100 hover:bg-amber-950/40"
               >
-                Open Online Register
-              </Link>
+                v
+              </a>
             </div>
           </aside>
         </div>
 
-        <div className="mt-8">
+        <div id="readiness-map" className="mt-8 scroll-mt-8">
           <div className="sankofa-panel rounded-[2rem] p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -603,17 +681,18 @@ function HomeContent() {
                 </div>
                 <h2 className="mt-2 text-2xl font-bold text-amber-50">Readiness Map</h2>
               </div>
-              <Link
-                href="/students"
+              <button
+                type="button"
+                onClick={openStudentAccessAfterReadiness}
                 className="rounded-xl border border-amber-400/50 px-4 py-3 text-xs font-black uppercase tracking-[0.14em] text-amber-100 hover:bg-amber-950/40"
               >
                 Open Student Access
-              </Link>
+              </button>
             </div>
             <p className="mt-3 text-sm leading-6 text-amber-100/70">
-              Set your confidence honestly. The map routes learners into different support
-              paths, so a 70% learner is not treated like a 20% learner. Lower confidence
-              creates more support tasks; stronger confidence moves toward proof and release.
+              Select the band that matches the current evidence. A learner working around 70%
+              receives a focused 85% bridge, not a restart. Stronger learners move into exam
+              proof; foundation routes receive the support needed before pressure increases.
             </p>
             <div className="mt-6 space-y-4">
               {readinessCards.map(({ section, confidence, plan }) => (
@@ -629,7 +708,7 @@ function HomeContent() {
                       <h3 className="mt-2 text-lg font-bold text-amber-50">{section.title}</h3>
                     </div>
                     <span className="rounded-full bg-amber-500 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950">
-                      {confidence}
+                      {confidence ?? "Select band"}
                     </span>
                   </summary>
                   <p className="mt-4 text-sm leading-6 text-amber-100/75">{section.focus}</p>
@@ -647,17 +726,26 @@ function HomeContent() {
                         }`}
                       >
                         {option}
+                        <span className="mt-1 block text-[10px] font-semibold tracking-[0.08em] opacity-75">
+                          {getConfidencePlan(option).threshold}
+                        </span>
                       </button>
                     ))}
                   </div>
                   <div className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-950/30 px-4 py-4">
                     <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
-                      Required Task Load
+                      Curated Route
                     </div>
-                    <div className="mt-2 text-2xl font-black text-amber-50">
-                      {plan.taskLoad} task{plan.taskLoad === 1 ? "" : "s"}
+                    <div className="mt-2 text-xl font-black text-amber-50">
+                      {plan?.route ?? "Select a readiness band"}
                     </div>
-                    <p className="mt-2 text-sm text-amber-100/75">{plan.message}</p>
+                    <p className="mt-2 text-sm text-amber-100/75">
+                      {plan?.message ??
+                        "Choose the current evidence band before opening student access."}
+                    </p>
+                    <p className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-amber-300/80">
+                      Elite 90%+ is lecturer released only.
+                    </p>
                   </div>
                 </details>
               ))}
@@ -702,7 +790,7 @@ function HomeContent() {
               Notes have already been given. This system is for correction, repetition, timing, and proof.
             </div>
             <div className="rounded-[1.25rem] bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-              If effort is shown in the extra lesson, another assessment on the same concept may be released.
+              When effort is visible in the guided session, another assessment on the same concept may be released.
             </div>
             <div className="rounded-[1.25rem] bg-slate-50 p-4 text-sm leading-6 text-slate-700">
               The point is not to look busy. The point is to reach the required standard before the real paper does the exposing.
@@ -710,6 +798,37 @@ function HomeContent() {
           </div>
         </div>
       </main>
+      {showReadinessPrompt ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
+          <div className="max-w-md rounded-3xl border border-amber-400/40 bg-zinc-950 p-6 text-amber-50 shadow-2xl">
+            <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
+              Complete your readiness route
+            </div>
+            <h2 className="mt-3 text-2xl font-black">Finish the map before Student Access</h2>
+            <p className="mt-3 text-sm leading-6 text-amber-100/75">
+              The readiness map chooses your route. Working learners receive a mastery
+              assessment bridge toward 85%; strong learners receive topic-linked exam paper
+              proof. Complete each section so the dashboard can open with the right guidance.
+            </p>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={scrollToReadinessMap}
+                className="rounded-xl bg-amber-500 px-4 py-3 text-sm font-black uppercase tracking-[0.14em] text-slate-950 hover:bg-amber-400"
+              >
+                Complete Readiness Map
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowReadinessPrompt(false)}
+                className="rounded-xl border border-amber-300/40 px-4 py-3 text-sm font-bold uppercase tracking-[0.14em] text-amber-100"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

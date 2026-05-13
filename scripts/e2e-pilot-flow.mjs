@@ -11,15 +11,28 @@ const port = Number(
 );
 const baseUrl = `http://127.0.0.1:${port}`;
 const child = startDevServer({ port });
+const runId = `e2e-${Date.now()}`;
 
 try {
   await waitForReady(baseUrl);
 
-  const rosterResponse = await fetch(`${baseUrl}/api/intervention/students?subjectCode=n5`);
+  const teacherResponse = await fetch(`${baseUrl}/api/teacher-access`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pin: process.env.TEACHER_ACCESS_PIN ?? "SANKOFA2040" }),
+  });
+  assert(teacherResponse.ok, "Teacher login failed for lecturer flow.");
+  const teacherCookie = cookieFromResponse(teacherResponse, "sankofa-teacher-access");
+  assert(Boolean(teacherCookie), "Teacher cookie missing.");
+
+  const rosterResponse = await fetch(`${baseUrl}/api/intervention/students?subjectCode=n5`, {
+    headers: { Cookie: `sankofa-teacher-access=${teacherCookie}` },
+  });
   assert(rosterResponse.ok, "Could not load student roster.");
   const roster = await rosterResponse.json();
   const firstStudent = roster.identities?.[0];
   assert(firstStudent, "No student identity found for E2E flow.");
+  assert(firstStudent.allocatedNumber, "Teacher roster did not include a profile code.");
 
   const claimResponse = await fetch(`${baseUrl}/api/intervention/students`, {
     method: "POST",
@@ -27,12 +40,16 @@ try {
     body: JSON.stringify({
       subjectCode: firstStudent.subjectCode,
       allocatedNumber: firstStudent.allocatedNumber,
+      accessCode: firstStudent.allocatedNumber,
       deviceId: "e2e-device",
       verificationLastName: firstStudent.lastName,
       verificationAllocatedNumber: firstStudent.allocatedNumber,
     }),
   });
-  assert(claimResponse.ok, "Student claim failed.");
+  if (!claimResponse.ok) {
+    const detail = await claimResponse.text();
+    throw new Error(`Student claim failed (${claimResponse.status}): ${detail}`);
+  }
   const studentCookie = cookieFromResponse(claimResponse, "sankofa-student-access");
   assert(Boolean(studentCookie), "Student session cookie was not issued.");
 
@@ -44,13 +61,13 @@ try {
   const assessmentId = catalog.subject?.assessments?.[0]?.id;
   assert(assessmentId, "No assessment available for student flow.");
 
-  const startedAt = Date.now() - 15_000;
+  const startedAt = Date.now() - 60_000;
   const startAttempt = await fetch(`${baseUrl}/api/intervention/attempt`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Cookie: `sankofa-student-access=${studentCookie}`,
-      "Idempotency-Key": "e2e-attempt-start",
+      "Idempotency-Key": `${runId}-attempt-start`,
     },
     body: JSON.stringify({
       subjectCode: firstStudent.subjectCode,
@@ -72,7 +89,7 @@ try {
     headers: {
       "Content-Type": "application/json",
       Cookie: `sankofa-student-access=${studentCookie}`,
-      "Idempotency-Key": "e2e-attempt-submit",
+      "Idempotency-Key": `${runId}-attempt-submit`,
     },
     body: JSON.stringify({
       subjectCode: firstStudent.subjectCode,
@@ -100,15 +117,6 @@ try {
     const detail = await submitAttempt.text();
     throw new Error(`Attempt submit failed (${submitAttempt.status}): ${detail}`);
   }
-
-  const teacherResponse = await fetch(`${baseUrl}/api/teacher-access`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ pin: process.env.TEACHER_ACCESS_PIN ?? "SANKOFA2040" }),
-  });
-  assert(teacherResponse.ok, "Teacher login failed for lecturer flow.");
-  const teacherCookie = cookieFromResponse(teacherResponse, "sankofa-teacher-access");
-  assert(Boolean(teacherCookie), "Teacher cookie missing.");
 
   const adminResponse = await fetch(`${baseUrl}/api/intervention/admin`, {
     headers: { Cookie: `sankofa-teacher-access=${teacherCookie}` },

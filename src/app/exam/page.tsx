@@ -670,13 +670,13 @@ function ExamPageContent() {
                       </div>
                       <p className="mt-1 text-xs text-slate-500">
                         {interventionLeakGuidance[leak]?.action ??
-                          "Teacher review must define the next remediation block for this leak."}
+                          "Lecturer review must define the next remediation block for this leak."}
                       </p>
                     </div>
                   ))
                 ) : (
                   <p className="text-slate-600 dark:text-slate-400">
-                    Student may progress only after teacher review confirms stable
+                    Student may progress only after lecturer review confirms stable
                     control.
                   </p>
                 )}
@@ -739,7 +739,7 @@ function ExamPageContent() {
           secondaryLink={{ label: "Go Home", href: `/?subject=${subjectCode}` }}
         />
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
-          Teacher Release Active
+          Lecturer Release Active
         </p>
         <h1 className="mb-6 text-3xl font-bold text-slate-900 dark:text-white">
           {activeAssessment.code}: {activeAssessment.title}

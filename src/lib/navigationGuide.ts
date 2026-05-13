@@ -87,7 +87,7 @@ export function getNavigationGuide(pathname: string): NavigationGuide {
     return {
       pageTitle: "Lecturer Access",
       summary:
-        "This area is for teacher-controlled release, oversight, and intervention management rather than student completion.",
+        "This area is for lecturer-controlled release, oversight, and intervention management rather than student completion.",
       whatToDo: [
         "Review student progress and leak patterns.",
         "Release the correct next gate instead of opening everything at once.",

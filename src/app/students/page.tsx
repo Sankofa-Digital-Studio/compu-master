@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
@@ -377,39 +378,51 @@ function StudentAccessContent() {
 
   return (
     <div id="top" className="mx-auto mt-8 max-w-6xl p-4 sm:p-8">
-      <div className="mb-6 rounded-3xl border border-amber-200 bg-[linear-gradient(120deg,#fff7ed_0%,#fffbeb_45%,#f8fafc_100%)] p-6 shadow-sm dark:border-amber-900/40 dark:bg-zinc-900">
-        <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-700 dark:text-amber-300">
-          Welcome to student access
+      <div className="mb-8 rounded-3xl border border-amber-200 bg-[linear-gradient(120deg,#fff7ed_0%,#fffbeb_52%,#f8fafc_100%)] p-6 text-slate-950 shadow-sm dark:border-amber-900/40 dark:bg-[linear-gradient(120deg,#fff7ed_0%,#fffbeb_52%,#f8fafc_100%)] dark:text-slate-950 sm:p-8">
+        <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-700">
+          Welcome
         </p>
-        <h2 className="mt-3 text-2xl font-black text-slate-900 dark:text-white">
+        <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950">
           {isStreamFixedByLock
             ? "Your learning path is already locked"
             : hasSelectedLearningPath
               ? "Your learning path is selected"
               : "Start by selecting your learning path"}
-        </h2>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+        </h1>
+        <p className="mt-3 max-w-3xl text-base leading-7 text-slate-700">
           {isStreamFixedByLock
-            ? "This device is locked to one learner profile and learning path. Continue with that path."
-            : "Your selected learning path controls the learner profiles and gates shown on this screen."}
+            ? "This device is linked to one learner profile and one learning path. Continue with the profile already assigned here."
+            : "Choose your profile for this learning path. The dashboard will open with the route selected on the readiness map."}
         </p>
-        <div className="mt-4 rounded-2xl border border-amber-200 bg-white/80 px-4 py-3 text-sm font-semibold text-slate-800 dark:border-amber-900/30 dark:bg-zinc-950 dark:text-slate-100">
-          Active learning path:{" "}
-          <span className="font-black uppercase">
-            {isCatLockedRequest ? "cat" : selectedSubjectMeta?.code ?? subjectCode}
-          </span>{" "}
-          - {isCatLockedRequest ? "CAT Grade 12" : selectedSubjectMeta?.title ?? "Subject learning path"}
+
+        <div className="mt-5 grid gap-3 lg:grid-cols-[1fr,auto] lg:items-center">
+          <div className="rounded-2xl border border-amber-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-sm dark:border-amber-900/30 dark:bg-zinc-950 dark:text-slate-100">
+            Active path:{" "}
+            <span className="font-black">
+              {isCatLockedRequest ? "CAT Grade 12" : selectedSubjectMeta?.title ?? "Subject learning path"}
+            </span>
+          </div>
+          <Link
+            href="/"
+            className="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-center text-sm font-black uppercase tracking-[0.12em] text-slate-800 hover:bg-slate-50"
+          >
+            Return Home
+          </Link>
         </div>
-        {isStreamFixedByLock ? (
-          <div className="mt-4 rounded-2xl border border-slate-300 bg-white/80 px-4 py-3 text-xs font-semibold text-slate-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-300">
-            Learning path is fixed to <span className="font-black uppercase">{lockedSubjectCode}</span>{" "}
-            while this learner profile is locked on the device.
-          </div>
-        ) : hasSelectedLearningPath ? (
-          <div className="mt-4 rounded-2xl border border-slate-300 bg-white/80 px-4 py-3 text-xs font-semibold text-slate-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-slate-300">
-            Other learning path buttons are hidden after selection. Return to the landing page to choose a different path.
-          </div>
-        ) : (
+
+        <div className="mt-4 rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-sm font-medium text-slate-700">
+          {isStreamFixedByLock ? (
+            <>
+              Current device path: <span className="font-black uppercase">{lockedSubjectCode}</span>.
+            </>
+          ) : hasSelectedLearningPath ? (
+            "Selected the wrong learning path? Return Home to choose a different path."
+          ) : (
+            "Select a path below, then choose the learner profile assigned by the lecturer."
+          )}
+        </div>
+
+        {!isStreamFixedByLock && !hasSelectedLearningPath ? (
           <div className="mt-4 flex flex-wrap gap-3">
             {studentSubjectCatalog.map((subject) => (
               <button
@@ -426,24 +439,20 @@ function StudentAccessContent() {
               </button>
             ))}
           </div>
-        )}
-        {isCatLockedRequest ? (
-          <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
-            CAT student access is temporarily locked. Please ask the lecturer to assign an active learning path before continuing.
-          </div>
         ) : null}
-      </div>
 
-      <div className="mb-8 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-amber-600">
-          Student Access
-        </p>
-        <h1 className="mb-4 text-3xl font-bold text-slate-900 dark:text-white">
-          Select your profile to continue
-        </h1>
-        <p className="max-w-3xl text-slate-600 dark:text-slate-400">
-          Choose the correct learner profile for this learning path. Once selected, the device keeps that identity for the student workflow.
-        </p>
+        <div className="mt-8 border-t border-amber-200/80 pt-6">
+          <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-700">
+            Profile
+          </p>
+          <h2 className="mt-2 text-2xl font-black text-slate-950">
+            Select your profile to continue
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">
+            Choose the learner profile assigned to you. Once confirmed, this device keeps
+            that identity for the dashboard, active gate, and recovery route.
+          </p>
+        </div>
 
         {lockedStudentCode ? (
           <div className="mt-6 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-900 dark:border-green-800 dark:bg-green-950/20 dark:text-green-200">
@@ -484,7 +493,7 @@ function StudentAccessContent() {
                 disabled={clearingLock || continuingLock}
                 className="rounded-lg border border-green-300 px-3 py-2 text-xs font-semibold hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-green-700 dark:hover:bg-green-900/30"
               >
-                {clearingLock ? "Clearing..." : "Log out student"}
+                {clearingLock ? "Clearing..." : "Log out learner"}
               </button>
             </div>
             <p className="mt-2 text-xs font-medium text-green-800 dark:text-green-200">
@@ -493,12 +502,18 @@ function StudentAccessContent() {
           </div>
         ) : null}
 
-        {storageMode === "memory" ? (
-          <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
-            Temporary storage mode is active. Student identity persistence is not yet on durable managed storage.
+        {isCatLockedRequest ? (
+          <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
+            CAT student access is temporarily locked. Please ask the lecturer to assign an active learning path before continuing.
           </div>
         ) : null}
       </div>
+
+      {storageMode === "memory" ? (
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+          Temporary storage mode is active. Student identity persistence is not yet on durable managed storage.
+        </div>
+      ) : null}
 
       <LearnerProgressRibbon
         items={[
