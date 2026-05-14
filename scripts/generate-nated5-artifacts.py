@@ -114,6 +114,7 @@ def syllabus_snippet(*needles: str) -> list[str]:
 
 topic1 = N5_ROOT / "Text_Book" / "Topic_1"
 topic2 = N5_ROOT / "Text_Book" / "Topic_2"
+topic5 = N5_ROOT / "Text_Book" / "Topic_5"
 topic4 = TOPIC4_EXTERNAL_ROOT
 
 
@@ -704,6 +705,75 @@ GATES: list[GateSpec] = [
         assessment_sources=[TOPIC4_SOURCES["mastery_150"]],
         data_folders=[],
     ),
+    GateSpec(
+        id="topic5-emerging-tech",
+        topic="Topic 5",
+        section="Section 1A",
+        gate_label="Topic 5 Gate A",
+        learner_title="Emerging Technology Scenario Control",
+        syllabus_focus="Topic 5 extends syllabus-safe ICT theory into emerging technologies, real scenario consequences, and exam wording discipline.",
+        learner_task="Build a guided emerging-technology scenario table, then explain the benefit, risk, and best-fit use case without buzzword answers.",
+        lecturer_assessment="Mark whether the learner can separate definition, impact, and scenario fit before moving from guided recall into exam explanation.",
+        leak_code="THEORY_EXPLANATION",
+        evidence=[
+            "emerging-technology scenario table",
+            "three benefit-risk-use case explanations",
+            "one corrected weak buzzword answer",
+        ],
+        progression=[
+            "ELIM 15: remove vague technology labels and unsupported claims",
+            "ELIM 18: choose the best technology from close scenario distractors",
+            "Level 4/5: justify impact, risk, and use case in examiner language",
+        ],
+        primary_sources=[
+            src("Topic 5 1A Emerging Tech Guide", topic5 / "CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx", "primary"),
+            src("Topic 5 1A Emerging Tech Worked Example", topic5 / "CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx", "primary"),
+        ],
+        support_sources=[
+            src("Topic 5 Concept Atlas", topic5 / "CPN5_T5_ConceptAtlas_SAFE_A1.docx", "support"),
+            src("Topic 5 Compare Matrix", topic5 / "CPN5_T5_CompareMatrix_SAFE_A1.docx", "support"),
+        ],
+        assessment_sources=[
+            src("Topic 5 Emerging Tech Scenario Lab", topic5 / "CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx", "assessment"),
+            src("Topic 5 Emerging Tech Challenge", topic5 / "CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx", "assessment"),
+        ],
+        data_folders=[],
+    ),
+    GateSpec(
+        id="topic5-ict-impact",
+        topic="Topic 5",
+        section="Section 1B",
+        gate_label="Topic 5 Gate B",
+        learner_title="ICT Impact and Human Decision Control",
+        syllabus_focus="Topic 5 moves ICT impact beyond recall: learners must evaluate social, workplace, ethical, and prevention consequences in context.",
+        learner_task="Compare ICT impact claims, identify the human consequence, then write a short prevention or ethical decision response.",
+        lecturer_assessment="Mark impact reasoning, ethical wording, and whether the learner can recommend a defensible prevention action from the scenario.",
+        leak_code="COMMUNICATION_THEORY",
+        evidence=[
+            "ICT impact compare matrix",
+            "two scenario impact paragraphs",
+            "one ethical or prevention recommendation",
+        ],
+        progression=[
+            "ELIM 15: remove one-sided impact statements",
+            "ELIM 18: choose the strongest consequence from similar distractors",
+            "Level 4/5: defend a prevention or ethical action with scenario evidence",
+        ],
+        primary_sources=[
+            src("Topic 5 1B ICT Impact Guide", topic5 / "CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx", "primary"),
+            src("Topic 5 1B ICT Impact Worked Example", topic5 / "CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx", "primary"),
+            src("Topic 5 Discussion Builder", topic5 / "CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx", "primary"),
+        ],
+        support_sources=[
+            src("Topic 5 Master Guide", topic5 / "CPN5_T5_MasterGuide_SAFE_A1.docx", "support"),
+            src("Topic 5 Ethics Guide", topic5 / "CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx", "support"),
+        ],
+        assessment_sources=[
+            src("Topic 5 ICT Impact Challenge", topic5 / "CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx", "assessment"),
+            src("Topic 5 Ethics Challenge", topic5 / "CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx", "assessment"),
+        ],
+        data_folders=[],
+    ),
 ]
 
 
@@ -723,7 +793,7 @@ def classify_file(path: Path, used_sources: set[str]) -> str:
         return "archive"
     if path.parent == N5_ROOT:
         return "support"
-    if "text_book/topic_1" in lower or "text_book/topic_2" in lower:
+    if "text_book/topic_1" in lower or "text_book/topic_2" in lower or "text_book/topic_5" in lower:
         if path.suffix.lower() in {".xlsx", ".accdb", ".jpg", ".png", ".txt", ".onepkg"}:
             return "data"
         return "primary"
@@ -961,7 +1031,7 @@ def write_critic_md(gates: list[dict], manifest: list[dict], external_evidence: 
         "# Nated 5 Critic Loop",
         "",
         "## Pass 1 - Syllabus Against Sources",
-        "Topic 1 and Topic 2 are directly backed by Nated_5 textbook folders. Topic 4 is backed by supplied primary-evidence DOCX files from OneDrive and the 2026-05-10 Downloads safe files. Topic 5 is held until matching source files are supplied.",
+        "Topic 1 and Topic 2 are directly backed by Nated_5 textbook folders. Topic 4 is backed by supplied primary-evidence DOCX files from OneDrive and the 2026-05-10 Downloads safe files. Topic 5 now starts with the repo-local Emerging Tech and ICT Impact source slice, while later cybercrime, prevention, and ethics files remain classified for follow-up gates.",
         "",
         "## Pass 2 - Gate Completeness",
         "Every implemented gate has a primary source, learner task, lecturer assessment cue, leak identifier, evidence list, and CBT progression.",

@@ -1,0 +1,1522 @@
+{
+  "generatedAt": "2026-05-14T22:14:03",
+  "syllabusSource": "theory_and_guides/Nated/N4-N6 Computer Practice Syllabus.pdf",
+  "sourceRoot": "theory_and_guides/Nated/Nated_6",
+  "integrationBrief": "Codex_Integration_Brief_Sankofa_N6_Web_App.md",
+  "strategy": "Use the syllabus as a minimum boundary, then add scenario reasoning, examiner wording, CBT progression, lecturer evidence, and leak-marked learning paths.",
+  "gates": [
+    {
+      "id": "n6-module2-source",
+      "moduleId": "module-2",
+      "moduleTitle": "Module 2",
+      "gateLabel": "N6 Module 2 Source Gate",
+      "learnerTitle": "Formula and Practical Recovery Control",
+      "integrationFocus": "Interactive formula, lookup, and practical workbook recovery aligned to the Sankofa N6 integration brief.",
+      "primarySnippet": [
+        "N6 Computer Practice Module 2",
+        "Student Walkthrough Pack: Spreadsheets, Formulas, Macros and Charts",
+        "Purpose: this file teaches the why and the how before the learner touches the task. It is aligned only to the uploaded Module 2 spreadsheet material. Anything not shown in that material is excluded from this production gate.",
+        "Module 2 Corrective Addendum",
+        "Spreadsheets: recovery drills for formulas, macros, charts and print setup",
+        "Sankofa N6 Computer Practice | Corrective addendum, not a full rebuild"
+      ],
+      "learnerTask": "Complete a formula decision ladder, correct one workbook leak, and explain why the chosen function fits the instruction.",
+      "lecturerAssessment": "Mark function choice, evidence workbook control, and whether the learner explains the command before executing it.",
+      "leakCode": "EXCEL_FUNCTIONS",
+      "evidence": [
+        "formula decision ladder",
+        "corrected workbook evidence",
+        "function-fit explanation"
+      ],
+      "progression": [
+        "ELIM 15: remove wrong function families and manual shortcuts",
+        "ELIM 18: choose between close formula distractors",
+        "Level 4/5: justify the function, cell evidence, and output check under time"
+      ],
+      "excellenceLayer": [
+        "Use syllabus scope as the minimum, then require workbook verification and method explanation.",
+        "Route weak submissions to targeted recovery drills before a timed practical release."
+      ],
+      "primarySources": [
+        {
+          "label": "Module 2 Student Walkthrough",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Student_Walkthrough.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Module 2 Targeted Recovery Drills",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/01_Module2_Targeted_Recovery_Drills.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "Module 2 Lecturer Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Lecturer_Guide.docx",
+          "role": "support"
+        },
+        {
+          "label": "Module 2 Training Hub",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Training_Hub.html",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Module 2 Exam Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Exam_Paper_200_Marks.docx",
+          "role": "assessment"
+        },
+        {
+          "label": "Module 2 Memo Rubric",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Memo_Rubric_Guide.docx",
+          "role": "assessment"
+        }
+      ]
+    },
+    {
+      "id": "n6-module3-answer-engine",
+      "moduleId": "module-3",
+      "moduleTitle": "Module 3",
+      "gateLabel": "N6 Module 3 Answer Engine",
+      "learnerTitle": "Information Systems Exam Answer Builder",
+      "integrationFocus": "Theory answer-builder that moves learners from recall into examiner-ready explanation.",
+      "primarySnippet": [
+        "Theory answer-builder that moves learners from recall into examiner-ready explanation.",
+        "Build a three-part information-systems answer: term, scenario meaning, and consequence."
+      ],
+      "learnerTask": "Build a three-part information-systems answer: term, scenario meaning, and consequence.",
+      "lecturerAssessment": "Mark whether the answer explains meaning in context instead of listing disconnected theory words.",
+      "leakCode": "THEORY_EXPLANATION",
+      "evidence": [
+        "three-part answer builder",
+        "self-graded correction note",
+        "lecturer-ready explanation paragraph"
+      ],
+      "progression": [
+        "ELIM 15: remove one-word answers",
+        "ELIM 18: choose the strongest explanation from close distractors",
+        "Level 4/5: write a complete examiner-style paragraph with consequence"
+      ],
+      "excellenceLayer": [
+        "Require answer structure and misconception feedback, not only topic coverage.",
+        "Use the critic-loop pack to reject vague theory summaries."
+      ],
+      "primarySources": [
+        {
+          "label": "Module 3 Student Walkthrough",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/02_Student_Walkthrough.html",
+          "role": "primary"
+        },
+        {
+          "label": "Module 3 Theory Drills",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/03_Theory_Drills.html",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "Module 3 Critic Loop Audit",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/01_Critic_Loop_Audit.html",
+          "role": "support"
+        },
+        {
+          "label": "Module 3 Lecturer Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/04_Lecturer_Guide.html",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Module 3 Exam Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/05_Exam_Paper_160.html",
+          "role": "assessment"
+        },
+        {
+          "label": "Module 3 Memo Rubric",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/06_Memo_Rubric.html",
+          "role": "assessment"
+        }
+      ]
+    },
+    {
+      "id": "n6-module4-command-sim",
+      "moduleId": "module-4",
+      "moduleTitle": "Module 4",
+      "gateLabel": "N6 Module 4 Command Simulator",
+      "learnerTitle": "System Software Command Simulation",
+      "integrationFocus": "Command simulator for system software decisions, syntax control, and consequence checking.",
+      "primarySnippet": [
+        "Module 4 Student Walkthrough",
+        "DOS and System Software Without Fear",
+        "Sankofa N6 Computer Practice | Module 4: System Software | Built with 3-Pass Analysis + Negative Critic Loop",
+        "Syntax, Wildcards, Directories and Batch Files",
+        "Sankofa N6 Computer Practice | Module 4: System Software | Built with 3-Pass Analysis + Negative Critic Loop",
+        "Section A: Command recognition"
+      ],
+      "learnerTask": "Select the correct system software action, explain the command consequence, and verify the safer output.",
+      "lecturerAssessment": "Mark command selection, risk reasoning, and whether the learner can reject unsafe or irrelevant actions.",
+      "leakCode": "INSTRUCTION_CONTROL",
+      "evidence": [
+        "command decision table",
+        "simulation explanation",
+        "safe-output verification note"
+      ],
+      "progression": [
+        "ELIM 15: remove commands that do not match the task verb",
+        "ELIM 18: choose between close system-software distractors",
+        "Level 4/5: explain the consequence and verify the output path"
+      ],
+      "excellenceLayer": [
+        "Push beyond definitions into command consequence and safe execution.",
+        "Use simulator evidence before releasing timed practical work."
+      ],
+      "primarySources": [
+        {
+          "label": "Module 4 Student Walkthrough",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/01_Module4_Student_Walkthrough.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Module 4 Command Drill Pack",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/02_Module4_Command_Drill_Pack.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "Module 4 Command Simulation Addendum",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/03_Module4_Command_Simulation_Addendum.docx",
+          "role": "support"
+        },
+        {
+          "label": "Module 4 Lecturer Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/03_Module4_Lecturer_Guide.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Module 4 Exam Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/04_Module4_Exam_Paper_160_Marks.docx",
+          "role": "assessment"
+        },
+        {
+          "label": "Module 4 Memo Rubric",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/05_Module4_Memo_Rubric_Guide.docx",
+          "role": "assessment"
+        }
+      ]
+    },
+    {
+      "id": "n6-module5-security",
+      "moduleId": "module-5",
+      "moduleTitle": "Module 5",
+      "gateLabel": "N6 Module 5 Security Gate",
+      "learnerTitle": "Virus, Security, and Prevention Reasoning",
+      "integrationFocus": "Security and virus theory converted into risk recognition, technical wording, and prevention decisions.",
+      "primarySnippet": [
+        "Module 5 Student Walkthrough",
+        "Viruses and Protection, taught slowly and exam-first",
+        "Sankofa N6 Computer Practice | Module 5: Viruses | CRITIC_LOOP Edition",
+        "Define, Differentiate, Prevent, Detect",
+        "Sankofa N6 Computer Practice | Module 5: Viruses | CRITIC_LOOP Edition",
+        "Section A: Definition drills"
+      ],
+      "learnerTask": "Classify the security risk, explain the infection or prevention clue, and recommend a defensible action.",
+      "lecturerAssessment": "Mark technical wording, prevention fit, and whether the learner avoids generic security advice.",
+      "leakCode": "COMMUNICATION_THEORY",
+      "evidence": [
+        "security risk classifier",
+        "technical wording correction",
+        "prevention recommendation"
+      ],
+      "progression": [
+        "ELIM 15: remove generic safety statements",
+        "ELIM 18: choose the precise risk and prevention match",
+        "Level 4/5: defend the prevention action in scenario language"
+      ],
+      "excellenceLayer": [
+        "Make technical wording markable so learners stop using broad safety slogans.",
+        "Route weak prevention reasoning to a custom learning path before assessment."
+      ],
+      "primarySources": [
+        {
+          "label": "Module 5 Student Walkthrough",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/01_Module5_Student_Walkthrough.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Module 5 Virus Drill Pack",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/02_Module5_Virus_Drill_Pack.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "Module 5 Lecturer Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/03_Module5_Lecturer_Guide.docx",
+          "role": "support"
+        },
+        {
+          "label": "Module 5 Technical Wording Addendum",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/04_Module5_Technical_Wording_Addendum.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Module 5 Exam Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/04_Module5_Exam_Paper_120_Marks.docx",
+          "role": "assessment"
+        },
+        {
+          "label": "Module 5 Memo Rubric",
+          "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/05_Module5_Memo_Rubric_Guide.docx",
+          "role": "assessment"
+        }
+      ]
+    }
+  ],
+  "manifest": [
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/10Birds.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 217394
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/10Clip.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 333152
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/10Form.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 166833
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/7Animals.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 187268
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/7Asia.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 270087
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/7EndangeredGuide.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 4515393
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/8Amphibians.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 61974
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/8Hang.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8506
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/8Status.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14373
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/9Cheetahs.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1625930
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/9Notebook.onepkg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 318710
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/9TechToSaveES.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 289072
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Question Paper/Sample Exam Paper A_Question Paper.docx",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1437917
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Question Paper/~$mple Exam Paper A_Question Paper.docx",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 162
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U10 DATA FILES/T1U10Act1Notes.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 18828
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U10 DATA FILES/T1U10ExamPrep.docx",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 10992
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/00001.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11315
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0001.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 37599
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0002.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 20689
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0003.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 20739
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0004.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 23764
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0005.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 22475
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0006.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 20561
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0007.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 17957
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0008.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11034
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0009.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11855
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0010.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 16769
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0011.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13908
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0012.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 10715
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0013.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 53039
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0014.png",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 37548
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/fssort.ini",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 151
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Tech Terms Setup.exe",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1818635
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Video.mp4",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 3576909
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act10Bakery.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 31184
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act11TrackComment.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 24726
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act12CompareMerge.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14365
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act12Edit.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14612
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act12Reviewed.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 15372
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act13Share.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11031
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act14Cap.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 89123
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act14Science.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 212171
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act15BkMark.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 48693
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act16Choices.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1062875
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17Abstract.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 16484
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17ChartInt.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13991
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17Funds.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 76529
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17Link.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 18698
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17Plagiarism.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 86340
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17School.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8158
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act18Bib.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 46617
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act19Letter.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 21933
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act19Survey.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39936
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act20Judges.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 18933
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act22Report.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 112900
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act6Chart.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13656
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act6Stats.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 17395
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act8TextBox.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 208917
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act9Drones.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 743085
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep1Speech.docx",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 23241
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep2Vote.docx",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 18041
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep3Stats.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 17418
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep4Int.docx",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 486166
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep6Rhino.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 9448
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep7Abstract.docx",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38109
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U7 DATA FILES/T1U7Act1ModernReport.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 980986
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U7 DATA FILES/T1U7Act3SalesY1toY3.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11356
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U7 DATA FILES/T1U7Act4BusinessPlan/BusinessPlanTemplate.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1295018
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U7 DATA FILES/T1U7Act4BusinessPlan/HomeBusinessTemplate.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 385310
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/AdditionalActivities_IF/IF_1.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13945
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/AdditionalActivities_IF/IF_2.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13908
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act10Licence.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8924
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act11Tutor.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7797
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act12Text.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 12248
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act13GuestList.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8678
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act14Users.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7929
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act15Egypt.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 9346
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act16Rainfall.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7823
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act17Books.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 9545
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act18Invoice.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 12590
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act19Error.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 9997
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act1Revision.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 12101
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act20Athletes.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 9198
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act21Vegetables.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8669
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act22Orders.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8938
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act23Earnings.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11353
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act24Rating.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 12330
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act25Calculator.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8853
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act26Interest.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8910
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act28Dance.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13001
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act29Magazine.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 29482
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act2Fundraising.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13104
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act3Marks.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11201
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act4Test.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8131
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act5Smartphones.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 16235
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act6Birthdata.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11071
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act7Sales.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 22936
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act8Facebook.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8126
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act9Productivity.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11136
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8ExamPrep.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14090
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8ExamPrepIF.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 22096
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act1Culture.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7302
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act1Delegates.accdb",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 462848
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act1Delegates.txt",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1596
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act2Expo.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 41742
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act2List.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 8417
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act3Account.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13929
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act3AnimalList.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 7964
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act4Electricity.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11893
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act5Survey.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 16897
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act6Clothing.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 11922
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act7Damages.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 28041
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act8Bookings.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 17284
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9ExamPrep.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 20570
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U2 DATA FILES/T3U2Act6Rhino.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 25913
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U3 DATA FILES/Choosing a blogging platform.pdf",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 2772996
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U3 DATA FILES/OneTwoTrees.ttf",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 244128
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U3 DATA FILES/T3U3Act4Books.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 3456039
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U3 DATA FILES/T3U3Act4Members.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 9417
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U3 DATA FILES/T3U3Act4ReadingOwl.jpg",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 444570
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_A_Upgrade_Plan.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38476
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_A_Upgrade_Plan_CRITIC_LOOP.docx",
+      "classification": "support",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39418
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_B_Student_Mastery_Pack.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38134
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_B_Student_Mastery_Pack_CRITIC_LOOP.docx",
+      "classification": "support",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38984
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_C_Practical_Workbook.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14956
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_C_Practical_Workbook_CRITIC_LOOP.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 17128
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/N6 Computer Practice Mastery Assessment 300 Mark Sankofa.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 23015
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/01_Module2_Targeted_Recovery_Drills.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38947
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/01_Module2_Targeted_Recovery_Drills.pdf",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 90948
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_A_Upgrade_Plan.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38476
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_A_Upgrade_Plan_CRITIC_LOOP.docx",
+      "classification": "support",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39418
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_B_Student_Mastery_Pack.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38134
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_B_Student_Mastery_Pack_CRITIC_LOOP.docx",
+      "classification": "support",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38984
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_C_Practical_Workbook.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 14956
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_C_Practical_Workbook_CRITIC_LOOP.xlsx",
+      "classification": "data",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 17128
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Exam_Paper_200_Marks.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40335
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Lecturer_Guide.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38749
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Memo_Rubric_Guide.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38006
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Student_Walkthrough.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40645
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Training_Hub.html",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 4952
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/01_Critic_Loop_Audit.html",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 8319
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/02_Module3_Exam_Answer_Engine_Addendum.docx",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39005
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/02_Module3_Exam_Answer_Engine_Addendum.pdf",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 96055
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/02_Student_Walkthrough.html",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 14219
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/03_Theory_Drills.html",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 8698
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/04_Lecturer_Guide.html",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 11540
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/05_Exam_Paper_160.html",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 6279
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/06_Memo_Rubric.html",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 6354
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/07_Alignment_Matrix.html",
+      "classification": "support",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 5980
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/index.html",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 4237
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/02_Module3_Exam_Answer_Engine_Addendum.docx",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39005
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/02_Module3_Exam_Answer_Engine_Addendum.pdf",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 96055
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/index.html",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 3512
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Alignment_Checklist.html",
+      "classification": "support",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 5163
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Exam_Style_Question_Bank_120_Marks.html",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 4529
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Lecturer_Guide.html",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 6354
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Memo_and_Marking_Guide.html",
+      "classification": "assessment",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 5074
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Student_Walkthrough.html",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 13806
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Theory_Drill_Pack.html",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 5741
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/00_Module4_3PASS_NEGATIVE_CRITIC_LOOP_Audit.docx",
+      "classification": "support",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38677
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/01_Module4_Student_Walkthrough.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39643
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/02_Module4_Command_Drill_Pack.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 37910
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/03_Module4_Command_Simulation_Addendum.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38483
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/03_Module4_Command_Simulation_Addendum.pdf",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 92052
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/03_Module4_Lecturer_Guide.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38186
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/04_Module4_Exam_Paper_160_Marks.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 37902
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/05_Module4_Memo_Rubric_Guide.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38281
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/06_Module4_HTML_Training_Hub.html",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1802
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/00_Module5_3PASS_NEGATIVE_CRITIC_LOOP_Audit.docx",
+      "classification": "support",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38480
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/01_Module5_Student_Walkthrough.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38536
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/02_Module5_Virus_Drill_Pack.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 37958
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/03_Module5_Lecturer_Guide.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 37860
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/04_Module5_Exam_Paper_120_Marks.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 37599
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/04_Module5_Technical_Wording_Addendum.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38278
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/04_Module5_Technical_Wording_Addendum.pdf",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 78024
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/05_Module5_Memo_Rubric_Guide.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38134
+    },
+    {
+      "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/06_Module5_HTML_Training_Hub.html",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 1820
+    }
+  ]
+}

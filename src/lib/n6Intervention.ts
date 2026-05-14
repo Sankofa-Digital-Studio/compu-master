@@ -1,6 +1,130 @@
 import type { InterventionAssessment } from "@/lib/n5Intervention";
+import type { InterventionQuestion } from "@/lib/n5Intervention";
 import { getAssessmentResourcePlan } from "@/lib/contentRegistry";
 import { getAssessmentEvidencePlan } from "@/lib/contentRegistry";
+import { nated6Gates, type Nated6Gate } from "@/lib/nated6GateLibrary";
+import type { LeakCode } from "@/lib/interventionAttempt";
+
+const validN6LeakCodes = new Set<LeakCode>([
+  "EXCEL_FUNCTIONS",
+  "THEORY_EXPLANATION",
+  "INSTRUCTION_CONTROL",
+  "COMMUNICATION_THEORY",
+  "TIME_DISCIPLINE",
+  "INTEGRATION_CONTROL",
+  "SCREENSHOT_EVIDENCE",
+]);
+
+function asN6LeakCode(value: string): LeakCode {
+  return validN6LeakCodes.has(value as LeakCode) ? (value as LeakCode) : "INSTRUCTION_CONTROL";
+}
+
+function buildNated6Question(gate: Nated6Gate, index: number): InterventionQuestion {
+  const gateLeak = asN6LeakCode(gate.leakCode);
+  const evidenceCue = gate.evidence[0] ?? "lecturer-markable evidence";
+  const sourceCue = gate.primarySnippet[0] ?? gate.integrationFocus;
+
+  return {
+    id: `${gate.id}-q${index + 1}`,
+    prompt: `For ${gate.learnerTitle}, which action matches the Sankofa N6 source-led requirement?`,
+    options: [
+      `${gate.learnerTask} Evidence: ${evidenceCue}.`,
+      "Answer from memory and skip the source pack evidence.",
+      "Submit a generic theory paragraph without scenario wording.",
+      "Move to the next module before lecturer review.",
+    ],
+    correctIndex: 0,
+    leak: gateLeak,
+    rationale: `The correct action follows the source cue: ${sourceCue}`,
+    rubricCategory: "INSTRUCTION_CONTROL",
+    marks: 20,
+  };
+}
+
+function buildNated6GateAssessments(gates: Nated6Gate[]): InterventionAssessment[] {
+  return gates.map((gate, index) => {
+    const previousGate = index > 0 ? gates[index - 1].id : "n6-gate-04";
+    const gateLeak = asN6LeakCode(gate.leakCode);
+
+    return {
+      id: gate.id,
+      moduleId: gate.moduleId,
+      sectionCode: gate.moduleTitle,
+      progressState: "Practice",
+      evidenceRequired: gate.evidence,
+      nextAction:
+        gate.progression[2] ??
+        "Complete source-backed evidence, then request lecturer release review.",
+      code: gate.gateLabel,
+      title: gate.learnerTitle,
+      description: gate.learnerTask,
+      durationMinutes: 45,
+      readingWindowMinutes: 8,
+      target: gate.integrationFocus,
+      rubricFocus: [
+        "Source evidence",
+        "CBT progression",
+        "Lecturer-markable explanation",
+        gateLeak.replaceAll("_", " "),
+      ],
+      status: "locked",
+      totalMarks: 100,
+      mode: gate.id.includes("module2") || gate.id.includes("module4") ? "hybrid" : "theory",
+      applicationLabel: "NATED_6_SOURCE_LED",
+      examScopeLabel: `${gate.moduleTitle} source-led gate`,
+      examLens:
+        "This live gate uses the N6 Sankofa source pack, treats the syllabus as a floor, and adds scenario reasoning, evidence control, leak routing, and lecturer intervention.",
+      descriptors: [
+        gate.integrationFocus,
+        gate.lecturerAssessment,
+        `Leak identifier: ${gate.leakCode}`,
+      ],
+      progressionSteps: gate.progression,
+      studyGuideReference: [
+        "Nated 6 source-led learner gates",
+        "Nated 6 lecturer gate pack",
+        ...gate.primarySources.map((source) => source.label),
+      ],
+      masteryRole: "application_gate",
+      requiresCompletionOf: [previousGate],
+      ...getAssessmentResourcePlan(gate.id),
+      extractedEvidenceIds: getAssessmentEvidencePlan(gate.id),
+      questions: [
+        buildNated6Question(gate, 0),
+        {
+          id: `${gate.id}-q2`,
+          prompt: `What progression pattern must be complete before ${gate.gateLabel} progresses?`,
+          options: [
+            gate.progression.join(" -> "),
+            "Open the HTML hub once.",
+            "Submit any answer with the right keyword.",
+            "Skip lecturer evidence if the learner feels confident.",
+          ],
+          correctIndex: 0,
+          leak: "TIME_DISCIPLINE",
+          rationale: "The N6 source-led flow keeps ELIM 15, ELIM 18, and Level 4/5 progression discipline.",
+          rubricCategory: "TIME_CONTROL",
+          marks: 20,
+        },
+        {
+          id: `${gate.id}-q3`,
+          prompt: "Which evidence bundle is acceptable for lecturer review?",
+          options: [
+            gate.evidence.join(", "),
+            "One unsourced sentence from memory.",
+            "A screenshot without explanation.",
+            "A file name only.",
+          ],
+          correctIndex: 0,
+          leak: "SCREENSHOT_EVIDENCE",
+          rationale: "Lecturer release depends on markable evidence, not passive content access.",
+          rubricCategory: "VERIFICATION_DISCIPLINE",
+          marks: 20,
+        },
+      ],
+    };
+  });
+}
 
 export const n6Assessments: InterventionAssessment[] = [
   {
@@ -557,4 +681,5 @@ export const n6Assessments: InterventionAssessment[] = [
       },
     ],
   },
+  ...buildNated6GateAssessments(nated6Gates),
 ];

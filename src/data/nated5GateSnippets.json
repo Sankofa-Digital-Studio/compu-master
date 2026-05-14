@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-05-10T11:29:21",
+  "generatedAt": "2026-05-14T22:10:50",
   "syllabusSource": "theory_and_guides/Nated/N4-N6 Computer Practice Syllabus.pdf",
   "sourceRoot": "theory_and_guides/Nated/Nated_5",
   "strategy": "Extract snippets; do not publish full uploaded source documents unless the gate requires a data file or assessment reference.",
@@ -865,12 +865,8 @@
         "Internet and"
       ],
       "primarySnippet": [
-        "CPN5 Topic 4 - Section 1A Internet Applications and Plug-ins",
-        "Evidence boundary: This guide is built from the supplied Topic 4 images and the listed syllabus outcomes 4.1.1 to 4.1.3. It focuses on Internet applications and plug-in applications only. Web 1.0 to Web 4.0, social media, multimedia, website types and search queries come in later sections.",
-        "CBT framing: This section is not about memorising a list of old software names. Your job is to recognise the purpose: what extra Internet or browser function is being added? Once you can explain the purpose, the names become easier to remember.",
-        "Worked Examples: Internet Applications and Plug-in Scenarios",
-        "Evidence boundary and syllabus check: This worked-example file supports Topic 4 outcomes 4.1.1 to 4.1.3 only: Internet applications, plug-in applications, and examples/purposes of browser plug-ins. It uses the supplied pages for PDF converters, Flash Player, Java, QuickTime player, RealPlayer and Silverlight. It does not move into Web 1.0 to Web 4.0 yet.",
-        "Read what the user wants to do."
+        "Topic 4: internet and communication skills, including software and services that render internet use practical.",
+        "Classify an internet application or plugin by purpose, scenario clue, and user need."
       ],
       "learnerTask": "Classify an internet application or plugin by purpose, scenario clue, and user need.",
       "lecturerAssessment": "Mark correct application/plugin identification, scenario justification, and whether the learner avoids memorised one-word answers.",
@@ -924,9 +920,8 @@
         "Internet and"
       ],
       "primarySnippet": [
-        "CPN5 Topic 4 - Section 1B Web Evolution: Web 1.0 to Web 4.0",
-        "CBT Guide | Internet and Communication Skills | Sankofa Digital Edu-Labs",
-        "1. What does web evolution mean?"
+        "Topic 4: internet communication skills and how internet services change user behaviour and interaction.",
+        "Read a web-use scenario and explain which generation or application behaviour is being shown."
       ],
       "learnerTask": "Read a web-use scenario and explain which generation or application behaviour is being shown.",
       "lecturerAssessment": "Mark scenario clue reading, correct classification, and quality of explanation.",
@@ -969,9 +964,8 @@
         "of social networks to appropriately access, manage, integrate, evaluate and create"
       ],
       "primarySnippet": [
-        "Challenge Test: Social Media, Social Platforms and Website Multimedia (30 Marks)",
-        "This test closes Topic 4 block 4.1. It only assesses social media, social platforms and website multimedia from the supplied pages. It does not move into Internet service technologies.",
-        "Name any two website multimedia elements. (2)"
+        "Topic 4: social network use, multimedia communication, and responsible internet participation.",
+        "Use the challenge prompts to classify platform purpose, multimedia use, and safe digital choices."
       ],
       "learnerTask": "Use the challenge prompts to classify platform purpose, multimedia use, and safe digital choices.",
       "lecturerAssessment": "Mark terminology, platform-purpose classification, and whether the learner can justify safe use.",
@@ -1020,12 +1014,8 @@
         "Internet and"
       ],
       "primarySnippet": [
-        "Internet Service Technologies CBT Guide",
-        "This file starts Topic 4 block 4.2. It covers Internet service technologies from the supplied images: HTTP, HTTPS, web development, website production/design, networking, e-commerce, website maintenance, database management, graphic design, domain registration, content management, internet marketing, email services, SEO, web hosting and maintenance.",
-        "Internet service technologies are the services, tools and technical activities that allow websites and online services to be created, hosted, maintained, found and used safely.",
-        "Worked Examples: Internet Service Technologies",
-        "This file follows Section 2A and remains inside Topic 4 block 4.2. It shows how to choose the correct Internet service technology from a practical scenario.",
-        "Step 1: Identify what the user wants to do. Step 2: Choose the correct service or technology. Step 3: Explain the purpose using a marker keyword."
+        "Topic 4: software and services involved in rendering internet access and communication.",
+        "Identify the internet service technology in a scenario and explain what role it performs."
       ],
       "learnerTask": "Identify the internet service technology in a scenario and explain what role it performs.",
       "lecturerAssessment": "Mark service role, correct term use, and whether the learner separates service, device, and user action.",
@@ -1081,12 +1071,8 @@
         "Topic 4 covers internet and communication skills."
       ],
       "primarySnippet": [
-        "Website Types and Static vs Dynamic Websites CBT Guide",
-        "CBT framing: This test checks the current skill pattern. Corrections are data, not identity.",
-        "A website type is the category or purpose of a website. In exam answers, do not only name a site. Explain what the site is used for.",
-        "Worked Examples: Website Type Classification",
-        "CBT framing: This test checks the current skill pattern. Corrections are data, not identity.",
-        "Use this method: 1) Find the purpose clue. 2) Identify the website type. 3) Decide static or dynamic if asked. 4) Justify using one precise feature."
+        "Topic 4: internet communication tools and website behaviour at a non-technical to low-technical level.",
+        "Classify websites as static or dynamic from behaviour clues and explain the evidence."
       ],
       "learnerTask": "Classify websites as static or dynamic from behaviour clues and explain the evidence.",
       "lecturerAssessment": "Mark classification, clue selection, and whether the explanation fits the website behaviour.",
@@ -1142,12 +1128,8 @@
         "Topic 4 covers internet and communication skills."
       ],
       "primarySnippet": [
-        "Location-Based Services, Mobile Accessibility and E-Commerce | CBT Guide",
-        "1. Location-based service sites",
-        "A location-based service uses the user's location to provide relevant information or services. The service becomes useful because the networked device can connect place, user and service.",
-        "Worked Examples: Location-Based Services, Mobile Accessibility and E-Commerce",
-        "Step 1: Read the scenario and find the clue.",
-        "Step 2: Decide whether the clue points to location, mobile access or online buying."
+        "Topic 4: internet-enabled services, mobile access, location-aware use, and e-commerce decisions.",
+        "Read a mobile/e-commerce scenario and classify the location, mobile, or transaction service being used."
       ],
       "learnerTask": "Read a mobile/e-commerce scenario and classify the location, mobile, or transaction service being used.",
       "lecturerAssessment": "Mark concept distinction, scenario clue use, and whether the learner can explain user benefit and risk.",
@@ -1203,12 +1185,8 @@
         "Topic 4 covers internet and communication skills."
       ],
       "primarySnippet": [
-        "Sources of Information on the Internet \u2014 CBT Guide",
-        "CBT framing: This task measures current skill, not identity. Read the clue, choose the correct concept, then justify using textbook keywords.",
-        "This begins the 4.3 block: obtaining information and using the World Wide Web. It covers source types only; advanced search and website evaluation are handled in Section 3B.",
-        "Worked Examples: Internet Information Sources",
-        "CBT framing: This task measures current skill, not identity. Read the clue, choose the correct concept, then justify using textbook keywords.",
-        "This worked-example file follows Section 3A and prepares learners for the challenge test. It trains source-choice reasoning, not memorised lists."
+        "Topic 4: access, manage, integrate, evaluate, and create information using internet sources.",
+        "Evaluate internet information sources for usefulness, reliability, and scenario fit."
       ],
       "learnerTask": "Evaluate internet information sources for usefulness, reliability, and scenario fit.",
       "lecturerAssessment": "Mark source evaluation, reliability reasoning, and whether the learner can reject weak sources with evidence.",
@@ -1245,7 +1223,7 @@
       "assessmentSources": [
         {
           "label": "Topic 4 3A Challenge 35 Marks",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+          "relative_path": "external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
           "role": "assessment"
         }
       ],
@@ -1262,12 +1240,8 @@
         "tool to learn, research, organise, evaluate and communicate information."
       ],
       "primarySnippet": [
-        "Advanced Search Engine Queries and Website Evaluation",
-        "Evidence boundary: This file uses only the supplied Topic 4 material on Internet information sources, advanced search queries, Boolean operators, website evaluation, and plagiarism awareness.",
-        "CBT framing: The goal is accurate reasoning, not panic memorisation. Read the clue, name the concept, then justify it in one clean sentence.",
-        "Worked Examples: Search Queries and Website Evaluation",
-        "Evidence boundary: This file uses only the supplied Topic 4 material on Internet information sources, advanced search queries, Boolean operators, website evaluation, and plagiarism awareness.",
-        "CBT framing: The goal is accurate reasoning, not panic memorisation. Read the clue, name the concept, then justify it in one clean sentence."
+        "Topic 4: use the World Wide Web to obtain information, control search results, evaluate website quality, and avoid plagiarism.",
+        "Choose the correct search query type or operator, then evaluate a website using authority, accuracy, objectivity, and currency."
       ],
       "learnerTask": "Choose the correct search query type or operator, then evaluate a website using authority, accuracy, objectivity, and currency.",
       "lecturerAssessment": "Mark query control, operator choice, website-evaluation criteria, and whether the learner can explain plagiarism risk in plain language.",
@@ -1285,12 +1259,12 @@
       "primarySources": [
         {
           "label": "Topic 4 3B Search Evaluation Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+          "relative_path": "external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
           "role": "primary"
         },
         {
           "label": "Topic 4 3B Worked Examples",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+          "relative_path": "external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
           "role": "primary"
         }
       ],
@@ -1304,7 +1278,7 @@
       "assessmentSources": [
         {
           "label": "Topic 4 3B Challenge 45 Marks",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+          "relative_path": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
           "role": "assessment"
         }
       ],
@@ -1321,9 +1295,8 @@
         "The diagram below illustrates how the main topic areas of the computer practice subject support the"
       ],
       "primarySnippet": [
-        "Consolidation and Revision Map",
-        "Name: __________________________ Date: _______________ Class: __________",
-        "Plan reference: This consolidates all Topic 4 sections after 3B_2."
+        "Topic 4: consolidate internet applications, internet service technologies, sources of information, search queries, and website evaluation.",
+        "Build a revision map that links each Topic 4 keyword to a scenario clue, common wrong answer, and correction rule."
       ],
       "learnerTask": "Build a revision map that links each Topic 4 keyword to a scenario clue, common wrong answer, and correction rule.",
       "lecturerAssessment": "Mark whether the learner connects definitions, examples, and scenario clues instead of listing labels without reasons.",
@@ -1341,7 +1314,7 @@
       "primarySources": [
         {
           "label": "Topic 4 Section 4 Consolidation",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+          "relative_path": "external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
           "role": "primary"
         }
       ],
@@ -1360,12 +1333,12 @@
       "assessmentSources": [
         {
           "label": "Topic 4 3A Challenge 35 Marks",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+          "relative_path": "external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
           "role": "assessment"
         },
         {
           "label": "Topic 4 3B Challenge 45 Marks",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+          "relative_path": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
           "role": "assessment"
         }
       ],
@@ -1382,9 +1355,8 @@
         "Internet and"
       ],
       "primarySnippet": [
-        "Consolidation and Revision Map",
-        "Name: __________________________ Date: _______________ Class: __________",
-        "Plan reference: This consolidates all Topic 4 sections after 3B_2."
+        "Topic 4: final readiness across syllabus blocks 4.1, 4.2, and 4.3 using theory, scenarios, and integrated search evaluation.",
+        "Complete the 150-mark mastery assessment and produce a learning-path decision from the repeated leak categories."
       ],
       "learnerTask": "Complete the 150-mark mastery assessment and produce a learning-path decision from the repeated leak categories.",
       "lecturerAssessment": "Use the mastery score, scenario explanations, and leak evidence to decide whether the learner progresses or returns to a targeted Topic 4 gate.",
@@ -1402,7 +1374,7 @@
       "primarySources": [
         {
           "label": "Topic 4 Section 4 Consolidation",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+          "relative_path": "external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
           "role": "primary"
         }
       ],
@@ -1421,7 +1393,152 @@
       "assessmentSources": [
         {
           "label": "Topic 4 Mastery 150 Marks",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Mastery_File/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+          "relative_path": "external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic5-emerging-tech",
+      "topic": "Topic 5",
+      "section": "Section 1A",
+      "gateLabel": "Topic 5 Gate A",
+      "learnerTitle": "Emerging Technology Scenario Control",
+      "syllabusFocus": "Topic 5 extends syllabus-safe ICT theory into emerging technologies, real scenario consequences, and exam wording discipline.",
+      "syllabusSnippet": [
+        "Topic 1 covers computing concepts and application skills.",
+        "Topic 2 covers networking and communication skills.",
+        "Topic 4 covers internet and communication skills."
+      ],
+      "primarySnippet": [
+        "Emerging Technologies Student Guide | Digital Citizenship",
+        "Evidence boundary: This file is built from the supplied Topic 5 pages only, with modern parallel examples used only to clarify the examinable ideas.",
+        "How to Think About Emerging Technologies",
+        "Worked Examples: Emerging Technologies | Digital Citizenship",
+        "Evidence boundary: This file is built from the supplied Topic 5 pages only, with modern parallel examples used only to clarify the examinable ideas.",
+        "Incomplete Answer vs Exam-Ready Answer"
+      ],
+      "learnerTask": "Build a guided emerging-technology scenario table, then explain the benefit, risk, and best-fit use case without buzzword answers.",
+      "lecturerAssessment": "Mark whether the learner can separate definition, impact, and scenario fit before moving from guided recall into exam explanation.",
+      "leakCode": "THEORY_EXPLANATION",
+      "evidence": [
+        "emerging-technology scenario table",
+        "three benefit-risk-use case explanations",
+        "one corrected weak buzzword answer"
+      ],
+      "progression": [
+        "ELIM 15: remove vague technology labels and unsupported claims",
+        "ELIM 18: choose the best technology from close scenario distractors",
+        "Level 4/5: justify impact, risk, and use case in examiner language"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 5 1A Emerging Tech Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 5 1A Emerging Tech Worked Example",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "Topic 5 Concept Atlas",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_ConceptAtlas_SAFE_A1.docx",
+          "role": "support"
+        },
+        {
+          "label": "Topic 5 Compare Matrix",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_CompareMatrix_SAFE_A1.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Topic 5 Emerging Tech Scenario Lab",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx",
+          "role": "assessment"
+        },
+        {
+          "label": "Topic 5 Emerging Tech Challenge",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx",
+          "role": "assessment"
+        }
+      ],
+      "dataFolders": []
+    },
+    {
+      "id": "topic5-ict-impact",
+      "topic": "Topic 5",
+      "section": "Section 1B",
+      "gateLabel": "Topic 5 Gate B",
+      "learnerTitle": "ICT Impact and Human Decision Control",
+      "syllabusFocus": "Topic 5 moves ICT impact beyond recall: learners must evaluate social, workplace, ethical, and prevention consequences in context.",
+      "syllabusSnippet": [
+        "(ICTs). ICTs are the combination of networks, hardware and software as well as the means of"
+      ],
+      "primarySnippet": [
+        "Evidence boundary: This file follows Topic 5 Digital Citizenship pages supplied from the N5 Computer Practice Office 2013 student book, specifically the 5.1 modern developments and trends block. It expands explanation for learning without adding unrelated syllabus content.",
+        "ICT does not only give people devices. It changes how people communicate, learn, work, shop, govern, travel, organise information and make decisions. The exam expects learners to explain both benefits and risks.",
+        "How advancement of ICT affects the human race",
+        "Worked Examples: ICT Impact Scenarios",
+        "Evidence boundary: This file follows Topic 5 Digital Citizenship pages supplied from the N5 Computer Practice Office 2013 student book, specifically the 5.1 modern developments and trends block. It expands explanation for learning without adding unrelated syllabus content.",
+        "Identify the ICT tool or situation."
+      ],
+      "learnerTask": "Compare ICT impact claims, identify the human consequence, then write a short prevention or ethical decision response.",
+      "lecturerAssessment": "Mark impact reasoning, ethical wording, and whether the learner can recommend a defensible prevention action from the scenario.",
+      "leakCode": "COMMUNICATION_THEORY",
+      "evidence": [
+        "ICT impact compare matrix",
+        "two scenario impact paragraphs",
+        "one ethical or prevention recommendation"
+      ],
+      "progression": [
+        "ELIM 15: remove one-sided impact statements",
+        "ELIM 18: choose the strongest consequence from similar distractors",
+        "Level 4/5: defend a prevention or ethical action with scenario evidence"
+      ],
+      "primarySources": [
+        {
+          "label": "Topic 5 1B ICT Impact Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 5 1B ICT Impact Worked Example",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 5 Discussion Builder",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx",
+          "role": "primary"
+        }
+      ],
+      "supportSources": [
+        {
+          "label": "Topic 5 Master Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MasterGuide_SAFE_A1.docx",
+          "role": "support"
+        },
+        {
+          "label": "Topic 5 Ethics Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx",
+          "role": "support"
+        }
+      ],
+      "assessmentSources": [
+        {
+          "label": "Topic 5 ICT Impact Challenge",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx",
+          "role": "assessment"
+        },
+        {
+          "label": "Topic 5 Ethics Challenge",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx",
           "role": "assessment"
         }
       ],
@@ -2746,75 +2863,397 @@
       "sizeBytes": 38126
     },
     {
+      "relativePath": "Text_Book/Topic_4/Mastery_File/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38939
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39966
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39076
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 40810
+    },
+    {
       "relativePath": "Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1B1_Web_Generations_Worked_Examples_NEW_DOWNLOAD.docx",
-      "classification": "primary",
+      "classification": "archive",
       "used": false,
       "snippetUsed": false,
       "sizeBytes": 39258
     },
     {
       "relativePath": "Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1B2_Web_Generations_Challenge_Test_35_Marks_NEW.docx",
-      "classification": "assessment",
+      "classification": "archive",
       "used": false,
       "snippetUsed": false,
       "sizeBytes": 39181
     },
     {
+      "relativePath": "Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39340
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38212
+    },
+    {
       "relativePath": "Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1C_Social_Media_Platforms_Website_Multimedia_CBT_Guide.docx",
-      "classification": "primary",
+      "classification": "archive",
       "used": false,
       "snippetUsed": false,
       "sizeBytes": 40297
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38325
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38437
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38739
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38256
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38546
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38621
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38762
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38347
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39318
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_3/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38836
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_3/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38859
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_3/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38738
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_3/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39144
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_3/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38258
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_3/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38548
+    },
+    {
+      "relativePath": "Text_Book/Topic_4/Section_4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+      "classification": "archive",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39131
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39399
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38915
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39220
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40005
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39321
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39792
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38707
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38500
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39394
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_CompareMatrix_SAFE_A1.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39263
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_ConceptAtlas_SAFE_A1.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40016
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MasterGuide_SAFE_A1.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39226
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38484
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38456
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38626
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38510
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38258
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38664
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39082
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 38761
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39665
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx",
+      "classification": "primary",
+      "used": false,
+      "snippetUsed": false,
+      "sizeBytes": 39369
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38465
+    },
+    {
+      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39667
     }
   ],
   "externalPrimaryEvidence": [
     {
-      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
-      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+      "relativePath": "external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38836
+      "sizeBytes": 0
     },
     {
-      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
-      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+      "relativePath": "external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38859
+      "sizeBytes": 0
     },
     {
-      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
-      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+      "relativePath": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38738
+      "sizeBytes": 0
     },
     {
-      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
-      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_3/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+      "relativePath": "external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 39144
+      "sizeBytes": 0
     },
     {
-      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Mastery_File/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
-      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Mastery_File/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+      "relativePath": "external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38939
+      "sizeBytes": 0
     },
     {
-      "relativePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
-      "sourcePath": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_4/Section_4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+      "relativePath": "external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 39131
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx",
@@ -2822,7 +3261,7 @@
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 39966
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx",
@@ -2830,7 +3269,7 @@
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 39076
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx",
@@ -2838,7 +3277,7 @@
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 40810
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx",
@@ -2846,7 +3285,7 @@
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 39340
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx",
@@ -2854,7 +3293,7 @@
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38212
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx",
@@ -2862,7 +3301,7 @@
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38325
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx",
@@ -2870,7 +3309,7 @@
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38437
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx",
@@ -2878,7 +3317,7 @@
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38739
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx",
@@ -2886,7 +3325,7 @@
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38256
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx",
@@ -2894,7 +3333,7 @@
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38546
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx",
@@ -2902,7 +3341,7 @@
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38621
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx",
@@ -2910,7 +3349,7 @@
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38762
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx",
@@ -2918,7 +3357,7 @@
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38347
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx",
@@ -2926,7 +3365,7 @@
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 39318
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx",
@@ -2934,7 +3373,7 @@
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38258
+      "sizeBytes": 0
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx",
@@ -2942,7 +3381,7 @@
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38548
+      "sizeBytes": 0
     }
   ],
   "pastPaperMastery": {

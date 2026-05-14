@@ -10,7 +10,7 @@ export type Nated5SourceRef = {
 
 export type Nated5Gate = {
   id: string;
-  topic: "Topic 1" | "Topic 2" | "Topic 4";
+  topic: "Topic 1" | "Topic 2" | "Topic 4" | "Topic 5";
   section: string;
   gateLabel: string;
   learnerTitle: string;

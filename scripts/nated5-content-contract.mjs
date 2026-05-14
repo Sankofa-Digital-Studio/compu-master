@@ -22,13 +22,7 @@ function walkFiles(dir) {
 
 const actualFiles = walkFiles(nated5Root)
   .map((file) => path.relative(nated5Root, file).split(path.sep).join("/"))
-  .filter((file) => {
-    if (file.startsWith("Text_Book/Topic_5/")) {
-      warnings.push(`Topic 5 source file is staged but not in the live gate contract yet: ${file}`);
-      return false;
-    }
-    return true;
-  });
+  .filter(Boolean);
 const manifestFiles = new Set(nated5Data.manifest.map((item) => item.relativePath));
 const snippetEvidenceFileNames = new Set(
   externalEvidence
@@ -81,6 +75,8 @@ const requiredGateIds = [
   "topic4-section3b",
   "topic4-section4",
   "topic4-mastery",
+  "topic5-emerging-tech",
+  "topic5-ict-impact",
 ];
 
 for (const gateId of requiredGateIds) {

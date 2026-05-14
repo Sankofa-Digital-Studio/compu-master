@@ -1,5 +1,6 @@
 import type { SubjectCode } from "@/lib/interventionAttempt";
 import { nated5Gates } from "@/lib/nated5GateLibrary";
+import { nated6Gates } from "@/lib/nated6GateLibrary";
 
 export type ContentAssetKind =
   | "lab"
@@ -198,6 +199,48 @@ const contentAssets: ContentAsset[] = [
     competencies: ["communication_theory", "theory_explanation", "interpretation"],
     paperTags: ["n6", "theory", "question_bank"],
     recommendedUse: ["recovery", "gate", "mock"],
+  },
+  {
+    id: "nated6-learner-gates",
+    title: "Nated 6 Source-Led Learner Gates",
+    shortLabel: "Nated 6 Gates",
+    subjectCodes: ["n6"],
+    kind: "guide",
+    format: "html",
+    relativePath: "public/nated6/learner-gates.html",
+    description:
+      "Mobile-responsive Sankofa N6 CBT gate library for Modules 2-5 with source-led progression, evidence, and leak routing.",
+    competencies: ["cbt_progression", "scenario_reasoning", "leak_mapping"],
+    paperTags: ["n6", "source_led", "modules_2_5"],
+    recommendedUse: ["recovery", "gate", "teacher_reference"],
+  },
+  {
+    id: "nated6-lecturer-pack",
+    title: "Nated 6 Lecturer Gate Pack",
+    shortLabel: "Nated 6 Lecturer",
+    subjectCodes: ["n6"],
+    kind: "guide",
+    format: "docx",
+    relativePath: "docs/Nated_6_Lecturer_Gate_Pack.docx",
+    description:
+      "Lecturer script, conceptual why, CBT progression, evidence list, and leak identifiers for the N6 source-led gates.",
+    competencies: ["teaching_script", "marking", "student_progression"],
+    paperTags: ["n6", "lecturer", "source_led"],
+    recommendedUse: ["teacher_reference", "gate"],
+  },
+  {
+    id: "nated6-content-manifest",
+    title: "Nated 6 Content Manifest",
+    shortLabel: "Nated 6 Manifest",
+    subjectCodes: ["n6"],
+    kind: "framework",
+    format: "md",
+    relativePath: "docs/nated6-content-manifest.md",
+    description:
+      "File-by-file classification of the N6 Module 2-5 source packs showing primary, support, assessment, data, and archive material.",
+    competencies: ["source_audit", "syllabus_alignment", "critic_loop"],
+    paperTags: ["n6", "manifest", "modules_2_5"],
+    recommendedUse: ["teacher_reference"],
   },
   {
     id: "n5-framework-spec",
@@ -525,8 +568,21 @@ const nated5AssessmentResourcePlans: Record<string, AssessmentResourcePlan> =
     ])
   );
 
+const nated6AssessmentResourcePlans: Record<string, AssessmentResourcePlan> =
+  Object.fromEntries(
+    nated6Gates.map((gate) => [
+      gate.id,
+      {
+        sourceAssetIds: ["syllabus-n4-n6", "nated6-learner-gates", "nated6-lecturer-pack", "nated6-content-manifest"],
+        remediationAssetIds: ["nated6-learner-gates", "nated6-lecturer-pack", "n6-theory-questions"],
+        sourceRationale: `${gate.gateLabel} uses the N6 Sankofa source pack for ${gate.moduleTitle}, treats the syllabus as a floor, and routes learner evidence through leak identifier ${gate.leakCode}.`,
+      } satisfies AssessmentResourcePlan,
+    ])
+  );
+
 export const assessmentResourcePlans: Record<string, AssessmentResourcePlan> = {
   ...nated5AssessmentResourcePlans,
+  ...nated6AssessmentResourcePlans,
   "gate-01": {
     sourceAssetIds: ["syllabus-n4-n6", "nated5-learner-gates", "nated5-content-manifest"],
     remediationAssetIds: ["nated5-learner-gates", "n5-theory-guide", "n5-readiness-guide"],
@@ -834,8 +890,16 @@ const nated5AssessmentEvidencePlans: Record<string, string[]> = Object.fromEntri
   ])
 );
 
+const nated6AssessmentEvidencePlans: Record<string, string[]> = Object.fromEntries(
+  nated6Gates.map((gate) => [
+    gate.id,
+    ["ev-n6-syllabus-scope", "ev-n6-practical-guide", "ev-n6-memo-marking"],
+  ])
+);
+
 export const assessmentEvidencePlans: Record<string, string[]> = {
   ...nated5AssessmentEvidencePlans,
+  ...nated6AssessmentEvidencePlans,
   "gate-01": ["ev-n5-intervention-order", "ev-n5-file-print-loss"],
   "gate-01b": [
     "ev-topic2-s1a-clue-method",

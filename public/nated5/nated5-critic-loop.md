@@ -1,7 +1,7 @@
 # Nated 5 Critic Loop
 
 ## Pass 1 - Syllabus Against Sources
-Topic 1 and Topic 2 are directly backed by Nated_5 textbook folders. Topic 4 is backed by supplied primary-evidence DOCX files from OneDrive and the 2026-05-10 Downloads safe files. Topic 5 is held until matching source files are supplied.
+Topic 1 and Topic 2 are directly backed by Nated_5 textbook folders. Topic 4 is backed by supplied primary-evidence DOCX files from OneDrive and the 2026-05-10 Downloads safe files. Topic 5 now starts with the repo-local Emerging Tech and ICT Impact source slice, while later cybercrime, prevention, and ethics files remain classified for follow-up gates.
 
 ## Pass 2 - Gate Completeness
 Every implemented gate has a primary source, learner task, lecturer assessment cue, leak identifier, evidence list, and CBT progression.

@@ -3,7 +3,7 @@ import { nated5Gates } from "@/lib/nated5GateLibrary";
 export type TopicTaskEntry = {
   code: string;
   label: string;
-  topic: "topic1" | "topic2" | "topic4";
+  topic: "topic1" | "topic2" | "topic4" | "topic5";
   section: string;
   type: "section_pack" | "mastery" | "guide" | "worked_example" | "challenge_test";
 };
@@ -11,6 +11,7 @@ export type TopicTaskEntry = {
 function normalizeNatedTopic(topic: string): TopicTaskEntry["topic"] {
   if (topic === "Topic 2") return "topic2";
   if (topic === "Topic 4") return "topic4";
+  if (topic === "Topic 5") return "topic5";
   return "topic1";
 }
 

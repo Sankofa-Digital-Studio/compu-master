@@ -6,11 +6,11 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 
 | Classification | Count |
 | --- | ---: |
-| archive | 133 |
-| assessment | 17 |
+| archive | 158 |
+| assessment | 21 |
 | exclude | 3 |
-| primary | 30 |
-| support | 5 |
+| primary | 46 |
+| support | 9 |
 
 ## Gate Coverage
 
@@ -39,6 +39,8 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 | Topic 4 Section 3B - Search Queries and Website Evaluation | Topic 4 3B Search Evaluation Guide<br>Topic 4 3B Worked Examples | None | VERIFICATION_DISCIPLINE |
 | Topic 4 Section 4 - Topic 4 Consolidation and Revision Map | Topic 4 Section 4 Consolidation | None | INSTRUCTION_CONTROL |
 | Topic 4 Mastery - Internet and Communication Skills Mastery | Topic 4 Section 4 Consolidation | None | TIME_DISCIPLINE |
+| Topic 5 Section 1A - Emerging Technology Scenario Control | Topic 5 1A Emerging Tech Guide<br>Topic 5 1A Emerging Tech Worked Example | None | THEORY_EXPLANATION |
+| Topic 5 Section 1B - ICT Impact and Human Decision Control | Topic 5 1B ICT Impact Guide<br>Topic 5 1B ICT Impact Worked Example<br>Topic 5 Discussion Builder | None | COMMUNICATION_THEORY |
 
 ## File Inventory
 
@@ -232,30 +234,79 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 | primary | false | false | `Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2B3_Extra_Practice_Network_Use_Cases.docx` | 38760 |
 | primary | true | true | `Text_Book/Topic_2/Section_2/CPN5_Topic2_Section2B_Reasons_for_Using_Networks_CBT_Guide.docx` | 40975 |
 | primary | true | true | `Text_Book/Topic_2/Section_2/CPN5_Topic2_Section3_Consolidation_Revision_Map.docx` | 38126 |
+| archive | false | false | `Text_Book/Topic_4/Mastery_File/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx` | 38939 |
+| archive | false | false | `Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx` | 39966 |
+| archive | false | false | `Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx` | 39076 |
+| archive | false | false | `Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx` | 40810 |
+| archive | false | false | `Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1B1_Web_Generations_Worked_Examples_NEW_DOWNLOAD.docx` | 39258 |
+| archive | false | false | `Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1B2_Web_Generations_Challenge_Test_35_Marks_NEW.docx` | 39181 |
+| archive | false | false | `Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx` | 39340 |
+| archive | false | false | `Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx` | 38212 |
+| archive | false | false | `Text_Book/Topic_4/Section_1/CPN5_Topic4_Section1C_Social_Media_Platforms_Website_Multimedia_CBT_Guide.docx` | 40297 |
+| archive | false | false | `Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx` | 38325 |
+| archive | false | false | `Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx` | 38437 |
+| archive | false | false | `Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx` | 38739 |
+| archive | false | false | `Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx` | 38256 |
+| archive | false | false | `Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx` | 38546 |
+| archive | false | false | `Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx` | 38621 |
+| archive | false | false | `Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx` | 38762 |
+| archive | false | false | `Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx` | 38347 |
+| archive | false | false | `Text_Book/Topic_4/Section_2/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx` | 39318 |
+| archive | false | false | `Text_Book/Topic_4/Section_3/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx` | 38836 |
+| archive | false | false | `Text_Book/Topic_4/Section_3/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx` | 38859 |
+| archive | false | false | `Text_Book/Topic_4/Section_3/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx` | 38738 |
+| archive | false | false | `Text_Book/Topic_4/Section_3/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx` | 39144 |
+| archive | false | false | `Text_Book/Topic_4/Section_3/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx` | 38258 |
+| archive | false | false | `Text_Book/Topic_4/Section_3/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx` | 38548 |
+| archive | false | false | `Text_Book/Topic_4/Section_4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | 39131 |
+| primary | true | true | `Text_Book/Topic_5/CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx` | 39399 |
+| assessment | true | true | `Text_Book/Topic_5/CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx` | 38915 |
+| assessment | true | true | `Text_Book/Topic_5/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx` | 39220 |
+| primary | true | true | `Text_Book/Topic_5/CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx` | 40005 |
+| primary | true | true | `Text_Book/Topic_5/CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx` | 39321 |
+| primary | true | true | `Text_Book/Topic_5/CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx` | 39792 |
+| primary | false | false | `Text_Book/Topic_5/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx` | 38707 |
+| primary | false | false | `Text_Book/Topic_5/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx` | 38500 |
+| primary | false | false | `Text_Book/Topic_5/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx` | 39394 |
+| support | true | true | `Text_Book/Topic_5/CPN5_T5_CompareMatrix_SAFE_A1.docx` | 39263 |
+| support | true | true | `Text_Book/Topic_5/CPN5_T5_ConceptAtlas_SAFE_A1.docx` | 40016 |
+| support | true | true | `Text_Book/Topic_5/CPN5_T5_MasterGuide_SAFE_A1.docx` | 39226 |
+| assessment | true | true | `Text_Book/Topic_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx` | 38484 |
+| primary | true | true | `Text_Book/Topic_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx` | 38456 |
+| primary | false | false | `Text_Book/Topic_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx` | 38626 |
+| primary | false | false | `Text_Book/Topic_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx` | 38510 |
+| primary | false | false | `Text_Book/Topic_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx` | 38258 |
+| primary | false | false | `Text_Book/Topic_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx` | 38664 |
+| primary | false | false | `Text_Book/Topic_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx` | 39082 |
+| primary | false | false | `Text_Book/Topic_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx` | 38761 |
+| primary | false | false | `Text_Book/Topic_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx` | 39665 |
+| primary | false | false | `Text_Book/Topic_5/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx` | 39369 |
+| assessment | true | true | `Text_Book/Topic_5/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx` | 38465 |
+| support | true | true | `Text_Book/Topic_5/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx` | 39667 |
 
 ## External Topic 4 Primary Evidence
 
 | Classification | Snippet | File | Source | Size |
 | --- | --- | --- | --- | ---: |
-| assessment | true | `external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx` | 38836 |
-| primary | true | `external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx` | 38859 |
-| assessment | true | `external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx` | 38738 |
-| primary | true | `external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx` | 39144 |
-| assessment | true | `external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx` | 38939 |
-| primary | true | `external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | 39131 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx` | 39966 |
-| assessment | true | `external/Topic4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx` | 39076 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx` | 40810 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx` | 39340 |
-| assessment | true | `external/Topic4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx` | 38212 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx` | 38325 |
-| assessment | true | `external/Topic4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx` | 38437 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx` | 38739 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx` | 38256 |
-| assessment | true | `external/Topic4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx` | 38546 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx` | 38621 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx` | 38762 |
-| assessment | true | `external/Topic4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx` | 38347 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx` | 39318 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx` | 38258 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx` | 38548 |
+| assessment | true | `external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx` | 0 |
+| assessment | true | `external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx` | 0 |
+| assessment | true | `external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx` | 0 |
+| assessment | true | `external/Topic4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx` | 0 |
+| assessment | true | `external/Topic4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx` | 0 |
+| assessment | true | `external/Topic4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx` | 0 |
+| assessment | true | `external/Topic4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx` | 0 |
+| assessment | true | `external/Topic4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx` | 0 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx` | 0 |

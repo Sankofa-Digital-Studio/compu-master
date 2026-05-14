@@ -16,6 +16,7 @@ const topicStyles = {
   "Topic 1": "border-emerald-200 bg-emerald-50 text-emerald-950",
   "Topic 2": "border-blue-200 bg-blue-50 text-blue-950",
   "Topic 4": "border-amber-200 bg-amber-50 text-amber-950",
+  "Topic 5": "border-rose-200 bg-rose-50 text-rose-950",
 } as const;
 
 function GateCard({ gate }: { gate: Nated5Gate }) {

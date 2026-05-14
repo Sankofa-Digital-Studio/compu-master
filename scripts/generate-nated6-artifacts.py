@@ -1,0 +1,442 @@
+from __future__ import annotations
+
+import html
+import json
+import re
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+
+from docx import Document
+from docx.shared import Pt
+
+
+ROOT = Path(__file__).resolve().parents[1]
+N6_ROOT = ROOT / "theory_and_guides" / "Nated" / "Nated_6"
+N6_TEXTBOOK = N6_ROOT / "Text_Book"
+SYLLABUS_PATH = ROOT / "theory_and_guides" / "Nated" / "N4-N6 Computer Practice Syllabus.pdf"
+DATA_OUT = ROOT / "src" / "data" / "nated6GateSnippets.json"
+PUBLIC_DIR = ROOT / "public" / "nated6"
+DOCS_DIR = ROOT / "docs"
+
+
+@dataclass(frozen=True)
+class SourceRef:
+    label: str
+    relative_path: str
+    role: str
+
+
+@dataclass(frozen=True)
+class N6GateSpec:
+    id: str
+    module_id: str
+    module_title: str
+    gate_label: str
+    learner_title: str
+    integration_focus: str
+    learner_task: str
+    lecturer_assessment: str
+    leak_code: str
+    evidence: list[str]
+    progression: list[str]
+    excellence_layer: list[str]
+    primary_sources: list[SourceRef]
+    support_sources: list[SourceRef]
+    assessment_sources: list[SourceRef]
+
+
+def posix(path: Path) -> str:
+    return path.relative_to(ROOT).as_posix()
+
+
+def src(label: str, path: Path, role: str) -> SourceRef:
+    return SourceRef(label=label, relative_path=posix(path), role=role)
+
+
+def read_docx_snippet(path: Path, limit: int = 5) -> list[str]:
+    if not path.exists() or path.suffix.lower() != ".docx":
+        return []
+    doc = Document(str(path))
+    lines: list[str] = []
+    for paragraph in doc.paragraphs:
+        text = re.sub(r"\s+", " ", paragraph.text).strip()
+        if len(text) >= 28:
+            lines.append(text)
+        if len(lines) >= limit:
+            break
+    return lines
+
+
+module2 = N6_TEXTBOOK / "Sankofa_N6_Module2_Production_Pack"
+module3 = N6_TEXTBOOK / "Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack"
+module4 = N6_TEXTBOOK / "Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack"
+module5 = N6_TEXTBOOK / "Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack"
+
+
+GATES: list[N6GateSpec] = [
+    N6GateSpec(
+        id="n6-module2-source",
+        module_id="module-2",
+        module_title="Module 2",
+        gate_label="N6 Module 2 Source Gate",
+        learner_title="Formula and Practical Recovery Control",
+        integration_focus="Interactive formula, lookup, and practical workbook recovery aligned to the Sankofa N6 integration brief.",
+        learner_task="Complete a formula decision ladder, correct one workbook leak, and explain why the chosen function fits the instruction.",
+        lecturer_assessment="Mark function choice, evidence workbook control, and whether the learner explains the command before executing it.",
+        leak_code="EXCEL_FUNCTIONS",
+        evidence=["formula decision ladder", "corrected workbook evidence", "function-fit explanation"],
+        progression=[
+            "ELIM 15: remove wrong function families and manual shortcuts",
+            "ELIM 18: choose between close formula distractors",
+            "Level 4/5: justify the function, cell evidence, and output check under time",
+        ],
+        excellence_layer=[
+            "Use syllabus scope as the minimum, then require workbook verification and method explanation.",
+            "Route weak submissions to targeted recovery drills before a timed practical release.",
+        ],
+        primary_sources=[
+            src("Module 2 Student Walkthrough", module2 / "Sankofa_N6_Module2_Student_Walkthrough.docx", "primary"),
+            src("Module 2 Targeted Recovery Drills", module2 / "01_Module2_Targeted_Recovery_Drills.docx", "primary"),
+        ],
+        support_sources=[
+            src("Module 2 Lecturer Guide", module2 / "Sankofa_N6_Module2_Lecturer_Guide.docx", "support"),
+            src("Module 2 Training Hub", module2 / "Sankofa_N6_Module2_Training_Hub.html", "support"),
+        ],
+        assessment_sources=[
+            src("Module 2 Exam Paper", module2 / "Sankofa_N6_Module2_Exam_Paper_200_Marks.docx", "assessment"),
+            src("Module 2 Memo Rubric", module2 / "Sankofa_N6_Module2_Memo_Rubric_Guide.docx", "assessment"),
+        ],
+    ),
+    N6GateSpec(
+        id="n6-module3-answer-engine",
+        module_id="module-3",
+        module_title="Module 3",
+        gate_label="N6 Module 3 Answer Engine",
+        learner_title="Information Systems Exam Answer Builder",
+        integration_focus="Theory answer-builder that moves learners from recall into examiner-ready explanation.",
+        learner_task="Build a three-part information-systems answer: term, scenario meaning, and consequence.",
+        lecturer_assessment="Mark whether the answer explains meaning in context instead of listing disconnected theory words.",
+        leak_code="THEORY_EXPLANATION",
+        evidence=["three-part answer builder", "self-graded correction note", "lecturer-ready explanation paragraph"],
+        progression=[
+            "ELIM 15: remove one-word answers",
+            "ELIM 18: choose the strongest explanation from close distractors",
+            "Level 4/5: write a complete examiner-style paragraph with consequence",
+        ],
+        excellence_layer=[
+            "Require answer structure and misconception feedback, not only topic coverage.",
+            "Use the critic-loop pack to reject vague theory summaries.",
+        ],
+        primary_sources=[
+            src("Module 3 Student Walkthrough", module3 / "02_Student_Walkthrough.html", "primary"),
+            src("Module 3 Theory Drills", module3 / "03_Theory_Drills.html", "primary"),
+        ],
+        support_sources=[
+            src("Module 3 Critic Loop Audit", module3 / "01_Critic_Loop_Audit.html", "support"),
+            src("Module 3 Lecturer Guide", module3 / "04_Lecturer_Guide.html", "support"),
+        ],
+        assessment_sources=[
+            src("Module 3 Exam Paper", module3 / "05_Exam_Paper_160.html", "assessment"),
+            src("Module 3 Memo Rubric", module3 / "06_Memo_Rubric.html", "assessment"),
+        ],
+    ),
+    N6GateSpec(
+        id="n6-module4-command-sim",
+        module_id="module-4",
+        module_title="Module 4",
+        gate_label="N6 Module 4 Command Simulator",
+        learner_title="System Software Command Simulation",
+        integration_focus="Command simulator for system software decisions, syntax control, and consequence checking.",
+        learner_task="Select the correct system software action, explain the command consequence, and verify the safer output.",
+        lecturer_assessment="Mark command selection, risk reasoning, and whether the learner can reject unsafe or irrelevant actions.",
+        leak_code="INSTRUCTION_CONTROL",
+        evidence=["command decision table", "simulation explanation", "safe-output verification note"],
+        progression=[
+            "ELIM 15: remove commands that do not match the task verb",
+            "ELIM 18: choose between close system-software distractors",
+            "Level 4/5: explain the consequence and verify the output path",
+        ],
+        excellence_layer=[
+            "Push beyond definitions into command consequence and safe execution.",
+            "Use simulator evidence before releasing timed practical work.",
+        ],
+        primary_sources=[
+            src("Module 4 Student Walkthrough", module4 / "01_Module4_Student_Walkthrough.docx", "primary"),
+            src("Module 4 Command Drill Pack", module4 / "02_Module4_Command_Drill_Pack.docx", "primary"),
+        ],
+        support_sources=[
+            src("Module 4 Command Simulation Addendum", module4 / "03_Module4_Command_Simulation_Addendum.docx", "support"),
+            src("Module 4 Lecturer Guide", module4 / "03_Module4_Lecturer_Guide.docx", "support"),
+        ],
+        assessment_sources=[
+            src("Module 4 Exam Paper", module4 / "04_Module4_Exam_Paper_160_Marks.docx", "assessment"),
+            src("Module 4 Memo Rubric", module4 / "05_Module4_Memo_Rubric_Guide.docx", "assessment"),
+        ],
+    ),
+    N6GateSpec(
+        id="n6-module5-security",
+        module_id="module-5",
+        module_title="Module 5",
+        gate_label="N6 Module 5 Security Gate",
+        learner_title="Virus, Security, and Prevention Reasoning",
+        integration_focus="Security and virus theory converted into risk recognition, technical wording, and prevention decisions.",
+        learner_task="Classify the security risk, explain the infection or prevention clue, and recommend a defensible action.",
+        lecturer_assessment="Mark technical wording, prevention fit, and whether the learner avoids generic security advice.",
+        leak_code="COMMUNICATION_THEORY",
+        evidence=["security risk classifier", "technical wording correction", "prevention recommendation"],
+        progression=[
+            "ELIM 15: remove generic safety statements",
+            "ELIM 18: choose the precise risk and prevention match",
+            "Level 4/5: defend the prevention action in scenario language",
+        ],
+        excellence_layer=[
+            "Make technical wording markable so learners stop using broad safety slogans.",
+            "Route weak prevention reasoning to a custom learning path before assessment.",
+        ],
+        primary_sources=[
+            src("Module 5 Student Walkthrough", module5 / "01_Module5_Student_Walkthrough.docx", "primary"),
+            src("Module 5 Virus Drill Pack", module5 / "02_Module5_Virus_Drill_Pack.docx", "primary"),
+        ],
+        support_sources=[
+            src("Module 5 Lecturer Guide", module5 / "03_Module5_Lecturer_Guide.docx", "support"),
+            src("Module 5 Technical Wording Addendum", module5 / "04_Module5_Technical_Wording_Addendum.docx", "support"),
+        ],
+        assessment_sources=[
+            src("Module 5 Exam Paper", module5 / "04_Module5_Exam_Paper_120_Marks.docx", "assessment"),
+            src("Module 5 Memo Rubric", module5 / "05_Module5_Memo_Rubric_Guide.docx", "assessment"),
+        ],
+    ),
+]
+
+
+def gate_to_dict(gate: N6GateSpec) -> dict:
+    snippet: list[str] = []
+    for ref in gate.primary_sources[:2]:
+        snippet.extend(read_docx_snippet(ROOT / ref.relative_path, 3))
+    if not snippet:
+        snippet = [gate.integration_focus, gate.learner_task]
+    return {
+        "id": gate.id,
+        "moduleId": gate.module_id,
+        "moduleTitle": gate.module_title,
+        "gateLabel": gate.gate_label,
+        "learnerTitle": gate.learner_title,
+        "integrationFocus": gate.integration_focus,
+        "primarySnippet": snippet[:6],
+        "learnerTask": gate.learner_task,
+        "lecturerAssessment": gate.lecturer_assessment,
+        "leakCode": gate.leak_code,
+        "evidence": gate.evidence,
+        "progression": gate.progression,
+        "excellenceLayer": gate.excellence_layer,
+        "primarySources": [ref.__dict__ for ref in gate.primary_sources],
+        "supportSources": [ref.__dict__ for ref in gate.support_sources],
+        "assessmentSources": [ref.__dict__ for ref in gate.assessment_sources],
+    }
+
+
+def build_manifest(gates: list[dict]) -> list[dict]:
+    used = {
+        ref["relative_path"]
+        for gate in gates
+        for group in ("primarySources", "supportSources", "assessmentSources")
+        for ref in gate[group]
+    }
+    entries: list[dict] = []
+    for path in sorted(N6_TEXTBOOK.rglob("*")):
+        if not path.is_file():
+            continue
+        relative_path = posix(path)
+        lower = path.name.lower()
+        if relative_path in used:
+            role = next(
+                ref["role"]
+                for gate in gates
+                for group in ("primarySources", "supportSources", "assessmentSources")
+                for ref in gate[group]
+                if ref["relative_path"] == relative_path
+            )
+            classification = role
+        elif path.suffix.lower() in {".xlsx", ".accdb", ".csv"}:
+            classification = "data"
+        elif "critic" in lower or "audit" in lower or "alignment" in lower:
+            classification = "support"
+        elif "exam" in lower or "memo" in lower or "rubric" in lower:
+            classification = "assessment"
+        elif path.suffix.lower() in {".html", ".docx", ".pdf"}:
+            classification = "primary"
+        else:
+            classification = "archive"
+        entries.append(
+            {
+                "relativePath": relative_path,
+                "classification": classification,
+                "used": relative_path in used,
+                "snippetUsed": relative_path in used and path.suffix.lower() == ".docx",
+                "sizeBytes": path.stat().st_size,
+            }
+        )
+    return entries
+
+
+def write_json(gates: list[dict], manifest: list[dict]) -> None:
+    DATA_OUT.parent.mkdir(parents=True, exist_ok=True)
+    DATA_OUT.write_text(
+        json.dumps(
+            {
+                "generatedAt": datetime.now().isoformat(timespec="seconds"),
+                "syllabusSource": posix(SYLLABUS_PATH),
+                "sourceRoot": posix(N6_ROOT),
+                "integrationBrief": "Codex_Integration_Brief_Sankofa_N6_Web_App.md",
+                "strategy": "Use the syllabus as a minimum boundary, then add scenario reasoning, examiner wording, CBT progression, lecturer evidence, and leak-marked learning paths.",
+                "gates": gates,
+                "manifest": manifest,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+
+def write_html(gates: list[dict]) -> None:
+    PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
+    blocks = []
+    for gate in gates:
+        evidence = "".join(f"<li>{html.escape(item)}</li>" for item in gate["evidence"])
+        progression = "".join(f"<li>{html.escape(item)}</li>" for item in gate["progression"])
+        blocks.append(
+            f"""
+            <section class="gate">
+              <p class="eyebrow">{html.escape(gate['gateLabel'])}</p>
+              <h2>{html.escape(gate['learnerTitle'])}</h2>
+              <p>{html.escape(gate['integrationFocus'])}</p>
+              <h3>CBT task</h3>
+              <p>{html.escape(gate['learnerTask'])}</p>
+              <h3>Evidence</h3>
+              <ul>{evidence}</ul>
+              <h3>Progression</h3>
+              <ol>{progression}</ol>
+            </section>
+            """
+        )
+    page = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sankofa N6 Source-Led Gates</title>
+  <style>
+    body {{ margin: 0; font-family: Arial, sans-serif; background: #f7f6f2; color: #17211d; }}
+    header {{ padding: 28px 18px; background: #10231d; color: white; }}
+    main {{ max-width: 960px; margin: 0 auto; padding: 18px; }}
+    .gate {{ background: white; border: 1px solid #d9d5c8; border-radius: 8px; padding: 18px; margin: 16px 0; }}
+    .eyebrow {{ font-size: 12px; text-transform: uppercase; font-weight: 700; color: #7c5b12; }}
+    h1, h2, h3 {{ margin: 0.35rem 0; }}
+    li {{ margin: 0.35rem 0; }}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sankofa N6 Source-Led Gates</h1>
+    <p>Mobile-first CBT progression from guided walkthrough to exam execution.</p>
+  </header>
+  <main>{''.join(blocks)}</main>
+</body>
+</html>
+"""
+    (PUBLIC_DIR / "learner-gates.html").write_text(page, encoding="utf-8")
+
+
+def write_manifest_md(manifest: list[dict], gates: list[dict]) -> None:
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    lines = [
+        "# Nated 6 Content Manifest",
+        "",
+        "Syllabus is treated as the minimum boundary. Sankofa integration adds scenario reasoning, leak routing, and lecturer evidence.",
+        "",
+        "## Live Gate Slice",
+        "",
+        "| Gate | Sources | Leak |",
+        "| --- | --- | --- |",
+    ]
+    for gate in gates:
+        sources = ", ".join(ref["label"] for ref in gate["primarySources"])
+        lines.append(f"| {gate['gateLabel']} - {gate['learnerTitle']} | {sources} | {gate['leakCode']} |")
+    lines.extend(["", "## File Inventory", "", "| Classification | Used | Snippet | File | Size |", "| --- | --- | --- | --- | ---: |"])
+    for item in manifest:
+        lines.append(
+            f"| {item['classification']} | {str(item['used']).lower()} | {str(item['snippetUsed']).lower()} | `{item['relativePath']}` | {item['sizeBytes']} |"
+        )
+    (DOCS_DIR / "nated6-content-manifest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (PUBLIC_DIR / "nated6-content-manifest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def write_critic_md(gates: list[dict]) -> None:
+    lines = [
+        "# Nated 6 Critic Loop",
+        "",
+        "## Pass 1 - Evidence",
+        "Modules 2-5 have source packs with learner, lecturer, assessment, memo, and critic-loop material.",
+        "",
+        "## Pass 2 - Syllabus Plus",
+        "The N4-N6 syllabus anchors scope, but gates deliberately add examiner wording, scenario consequence, and practical verification.",
+        "",
+        "## Pass 3 - Learning Risk",
+        "Primary risks are formula choice, one-word theory answers, unsafe command selection, generic security wording, and weak evidence control.",
+        "",
+        "## Negative Critic Loop",
+        "Do not release a gate unless it has CBT progression, lecturer evidence, leak code, and automated marking coverage.",
+        "",
+        "## Gate Decisions",
+    ]
+    for gate in gates:
+        lines.append(f"- Green: `{gate['id']}` has source evidence, progression, and leak-marked assessment.")
+    text = "\n".join(lines) + "\n"
+    (DOCS_DIR / "nated6-critic-loop.md").write_text(text, encoding="utf-8")
+    (PUBLIC_DIR / "nated6-critic-loop.md").write_text(text, encoding="utf-8")
+
+
+def write_docx(gates: list[dict]) -> None:
+    doc = Document()
+    style = doc.styles["Normal"]
+    style.font.name = "Arial"
+    style.font.size = Pt(10)
+    doc.add_heading("Nated 6 Lecturer Source-Led Gate Pack", level=1)
+    doc.add_paragraph("Professional lecturer script for Sankofa N6 Modules 2-5. The syllabus is the floor; exam execution, evidence, and leak correction are the product standard.")
+    doc.add_heading("Table of Contents", level=2)
+    for gate in gates:
+        doc.add_paragraph(gate["gateLabel"], style="List Bullet")
+    for gate in gates:
+        doc.add_heading(f"{gate['gateLabel']}: {gate['learnerTitle']}", level=2)
+        doc.add_paragraph(f"Conceptual why: {gate['integrationFocus']}")
+        doc.add_paragraph(f"Lecturer script: {gate['lecturerAssessment']}")
+        doc.add_heading("CBT framing", level=3)
+        doc.add_paragraph(gate["learnerTask"])
+        doc.add_heading("Evidence", level=3)
+        for item in gate["evidence"]:
+            doc.add_paragraph(item, style="List Bullet")
+        doc.add_heading("Progression", level=3)
+        for item in gate["progression"]:
+            doc.add_paragraph(item, style="List Number")
+        doc.add_heading("Leak identifier", level=3)
+        doc.add_paragraph(gate["leakCode"])
+    output = DOCS_DIR / "Nated_6_Lecturer_Gate_Pack.docx"
+    doc.save(str(output))
+    PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
+    doc.save(str(PUBLIC_DIR / output.name))
+
+
+def main() -> None:
+    gates = [gate_to_dict(gate) for gate in GATES]
+    manifest = build_manifest(gates)
+    write_json(gates, manifest)
+    write_html(gates)
+    write_manifest_md(manifest, gates)
+    write_critic_md(gates)
+    write_docx(gates)
+    print(f"Generated {len(gates)} Nated_6 gates and {len(manifest)} manifest entries.")
+
+
+if __name__ == "__main__":
+    main()

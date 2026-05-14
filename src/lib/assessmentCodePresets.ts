@@ -1,5 +1,6 @@
 import type { SubjectCode } from "@/lib/interventionAttempt";
 import { topicTaskCatalogN5 } from "@/lib/topicTaskCatalog";
+import { nated6Gates } from "@/lib/nated6GateLibrary";
 
 export type AssessmentCodePreset = { value: string; label: string };
 
@@ -55,6 +56,11 @@ const nated5SourceLedPresets: AssessmentCodePreset[] = topicTaskCatalogN5
     label: task.label,
   }));
 
+const nated6SourceLedPresets: AssessmentCodePreset[] = nated6Gates.map((gate) => ({
+  value: gate.id,
+  label: `${gate.moduleTitle} - ${gate.learnerTitle}`,
+}));
+
 const presetsBySubject: Record<SubjectCode, AssessmentCodePreset[]> = {
   cat: [
     { value: "semester_marks", label: "Semester Marks" },
@@ -94,6 +100,7 @@ const presetsBySubject: Record<SubjectCode, AssessmentCodePreset[]> = {
     { value: "file_management", label: "File Management Drill" },
     { value: "onenote_mastery", label: "OneNote Mastery Drill" },
     { value: "question_bank_archive", label: "Question Bank / Archive" },
+    ...nated6SourceLedPresets,
   ],
 };
 
