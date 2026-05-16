@@ -48,6 +48,20 @@ function getCombinedResponse(submission) {
   );
 }
 
+function buildReadinessBand(percentage) {
+  if (percentage >= 80) return "exam_ready";
+  if (percentage >= 60) return "developing";
+  if (percentage >= 40) return "unstable";
+  return "critical";
+}
+
+function buildLeakCounts(leakCodes) {
+  return leakCodes.reduce((counts, leakCode) => {
+    counts[leakCode] = (counts[leakCode] ?? 0) + 1;
+    return counts;
+  }, {});
+}
+
 export function markNated6GateSubmission(submission) {
   const gate = nated6Data.gates.find((item) => item.id === submission.gateId);
   if (!gate) {
@@ -97,20 +111,31 @@ export function markNated6GateSubmission(submission) {
   if (missingModuleTerms.length) {
     leakCodes.push(rubric?.leakCode ?? gate.leakCode);
   }
+  const uniqueLeakCodes = Array.from(new Set(leakCodes));
 
   return {
     gateId: gate.id,
     total,
     possible,
     percentage,
+    readinessBand: buildReadinessBand(percentage),
     missingEvidence,
     missingModuleTerms,
-    leakCodes: Array.from(new Set(leakCodes)),
+    leakCodes: uniqueLeakCodes,
+    leakCounts: buildLeakCounts(leakCodes),
+    recommendedFocus: uniqueLeakCodes.slice(0, 3),
+    misconceptionFeedback:
+      missingModuleTerms.length > 0
+        ? [
+            `Missing module language: ${missingModuleTerms.join(", ")}.`,
+            "Rewrite the response with the source clue, scenario consequence, and evidence check before release.",
+          ]
+        : [],
     nextPath:
       percentage >= 80
         ? "Ready for the next N6 source-led gate."
         : rubric?.recoveryPath ??
-          `Repeat ${gate.gateLabel}: correct missing evidence and address ${Array.from(new Set(leakCodes)).join(", ")}.`,
+          `Repeat ${gate.gateLabel}: correct missing evidence and address ${uniqueLeakCodes.join(", ")}.`,
   };
 }
 
@@ -145,6 +170,12 @@ function runSelfTest() {
   }
   if (!fail.missingModuleTerms?.includes("formula")) {
     throw new Error("Expected incomplete Nated_6 Module 2 submission to expose missing module terms.");
+  }
+  if (!fail.readinessBand || !fail.leakCounts || !Array.isArray(fail.recommendedFocus)) {
+    throw new Error("Expected Nated_6 marking to return readiness band, leak counts, and focus routing.");
+  }
+  if (!fail.misconceptionFeedback.length) {
+    throw new Error("Expected Nated_6 marking to return misconception feedback for missing module language.");
   }
 
   console.log(`Nated_6 marking and leak self-test passed for ${nated6Data.gates.length} gates.`);
