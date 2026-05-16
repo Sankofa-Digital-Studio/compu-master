@@ -36,6 +36,18 @@ export type Nated5ManifestEntry = {
   sizeBytes: number;
 };
 
+export type Nated5StagedSourceGroup = {
+  id: string;
+  topic: "Topic 5";
+  section: string;
+  title: string;
+  readiness: "warning";
+  warning: string;
+  sources: Nated5SourceRef[];
+  missingSources: string[];
+  snippetPreview: string[];
+};
+
 export const nated5Gates = nated5Data.gates as Nated5Gate[];
 export const nated5Manifest = nated5Data.manifest as Nated5ManifestEntry[];
 export const nated5GeneratedAt = nated5Data.generatedAt;
@@ -43,6 +55,7 @@ export const nated5SyllabusSource = nated5Data.syllabusSource;
 export const nated5Strategy = nated5Data.strategy;
 export const nated5PastPaperMastery = nated5Data.pastPaperMastery;
 export const nated5ExternalPrimaryEvidence = nated5Data.externalPrimaryEvidence;
+export const nated5Topic5StagedSources = nated5Data.topic5StagedSources as Nated5StagedSourceGroup[];
 
 export function nated5PublicArtifactHref(path: "learner" | "lecturer" | "manifest" | "critic" | "exam") {
   switch (path) {

@@ -8,6 +8,7 @@ const publicBulkRoot = path.join(root, "public", "n5-source");
 const failures = [];
 const warnings = [];
 const externalEvidence = nated5Data.externalPrimaryEvidence ?? [];
+const stagedTopic5Sources = nated5Data.topic5StagedSources ?? [];
 
 function walkFiles(dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -24,6 +25,17 @@ const actualFiles = walkFiles(nated5Root)
   .map((file) => path.relative(nated5Root, file).split(path.sep).join("/"))
   .filter(Boolean);
 const manifestFiles = new Set(nated5Data.manifest.map((item) => item.relativePath));
+const stagedTopic5Files = new Set(
+  stagedTopic5Sources.flatMap((group) =>
+    (group.sources ?? [])
+      .map((item) =>
+        item.relative_path?.startsWith("theory_and_guides/Nated/Nated_5/")
+          ? item.relative_path.slice("theory_and_guides/Nated/Nated_5/".length)
+          : null
+      )
+      .filter(Boolean)
+  )
+);
 const snippetEvidenceFileNames = new Set(
   externalEvidence
     .filter((item) => item.snippetUsed)
@@ -49,6 +61,30 @@ for (const entry of nated5Data.manifest) {
   if (!["primary", "support", "assessment", "data", "archive", "exclude"].includes(entry.classification)) {
     failures.push(`Invalid classification for ${entry.relativePath}: ${entry.classification}`);
   }
+}
+
+for (const file of actualFiles.filter((item) => item.startsWith("Text_Book/Topic_5/"))) {
+  const liveGateUsesFile = nated5Data.gates.some((gate) =>
+    ["primarySources", "supportSources", "assessmentSources"].some((group) =>
+      (gate[group] ?? []).some((source) => source.relative_path?.endsWith(file))
+    )
+  );
+  if (!liveGateUsesFile && !stagedTopic5Files.has(file)) {
+    failures.push(`Topic 5 file is neither live nor staged: ${file}`);
+  }
+}
+
+for (const group of stagedTopic5Sources) {
+  if (group.readiness !== "warning") {
+    failures.push(`Staged Topic 5 group must remain warning-only until release: ${group.id}`);
+  }
+  if (!group.warning || !(group.sources ?? []).length) {
+    failures.push(`Staged Topic 5 group is incomplete: ${group.id}`);
+  }
+  for (const missingSource of group.missingSources ?? []) {
+    warnings.push(`Staged Topic 5 source is not ready yet: ${missingSource}`);
+  }
+  warnings.push(`Topic 5 staged warning: ${group.section} - ${group.title}`);
 }
 
 const requiredGateIds = [

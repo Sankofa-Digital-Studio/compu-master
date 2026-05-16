@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-05-14T22:10:50",
+  "generatedAt": "2026-05-14T23:23:24",
   "syllabusSource": "theory_and_guides/Nated/N4-N6 Computer Practice Syllabus.pdf",
   "sourceRoot": "theory_and_guides/Nated/Nated_5",
   "strategy": "Extract snippets; do not publish full uploaded source documents unless the gate requires a data file or assessment reference.",
@@ -3382,6 +3382,144 @@
       "used": true,
       "snippetUsed": true,
       "sizeBytes": 0
+    }
+  ],
+  "topic5StagedSources": [
+    {
+      "id": "topic5-human-impact-discussion",
+      "topic": "Topic 5",
+      "section": "Section 1B extension",
+      "title": "Human race ICT impact debate",
+      "readiness": "warning",
+      "warning": "Staged only: debate material supports Topic 5 Gate B but is not a standalone live gate until the lecturer marking script is expanded.",
+      "sources": [
+        {
+          "label": "Topic 5 Human Race Debate",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx",
+          "role": "support"
+        }
+      ],
+      "missingSources": [],
+      "snippetPreview": [
+        "CPN5 Topic 5 - Micro-batch 3",
+        "Human Race and Society Debate Pack"
+      ]
+    },
+    {
+      "id": "topic5-cybercriminal-methods",
+      "topic": "Topic 5",
+      "section": "Section 2A",
+      "title": "Cybercriminal methods and scenario decoding",
+      "readiness": "warning",
+      "warning": "Staged only: filenames still carry RENAME markers, so the material is classified and snippet-visible but not promoted into live progression.",
+      "sources": [
+        {
+          "label": "Topic 5 2A Cybercrime Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 5 2A Cybercriminal Matrix",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 5 2A Scenario Decoder",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx",
+          "role": "assessment"
+        }
+      ],
+      "missingSources": [],
+      "snippetPreview": [
+        "CPN5 Topic 5 - Digital Citizenship",
+        "Micro-batch 4: Section 2A - Cybercrime Foundations Guide",
+        "CPN5 Topic 5 - Digital Citizenship",
+        "Micro-batch 4: Section 2A_1 - Cybercriminal Classification Matrix"
+      ]
+    },
+    {
+      "id": "topic5-cybercrime-types",
+      "topic": "Topic 5",
+      "section": "Section 2B",
+      "title": "Cybercrime types and spotting patterns",
+      "readiness": "warning",
+      "warning": "Staged only: source slice is present, but live gate evidence and leak rules still need a final pass before release.",
+      "sources": [
+        {
+          "label": "Topic 5 2B Cybercrime Types Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 5 2B Spot Cybercrime Worked",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 5 2B Cybercrime Types Challenge",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx",
+          "role": "assessment"
+        }
+      ],
+      "missingSources": [],
+      "snippetPreview": [
+        "N5 Computer Practice 2013 | Topic 5: Digital Citizenship",
+        "Topic 5 Micro-batch 5 | Section 2B",
+        "N5 Computer Practice 2013 | Topic 5: Digital Citizenship",
+        "Topic 5 Micro-batch 5 | Section 2B_1"
+      ]
+    },
+    {
+      "id": "topic5-effects-prevention",
+      "topic": "Topic 5",
+      "section": "Section 2C",
+      "title": "Effects and prevention controls",
+      "readiness": "warning",
+      "warning": "Staged only: prevention material is classified for follow-up gates but remains a warning until the custom learning path is confirmed.",
+      "sources": [
+        {
+          "label": "Topic 5 2C Effects Prevention Guide",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 5 2C Prevention Worked",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx",
+          "role": "primary"
+        },
+        {
+          "label": "Topic 5 2C Effects Prevention Challenge",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx",
+          "role": "assessment"
+        }
+      ],
+      "missingSources": [],
+      "snippetPreview": [
+        "Effects and Prevention of Cybercrime CBT Guide",
+        "Evidence boundary: Topic 5 Digital Citizenship, section 5.2.4 effects of cybercrime and section 5.2.5 computer-based crimes/prevention from the supplied textbook pages. This file uses CBT framing: mistakes are data, not identity.",
+        "Worked Examples: Effects and Prevention Advice",
+        "Evidence boundary: Topic 5 Digital Citizenship, section 5.2.4 effects of cybercrime and section 5.2.5 computer-based crimes/prevention from the supplied textbook pages. This file uses CBT framing: mistakes are data, not identity."
+      ]
+    },
+    {
+      "id": "topic5-ethics-decisions",
+      "topic": "Topic 5",
+      "section": "Section 3A",
+      "title": "ICT ethics and decision discipline",
+      "readiness": "warning",
+      "warning": "Staged only: ethics guide material can support current Topic 5 discussion, but the 3A live gate remains unreleased until all evidence is complete.",
+      "sources": [
+        {
+          "label": "Topic 5 3A Ethical Decisions Worked",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx",
+          "role": "primary"
+        }
+      ],
+      "missingSources": [],
+      "snippetPreview": [
+        "Worked Examples | Ethical ICT Decisions",
+        "Evidence boundary: This file follows Topic 5 Digital Citizenship, section 5.3 ethical issues relating to ICT. It focuses on ethical use of computers, care of devices, communication etiquette, social engineering, ethical use of networks, acceptable-use policies, privacy, databases and software/adware concepts."
+      ]
     }
   ],
   "pastPaperMastery": {

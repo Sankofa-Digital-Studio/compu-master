@@ -42,6 +42,16 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 | Topic 5 Section 1A - Emerging Technology Scenario Control | Topic 5 1A Emerging Tech Guide<br>Topic 5 1A Emerging Tech Worked Example | None | THEORY_EXPLANATION |
 | Topic 5 Section 1B - ICT Impact and Human Decision Control | Topic 5 1B ICT Impact Guide<br>Topic 5 1B ICT Impact Worked Example<br>Topic 5 Discussion Builder | None | COMMUNICATION_THEORY |
 
+## Topic 5 Staged Warnings
+
+| Section | Staged Source Group | Warning | Files |
+| --- | --- | --- | --- |
+| Section 1B extension | Human race ICT impact debate | Staged only: debate material supports Topic 5 Gate B but is not a standalone live gate until the lecturer marking script is expanded. | `theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx` |
+| Section 2A | Cybercriminal methods and scenario decoding | Staged only: filenames still carry RENAME markers, so the material is classified and snippet-visible but not promoted into live progression. | `theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx`<br>`theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx`<br>`theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx` |
+| Section 2B | Cybercrime types and spotting patterns | Staged only: source slice is present, but live gate evidence and leak rules still need a final pass before release. | `theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx`<br>`theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx`<br>`theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx` |
+| Section 2C | Effects and prevention controls | Staged only: prevention material is classified for follow-up gates but remains a warning until the custom learning path is confirmed. | `theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx`<br>`theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx`<br>`theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx` |
+| Section 3A | ICT ethics and decision discipline | Staged only: ethics guide material can support current Topic 5 discussion, but the 3A live gate remains unreleased until all evidence is complete. | `theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx` |
+
 ## File Inventory
 
 | Classification | Used | Snippet | File | Size |

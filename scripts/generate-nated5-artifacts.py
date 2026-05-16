@@ -57,6 +57,17 @@ class GateSpec:
     data_folders: list[str]
 
 
+@dataclass(frozen=True)
+class StagedSourceGroup:
+    id: str
+    topic: str
+    section: str
+    title: str
+    readiness: str
+    warning: str
+    sources: list[SourceRef]
+
+
 def posix(path: Path) -> str:
     return path.relative_to(ROOT).as_posix()
 
@@ -777,6 +788,71 @@ GATES: list[GateSpec] = [
 ]
 
 
+STAGED_TOPIC5_GROUPS = [
+    StagedSourceGroup(
+        id="topic5-human-impact-discussion",
+        topic="Topic 5",
+        section="Section 1B extension",
+        title="Human race ICT impact debate",
+        readiness="warning",
+        warning="Staged only: debate material supports Topic 5 Gate B but is not a standalone live gate until the lecturer marking script is expanded.",
+        sources=[
+            src("Topic 5 Human Race Debate", topic5 / "CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx", "support"),
+        ],
+    ),
+    StagedSourceGroup(
+        id="topic5-cybercriminal-methods",
+        topic="Topic 5",
+        section="Section 2A",
+        title="Cybercriminal methods and scenario decoding",
+        readiness="warning",
+        warning="Staged only: filenames still carry RENAME markers, so the material is classified and snippet-visible but not promoted into live progression.",
+        sources=[
+            src("Topic 5 2A Cybercrime Guide", topic5 / "CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx", "primary"),
+            src("Topic 5 2A Cybercriminal Matrix", topic5 / "CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx", "primary"),
+            src("Topic 5 2A Scenario Decoder", topic5 / "CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx", "assessment"),
+        ],
+    ),
+    StagedSourceGroup(
+        id="topic5-cybercrime-types",
+        topic="Topic 5",
+        section="Section 2B",
+        title="Cybercrime types and spotting patterns",
+        readiness="warning",
+        warning="Staged only: source slice is present, but live gate evidence and leak rules still need a final pass before release.",
+        sources=[
+            src("Topic 5 2B Cybercrime Types Guide", topic5 / "CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx", "primary"),
+            src("Topic 5 2B Spot Cybercrime Worked", topic5 / "CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx", "primary"),
+            src("Topic 5 2B Cybercrime Types Challenge", topic5 / "CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx", "assessment"),
+        ],
+    ),
+    StagedSourceGroup(
+        id="topic5-effects-prevention",
+        topic="Topic 5",
+        section="Section 2C",
+        title="Effects and prevention controls",
+        readiness="warning",
+        warning="Staged only: prevention material is classified for follow-up gates but remains a warning until the custom learning path is confirmed.",
+        sources=[
+            src("Topic 5 2C Effects Prevention Guide", topic5 / "CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx", "primary"),
+            src("Topic 5 2C Prevention Worked", topic5 / "CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx", "primary"),
+            src("Topic 5 2C Effects Prevention Challenge", topic5 / "CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx", "assessment"),
+        ],
+    ),
+    StagedSourceGroup(
+        id="topic5-ethics-decisions",
+        topic="Topic 5",
+        section="Section 3A",
+        title="ICT ethics and decision discipline",
+        readiness="warning",
+        warning="Staged only: ethics guide material can support current Topic 5 discussion, but the 3A live gate remains unreleased until all evidence is complete.",
+        sources=[
+            src("Topic 5 3A Ethical Decisions Worked", topic5 / "CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx", "primary"),
+        ],
+    ),
+]
+
+
 def classify_file(path: Path, used_sources: set[str]) -> str:
     rel = n5_rel(path)
     lower = rel.lower()
@@ -878,7 +954,30 @@ def build_external_evidence(gates: list[dict]) -> list[dict]:
     return entries
 
 
-def write_json(gates: list[dict], manifest: list[dict], external_evidence: list[dict]) -> None:
+def build_staged_topic5_sources() -> list[dict]:
+    groups: list[dict] = []
+    for group in STAGED_TOPIC5_GROUPS:
+        missing = [ref.relative_path for ref in group.sources if not source_path(ref).exists()]
+        snippets: list[str] = []
+        for ref in group.sources[:2]:
+            snippets.extend(read_docx_snippet(source_path(ref), 2))
+        groups.append(
+            {
+                "id": group.id,
+                "topic": group.topic,
+                "section": group.section,
+                "title": group.title,
+                "readiness": group.readiness,
+                "warning": group.warning,
+                "sources": [ref.__dict__ for ref in group.sources],
+                "missingSources": missing,
+                "snippetPreview": snippets[:4],
+            }
+        )
+    return groups
+
+
+def write_json(gates: list[dict], manifest: list[dict], external_evidence: list[dict], staged_topic5_sources: list[dict]) -> None:
     DATA_OUT.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "generatedAt": datetime.now().isoformat(timespec="seconds"),
@@ -888,6 +987,7 @@ def write_json(gates: list[dict], manifest: list[dict], external_evidence: list[
         "gates": gates,
         "manifest": manifest,
         "externalPrimaryEvidence": external_evidence,
+        "topic5StagedSources": staged_topic5_sources,
         "pastPaperMastery": {
             "priority": "last",
             "executionWindow": "2 days after core Nated_5 gates are verified",
@@ -898,7 +998,7 @@ def write_json(gates: list[dict], manifest: list[dict], external_evidence: list[
     DATA_OUT.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
-def write_html(gates: list[dict]) -> None:
+def write_html(gates: list[dict], staged_topic5_sources: list[dict]) -> None:
     PUBLIC_OUT.parent.mkdir(parents=True, exist_ok=True)
     cards = []
     for gate in gates:
@@ -953,6 +1053,8 @@ def write_html(gates: list[dict]) -> None:
     .chips {{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }}
     .chips span {{ border:1px solid #bfdbfe; background:#eff6ff; color:#1e3a8a; border-radius:999px; padding:7px 10px; font-size:.82rem; font-weight:700; }}
     .leak {{ font-weight:800; color:var(--blue); }}
+    .staged {{ margin-top:18px; border:1px dashed #f59e0b; background:#fffbeb; border-radius:16px; padding:18px; }}
+    .staged ul {{ padding-left:20px; }}
     @media (max-width:640px) {{ .gate-top {{ display:block; }} .gate {{ padding:15px; }} }}
   </style>
 </head>
@@ -969,6 +1071,11 @@ def write_html(gates: list[dict]) -> None:
       <div><strong>Attempt</strong><p>Submit the exact evidence listed in the gate.</p></div>
       <div><strong>Reflect</strong><p>Leak identifiers drive the next custom learning path.</p></div>
     </section>
+    <section class="staged">
+      <h2>Topic 5 Staged Source Warnings</h2>
+      <p>These repo-local Topic 5 files are ingested into the Sankofa manifest and snippet library, but remain warning-only until their live learner gate, marking script, and leak path are complete.</p>
+      <ul>{''.join(f"<li><strong>{html.escape(group['section'])}: {html.escape(group['title'])}</strong> - {html.escape(group['warning'])}</li>" for group in staged_topic5_sources)}</ul>
+    </section>
     {''.join(cards)}
   </main>
 </body>
@@ -980,7 +1087,7 @@ def write_html(gates: list[dict]) -> None:
     )
 
 
-def write_manifest_md(manifest: list[dict], gates: list[dict], external_evidence: list[dict]) -> None:
+def write_manifest_md(manifest: list[dict], gates: list[dict], external_evidence: list[dict], staged_topic5_sources: list[dict]) -> None:
     DOCS_OUT.mkdir(parents=True, exist_ok=True)
     counts: dict[str, int] = {}
     for item in manifest:
@@ -1002,6 +1109,10 @@ def write_manifest_md(manifest: list[dict], gates: list[dict], external_evidence
         primary = "<br>".join(ref["label"] for ref in gate["primarySources"])
         data = ", ".join(gate["dataFolders"]) or "None"
         lines.append(f"| {gate['topic']} {gate['section']} - {gate['learnerTitle']} | {primary} | {data} | {gate['leakCode']} |")
+    lines.extend(["", "## Topic 5 Staged Warnings", "", "| Section | Staged Source Group | Warning | Files |", "| --- | --- | --- | --- |"])
+    for group in staged_topic5_sources:
+        files = "<br>".join(f"`{ref['relative_path']}`" for ref in group["sources"])
+        lines.append(f"| {group['section']} | {group['title']} | {group['warning']} | {files} |")
     lines.extend(["", "## File Inventory", "", "| Classification | Used | Snippet | File | Size |", "| --- | --- | --- | --- | ---: |"])
     for item in manifest:
         lines.append(
@@ -1015,7 +1126,7 @@ def write_manifest_md(manifest: list[dict], gates: list[dict], external_evidence
     MANIFEST_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_critic_md(gates: list[dict], manifest: list[dict], external_evidence: list[dict]) -> None:
+def write_critic_md(gates: list[dict], manifest: list[dict], external_evidence: list[dict], staged_topic5_sources: list[dict]) -> None:
     gaps = []
     for gate in gates:
         missing = []
@@ -1031,7 +1142,7 @@ def write_critic_md(gates: list[dict], manifest: list[dict], external_evidence: 
         "# Nated 5 Critic Loop",
         "",
         "## Pass 1 - Syllabus Against Sources",
-        "Topic 1 and Topic 2 are directly backed by Nated_5 textbook folders. Topic 4 is backed by supplied primary-evidence DOCX files from OneDrive and the 2026-05-10 Downloads safe files. Topic 5 now starts with the repo-local Emerging Tech and ICT Impact source slice, while later cybercrime, prevention, and ethics files remain classified for follow-up gates.",
+        "Topic 1 and Topic 2 are directly backed by Nated_5 textbook folders. Topic 4 is backed by supplied primary-evidence DOCX files from OneDrive and the 2026-05-10 Downloads safe files. Topic 5 now starts with the repo-local Emerging Tech and ICT Impact source slice, while later cybercrime, prevention, and ethics files are ingested as explicit staged warnings until live-gate evidence is complete.",
         "",
         "## Pass 2 - Gate Completeness",
         "Every implemented gate has a primary source, learner task, lecturer assessment cue, leak identifier, evidence list, and CBT progression.",
@@ -1048,6 +1159,9 @@ def write_critic_md(gates: list[dict], manifest: list[dict], external_evidence: 
     else:
         lines.append("- None.")
     lines.extend(["", "## External Primary Evidence Count", "", f"- Topic 4 external primary/assessment files processed: {len(external_evidence)}"])
+    lines.extend(["", "## Topic 5 Warning-Only Groups", ""])
+    for group in staged_topic5_sources:
+        lines.append(f"- {group['section']} - {group['title']}: {group['warning']}")
     CRITIC_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -1073,7 +1187,7 @@ def write_exam_md() -> None:
     EXAM_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_docx(gates: list[dict]) -> None:
+def write_docx(gates: list[dict], staged_topic5_sources: list[dict]) -> None:
     DOCS_OUT.mkdir(parents=True, exist_ok=True)
     doc = Document()
     section = doc.sections[0]
@@ -1093,6 +1207,10 @@ def write_docx(gates: list[dict]) -> None:
     doc.add_heading("Lecturer Method", level=1)
     doc.add_paragraph("Use the snippet as the low-pressure entry point. Ask the learner to explain the idea in plain language, then move into a controlled attempt. Mark the evidence, not the student's confidence.")
     doc.add_paragraph("CBT framing: reduce panic by making the task visible, separating recall from execution, and using correction as the next learning path instead of a punishment.")
+    doc.add_heading("Topic 5 Staged Warnings", level=1)
+    doc.add_paragraph("The following Topic 5 source groups are ingested into the manifest and snippet library, but remain warning-only until their live learner gate, marking script, and leak path are complete.")
+    for group in staged_topic5_sources:
+        doc.add_paragraph(f"{group['section']}: {group['title']} - {group['warning']}", style="List Bullet")
     for gate in gates:
         doc.add_heading(f"{gate['topic']} {gate['section']}: {gate['learnerTitle']}", level=1)
         doc.add_paragraph(f"Gate: {gate['gateLabel']}")
@@ -1129,16 +1247,17 @@ def main() -> None:
     gates = [gate_to_dict(gate) for gate in GATES]
     manifest = build_manifest(gates)
     external_evidence = build_external_evidence(gates)
-    write_json(gates, manifest, external_evidence)
-    write_html(gates)
-    write_manifest_md(manifest, gates, external_evidence)
-    write_critic_md(gates, manifest, external_evidence)
+    staged_topic5_sources = build_staged_topic5_sources()
+    write_json(gates, manifest, external_evidence, staged_topic5_sources)
+    write_html(gates, staged_topic5_sources)
+    write_manifest_md(manifest, gates, external_evidence, staged_topic5_sources)
+    write_critic_md(gates, manifest, external_evidence, staged_topic5_sources)
     write_exam_md()
-    write_docx(gates)
+    write_docx(gates, staged_topic5_sources)
     for path in (LECTURER_DOCX, MANIFEST_MD, CRITIC_MD, EXAM_MD):
         shutil.copyfile(path, PUBLIC_OUT.parent / path.name)
     print(
-        f"Generated {len(gates)} Nated_5 gates, {len(manifest)} manifest entries, and {len(external_evidence)} external Topic 4 evidence entries."
+        f"Generated {len(gates)} Nated_5 gates, {len(manifest)} manifest entries, {len(external_evidence)} external Topic 4 evidence entries, and {len(staged_topic5_sources)} staged Topic 5 source groups."
     )
 
 
