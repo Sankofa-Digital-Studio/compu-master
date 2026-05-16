@@ -4,12 +4,56 @@ const evidenceScore = 10;
 const progressionScore = 10;
 const explanationScore = 10;
 const excellenceScore = 10;
+const moduleConceptScore = 20;
+
+const moduleRubrics = {
+  "n6-module2-source": {
+    leakCode: "EXCEL_FUNCTIONS",
+    requiredTerms: ["formula", "function", "workbook", "output"],
+    recoveryPath:
+      "Repeat Module 2 formula recovery: choose the function family, prove workbook evidence, and check the output before release.",
+  },
+  "n6-module3-answer-engine": {
+    leakCode: "THEORY_EXPLANATION",
+    requiredTerms: ["term", "scenario", "consequence", "information system"],
+    recoveryPath:
+      "Repeat Module 3 answer building: define the term, apply it to the scenario, and state the consequence in examiner language.",
+  },
+  "n6-module4-command-sim": {
+    leakCode: "INSTRUCTION_CONTROL",
+    requiredTerms: ["command", "system software", "safe output", "consequence"],
+    recoveryPath:
+      "Repeat Module 4 command simulation: name the command, predict the safe output, and explain the system software consequence.",
+  },
+  "n6-module5-security": {
+    leakCode: "COMMUNICATION_THEORY",
+    requiredTerms: ["risk", "prevention", "technical wording", "scenario"],
+    recoveryPath:
+      "Repeat Module 5 security control: identify the risk, name the prevention action, and use precise technical wording.",
+  },
+};
+
+function normalizeText(value) {
+  return String(value ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+function getCombinedResponse(submission) {
+  return normalizeText(
+    [
+      submission.moduleResponse,
+      submission.explanation,
+      submission.excellenceReflection,
+      ...(submission.shortAnswers ?? []),
+    ].join(" ")
+  );
+}
 
 export function markNated6GateSubmission(submission) {
   const gate = nated6Data.gates.find((item) => item.id === submission.gateId);
   if (!gate) {
     throw new Error(`Unknown Nated_6 gate: ${submission.gateId}`);
   }
+  const rubric = moduleRubrics[gate.id];
 
   const submittedEvidence = new Set(submission.evidence ?? []);
   const missingEvidence = gate.evidence.filter((item) => !submittedEvidence.has(item));
@@ -17,8 +61,24 @@ export function markNated6GateSubmission(submission) {
   const progressionMarks = submission.progressionConfirmed ? progressionScore : 0;
   const explanationMarks = (submission.explanation ?? "").trim().length >= 80 ? explanationScore : 0;
   const excellenceMarks = (submission.excellenceReflection ?? "").trim().length >= 60 ? excellenceScore : 0;
-  const total = evidenceMarks + progressionMarks + explanationMarks + excellenceMarks;
-  const possible = gate.evidence.length * evidenceScore + progressionScore + explanationScore + excellenceScore;
+  const combinedResponse = getCombinedResponse(submission);
+  const missingModuleTerms = (rubric?.requiredTerms ?? []).filter(
+    (term) => !combinedResponse.includes(term)
+  );
+  const moduleConceptMarks = rubric
+    ? Math.round(
+        ((rubric.requiredTerms.length - missingModuleTerms.length) / rubric.requiredTerms.length) *
+          moduleConceptScore
+      )
+    : 0;
+  const total =
+    evidenceMarks + progressionMarks + explanationMarks + excellenceMarks + moduleConceptMarks;
+  const possible =
+    gate.evidence.length * evidenceScore +
+    progressionScore +
+    explanationScore +
+    excellenceScore +
+    (rubric ? moduleConceptScore : 0);
   const percentage = Math.round((total / possible) * 100);
 
   const leakCodes = [];
@@ -34,6 +94,9 @@ export function markNated6GateSubmission(submission) {
   if (excellenceMarks === 0) {
     leakCodes.push("INSTRUCTION_CONTROL");
   }
+  if (missingModuleTerms.length) {
+    leakCodes.push(rubric?.leakCode ?? gate.leakCode);
+  }
 
   return {
     gateId: gate.id,
@@ -41,11 +104,13 @@ export function markNated6GateSubmission(submission) {
     possible,
     percentage,
     missingEvidence,
+    missingModuleTerms,
     leakCodes: Array.from(new Set(leakCodes)),
     nextPath:
       percentage >= 80
         ? "Ready for the next N6 source-led gate."
-        : `Repeat ${gate.gateLabel}: correct missing evidence and address ${Array.from(new Set(leakCodes)).join(", ")}.`,
+        : rubric?.recoveryPath ??
+          `Repeat ${gate.gateLabel}: correct missing evidence and address ${Array.from(new Set(leakCodes)).join(", ")}.`,
   };
 }
 
@@ -55,6 +120,8 @@ function runSelfTest() {
       gateId: gate.id,
       evidence: gate.evidence,
       progressionConfirmed: true,
+      moduleResponse:
+        "Formula function workbook output term scenario consequence information system command system software safe output risk prevention technical wording.",
       explanation:
         "The learner explains the scenario in examiner language and links the chosen method to the source pack requirement before moving on.",
       excellenceReflection:
@@ -75,6 +142,9 @@ function runSelfTest() {
   });
   if (fail.percentage >= 80 || !fail.leakCodes.includes(firstGate.leakCode)) {
     throw new Error("Expected incomplete Nated_6 submission to fail and include the gate leak code.");
+  }
+  if (!fail.missingModuleTerms?.includes("formula")) {
+    throw new Error("Expected incomplete Nated_6 Module 2 submission to expose missing module terms.");
   }
 
   console.log(`Nated_6 marking and leak self-test passed for ${nated6Data.gates.length} gates.`);

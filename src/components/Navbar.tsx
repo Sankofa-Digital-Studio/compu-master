@@ -174,10 +174,14 @@ export default function Navbar() {
     { label: "Home", href: "/" },
     { label: "Student Access", href: `/students?subject=${subjectCode}` },
   ];
+  const subjectGateNavigationItem =
+    subjectCode === "n6"
+      ? { label: "N6 Gates", href: "/n6-gates" }
+      : { label: "N5 Gates", href: "/n5-gates" };
   const lockedStudentNavigationItems = [
     { label: "My Marks", href: `/dashboard?subject=${subjectCode}#dashboard-marks-priority` },
     { label: "Active Gate", href: `/exam?subject=${subjectCode}` },
-    { label: "N5 Gates", href: "/n5-gates" },
+    subjectGateNavigationItem,
     { label: "Recovery", href: `/practice?subject=${subjectCode}` },
     {
       label: "Support (assigned)",
