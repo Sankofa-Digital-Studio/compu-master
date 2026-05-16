@@ -106,85 +106,89 @@ describe("production critical application flows", () => {
     });
   });
 
-  it("records an N6 source-led gate start and submission with telemetry", () => {
+  it("records N6 source-led gate starts and submissions with telemetry for Modules 2-5", () => {
     const deviceId = `cypress-n6-attempt-${Date.now()}`;
     cy.claimStudentProfile({
       subjectCode: "n6",
       allocatedNumber: "N6001",
       deviceId,
     }).then((identity) => {
-      const assessmentId = "n6-module2-source";
-      const startedAt = Date.now() - 60_000;
-      const submittedAt = Date.now();
+      n6GateIds.forEach((assessmentId, index) => {
+        const startedAt = Date.now() - 90_000 - index * 1_000;
+        const submittedAt = Date.now() - index * 500;
 
-      cy.request({
-        method: "POST",
-        url: "/api/intervention/attempt",
-        headers: {
-          "idempotency-key": `cypress-start-${deviceId}`,
-        },
-        body: {
-          subjectCode: "n6",
-          assessmentId,
-          studentCode: identity.studentCode,
-          startedAt,
-          endTime: startedAt + 45 * 60_000,
-          answers: {},
-          updatedAt: startedAt,
-        },
-      }).then((response) => {
-        expect(response.status).to.eq(200);
-      });
+        cy.request({
+          method: "POST",
+          url: "/api/intervention/attempt",
+          headers: {
+            "idempotency-key": `cypress-start-${deviceId}-${assessmentId}`,
+          },
+          body: {
+            subjectCode: "n6",
+            assessmentId,
+            studentCode: identity.studentCode,
+            startedAt,
+            endTime: startedAt + 45 * 60_000,
+            answers: {},
+            updatedAt: startedAt,
+          },
+        }).then((response) => {
+          expect(response.status).to.eq(200);
+        });
 
-      cy.request({
-        method: "POST",
-        url: "/api/intervention/attempt",
-        headers: {
-          "idempotency-key": `cypress-submit-${deviceId}`,
-        },
-        body: {
-          subjectCode: "n6",
-          assessmentId,
-          studentCode: identity.studentCode,
-          startedAt,
-          endTime: startedAt + 45 * 60_000,
-          submittedAt,
-          answers: {
-            "module2-source-q1": 0,
-            "module2-source-q2": 1,
-            "module2-source-q3": 2,
+        cy.request({
+          method: "POST",
+          url: "/api/intervention/attempt",
+          headers: {
+            "idempotency-key": `cypress-submit-${deviceId}-${assessmentId}`,
           },
-          score: 100,
-          total: 3,
-          result: {
-            percent: 100,
-            rawScore: 100,
-            deductionTotal: 0,
-            readinessBand: "exam_ready",
-            rubricScores: [],
-            deductions: [],
-            recommendedFocus: [],
+          body: {
+            subjectCode: "n6",
+            assessmentId,
+            studentCode: identity.studentCode,
+            startedAt,
+            endTime: startedAt + 45 * 60_000,
+            submittedAt,
+            answers: {
+              [`${assessmentId}-q1`]: 0,
+              [`${assessmentId}-q2`]: 1,
+              [`${assessmentId}-q3`]: 2,
+            },
+            score: 100,
+            total: 3,
+            result: {
+              percent: 100,
+              rawScore: 100,
+              deductionTotal: 0,
+              readinessBand: "exam_ready",
+              rubricScores: [],
+              deductions: [],
+              recommendedFocus: [],
+            },
+            leakCounts: {},
+            updatedAt: submittedAt,
           },
-          leakCounts: {},
-          updatedAt: submittedAt,
-        },
-      }).then((response) => {
-        expect(response.status).to.eq(200);
+        }).then((response) => {
+          expect(response.status).to.eq(200);
+        });
       });
 
       cy.loginTeacher();
-      cy.request(
-        `/api/intervention/events?studentCode=${identity.studentCode}&subjectCode=n6&assessmentId=${assessmentId}&limit=20`
-      ).then((response) => {
-        expect(response.status).to.eq(200);
-        const eventNames = response.body.events.map((event) => event.eventName);
-        expect(eventNames).to.include("gate_started");
-        expect(eventNames).to.include("gate_submitted");
-        const submitted = response.body.events.find(
-          (event) => event.eventName === "gate_submitted"
-        );
-        expect(submitted.metadata.leakIdentifier).to.include(identity.studentCode);
-        expect(submitted.metadata.readinessBand).to.eq("exam_ready");
+      n6GateIds.forEach((assessmentId) => {
+        cy.request(
+          `/api/intervention/events?studentCode=${identity.studentCode}&subjectCode=n6&assessmentId=${assessmentId}&limit=20`
+        ).then((response) => {
+          expect(response.status).to.eq(200);
+          const eventNames = response.body.events.map((event) => event.eventName);
+          expect(eventNames).to.include("gate_started");
+          expect(eventNames).to.include("gate_submitted");
+          const submitted = response.body.events.find(
+            (event) => event.eventName === "gate_submitted"
+          );
+          expect(submitted.metadata.leakIdentifier).to.include(identity.studentCode);
+          expect(submitted.metadata.leakIdentifier).to.include(assessmentId);
+          expect(submitted.metadata.readinessBand).to.eq("exam_ready");
+        });
       });
     });
   });

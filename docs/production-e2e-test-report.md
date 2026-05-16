@@ -8,7 +8,7 @@
 | E2E-04 | Student identity redaction | Public N6 student roster must hide `allocatedNumber` and device fields. | Learners must not see or reuse other learners' private access codes or device metadata. | Critical |
 | E2E-05 | Wrong-code rejection | Student claim with `WRONG-CODE` for `N6001` must return `403 invalid_access_code`. | Prevents cross-profile access and brute-force profile reuse. | Critical |
 | E2E-06 | Valid N6 learner access | Student claim with the correct allocated/access number opens an N6 learner session and can read the N6 catalog. | Confirms the security checks do not block legitimate learners. | Critical |
-| E2E-07 | N6 attempt telemetry | Claimed N6 learner starts and submits `n6-module2-source`, then teacher reads `gate_started` and `gate_submitted` events with leak identifier metadata. | Confirms the live gate is not only visible but records learner progression, submission, readiness, and leak evidence. | Critical |
+| E2E-07 | N6 attempt telemetry | Claimed N6 learner starts and submits `n6-module2-source`, `n6-module3-answer-engine`, `n6-module4-command-sim`, and `n6-module5-security`, then teacher reads `gate_started` and `gate_submitted` events with leak identifier metadata for each gate. | Confirms every promoted N6 source-led gate is not only visible but records learner progression, submission, readiness, and leak evidence. | Critical |
 | E2E-08 | Teacher-only roster detail | Teacher login can read full N6 roster details and admin data. | Confirms lecturer workflows still work while public learner views stay redacted. | High |
 
 ## Execution

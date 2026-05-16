@@ -11,7 +11,7 @@ Scope: N5 Topic 5 first slice, N6 Modules 2-5 source-led gates, production Cypre
 | N5 Topic 5 first slice | Complete for Emerging Tech and ICT Impact gates. | Live N5 gate page, catalog registration, marking contract coverage. | Strong first slice, but remaining Topic 5 groups are still staged rather than fully live. |
 | N5 Topic 5 marking | Complete for first slice. | `scripts/nated5-marking-and-leaks.mjs`. | Useful for intervention routing; future pass should raise scenario wording precision for all remaining Topic 5 gates. |
 | N6 live path | Improved in this pass. | `/n6-gates`, subject-aware navbar, catalog test, Cypress route test. | Last pass had N6 catalog/assets but no dedicated live learner gate route. This pass closes that visibility gap. |
-| N6 answer/simulator/security gates | Complete as source-led catalog entries. | N6 generated data and content contract. | Gate data exists, but only Module 2 has E2E attempt telemetry coverage so far. |
+| N6 answer/simulator/security gates | Improved after production E2E intervention. | N6 generated data, content contract, and data-driven Cypress attempt telemetry for Modules 2-5. | Gate data exists and every promoted N6 gate now proves start/submission telemetry; richer interactive simulators remain the next product-depth gap. |
 | N6 marking | Improved in this pass. | `scripts/nated6-marking-and-leaks.mjs`. | Last pass marked generic evidence/progression/paragraph length. This pass adds module-specific concept checks. |
 | Production E2E | Improved in this pass. | `cypress/e2e/production-critical.cy.js`, `scripts/run-cypress-e2e.mjs`, `docs/production-e2e-test-report.md`. | E2E now builds fresh production output, checks public routes, redaction, valid access, N6 catalog, N6 live route, N6 attempt telemetry, and teacher visibility. |
 
@@ -27,7 +27,7 @@ Scope: N5 Topic 5 first slice, N6 Modules 2-5 source-led gates, production Cypre
 
 | Perspective | What is acceptable now | Remaining risk | Priority |
 | --- | --- | --- | --- |
-| Systems analyst | N6 gates are visible, catalogued, asset-backed, and tested through a production-mode Cypress runner. | Module 3-5 attempt telemetry is implied by shared route behavior but not individually exercised in E2E. | High |
+| Systems analyst | N6 gates are visible, catalogued, asset-backed, and tested through a production-mode Cypress runner with individual telemetry submissions for Modules 2-5. | Module 3-5 simulator depth is still thinner than Module 2 practical recovery. | High |
 | Lecturer | Gate cards show lecturer evidence and leak identifiers; DOCX lecturer pack remains available. | Lecturer scripts for remaining N5 Topic 5 subgroups need the same depth as the first live slice. | Medium |
 | Learner | N6 learners can find their dedicated gate route and follow ELIM 15, ELIM 18, Level 4/5 progression. | In-app attempt UI still depends on existing exam route patterns; `/n6-gates` is a guided launch page, not a full simulator screen. | High |
 | QA/release | Cypress validates route health, N6 catalog, N6 resource delivery, access-code rejection, redaction, teacher access, and N6 telemetry against a fresh production build. | Browser visual assertions are functional, not pixel or accessibility audits. | Medium |
@@ -38,7 +38,7 @@ Scope: N5 Topic 5 first slice, N6 Modules 2-5 source-led gates, production Cypre
 | ID | Missing or incomplete feature | Impact | Priority | Suggested bundle execution |
 | --- | --- | --- | --- | --- |
 | STAB-01 | Complete all remaining N5 Topic 5 source groups beyond Emerging Tech and ICT Impact. | Learners get only the first coherent Topic 5 slice, not the full topic intervention path. | High | Bundle remaining Topic 5 groups in two-gate increments with marking and lecturer script per increment. |
-| STAB-02 | Add individual E2E telemetry submissions for N6 Modules 3, 4, and 5. | Shared attempt route is tested, but module-specific gate behavior can still regress unnoticed. | High | Extend Cypress with a data-driven loop after Module 2 stability is confirmed. |
+| STAB-02 | Add individual E2E telemetry submissions for N6 Modules 3, 4, and 5. | Completed in the production E2E intervention: every promoted N6 gate now proves start, submit, readiness, and leak identifier telemetry. | Done | Keep as a non-regression requirement in Cypress. |
 | STAB-03 | Convert `/n6-gates` from guided launch cards into deeper interactive module simulators where needed. | Module 4 command/system software and Module 5 security would benefit from richer practice controls than static launch cards. | High | Build Module 4 simulator first, then Module 5 risk-prevention gate. |
 | STAB-04 | Add lecturer DOCX regeneration contract for all new source-led packs. | A stale DOCX pack could drift from live gates. | Medium | Add a script check that compares gate IDs and leak codes inside generated lecturer artifacts. |
 | STAB-05 | Add accessibility and mobile viewport E2E checks for `/n5-gates` and `/n6-gates`. | Android/iPhone usability is assumed from responsive CSS but not explicitly guarded. | Medium | Add Cypress viewport matrix and key text-fit assertions. |
@@ -48,4 +48,4 @@ Scope: N5 Topic 5 first slice, N6 Modules 2-5 source-led gates, production Cypre
 
 ## Final Critic Finding
 
-Compared with the last pass, this pass moves N6 from generated/catalogued content into a clearer live learner experience and production-style E2E proof. The remaining weakness is depth: Module 2 now has the strongest end-to-end evidence, while Modules 3-5 need the same level of simulator or attempt telemetry coverage before the N6 intervention can be called fully stabilized.
+Compared with the last pass, this pass moves N6 from generated/catalogued content into a clearer live learner experience and production-style E2E proof. After the production E2E intervention, Modules 2-5 now share the same telemetry evidence. The remaining weakness is product depth: Module 4 command simulation and Module 5 security prevention still need richer learner interaction than guided launch cards.
