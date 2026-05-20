@@ -77,14 +77,16 @@ def n5_rel(path: Path) -> str:
     return path.relative_to(N5_ROOT).as_posix()
 
 
-def read_docx_snippet(path: Path, limit: int = 7) -> list[str]:
+def read_docx_snippet(path: Path, limit: int = 18) -> list[str]:
     if not path.exists() or path.suffix.lower() != ".docx":
         return []
     doc = Document(str(path))
     lines: list[str] = []
     for paragraph in doc.paragraphs:
         text = re.sub(r"\s+", " ", paragraph.text).strip()
-        if len(text) >= 28 and text.lower() not in {"student guide", "worked example"}:
+        lower = text.lower()
+        heading_only = lower in {"student guide", "worked example", "draft | review | publish: 3-pass learning design"}
+        if len(text) >= 28 and not heading_only and text not in lines:
             lines.append(text)
         if len(lines) >= limit:
             break
@@ -275,16 +277,18 @@ TOPIC4_SOURCES = {
 
 
 PAST_PAPERS = [
-    src("N5 June 2019 Paper", N5_ROOT / "Past_Papers" / "N5 Computer Practice June 2019.pdf", "assessment"),
-    src("N5 June 2019 Memo", N5_ROOT / "Past_Papers" / "N5 Computer Practice June 2019 Memorandum.pdf", "assessment"),
-    src("N5 November 2019 Paper", N5_ROOT / "Past_Papers" / "N5 Computer Practice November 2019.pdf", "assessment"),
-    src("N5 November 2019 Memo", N5_ROOT / "Past_Papers" / "N5 Computer Practice November 2019 Memorandum.pdf", "assessment"),
+    src("N5 June 2025 Paper", N5_ROOT / "Past_Papers" / "897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf", "assessment"),
+    src("N5 June 2025 Memo", N5_ROOT / "Past_Papers" / "897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf", "assessment"),
+    src("N5 November 2023 Farming Paper", N5_ROOT / "Past_Papers" / "N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf", "assessment"),
+    src("N5 November 2023 Farming Memo", N5_ROOT / "Past_Papers" / "N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf", "assessment"),
     src("N5 June 2021 Paper", N5_ROOT / "Past_Papers" / "N5 Computer Practice June 2021.pdf", "assessment"),
     src("N5 June 2021 Memo", N5_ROOT / "Past_Papers" / "N5 Computer Practice June 2021 Memorandum.pdf", "assessment"),
     src("N5 June 2022 Paper", N5_ROOT / "Past_Papers" / "COMPUTER PRACTICE N5 QP JUNE 2022-EduCoast.pdf", "assessment"),
     src("N5 November 2022 Paper", N5_ROOT / "Past_Papers" / "COMPUTER PRACTICE N5 QP NOV 2022-EduCoast.pdf", "assessment"),
     src("N5 November 2022 Memo", N5_ROOT / "Past_Papers" / "COMPUTER PRACTICE N5 MEMO NOV 2022-EduCoast.pdf", "assessment"),
 ]
+RECENT_N5_EXAM_PATTERN_SOURCES = PAST_PAPERS[:4]
+TOPIC2_MASTERY_PAST_PAPERS = RECENT_N5_EXAM_PATTERN_SOURCES + PAST_PAPERS[4:]
 
 
 SUPPORT_SOURCES = [
@@ -554,7 +558,7 @@ GATES: list[GateSpec] = [
             src("Topic 2 Consolidation Map", topic2 / "Section_2" / "CPN5_Topic2_Section3_Consolidation_Revision_Map.docx", "primary"),
         ],
         support_sources=SUPPORT_SOURCES[2:],
-        assessment_sources=PAST_PAPERS[4:],
+        assessment_sources=TOPIC2_MASTERY_PAST_PAPERS,
         data_folders=["3_1 DATA FILES", "3_3 DATA FILES", "3_4 DATA FILES", "3_6 DATA FILES"],
     ),
     GateSpec(
@@ -707,7 +711,7 @@ GATES: list[GateSpec] = [
         progression=["ELIM 15: find the weak Topic 4 block", "ELIM 18: correct the clue-to-concept match", "Level 4/5: explain the answer path across sections"],
         primary_sources=[TOPIC4_SOURCES["section4_consolidation"]],
         support_sources=SUPPORT_SOURCES[2:],
-        assessment_sources=[TOPIC4_SOURCES["3a_challenge"], TOPIC4_SOURCES["3b_challenge"]],
+        assessment_sources=[TOPIC4_SOURCES["3a_challenge"], TOPIC4_SOURCES["3b_challenge"], *RECENT_N5_EXAM_PATTERN_SOURCES],
         data_folders=[],
     ),
     GateSpec(
@@ -724,7 +728,7 @@ GATES: list[GateSpec] = [
         progression=["ELIM 15: isolate the weakest Topic 4 block", "ELIM 18: close repeated search, service, or evaluation leaks", "Level 4/5: sustain timed scenario reasoning across Topic 4"],
         primary_sources=[TOPIC4_SOURCES["section4_consolidation"]],
         support_sources=SUPPORT_SOURCES[2:],
-        assessment_sources=[TOPIC4_SOURCES["mastery_150"]],
+        assessment_sources=[TOPIC4_SOURCES["mastery_150"], *RECENT_N5_EXAM_PATTERN_SOURCES],
         data_folders=[],
     ),
     GateSpec(
@@ -758,6 +762,7 @@ GATES: list[GateSpec] = [
         assessment_sources=[
             src("Topic 5 Emerging Tech Scenario Lab", topic5 / "CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx", "assessment"),
             src("Topic 5 Emerging Tech Challenge", topic5 / "CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx", "assessment"),
+            *RECENT_N5_EXAM_PATTERN_SOURCES,
         ],
         data_folders=[],
     ),
@@ -793,6 +798,7 @@ GATES: list[GateSpec] = [
         assessment_sources=[
             src("Topic 5 ICT Impact Challenge", topic5 / "CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx", "assessment"),
             src("Topic 5 Ethics Challenge", topic5 / "CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx", "assessment"),
+            *RECENT_N5_EXAM_PATTERN_SOURCES,
         ],
         data_folders=[],
     ),
@@ -824,6 +830,7 @@ GATES: list[GateSpec] = [
         ],
         assessment_sources=[
             src("Topic 5 ICT Impact Challenge", topic5 / "CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx", "assessment"),
+            *RECENT_N5_EXAM_PATTERN_SOURCES,
         ],
         data_folders=[],
     ),
@@ -854,6 +861,7 @@ GATES: list[GateSpec] = [
         support_sources=[src("Topic 5 Master Guide", topic5 / "CPN5_T5_MasterGuide_SAFE_A1.docx", "support")],
         assessment_sources=[
             src("Topic 5 2A Scenario Decoder", topic5 / "CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx", "assessment"),
+            *RECENT_N5_EXAM_PATTERN_SOURCES,
         ],
         data_folders=[],
     ),
@@ -884,6 +892,7 @@ GATES: list[GateSpec] = [
         support_sources=[src("Topic 5 Compare Matrix", topic5 / "CPN5_T5_CompareMatrix_SAFE_A1.docx", "support")],
         assessment_sources=[
             src("Topic 5 2B Cybercrime Types Challenge", topic5 / "CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx", "assessment"),
+            *RECENT_N5_EXAM_PATTERN_SOURCES,
         ],
         data_folders=[],
     ),
@@ -914,6 +923,7 @@ GATES: list[GateSpec] = [
         support_sources=[src("Topic 5 Master Guide", topic5 / "CPN5_T5_MasterGuide_SAFE_A1.docx", "support")],
         assessment_sources=[
             src("Topic 5 2C Effects Prevention Challenge", topic5 / "CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx", "assessment"),
+            *RECENT_N5_EXAM_PATTERN_SOURCES,
         ],
         data_folders=[],
     ),
@@ -944,6 +954,7 @@ GATES: list[GateSpec] = [
         support_sources=[src("Topic 5 Master Guide", topic5 / "CPN5_T5_MasterGuide_SAFE_A1.docx", "support")],
         assessment_sources=[
             src("Topic 5 Ethics Challenge", topic5 / "CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx", "assessment"),
+            *RECENT_N5_EXAM_PATTERN_SOURCES,
         ],
         data_folders=[],
     ),
@@ -979,7 +990,7 @@ def classify_file(path: Path, used_sources: set[str]) -> str:
 def gate_to_dict(gate: GateSpec) -> dict:
     primary_snippets: list[str] = []
     for ref in gate.primary_sources[:3]:
-        primary_snippets.extend(read_docx_snippet(source_path(ref), 3))
+        primary_snippets.extend(read_docx_snippet(source_path(ref), 8))
     if not primary_snippets:
         primary_snippets = [gate.syllabus_focus, gate.learner_task]
 
@@ -991,7 +1002,7 @@ def gate_to_dict(gate: GateSpec) -> dict:
         "learnerTitle": gate.learner_title,
         "syllabusFocus": gate.syllabus_focus,
         "syllabusSnippet": syllabus_snippet(gate.topic, gate.learner_title.split()[0]),
-        "primarySnippet": primary_snippets[:6],
+        "primarySnippet": primary_snippets[:24],
         "learnerTask": gate.learner_task,
         "lecturerAssessment": gate.lecturer_assessment,
         "leakCode": gate.leak_code,
@@ -1118,7 +1129,7 @@ def write_json(gates: list[dict], manifest: list[dict], external_evidence: list[
         "pastPaperMastery": {
             "priority": "last",
             "executionWindow": "2 days after core Nated_5 gates are verified",
-            "questionTypeRule": "Use two examples of each recurring question type across N5 2019, 2021, and 2022 papers.",
+            "questionTypeRule": "Use recent mastery patterns first: N5 2025, N5 Farming 2023, then 2021 and 2022 papers. Keep 2019 papers historical only.",
             "sources": [ref.__dict__ for ref in PAST_PAPERS],
         },
     }
@@ -1302,11 +1313,12 @@ def write_exam_md() -> None:
         "",
         "| Year | Sitting | Included Source | Memo |",
         "| --- | --- | --- | --- |",
-        "| 2019 | June | N5 Computer Practice June 2019.pdf | N5 Computer Practice June 2019 Memorandum.pdf |",
-        "| 2019 | November | N5 Computer Practice November 2019.pdf | N5 Computer Practice November 2019 Memorandum.pdf |",
+        "| 2025 | June | 897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf | 897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf |",
+        "| 2023 | November Farming | N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf | N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf |",
         "| 2021 | June | N5 Computer Practice June 2021.pdf | N5 Computer Practice June 2021 Memorandum.pdf |",
         "| 2022 | June | COMPUTER PRACTICE N5 QP JUNE 2022-EduCoast.pdf | Pending memo in upload set |",
         "| 2022 | November | COMPUTER PRACTICE N5 QP NOV 2022-EduCoast.pdf | COMPUTER PRACTICE N5 MEMO NOV 2022-EduCoast.pdf |",
+        "| 2019 | June/November | Historical comparison only | Not used as the primary mastery basis |",
         "",
         "## Mastery Rule",
         "Compile one syllabus-wide assessment with two examples of each recurring question type: theory recall, file management, word processing/layout, mail merge/integration, spreadsheet formulas/functions, spreadsheet output, network concepts, and scenario justification.",

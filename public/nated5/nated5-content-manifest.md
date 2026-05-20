@@ -7,7 +7,7 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 | Classification | Count |
 | --- | ---: |
 | archive | 158 |
-| assessment | 24 |
+| assessment | 28 |
 | exclude | 3 |
 | primary | 43 |
 | support | 9 |
@@ -60,6 +60,8 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 | support | true | false | `Computer Practice N5 Study Guide.pptx` | 2909041 | `9be910403049` | local_verified | info | topic1-section1, topic1-section2, topic1-section8 |
 | support | true | false | `Computer Practice N5 Theory Guide.pptx` | 390234 | `acac0f38a39b` | local_verified | info | topic1-section1, topic1-section2, topic1-section8, topic2-mastery, topic2-section1a, topic2-section1b, topic2-section2, topic4-mastery, topic4-section1a, topic4-section1b, topic4-section1c, topic4-section2a, topic4-section2b, topic4-section2c, topic4-section3a, topic4-section3b, topic4-section4 |
 | support | true | true | `N5_Student_Exam_Readiness_Guide.docx` | 37579 | `73a59ce09b73` | local_verified | info | topic1-section1, topic1-section2, topic1-section3, topic1-section4, topic1-section5, topic1-section6, topic1-section7, topic1-section8, topic2-mastery, topic4-mastery, topic4-section4 |
+| assessment | true | false | `Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf` | 3630592 | `1b073818b6f4` | local_verified | info | topic1-mastery, topic2-mastery, topic4-mastery, topic4-section4, topic5-cybercrime-types, topic5-cybercriminal-methods, topic5-effects-prevention, topic5-emerging-tech, topic5-ethics-decisions, topic5-human-impact-discussion, topic5-ict-impact |
+| assessment | true | false | `Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf` | 3908362 | `a626ac7996fc` | local_verified | info | topic1-mastery, topic2-mastery, topic4-mastery, topic4-section4, topic5-cybercrime-types, topic5-cybercriminal-methods, topic5-effects-prevention, topic5-emerging-tech, topic5-ethics-decisions, topic5-human-impact-discussion, topic5-ict-impact |
 | assessment | true | false | `Past_Papers/COMPUTER PRACTICE N5 MEMO NOV 2022-EduCoast.pdf` | 971663 | `1ddeb00e4804` | local_verified | info | topic2-mastery |
 | assessment | true | false | `Past_Papers/COMPUTER PRACTICE N5 QP JUNE 2022-EduCoast (1).pdf` | 689464 | `41a4902395a2` | local_verified | info | - |
 | assessment | true | false | `Past_Papers/COMPUTER PRACTICE N5 QP JUNE 2022-EduCoast.pdf` | 689464 | `52b9d0761aea` | local_verified | info | topic2-mastery |
@@ -67,12 +69,14 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 | exclude | false | false | `Past_Papers/COMPUTER PRACTICE N6 MEMO JUNE 2022-EduCoast.pdf` | 1085949 | `991b42eff806` | local_verified | info | - |
 | exclude | false | false | `Past_Papers/COMPUTER PRACTICE N6 NOV MEMO 2022-EduCoast.pdf` | 1349274 | `4d0121f1b25b` | local_verified | info | - |
 | exclude | false | false | `Past_Papers/COMPUTER PRACTICE N6 QP NOV 2022-EduCoast.pdf` | 896076 | `9d5a10b6b362` | local_verified | info | - |
-| assessment | true | false | `Past_Papers/N5 Computer Practice June 2019 Memorandum.pdf` | 1369233 | `3681219a0382` | local_verified | info | topic1-mastery |
-| assessment | true | false | `Past_Papers/N5 Computer Practice June 2019.pdf` | 722170 | `58570215a781` | local_verified | info | topic1-mastery |
+| assessment | true | false | `Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf` | 1138580 | `a1177764face` | local_verified | info | topic1-mastery, topic2-mastery, topic4-mastery, topic4-section4, topic5-cybercrime-types, topic5-cybercriminal-methods, topic5-effects-prevention, topic5-emerging-tech, topic5-ethics-decisions, topic5-human-impact-discussion, topic5-ict-impact |
+| assessment | true | false | `Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf` | 600443 | `8d4aba25ad56` | local_verified | info | topic1-mastery, topic2-mastery, topic4-mastery, topic4-section4, topic5-cybercrime-types, topic5-cybercriminal-methods, topic5-effects-prevention, topic5-emerging-tech, topic5-ethics-decisions, topic5-human-impact-discussion, topic5-ict-impact |
+| assessment | true | false | `Past_Papers/N5 Computer Practice June 2019 Memorandum.pdf` | 1369233 | `3681219a0382` | local_verified | info | - |
+| assessment | true | false | `Past_Papers/N5 Computer Practice June 2019.pdf` | 722170 | `58570215a781` | local_verified | info | - |
 | assessment | true | false | `Past_Papers/N5 Computer Practice June 2021 Memorandum.pdf` | 921396 | `ffcfe440fbb6` | local_verified | info | topic2-mastery |
 | assessment | true | false | `Past_Papers/N5 Computer Practice June 2021.pdf` | 489069 | `5de35e8d3d97` | local_verified | info | topic2-mastery |
-| assessment | true | false | `Past_Papers/N5 Computer Practice November 2019 Memorandum.pdf` | 1690738 | `bd44e606fdce` | local_verified | info | topic1-mastery |
-| assessment | true | false | `Past_Papers/N5 Computer Practice November 2019.pdf` | 649060 | `a20ddb02267e` | local_verified | info | topic1-mastery |
+| assessment | true | false | `Past_Papers/N5 Computer Practice November 2019 Memorandum.pdf` | 1690738 | `bd44e606fdce` | local_verified | info | - |
+| assessment | true | false | `Past_Papers/N5 Computer Practice November 2019.pdf` | 649060 | `a20ddb02267e` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/datasets/desktop.ini` | 246 | `199089f9ac88` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/datasets/inventory.csv` | 562 | `5183327ddff7` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/datasets/payroll.csv` | 764 | `dd2b99ee9941` | local_verified | info | - |

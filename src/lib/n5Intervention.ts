@@ -160,26 +160,128 @@ function asLeakCode(value: string): LeakCode {
   return validLeakCodes.has(value as LeakCode) ? (value as LeakCode) : "INSTRUCTION_CONTROL";
 }
 
-function buildNatedQuestion(gate: Nated5Gate, index: number): InterventionQuestion {
-  const gateLeak = asLeakCode(gate.leakCode);
-  const sourceCue = gate.primarySnippet[0] ?? gate.syllabusFocus;
-  const evidenceCue = gate.evidence[0] ?? "source-backed evidence";
+function uniqueGateItems(items: Array<string | undefined | null>, limit: number) {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of items) {
+    const normalized = item?.replace(/\s+/g, " ").trim();
+    if (!normalized || normalized.length < 12 || seen.has(normalized.toLowerCase())) {
+      continue;
+    }
+    seen.add(normalized.toLowerCase());
+    result.push(normalized);
+    if (result.length >= limit) {
+      break;
+    }
+  }
+  return result;
+}
 
+function buildDistractors(correct: string, gate: Nated5Gate) {
+  return [
+    correct,
+    "Answer from memory without checking the source pack or scenario clue.",
+    `Use an unrelated ${gate.topic} term and move to the next gate without evidence.`,
+    "Submit generic proof that does not match the required lecturer evidence.",
+  ];
+}
+
+function distributeMarks(questionCount: number, index: number) {
+  const base = Math.floor(100 / questionCount);
+  const remainder = 100 - base * questionCount;
+  return base + (index < remainder ? 1 : 0);
+}
+
+function buildSourceCueQuestion(gate: Nated5Gate, cue: string, index: number): InterventionQuestion {
+  const gateLeak = asLeakCode(gate.leakCode);
   return {
     id: `${gate.id}-q${index + 1}`,
-    prompt: `For ${gate.learnerTitle}, which action best matches the source-led gate requirement?`,
-    options: [
-      `${gate.learnerTask} Evidence: ${evidenceCue}.`,
-      "Skip the source snippet and answer from memory only.",
-      "Submit a generic screenshot without explaining the scenario clue.",
-      "Move to the next gate before lecturer-markable evidence is complete.",
-    ],
+    prompt: `Which DOCX-derived source clue belongs in ${gate.learnerTitle}?`,
+    options: buildDistractors(cue, gate),
     correctIndex: 0,
     leak: gateLeak,
-    rationale: `The correct route uses the supplied source cue: ${sourceCue}`,
+    rationale: `This question is drawn from the source pack cue: ${cue}`,
     rubricCategory: "INSTRUCTION_CONTROL",
-    marks: 20,
+    marks: 1,
   };
+}
+
+function buildNated5QuestionBank(gate: Nated5Gate): InterventionQuestion[] {
+  const gateLeak = asLeakCode(gate.leakCode);
+  const sourceCues = uniqueGateItems(
+    [
+      ...gate.primarySnippet,
+      ...gate.syllabusSnippet,
+      gate.syllabusFocus,
+      gate.learnerTask,
+      gate.lecturerAssessment,
+      ...gate.primarySources.map((source) => `Primary source: ${source.label}`),
+      ...gate.assessmentSources.map((source) => `Assessment source: ${source.label}`),
+    ],
+    14
+  );
+  const evidenceCues = uniqueGateItems(gate.evidence, 5);
+  const progressionCues = uniqueGateItems(gate.progression, 5);
+
+  const questions: InterventionQuestion[] = [
+    ...sourceCues.map((cue, index) => buildSourceCueQuestion(gate, cue, index)),
+    ...evidenceCues.map((cue, index) => ({
+      id: `${gate.id}-evidence-q${index + 1}`,
+      prompt: `Which evidence item must be visible before ${gate.gateLabel} is treated as lecturer-markable?`,
+      options: buildDistractors(cue, gate),
+      correctIndex: 0,
+      leak: gateLeak,
+      rationale: `The lecturer evidence list for this gate includes: ${cue}`,
+      rubricCategory: "VERIFICATION_DISCIPLINE" as RubricCategoryCode,
+      marks: 1,
+    })),
+    ...progressionCues.map((cue, index) => ({
+      id: `${gate.id}-progression-q${index + 1}`,
+      prompt: "Which progression step is part of this gate's CBT path?",
+      options: buildDistractors(cue, gate),
+      correctIndex: 0,
+      leak: index === 0 ? "TIME_DISCIPLINE" : gateLeak,
+      rationale: "The source-led flow must move from ELIM 15 to ELIM 18 to Level 4/5 before release.",
+      rubricCategory: "TIME_CONTROL" as RubricCategoryCode,
+      marks: 1,
+    })),
+    {
+      id: `${gate.id}-leak-q1`,
+      prompt: "Which leak identifier should the lecturer use if this gate fails?",
+      options: [
+        gate.leakCode,
+        "NO_LEAK_RECORDED",
+        "ATTENDANCE_ONLY",
+        "UNRELATED_TOPIC",
+      ],
+      correctIndex: 0,
+      leak: gateLeak,
+      rationale: `This source-led gate is mapped to ${gate.leakCode}.`,
+      rubricCategory: "ACCURACY",
+      marks: 1,
+    },
+    {
+      id: `${gate.id}-explanation-q1`,
+      prompt: "What is the strongest learner explanation style for this source-led gate?",
+      options: [
+        "Name the concept, quote the scenario clue in own words, and explain why the evidence proves it.",
+        "Write only the final answer word.",
+        "Describe a different topic that feels easier.",
+        "Use formatting to hide an incomplete answer.",
+      ],
+      correctIndex: 0,
+      leak: "THEORY_EXPLANATION",
+      rationale:
+        "The lecturer pack expects a simple conceptual why that can be marked against source evidence.",
+      rubricCategory: "MANIPULATION",
+      marks: 1,
+    },
+  ];
+
+  return questions.map((question, index) => ({
+    ...question,
+    marks: distributeMarks(questions.length, index),
+  }));
 }
 
 function buildNated5GateAssessments(gates: Nated5Gate[]): InterventionAssessment[] {
@@ -215,10 +317,11 @@ function buildNated5GateAssessments(gates: Nated5Gate[]): InterventionAssessment
       applicationLabel: "NATED_5_SOURCE_LED",
       examScopeLabel: `${gate.topic} ${gate.section}`,
       examLens:
-        "This live gate is built from the Nated_5 source snippet. The learner must use the snippet, submit the listed evidence, and explain the scenario clue before progression.",
+        "This live gate is a section-level diagnostic sample from the Nated_5 source pack, not proof that the whole topic is complete. Broad DOCX coverage is handled through the section gate sequence and the mastery gate.",
       descriptors: [
         gate.syllabusFocus,
         gate.lecturerAssessment,
+        "Online question count checks the rendered gate only; source coverage remains tied to the full section pack and lecturer evidence.",
         `Leak identifier: ${gate.leakCode}`,
       ],
       progressionSteps: gate.progression,
@@ -231,70 +334,7 @@ function buildNated5GateAssessments(gates: Nated5Gate[]): InterventionAssessment
       requiresCompletionOf: previousGate ? [previousGate.id] : ["gate-01"],
       ...getAssessmentResourcePlan(gate.id),
       extractedEvidenceIds: getAssessmentEvidencePlan(gate.id),
-      questions: [
-        buildNatedQuestion(gate, 0),
-        {
-          id: `${gate.id}-q2`,
-          prompt: `What must the learner do before ${gate.gateLabel} can progress?`,
-          options: [
-            gate.progression.join(" -> "),
-            "Confirm only that the page was opened.",
-            "Replace the required source evidence with unrelated revision notes.",
-            "Ask for the next release without lecturer evidence.",
-          ],
-          correctIndex: 0,
-          leak: "TIME_DISCIPLINE",
-          rationale: "Progression is controlled by the ELIM 15, ELIM 18, and Level 4/5 ladder.",
-          rubricCategory: "TIME_CONTROL",
-          marks: 20,
-        },
-        {
-          id: `${gate.id}-q3`,
-          prompt: "Which lecturer evidence bundle is acceptable for this gate?",
-          options: [
-            gate.evidence.join(", "),
-            "One unsourced answer copied from memory.",
-            "Any screenshot, even if it does not match the task.",
-            "A verbal promise to revise later.",
-          ],
-          correctIndex: 0,
-          leak: gateLeak,
-          rationale: gate.lecturerAssessment,
-          rubricCategory: "VERIFICATION_DISCIPLINE",
-          marks: 20,
-        },
-        {
-          id: `${gate.id}-q4`,
-          prompt: `Which leak identifier should the lecturer watch if this gate fails?`,
-          options: [
-            gate.leakCode,
-            "NO_LEAK_RECORDED",
-            "ATTENDANCE_ONLY",
-            "UNRELATED_TOPIC",
-          ],
-          correctIndex: 0,
-          leak: gateLeak,
-          rationale: `This source-led gate is mapped to ${gate.leakCode}.`,
-          rubricCategory: "ACCURACY",
-          marks: 20,
-        },
-        {
-          id: `${gate.id}-q5`,
-          prompt: "What is the strongest learner explanation style for this source-led gate?",
-          options: [
-            "Name the concept, quote the scenario clue in own words, and explain why the evidence proves it.",
-            "Write only the final answer word.",
-            "Describe a different topic that feels easier.",
-            "Use formatting to hide an incomplete answer.",
-          ],
-          correctIndex: 0,
-          leak: "THEORY_EXPLANATION",
-          rationale:
-            "The lecturer pack expects a simple conceptual why that can be marked against source evidence.",
-          rubricCategory: "MANIPULATION",
-          marks: 20,
-        },
-      ],
+      questions: buildNated5QuestionBank(gate),
     };
   });
 }

@@ -11,7 +11,7 @@ import {
   AttemptState,
   normalizeStudentCode,
 } from "@/lib/interventionAttempt";
-import { resolveSubjectCode } from "@/lib/interventionCatalog";
+import { getSubjectDefinition, resolveSubjectCode } from "@/lib/interventionCatalog";
 import { getStudentAccessSession, getTeacherAccess } from "@/lib/routeAuth";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { getApiMeta, isSameOriginWrite, jsonError, jsonOk } from "@/lib/apiRuntime";
@@ -45,6 +45,13 @@ function getIntegrityMinCoveragePercent() {
     return 35;
   }
   return Math.max(5, Math.min(100, Math.floor(raw)));
+}
+
+function getAssessmentQuestionCount(subjectCode: ReturnType<typeof resolveSubjectCode>, assessmentId: string) {
+  const assessment = getSubjectDefinition(subjectCode).assessments.find(
+    (candidate) => candidate.id === assessmentId
+  );
+  return assessment?.questions?.length ?? null;
 }
 
 export async function GET(request: NextRequest) {
@@ -151,7 +158,11 @@ export async function POST(request: NextRequest) {
   }
 
   const answeredCount = Object.keys(attempt.answers ?? {}).length;
-  const totalQuestions = Math.max(0, attempt.total ?? 0);
+  const expectedQuestionCount = getAssessmentQuestionCount(
+    resolvedSubject,
+    payload.assessmentId
+  );
+  const totalQuestions = Math.max(0, expectedQuestionCount ?? attempt.total ?? 0);
   const coveragePercent =
     totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
   const elapsedSeconds = Math.floor(elapsedMs / 1000);

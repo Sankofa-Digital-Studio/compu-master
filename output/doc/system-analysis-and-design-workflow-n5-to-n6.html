@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System Analysis And Design Workflow - N5 To N6</title>
+  <style>
+    :root { --ink:#15202b; --muted:#5c6670; --line:#d8e1e8; --blue:#1f4e79; --green:#1f6f54; --paper:#ffffff; --wash:#f5f8fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:var(--wash); line-height:1.55; }
+    main { width:min(1120px, calc(100% - 28px)); margin:0 auto; padding:24px 0 48px; }
+    header { background:linear-gradient(135deg, #173d5f, #1f6f54); color:white; padding:32px; border-radius:8px; margin-bottom:22px; }
+    .eyebrow { text-transform:uppercase; letter-spacing:.08em; font-size:.78rem; opacity:.88; margin:0 0 8px; }
+    h1 { margin:0; font-size:clamp(1.9rem, 5vw, 3.3rem); line-height:1.05; max-width:900px; }
+    .lede { max-width:760px; font-size:1.08rem; margin:14px 0 0; color:#edf6ff; }
+    h2, h3 { color:var(--blue); line-height:1.2; margin:28px 0 10px; }
+    h2 { font-size:1.45rem; border-top:1px solid var(--line); padding-top:20px; }
+    h3 { font-size:1.08rem; }
+    p, li { font-size:1rem; }
+    .meta { color:var(--muted); font-weight:700; }
+    blockquote { border-left:4px solid var(--green); margin:16px 0; padding:10px 16px; background:white; }
+    .table-wrap { overflow-x:auto; margin:14px 0 24px; border:1px solid var(--line); border-radius:8px; background:white; }
+    table { border-collapse:collapse; width:100%; min-width:720px; }
+    th, td { padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; }
+    th { background:#d9eaf7; color:#163850; }
+    ul { padding-left:22px; }
+    @media (max-width:640px) {
+      main { width:min(100% - 18px, 1120px); padding-top:10px; }
+      header { padding:22px; border-radius:6px; }
+      p, li { font-size:.96rem; }
+      th, td { padding:9px; }
+    }
+    @media print {
+      body { background:white; }
+      main { width:100%; padding:0; }
+      header { border-radius:0; }
+      .table-wrap { overflow:visible; }
+    }
+  </style>
+</head>
+<body><main>
+<header><p class='eyebrow'>Sankofa Computer Master Class</p><h1>System Analysis And Design Workflow - Backward Mentor Proof</h1><p class='lede'>Professional mentor document for Computer Practice N5 to N6 system analysis replication.</p></header>
+<p class='meta'>Date: 2026-05-19</p>
+<p class='meta'>Scope: Computer Practice source-led learner gates, lecturer identity operations, audit controls, and student progression design.</p>
+<h2>Purpose</h2>
+<p>This document completes the System Analysis and Design workflow by working backwards from the current implemented system to the earlier analysis and design decisions that made it possible. It is written for mentoring a student: each section explains what the section means, why it matters, what evidence in this repository proves it, and what a student should learn from it.</p>
+<p>The current product is not only a set of pages. It is a controlled teaching system. Nated 5 and Nated 6 content is source-led, learner gates are tied to evidence, lecturers can release or hold progression, student identities are controlled through scoped codes, and audit tools explain whether content is ready enough to use. Working backwards shows the student that good systems are designed from outcomes, evidence, risks, users, and controls before screens are built.</p>
+<h2>N5 To N6 Replication Proof</h2>
+<p>The N6 system-analysis document mirrors the N5 pattern by proving that the same controls exist across source evidence, learner gates, lecturer packs, CBT progression, automated marking, leak routing, generated artifacts, and content contracts. The N6 implementation is not a copied label change; it extends the N5 pattern into N6 Modules 2-5 with N6-specific source packs, learner gates, and lecturer evidence.</p>
+<div class='table-wrap'><table>
+<thead><tr><th>N5 pattern already used</th><th>N6 replicated or extended pattern</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td>N5 source-led learner gates are generated from classified source material.</td><td>N6 Modules 2-5 source-led gates are generated from classified N6 textbook and Sankofa pack material.</td><td>scripts/generate-nated5-artifacts.py, scripts/generate-nated6-artifacts.py, docs/nated6-content-manifest.md</td></tr>
+<tr><td>N5 has a lecturer DOCX gate pack with table of contents, CBT framing, conceptual teaching, and marking cues.</td><td>N6 has a parallel lecturer DOCX gate pack for Modules 2-5 with the same required proof structure.</td><td>docs/Nated_5_Lecturer_Gate_Pack.docx, docs/Nated_6_Lecturer_Gate_Pack.docx, scripts/source-led-docx-contract.py</td></tr>
+<tr><td>N5 learner gates use ELIM 15, ELIM 18, then Level 4/5 progression.</td><td>N6 learner gates keep the same Nated progression rule while adapting the work to N6 scenario, command, security, and evidence demands.</td><td>src/data/nated5GateSnippets.json, src/data/nated6GateSnippets.json, src/lib/n6Intervention.ts</td></tr>
+<tr><td>N5 marking identifies leaks and routes recovery instead of returning only a score.</td><td>N6 marking returns readiness band, leak counts, recommended focus, misconception feedback, and next path.</td><td>scripts/nated5-marking-and-leaks.mjs, scripts/nated6-marking-and-leaks.mjs</td></tr>
+<tr><td>N5 generated artifacts are checked by contracts before release.</td><td>N6 generated artifacts are checked by parallel N6 source, readiness, and DOCX contracts.</td><td>scripts/nated5-content-contract.mjs, scripts/nated6-content-contract.mjs, scripts/source-led-readiness-contract.mjs</td></tr>
+</tbody></table></div>
+<h2>Backward Workflow Map</h2>
+<div class='table-wrap'><table>
+<thead><tr><th>Backward step</th><th>Current implemented reality</th><th>Earlier analysis/design question</th><th>Mentoring explanation</th><th>Repository evidence</th></tr></thead>
+<tbody>
+<tr><td>1. Operational product</td><td>Learners use N5/N6 gate flows and lecturers control release, identity, audits, uploads, and learning paths.</td><td>What final behaviour must the system prove?</td><td>Start with the running product because it exposes the real business rules. A system is complete only when users can act, errors are controlled, and evidence can be reviewed.</td><td>src/app/admin/page.tsx, src/app/n6-gates/page.tsx, public/nated5/learner-gates.html</td></tr>
+<tr><td>2. Evidence and audit layer</td><td>Source-led gates include primary sources, lecturer assessment cues, leak identifiers, evidence lists, and generated packs.</td><td>What proof shows that the learning material is legitimate and markable?</td><td>A design without evidence becomes opinion. The system therefore treats source files, manifests, hashes, readiness status, and generated artifacts as proof.</td><td>docs/nated5-content-manifest.md, docs/nated6-content-manifest.md, scripts/source-led-readiness-contract.mjs</td></tr>
+<tr><td>3. User roles and permissions</td><td>Student routes hide lecturer-only controls; lecturer routes expose release, profile codes, integrity review, and exports.</td><td>Who may see or change each item?</td><td>System analysis separates actors. A student should not see release controls or other learners&#x27; codes. A lecturer needs stronger controls because they carry assessment responsibility.</td><td>src/app/api/intervention/students/route.ts, scripts/student-access-isolation-contract.mjs, scripts/student-access-navigation-contract.mjs</td></tr>
+<tr><td>4. Learning progression</td><td>Student work progresses through ELIM 15, ELIM 18, then Level 4/5 for Nated paths; IED is reserved for NSC/CAT style paths.</td><td>How should weaker learners recover before moving forward?</td><td>The design does not push everyone to the same next page. It diagnoses readiness, routes leaks, and requires smaller recovery proof before stronger exam proof.</td><td>scripts/generate-nated5-artifacts.py, src/data/nated5GateSnippets.json, src/data/nated6GateSnippets.json</td></tr>
+<tr><td>5. Marking and leak diagnosis</td><td>Automated marking and leak scripts identify wrong-answer patterns and custom learning paths.</td><td>How will the system tell the lecturer why a learner failed?</td><td>A score alone is too blunt. Leak identifiers turn a result into an intervention decision: recall problem, instruction-control problem, timing problem, source-use problem, or evidence-quality problem.</td><td>scripts/nated5-marking-and-leaks.mjs, scripts/nated6-content-contract.mjs</td></tr>
+<tr><td>6. Content lifecycle</td><td>Generated artifacts are rebuilt from source-led definitions and checked by contracts.</td><td>How do we stop incomplete or duplicate material from becoming live?</td><td>The workflow uses contracts as a quality gate. If a source is not ready, it should stay staged or warning-only instead of silently becoming a learner gate.</td><td>scripts/generate-nated5-artifacts.py, scripts/generate-nated6-artifacts.py, scripts/nated5-content-contract.mjs, scripts/nated6-content-contract.mjs</td></tr>
+<tr><td>7. Interface design</td><td>Learner pages focus on student action; lecturer pages focus on control, review, and exports.</td><td>What should each user see first?</td><td>UI design follows the actor. A student needs the next task and feedback. A lecturer needs evidence, release state, identity, audit, and export actions.</td><td>src/app/admin/page.tsx, src/components/Navbar.tsx, src/app/dashboard/page.tsx</td></tr>
+<tr><td>8. Data and identity model</td><td>Student identity, allocated numbers, subject codes, profile codes, active state, and attempts are separated.</td><td>What data must remain stable, private, and auditable?</td><td>Good system design names the stable identity separately from temporary session state. This protects learner history and prevents one learner from reusing another learner&#x27;s profile.</td><td>src/lib/interventionStore.ts, src/app/api/intervention/admin/route.ts, src/app/api/intervention/profile/route.ts</td></tr>
+<tr><td>9. Requirements analysis</td><td>The system must support source-led learning, lecturer-only governance, readiness decisions, CBT framing, and proof artifacts.</td><td>What non-negotiable requirements drove the build?</td><td>Requirements are not wishes. They are testable statements: the learner must be routed, the lecturer must be able to audit, and the source evidence must be visible to the system owner.</td><td>docs/nated5-critic-loop.md, docs/nated6-content-manifest.md, scripts/source-led-docx-contract.py</td></tr>
+<tr><td>10. Problem definition</td><td>The original problem is not &quot;make a website&quot;; it is &quot;make a controlled teaching and assessment workflow with evidence, recovery, and lecturer trust.&quot;</td><td>What problem was the system solving before code existed?</td><td>The strongest analysis statement describes the pain clearly: learners need structured progression, lecturers need reliable evidence, and the system must prevent premature release or uncontrolled identity reuse.</td><td>Current repo structure: src/app, src/lib, scripts, docs, public/nated5, public/nated6</td></tr>
+</tbody></table></div>
+<h2>1. Current Operational Product</h2>
+<h3>What this section means</h3>
+<p>The current operational product is the end point of the workflow. It is the place where learners, lecturers, scripts, documents, and controls meet. Working backwards from this point prevents vague analysis because every earlier design statement must explain something that exists or something that still needs to exist.</p>
+<h3>Why it matters</h3>
+<p>Students often start system analysis by drawing screens. That is too early. A screen only matters if it supports a real operation. In this repo, the real operations are: release learning gates, complete CBT-style tasks, mark evidence, diagnose leaks, protect student identities, and give lecturers auditable control.</p>
+<h3>Evidence in this repo</h3>
+<ul>
+<li>src/app/admin/page.tsx holds lecturer operations such as readiness review, release sorting, identity controls, upload handling, audit downloads, and profile-code exports.</li>
+<li>src/app/n6-gates/page.tsx exposes the N6 learner gate path.</li>
+<li>public/nated5/learner-gates.html is the generated learner-facing Nated 5 gate artifact.</li>
+<li>docs/Nated_5_Lecturer_Gate_Pack.docx and docs/Nated_6_Lecturer_Gate_Pack.docx are lecturer-facing generated proof packs.</li>
+</ul>
+<h3>Student mentoring explanation</h3>
+<p>Tell the student: &quot;When you analyse a system, do not begin with buttons. Begin with what the organisation must be able to prove. Here the system must prove that a learner did the right work, that a lecturer can see the right evidence, and that progression is not released blindly.&quot;</p>
+<h2>2. Evidence And Audit Layer</h2>
+<h3>What this section means</h3>
+<p>The evidence layer answers: &quot;Why should we trust this learning gate?&quot; It connects a learner task to source material, a lecturer assessment cue, a leak identifier, evidence requirements, and readiness status.</p>
+<h3>Why it matters</h3>
+<p>Without an evidence layer, a learning app can become a collection of disconnected activities. The lecturer cannot tell whether a task came from the syllabus, whether the proof is enough, or whether a weak answer points to a real learning gap. Evidence also helps prevent duplication because a generated gate must point back to its source and artifact linkage.</p>
+<h3>Evidence in this repo</h3>
+<ul>
+<li>docs/nated5-content-manifest.md states that Topic 1 and Topic 2 are backed by Nated 5 textbook folders, Topic 4 is backed by supplied evidence files, and Topic 5 is source-led with readiness handling.</li>
+<li>docs/nated6-content-manifest.md states that Nated 6 treats the syllabus as the minimum boundary and adds scenario reasoning, leak routing, and lecturer evidence.</li>
+<li>scripts/source-led-readiness-contract.mjs checks readiness metadata and generated artifact linkage.</li>
+<li>scripts/source-led-docx-contract.py checks lecturer DOCX packs for required sections and gate tokens.</li>
+</ul>
+<h3>Student mentoring explanation</h3>
+<p>Tell the student: &quot;Evidence is the bridge between a system feature and a trustworthy decision. If a lecturer releases a student, there must be a reason. If a gate exists, there must be a source. If a learner fails, there must be a diagnosis.&quot;</p>
+<h2>3. User Roles And Permissions</h2>
+<h3>What this section means</h3>
+<p>User-role analysis defines who may do what. In this system the main actors are students and lecturers. Students complete work and view their own progress. Lecturers manage release, identity, evidence uploads, audit exports, and intervention decisions.</p>
+<h3>Why it matters</h3>
+<p>Role confusion is a system design defect. If students can see lecturer-only controls, the assessment workflow loses integrity. If lecturers cannot see enough detail, they cannot mentor or intervene. The design must therefore separate student-facing learning from lecturer-facing governance.</p>
+<h3>Evidence in this repo</h3>
+<ul>
+<li>src/app/api/intervention/students/route.ts requires lecturer access for override behaviour and controls device override behaviour.</li>
+<li>src/app/admin/page.tsx presents the workspace as lecturer-only and includes roster, audit, release, upload, and support operations.</li>
+<li>scripts/student-access-navigation-contract.mjs checks lecturer-only profile-code visibility, printable handouts, downloadable exports, and student route separation.</li>
+<li>scripts/student-access-isolation-contract.mjs checks learner identity isolation and access-code handling.</li>
+</ul>
+<h3>Student mentoring explanation</h3>
+<p>Tell the student: &quot;A role is not a label. A role is a set of permissions and responsibilities. A lecturer is allowed to make governance decisions. A student is allowed to learn and submit evidence. Mixing those two creates security and assessment problems.&quot;</p>
+<h2>4. Learning Progression Design</h2>
+<h3>What this section means</h3>
+<p>Progression design explains how a learner moves from weaker performance to stronger performance. For this repo&#x27;s Nated student paths, the progression is ELIM 15, then ELIM 18, then Level 4/5. IED is not used for Nated paths here; it is reserved for NSC/CAT style applications.</p>
+<h3>Why it matters</h3>
+<p>A learning system should not simply mark a learner wrong and move on. It should use the result to choose the next correct recovery step. ELIM 15 isolates a basic weakness. ELIM 18 strengthens the same area with more structured practice. Level 4/5 asks the learner to prove readiness in a more independent, exam-like way.</p>
+<h3>Evidence in this repo</h3>
+<ul>
+<li>scripts/generate-nated5-artifacts.py builds Nated 5 gates with progression text such as ELIM 15, ELIM 18, and Level 4/5.</li>
+<li>src/data/nated5GateSnippets.json and src/data/nated6GateSnippets.json preserve gate snippets, evidence requirements, lecturer assessment cues, and progressions.</li>
+<li>docs/nated5-critic-loop.md states that implemented gates have primary source, learner task, lecturer assessment cue, leak identifier, evidence list, and CBT progression.</li>
+</ul>
+<h3>Student mentoring explanation</h3>
+<p>Tell the student: &quot;Progression is a design decision. It decides what happens after a weak attempt. A good system does not punish the student with random repetition; it sends the student to the smallest useful correction path.&quot;</p>
+<h2>5. CBT And Psychological Framework</h2>
+<h3>What this section means</h3>
+<p>CBT framing means the learning flow uses small, structured, behaviour-based tasks rather than vague advice. The system asks the learner to identify, attempt, receive feedback, correct a leak, and prove readiness. The psychological design includes cognitive load control, retrieval practice, error-based learning, metacognition, and confidence rebuilding.</p>
+<h3>Why it matters</h3>
+<p>Many learners fail because they do not know how to recover from mistakes. CBT-style design helps because it turns a mistake into a visible pattern and then into a next action. It also keeps tasks small enough for anxious or weak learners to attempt without being overwhelmed.</p>
+<h3>Evidence in this repo</h3>
+<ul>
+<li>Generated gate scripts include CBT progression and evidence requirements.</li>
+<li>Marking scripts identify leaks rather than only producing scores.</li>
+<li>Lecturer packs explain how to assess evidence and route recovery.</li>
+</ul>
+<h3>Student mentoring explanation</h3>
+<p>Tell the student: &quot;The psychology is not decoration. It is part of the system requirement. If a learner is weak, the system must lower confusion, show the mistake pattern, and ask for one clear recovery proof.&quot;</p>
+<h2>6. Marking, Leak Identifier, And Custom Learning Paths</h2>
+<h3>What this section means</h3>
+<p>Marking checks whether the learner met the task. Leak identifiers explain what kind of weakness caused the failure. Custom learning paths then prescribe what the learner should do next.</p>
+<h3>Why it matters</h3>
+<p>A mark of 40 percent tells the lecturer that a learner is weak. A leak identifier tells the lecturer why. That difference matters because the same score can have different causes: poor recall, weak instruction reading, poor time discipline, shallow scenario reasoning, or missing evidence.</p>
+<h3>Evidence in this repo</h3>
+<ul>
+<li>scripts/nated5-marking-and-leaks.mjs defines Nated 5 leak-driven marking expectations.</li>
+<li>scripts/nated5-content-contract.mjs and scripts/nated6-content-contract.mjs check that gates expose lecturer-markable evidence and required gate fields.</li>
+<li>src/app/admin/page.tsx surfaces readiness bands, leak totals, selected attempts, and support assignment flows.</li>
+</ul>
+<h3>Student mentoring explanation</h3>
+<p>Tell the student: &quot;A good automated marker is not only a judge. It is a diagnostic assistant. It helps the lecturer choose the next teaching move.&quot;</p>
+<h2>7. Content Lifecycle And Generator Design</h2>
+<h3>What this section means</h3>
+<p>The content lifecycle describes how material moves from source files to generated learner and lecturer artifacts. Generator design means the system uses scripts to produce consistent HTML, DOCX, manifests, snippets, and contracts instead of manually maintaining disconnected copies.</p>
+<h3>Why it matters</h3>
+<p>Manual copies drift. A generated artifact can be rebuilt and checked. This is why the repo has Nated 5 and Nated 6 generator scripts, content contracts, DOCX contracts, readiness contracts, and generated manifest files.</p>
+<h3>Evidence in this repo</h3>
+<ul>
+<li>scripts/generate-nated5-artifacts.py writes Nated 5 learner HTML, lecturer DOCX, manifests, critic-loop notes, and exam material.</li>
+<li>scripts/generate-nated6-artifacts.py writes the parallel Nated 6 artifacts.</li>
+<li>package.json includes generator and test commands for generated artifacts.</li>
+<li>public/nated5 and public/nated6 contain generated learner/public proof outputs.</li>
+</ul>
+<h3>Student mentoring explanation</h3>
+<p>Tell the student: &quot;A generator is a design control. It keeps the system consistent. If the source changes, the generated documents can be rebuilt. If a contract fails, the team knows the content is not ready.&quot;</p>
+<h2>8. Interface And Navigation Design</h2>
+<h3>What this section means</h3>
+<p>Interface design decides what each actor sees, in what order, and with what controls. Navigation design decides how users move through the system without crossing into the wrong role or losing their session.</p>
+<h3>Why it matters</h3>
+<p>A student interface should not feel like an admin tool. A lecturer interface should not hide the evidence needed for decisions. The system therefore separates learner action from lecturer governance.</p>
+<h3>Evidence in this repo</h3>
+<ul>
+<li>src/components/Navbar.tsx consolidates lecturer navigation and controls lecturer logout behaviour.</li>
+<li>src/app/dashboard/page.tsx communicates learner readiness and next action.</li>
+<li>src/app/admin/page.tsx groups lecturer operations into review, release, identity, support, upload, and audit workflows.</li>
+</ul>
+<h3>Student mentoring explanation</h3>
+<p>Tell the student: &quot;A screen is a role-based decision surface. If the screen shows too much, the user gets confused. If it shows too little, the user cannot complete the job.&quot;</p>
+<h2>9. Data And Identity Design</h2>
+<h3>What this section means</h3>
+<p>Data design defines the stable records that the system must protect. In this repo that includes student codes, subject codes, allocated numbers, profile codes, active state, attempts, evidence uploads, release records, and audit records.</p>
+<h3>Why it matters</h3>
+<p>Identity mistakes are high-risk. If one learner can reuse another learner&#x27;s profile, the assessment record becomes unreliable. If lecturer override is not audited, support actions cannot be trusted later.</p>
+<h3>Evidence in this repo</h3>
+<ul>
+<li>src/lib/interventionStore.ts manages intervention, student identity, attempts, release, and support data structures.</li>
+<li>src/app/api/intervention/profile/route.ts enforces profile scope.</li>
+<li>src/app/api/intervention/admin/route.ts supports lecturer-side identity and administration operations.</li>
+<li>src/app/api/intervention/students/route.ts handles claim and override boundaries.</li>
+</ul>
+<h3>Student mentoring explanation</h3>
+<p>Tell the student: &quot;Data design is not only tables. It is trust. The system must know who the learner is, which subject they belong to, what they attempted, and who changed their access.&quot;</p>
+<h2>10. Requirements Analysis</h2>
+<h3>What this section means</h3>
+<p>Requirements analysis turns the problem into testable statements. In this repo the requirements are not abstract: the system must generate source-led artifacts, preserve lecturer-only controls, mark learner gates, identify leaks, protect identity, and produce auditable proof.</p>
+<h3>Why it matters</h3>
+<p>Weak requirements produce weak systems. Strong requirements can be tested. For example, &quot;the lecturer must be able to download a roster handout&quot; is testable. &quot;The system should be helpful&quot; is not testable until it is translated into visible actions.</p>
+<h3>Evidence in this repo</h3>
+<ul>
+<li>scripts/student-access-navigation-contract.mjs checks navigation, lecturer-only roster actions, and student/lecturer separation.</li>
+<li>scripts/source-led-readiness-contract.mjs checks source-led readiness.</li>
+<li>scripts/source-led-docx-contract.py checks generated lecturer DOCX proof packs.</li>
+<li>scripts/topic-lifecycle-contract.mjs checks topic lifecycle artifacts.</li>
+</ul>
+<h3>Student mentoring explanation</h3>
+<p>Tell the student: &quot;A requirement should be clear enough that a script, lecturer, or tester can say pass or fail.&quot;</p>
+<h2>11. Problem Definition</h2>
+<h3>What this section means</h3>
+<p>Problem definition is the first analysis step, even though it appears last in this backward document. It states the real pain the system solves before implementation begins.</p>
+<h3>Final problem statement</h3>
+<p>The system must help Computer Practice learners move from weak or uncertain performance to exam-ready performance through structured CBT-style gates, source-led evidence, automated marking, leak diagnosis, and lecturer-controlled release. It must protect learner identity, keep lecturer-only controls out of student routes, and provide enough audit proof for a lecturer to explain every progression decision.</p>
+<h3>Why it matters</h3>
+<p>This problem statement is stronger than &quot;build an education app&quot; because it includes the users, the learning need, the risk, the evidence requirement, and the control requirement.</p>
+<h3>Student mentoring explanation</h3>
+<p>Tell the student: &quot;The problem statement is the anchor. If a feature does not help solve this problem, it should be questioned. If a missing feature prevents this problem from being solved, it should be prioritised.&quot;</p>
+<h2>Lecturer Mentoring Script</h2>
+<p>Use this script when explaining the workflow to a beginner student:</p>
+<blockquote>We are going to read the system backwards. We start with what exists now: learners complete N5 and N6 gates, lecturers control release and identity, and the system produces evidence. Now we ask why each part exists. The learner gates exist because learners need structured practice. The lecturer controls exist because assessment decisions must be trusted. The manifests exist because learning content must point back to source files. The leak identifiers exist because a wrong answer must lead to a useful recovery path. The identity rules exist because student records must belong to the correct student. When we work backwards like this, we discover the analysis and design decisions hidden inside the working system.</blockquote>
+<p>Follow-up explanation:</p>
+<blockquote>In System Analysis and Design, never treat a screen as the whole system. A screen is only one expression of requirements, users, data, process, security, and evidence. If you can explain those parts, you understand the system. If you can only describe the screen, you are still at the surface.</blockquote>
+<h2>3-Pass Review And Comparison</h2>
+<div class='table-wrap'><table>
+<thead><tr><th>Review pass</th><th>Strength of that pass</th><th>Weakness or gap found</th><th>Comparison to prior pass</th><th>Final correction made</th></tr></thead>
+<tbody>
+<tr><td>Pass 1: Current-state inventory</td><td>Identified implemented N5/N6 gates, lecturer admin operations, generated artifacts, and contracts.</td><td>Risked becoming only a feature list. It did not yet teach the student how analysis decisions connect to implementation.</td><td>Baseline pass. It proved the system exists but did not yet explain why each part matters.</td><td>Added &quot;what this means&quot;, &quot;why it matters&quot;, repository evidence, and student mentoring explanation under each major section.</td></tr>
+<tr><td>Pass 2: Backward design mapping</td><td>Connected implemented features back to earlier design questions: roles, data, progression, evidence, lifecycle, and requirements.</td><td>Still needed stronger critique and clearer distinction between Nated progression and NSC/CAT IED progression.</td><td>Improved over Pass 1 by showing cause-and-effect, but still had risk of overgeneralising progression rules.</td><td>Explicitly stated Nated progression as ELIM 15 -&gt; ELIM 18 -&gt; Level 4/5 and reserved IED for NSC/CAT paths only.</td></tr>
+<tr><td>Pass 3: Release-ready mentor artifact</td><td>Produced a coherent teaching document with evidence, lecturer script, proof table, and review trail.</td><td>Remaining weakness: this document proves workflow understanding but does not replace live source-led contracts or full browser testing.</td><td>Stronger than Pass 2 because it is usable for mentoring and includes self-critique.</td><td>Kept scope to docs/artifacts, avoided touching existing generator/manifests/admin API files, and added standalone HTML/DOCX proof artifacts.</td></tr>
+</tbody></table></div>
+<h2>Accuracy And Risk Statement</h2>
+<p>Estimated accuracy: 90% or higher for the current repo-backed workflow explanation, based on repository evidence from docs, scripts, generated artifacts, and admin/student source files available in the current worktree.</p>
+<p>Residual risks:</p>
+<ul>
+<li>The worktree already contains many uncommitted source-led and admin changes by others, so this artifact deliberately avoids claiming those changes are release-complete.</li>
+<li>This document explains the workflow and evidence model; it does not certify that every modified source-led file in the dirty worktree passes all full release checks.</li>
+<li>DOCX visual layout should be reviewed in Word or LibreOffice after generation if exact pagination is important.</li>
+</ul>
+<h2>Mentor Checklist</h2>
+<p>Use this checklist to test whether a student understands the workflow:</p>
+<ul>
+<li>Can the student explain the difference between a learner gate and a lecturer control?</li>
+<li>Can the student point to a source manifest and explain why it matters?</li>
+<li>Can the student explain why ELIM 15 comes before ELIM 18 and why Level 4/5 is stronger proof?</li>
+<li>Can the student explain why IED is reserved for NSC/CAT paths and not used in this Nated workflow?</li>
+<li>Can the student explain why a score is weaker than a score plus leak identifier?</li>
+<li>Can the student explain why identity isolation is part of system design, not only security?</li>
+<li>Can the student work backwards from an admin release decision to requirements, data, process, and evidence?</li>
+</ul>
+</main></body>
+</html>

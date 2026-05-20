@@ -20,6 +20,8 @@ const studentsPage = read("src/app/students/page.tsx");
 const studentSession = read("src/lib/studentSession.ts");
 const profileRoute = read("src/app/api/intervention/profile/route.ts");
 const adminRoute = read("src/app/api/intervention/admin/route.ts");
+const attemptRoute = read("src/app/api/intervention/attempt/route.ts");
+const examPage = read("src/app/exam/page.tsx");
 
 assertSource(
   /function redactStudentAccessCode[\s\S]*allocatedNumber:\s*""[\s\S]*activeDeviceId:\s*undefined[\s\S]*lastVerifiedAt:\s*undefined/.test(
@@ -76,20 +78,44 @@ assertSource(
 assertSource(
   /rotateStudentIdentityAccessCode/.test(store) &&
     /access_code_rotated/.test(store) &&
-    /getIdentityRowByAllocatedNumber/.test(store),
+    /getIdentityRowByAllocatedNumber/.test(store) &&
+    /activeDeviceId:\s*undefined/.test(store) &&
+    /lastVerifiedAt:\s*undefined/.test(store),
   "Identity lifecycle must support lecturer-only access-code rotation without changing the stable student code."
 );
 assertSource(
   /rotate_identity_access_code/.test(adminRoute) &&
+    /nextAllocatedNumber\s*=\s*payload\.nextAllocatedNumber\?\.trim\(\)\.toUpperCase\(\)/.test(adminRoute) &&
+    /access_code_already_allocated[\s\S]*409/.test(adminRoute) &&
     /export_identity_audit/.test(adminRoute) &&
     /identity_audit_exported/.test(adminRoute),
-  "Admin route must expose lecturer-only rotation and identity audit export actions."
+  "Admin route must expose lecturer-only rotation and identity audit export actions with normalized input and conflict handling."
 );
 assertSource(
   /lecturer_override_requested/.test(studentsRoute) &&
     /lecturer_override_completed/.test(studentsRoute) &&
-    /overrideReason/.test(studentsRoute),
-  "Lecturer override must capture a reason and write requested/completed audit events."
+    /override_reason_required/.test(studentsRoute) &&
+    /overrideReason:\s*payload\.overrideReason\?\.trim\(\)/.test(studentsRoute),
+  "Lecturer override must require a reason and write requested/completed audit events."
+);
+assertSource(
+  /if \(accessCode !== existing\.allocatedNumber\)[\s\S]*throw new Error\("invalid_access_code"\)/.test(
+    store
+  ) &&
+    /writeIdentityRow\(\{[\s\S]*\.\.\.existing[\s\S]*allocatedNumber:\s*nextAllocatedNumber/.test(
+      store
+    ),
+  "Rotating a profile code must make the old code fail because claims compare against the updated identity record."
+);
+assertSource(
+  /attempt_integrity_blocked/.test(attemptRoute) &&
+    /getAssessmentQuestionCount/.test(attemptRoute) &&
+    /expectedQuestionCount\s*\?\?\s*attempt\.total/.test(attemptRoute) &&
+    /elapsedSeconds/.test(attemptRoute) &&
+    /coveragePercent/.test(attemptRoute) &&
+    /attempt_integrity_blocked/.test(examPage) &&
+    /Mistakes are evidence for support/.test(examPage),
+  "Attempt integrity 422 responses must judge coverage by rendered question count, include actionable timing/coverage detail, and render a CBT-framed recovery message."
 );
 
 if (failures.length) {

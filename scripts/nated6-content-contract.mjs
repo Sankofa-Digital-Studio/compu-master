@@ -82,9 +82,11 @@ const artifacts = [
   "public/nated6/Nated_6_Lecturer_Gate_Pack.docx",
   "public/nated6/nated6-content-manifest.md",
   "public/nated6/nated6-critic-loop.md",
+  "public/nated6/nated6-exam-mastery-outline.md",
   "docs/Nated_6_Lecturer_Gate_Pack.docx",
   "docs/nated6-content-manifest.md",
   "docs/nated6-critic-loop.md",
+  "docs/nated6-exam-mastery-outline.md",
 ];
 
 for (const artifact of artifacts) {
@@ -101,6 +103,11 @@ for (const [text, token, label] of [
   [n6Intervention, "...buildNated6GateAssessments(nated6Gates)", "Nated_6 gates are not appended to the live N6 assessment flow."],
   [n6Intervention, "requiresCompletionOf: [previousGate]", "Nated_6 gates do not carry progression prerequisites."],
   [n6Intervention, "evidenceRequired: gate.evidence", "Nated_6 lecturer evidence is not exposed on live assessments."],
+  [n6Intervention, "buildNated6QuestionBank(gate)", "Nated_6 source-led gates must build a source-reflective question bank instead of a fixed short quiz."],
+  [n6Intervention, "Which DOCX-derived source clue", "Nated_6 question bank must reflect DOCX-derived source cues."],
+  [n6Intervention, "distributeMarks(questions.length", "Nated_6 source-led marks must distribute across the generated question bank."],
+  [n6Intervention, "module-level diagnostic sample", "Nated_6 source-led gates must not imply that a short online gate proves whole-module source coverage."],
+  [n6Intervention, "Online question count checks the rendered gate only", "Nated_6 source-led gates must separate rendered question count from broad source-pack coverage."],
   [contentRegistry, "...nated6AssessmentResourcePlans", "Nated_6 gates are not registered in resource plans."],
   [contentRegistry, "...nated6AssessmentEvidencePlans", "Nated_6 gates are not registered in evidence plans."],
   [presets, "...nated6SourceLedPresets", "Nated_6 gates are not registered in admin assessment presets."],

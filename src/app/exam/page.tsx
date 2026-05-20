@@ -113,7 +113,30 @@ async function saveAttempt(attempt: AttemptState) {
   }
 
   if (!response.ok) {
-    throw new Error("Failed to save attempt");
+    const data = (await response.json().catch(() => ({}))) as {
+      error?: string;
+      elapsedSeconds?: number;
+      minSeconds?: number;
+      coveragePercent?: number;
+      minCoveragePercent?: number;
+    };
+    if (data.error === "attempt_integrity_blocked") {
+      const reasons = [
+        typeof data.elapsedSeconds === "number" && typeof data.minSeconds === "number"
+          ? `keep the attempt open for at least ${data.minSeconds} seconds`
+          : "",
+        typeof data.coveragePercent === "number" &&
+        typeof data.minCoveragePercent === "number"
+          ? `answer at least ${data.minCoveragePercent}% of the gate`
+          : "",
+      ].filter(Boolean);
+      throw new Error(
+        reasons.length
+          ? `attempt_integrity_blocked:${reasons.join(" and ")}`
+          : "attempt_integrity_blocked"
+      );
+    }
+    throw new Error(data.error ?? "Failed to save attempt");
   }
 
   return (await response.json()) as {
@@ -270,7 +293,9 @@ function ExamPageContent() {
         return false;
       }
       setSyncError(
-        "Sync failed while saving this attempt. Keep this tab open and retry on a stable connection."
+        error instanceof Error && error.message.startsWith("attempt_integrity_blocked")
+          ? `Attempt not submitted yet: ${error.message.split(":")[1] ?? "slow down, answer enough evidence, then submit again"}. Mistakes are evidence for support, but empty or rushed submissions are held for lecturer review.`
+          : "Sync failed while saving this attempt. Keep this tab open and retry on a stable connection."
       );
       setSaveState("failed");
       return false;
@@ -969,6 +994,12 @@ function ExamPageContent() {
           </p>
           <p>
             <strong>Focus:</strong> {activeAssessment.target}
+          </p>
+          <p>
+            <strong>Online gate size:</strong> {questions.length} questions
+            {activeAssessment.totalMarks
+              ? ` on a ${activeAssessment.totalMarks}-mark readiness scale`
+              : ""}. This count is not the full source pack size.
           </p>
           <p className="font-semibold text-red-600 dark:text-red-400">
             This is a locked intervention gate. Once started, the timer does not

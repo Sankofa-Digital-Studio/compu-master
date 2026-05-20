@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-05-17T00:36:02",
+  "generatedAt": "2026-05-20T05:30:31",
   "syllabusSource": "theory_and_guides/Nated/N4-N6 Computer Practice Syllabus.pdf",
   "sourceRoot": "theory_and_guides/Nated/Nated_5",
   "strategy": "Extract snippets; do not publish full uploaded source documents unless the gate requires a data file or assessment reference.",
@@ -17,7 +17,12 @@
       "primarySnippet": [
         "Computer Practice N5 - Topic 1",
         "Section 1: Computing Concepts and ICT Foundations",
-        "Weak-Learner Guided Notes | Detailed Explanations | Exam Keywords | Practice"
+        "Weak-Learner Guided Notes | Detailed Explanations | Exam Keywords | Practice",
+        "Teacher note: why this version is different",
+        "The previous note stack was useful for stronger learners, but weak learners need smaller steps, repeated contrasts, examples, and sentence frames. This document covers only the first major section of Topic 1: ICT, the digital world, information processing, data vs information, benefits of ICT, ICT in society/business, and user types.",
+        "1.2 Data, information and knowledge",
+        "1.3 The information processing cycle",
+        "1.4 The digital world and digital citizenship"
       ],
       "learnerTask": "Build a 12-term concept ladder, then answer short scenario prompts without guessing.",
       "lecturerAssessment": "Mark for correct terminology, plain-language explanation, and whether the learner can link each term to a real computer task.",
@@ -72,7 +77,12 @@
       "primarySnippet": [
         "CPN5 COMPUTER PRACTICE - TOPIC 1, SECTION 2",
         "Systems Technologies: PCs, Mobile Devices, Hardware, Software, Memory, Storage, Ports and Wireless",
-        "Draft | Review | Publish: 3-Pass Learning Design"
+        "2.1 Big Picture: What is a Computer System?",
+        "A computer system is made up of physical parts and programs that work together to accept data, process it, store it and produce output.",
+        "2.2 Personal Computer vs Mobile Device",
+        "A personal computer is normally designed for one user and is often used for office work, studying, design, calculations and document production. A mobile device is portable, battery-powered and designed to be carried and used throughout the day.",
+        "1. Define hardware. Answer: ______________________________________________________________",
+        "2. Define software. Answer: ______________________________________________________________"
       ],
       "learnerTask": "Match system parts to scenario clues, then justify the role each part plays.",
       "lecturerAssessment": "Mark role accuracy and whether the student explains function rather than memorising disconnected labels.",
@@ -129,10 +139,20 @@
       "primarySnippet": [
         "CPN5 COMPUTER PRACTICE - TOPIC 1, SECTION 3",
         "Operating System and File Management - Weak Learner Guide",
-        "Draft | Review | Publish: 3-Pass Learning Design",
+        "3.1 Big Picture: What is an Operating System?",
+        "An operating system is system software that manages the computer hardware and software. It also gives the user a way to interact with the computer.",
+        "3.2 File Explorer: The File Management Tool",
+        "File Explorer is the Windows tool used to view, organise and manage files and folders.",
+        "3.3 Files, Folders and Shortcuts",
+        "3.4 Drives, File Paths, File Names and Extensions",
         "CPN5 Topic 1 \u2014 Section 3B File Management Worked Example",
         "A practical, step-by-step CBT guide for Windows file management, properties, searching, compression and safe organisation",
-        "1. Core terms before the practical task"
+        "1. Core terms before the practical task",
+        "2. Full worked scenario: organise Topic 1 work",
+        "You are preparing a student folder for Computer Practice N5 Topic 1. The files are mixed on the Desktop and in Downloads. You must organise, rename, search, check properties, compress and back up the work.",
+        "Final folder required: Documents\\CPN5 Topic 1",
+        "Use Windows key + E, or click the File Explorer icon. Go to Documents. This is where the main Topic 1 folder will be created.",
+        "Step 2: Create the main folder"
       ],
       "learnerTask": "Complete a file-control drill: identify, rename, copy, move, compress, and prove the final folder state.",
       "lecturerAssessment": "Mark exact filenames, extensions, folder paths, before/after proof, and copy-vs-move explanation.",
@@ -185,9 +205,27 @@
         "Computer Practice N5 \u2014 Topic 1",
         "Section 4A: Word Processing Foundations",
         "CBT-framed learner guide: calm steps, exact words, confidence through structure",
+        "1. Why Word Processing Matters",
+        "A word processor is not just a place to type. In Computer Practice N5, Word processing is about controlling a document professionally. A learner must know the correct feature name, what the feature does, and when to use it.",
+        "2. Definition of a Word Processor",
+        "A word processor is application software used to create, edit, format, save, print and share text-based documents such as letters, reports, forms, memos, agendas and minutes.",
+        "1. Which document records what happened in a meeting?",
         "CPN5 Topic 1 - Section 4B Word Processing: Formatting and Page Layout",
         "CBT-framed learner guide: calm steps, exact command language, and exam trigger practice",
-        "1. Text formatting: changing the appearance of selected characters"
+        "1. Text formatting: changing the appearance of selected characters",
+        "2. Paragraph formatting: changing whole paragraphs",
+        "3. Bullets, numbering and multilevel lists",
+        "5. Page setup: controlling the page itself",
+        "6. Breaks: controlling where content continues",
+        "7. Headers, footers and page numbers",
+        "Computer Practice N5 - Topic 1 Section 4C: Word Processing Objects and Professional Controls",
+        "CBT-framed guide: build document-control confidence through exact tool language, step logic and exam triggers",
+        "1. The Big Map: What 4C Covers",
+        "2. Tables: Rows, Columns and Cells",
+        "A table organises information into rows and columns. It is useful when information must be compared clearly. In an exam, do not call every organised block a \u201cchart\u201d. A table is made of rows, columns and cells.",
+        "4. Inserted Objects: Know the Correct Object Name",
+        "An inserted object is an item placed into a Word document that is not ordinary typed body text. Students lose marks when they call every object a picture. The correct object name matters.",
+        "5. Picture and Object Formatting"
       ],
       "learnerTask": "Produce a clean Word document from instructions, showing page setup, formatting, and object control.",
       "lecturerAssessment": "Mark command choice, document structure, layout accuracy, object control, and visible correction discipline.",
@@ -252,9 +290,19 @@
         "CPN5 COMPUTER PRACTICE - TOPIC 1",
         "Section 5: Mail Merge and External Data Integration",
         "CBT-framed step-by-step guide for building confidence, accuracy and exam language",
+        "1. The Big Picture: What Mail Merge Does",
+        "Mail merge creates many personalised documents from one standard document. Instead of typing each learner, customer or client name manually, Word pulls the changing information from a list.",
+        "2. Main Document: The Fixed Part",
+        "The main document is the Word document that contains the content and layout that will be used for every recipient. It may be a letter, label sheet, envelope, certificate or email message.",
+        "3. Data Source: The List That Feeds the Merge",
         "CPN5 Topic 1 - Section 5B Mail Merge Worked Example",
         "A slow, step-by-step guide showing exactly how to complete a mail merge task",
-        "You are asked to create personalised letters for students who must attend a Computer Practice support session. The students details are stored in an Excel worksheet. Use mail merge to create one letter for each student."
+        "You are asked to create personalised letters for students who must attend a Computer Practice support session. The students details are stored in an Excel worksheet. Use mail merge to create one letter for each student.",
+        "2. Before opening Word: identify the four parts",
+        "3. Sample data source: Excel worksheet",
+        "The spreadsheet must have clear column headings. Each column is a field. Each row is a record.",
+        "Type the letter first. Leave spaces where personalised information must appear. Then insert merge fields in those spaces.",
+        "5. Step-by-step procedure in Word 2013"
       ],
       "learnerTask": "Complete the merge path: choose source, insert fields, preview records, finish output, and verify.",
       "lecturerAssessment": "Mark data-source selection, field placement, preview discipline, final output, and print/output readiness.",
@@ -312,9 +360,27 @@
         "CPN5 Topic 1 \u2014 Section 6A Spreadsheet Foundations",
         "CBT-Framed Learner Guide | Excel Language Before Formulas",
         "This section slows Excel down before formulas. Many learners lose marks because they rush into calculations without knowing the spreadsheet language: workbook, worksheet, cell, range, row, column, formula bar, name box and cell reference. This guide builds that language first, then prepares learners for formatting, data handling and formulas in Sections 6B and 6C.",
+        "3-Pass Analysis Before Learning Excel",
+        "A spreadsheet is application software used to organise data in rows and columns, perform calculations, analyse information, and present results. Microsoft Excel is a common spreadsheet application.",
+        "2. Workbook vs Worksheet \u2014 Do Not Mix These Up",
+        "3. Rows, Columns, Cells and Ranges",
+        "A cell reference is read by saying the column letter first, then the row number. For example, B4 means column B, row 4.",
         "Spreadsheet Foundations Worked Example: MTBS Stationery Cost Register",
         "CBT-framed step-by-step practical guide for accurate execution and faster completion",
-        "Part A \u2014 Know the spreadsheet parts before you click"
+        "Part A \u2014 Know the spreadsheet parts before you click",
+        "Part B \u2014 Worked example task",
+        "Step 1 \u2014 Open Excel and create a blank workbook",
+        "Look at the workbook carefully before typing: you should see rows, columns, cells, the Name Box and the Formula Bar.",
+        "Step 2 \u2014 Rename the worksheet",
+        "At the bottom of Excel, right-click Sheet1.",
+        "CPN5 Topic 1 \u2014 Section 6B Spreadsheet Editing, Formatting and Data Handling",
+        "CBT-framed learner guide | Excel foundations after 6A | Office 2013 friendly",
+        "1. What this section adds after 6A",
+        "2. Editing vs Formatting vs Data Handling",
+        "3. Editing rows, columns and cells",
+        "A row runs horizontally across the worksheet. A column runs vertically down the worksheet. A cell is where a row and column meet. Editing must protect the meaning of the table.",
+        "4. Formatting cells so the spreadsheet can be read",
+        "6. Freeze Panes, page setup and printing"
       ],
       "learnerTask": "Complete formula and function drills, then submit a workbook with formula evidence and checked results.",
       "lecturerAssessment": "Mark formulas, function choice, copied references, data handling, formatting, and verification comments.",
@@ -398,9 +464,19 @@
         "CPN5 Topic 1 \u2014 Section 7A Electronic Notebook + File Management Integration 100-Mark Extended Practice Guide",
         "CBT framing: this section trains a process. Freezing does not mean failure; it usually means the learner needs a visible checklist, smaller steps, and permission to verify one action at a time.",
         "3-Pass Analysis Before the Task",
+        "Multi-perspective Critic Loop",
+        "What the Student Must Produce",
+        "Stage 1 \u2014 Build the Evidence Folder Structure (10 marks)",
+        "Create this folder structure in Documents. Use exact names unless your lecturer gives a different naming rule.",
+        "Documents \u2514\u2500\u2500 CPN5_Topic1_Evidence_<StudentName> \u251c\u2500\u2500 01_Original_Copies \u251c\u2500\u2500 02_File_Management_Evidence \u251c\u2500\u2500 03_Word_PDF_Exports \u251c\u2500\u2500 04_Excel_PDF_Exports \u251c\u2500\u2500 05_Notebook_Screenshots \u251c\u2500\u2500 06_Shortcuts \u251c\u2500\u2500 07_Recycle_Bin_Evidence \u2514\u2500\u2500 08_Final_Submission",
         "CPN5 Topic 1 - Section 7B Notebook + File Management Integration Worked Example",
         "A step-by-step model for building a complete Topic 1 evidence pack using File Explorer, Word, Excel and OneNote/Notebook.",
-        "1. Why this worked example exists"
+        "1. Why this worked example exists",
+        "This section models the full integration task before learners attempt the 100-mark challenge independently.",
+        "The goal is to reduce freezing by showing the order of work. Students often know individual clicks, but they lose marks because they do not know what to do first, second and third.",
+        "The final product is a Topic 1 Evidence Pack: an organised folder, copied Section 1-6 files, screenshots, PDFs, a notebook with evidence pages, hyperlinks, and a compressed final submission.",
+        "You are preparing a digital evidence pack for Topic 1. Your lecturer wants proof that you can manage files, create notebook evidence, export Word and Excel files to PDF, use screenshots, apply Windows Explorer views and searches, and compress a final folder for submission.",
+        "3. Files to collect before starting"
       ],
       "learnerTask": "Create structured notebook/file evidence and prove that it can be found again quickly.",
       "lecturerAssessment": "Mark notebook structure, file naming, evidence placement, retrieval speed, and explanation quality.",
@@ -452,7 +528,12 @@
       "primarySnippet": [
         "CPN5 Topic 1 - Section 8 Consolidation, Revision Map and Exam Readiness",
         "CBT-framed final bridge after Sections 1-7",
-        "Purpose: This section does not teach a brand-new package. It helps students connect all Topic 1 sections into one exam-ready mental map."
+        "Purpose: This section does not teach a brand-new package. It helps students connect all Topic 1 sections into one exam-ready mental map.",
+        "CBT framing: When a learner freezes, the problem is usually not intelligence. It is often that the task is unnamed. The first move is: name the task, choose the correct tool, then follow the steps.",
+        "1. What is left after Section 7?",
+        "After Section 7, the core Topic 1 pack is complete for the supplied textbook scope. Presentation software is not included because it is not covered in the current Topic 1 evidence. The remaining need is consolidation: learners must revise the whole topic without mixing terms.",
+        "2. The whole Topic 1 thinking map",
+        "3. High-risk contrasts learners must master"
       ],
       "learnerTask": "Complete a revision map that identifies weak links, recovery action, and final readiness evidence.",
       "lecturerAssessment": "Mark honesty of weakness diagnosis, correctness of selected recovery action, and readiness proof.",
@@ -516,9 +597,19 @@
         "Sankofa Digital Edu-Labs CPN5 Topic 1 Ultimate Mastery Assessment",
         "300 Marks | Unique Topic 1 Readiness Simulation | Theory 100 + Practical 200",
         "Read the whole section before starting. Circle command words such as define, explain, create, export, filter, sort and merge.",
+        "Use the exact filenames requested. Evidence with unclear names may lose marks.",
+        "Screenshots must show enough context: file path, selected files, sorted column, search term or properties window when requested.",
+        "Do not use Fit to Page in the spreadsheet layout task. Use Page Break Preview and layout adjustments.",
+        "Save your work frequently and keep a backup copy.",
+        "Part A \u2014 Theory and Practical Understanding (100 marks)",
         "Ultimate Readiness Framework | Sankofa Digital Edu-Labs",
         "Topic 1 connects computer theory with practical application. The learning chain is: ICT concepts -> systems technologies -> file management -> Word processing -> mail merge -> spreadsheets -> electronic notebooks -> integrated evidence pack.",
-        "Before doing the task, identify the correct concept: copy, move, filter, sort, merge field, absolute reference, hyperlink, etc."
+        "Before doing the task, identify the correct concept: copy, move, filter, sort, merge field, absolute reference, hyperlink, etc.",
+        "Pass 2: Execute the procedure",
+        "Follow steps carefully and create the required evidence. Do not rush screenshots or filenames.",
+        "Write a short explanation showing why that tool was correct. This prevents memorising clicks without understanding.",
+        "7. Final Readiness Checklist",
+        "I can explain every term without looking at notes."
       ],
       "learnerTask": "Complete the mastery assessment and submit a readiness decision with corrected leak areas.",
       "lecturerAssessment": "Use the tracker to score readiness, identify leaks, and decide whether the learner can progress.",
@@ -554,23 +645,23 @@
       ],
       "assessmentSources": [
         {
-          "label": "N5 June 2019 Paper",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2019.pdf",
+          "label": "N5 June 2025 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
           "role": "assessment"
         },
         {
-          "label": "N5 June 2019 Memo",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2019 Memorandum.pdf",
+          "label": "N5 June 2025 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
           "role": "assessment"
         },
         {
-          "label": "N5 November 2019 Paper",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice November 2019.pdf",
+          "label": "N5 November 2023 Farming Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
           "role": "assessment"
         },
         {
-          "label": "N5 November 2019 Memo",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice November 2019 Memorandum.pdf",
+          "label": "N5 November 2023 Farming Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
           "role": "assessment"
         }
       ],
@@ -592,9 +683,19 @@
         "CPN5 Topic 2 - Section 1A Network Types and Coverage",
         "Networking and Communication Skills | CBT Guide | Sankofa Digital Edu-Labs",
         "A network is a collection of connected devices that can communicate and share data or resources. In exams, students must not only remember acronyms. They must identify the coverage area and explain why the chosen network type fits the situation.",
+        "The Internet is considered the world\u2019s largest WAN because it connects many smaller networks across large geographic areas. Through Internet Service Providers (ISPs), LANs and MANs connect into the wider Internet.",
+        "5. How to Answer Exam Questions",
+        "1. Scenario: A school connects computers in one computer lab. Network type: ____________ Coverage clue: __________________________ Reason: __________________________",
+        "2. Scenario: A college links two campuses in the same city. Network type: ____________ Coverage clue: __________________________ Reason: __________________________",
+        "3. Scenario: A company links branches in Johannesburg, Durban and Cape Town. Network type: ____________ Coverage clue: __________________________ Reason: __________________________",
         "Worked Examples: LAN, MAN and WAN",
         "1. Purpose of this worked example",
-        "Students often memorise LAN, MAN and WAN, but still fail scenario questions because they do not read the coverage clue. This worked example trains the thinking pattern: find the area, classify the network, then justify the answer with exam language."
+        "Students often memorise LAN, MAN and WAN, but still fail scenario questions because they do not read the coverage clue. This worked example trains the thinking pattern: find the area, classify the network, then justify the answer with exam language.",
+        "Example 1: Computers in one classroom",
+        "Example 2: Small office network",
+        "Example 4: College campuses in one city",
+        "Example 5: Banks across one city",
+        "Example 6: National telecom company"
       ],
       "learnerTask": "Classify LAN, MAN, WAN, and Internet scenarios by coverage clue before choosing an answer.",
       "lecturerAssessment": "Mark coverage clue reading, classification accuracy, and explanation discipline.",
@@ -651,9 +752,19 @@
         "CPN5 Topic 2 \u2014 Section 1B Network Architectures: Client-Server, Peer-to-Peer and Internet Peer-to-Peer",
         "CBT-framed guide | Scenario reasoning | Exam-ready vocabulary",
         "In Section 1A, the learner classified networks by coverage area: LAN, MAN and WAN. In this section, the learner classifies how computers are organised inside a network. This is called network architecture.",
+        "A calm way to approach this topic: do not ask first, \u201cWhat acronym do I remember?\u201d Ask, \u201cWho controls the resources and where is the data stored?\u201d That question usually reveals the architecture.",
+        "1. What is network architecture?",
+        "Network architecture means the way computers and devices are arranged in a network and how tasks, data and services are shared between them.",
+        "2. Client-server architecture",
+        "In a client-server network, a central server stores data or provides services. The client computers request those services. This is common in businesses, schools, banks and organisations where control, security and central storage matter.",
         "Worked Examples: Choosing the Correct Network Architecture",
         "CBT framing: This section trains decision-making. You are not \u201cbad at networks\u201d when you hesitate. You are probably missing the clue. Slow down, name the clue, then choose the architecture.",
-        "Use this five-step method for every scenario:"
+        "Use this five-step method for every scenario:",
+        "Client-server = one strong centre. Peer-to-peer = equal machines sharing. Internet P2P = peers connected through the Internet using suitable software.",
+        "3. Weak Answer vs Exam-Ready Answer",
+        "4. Diagram Interpretation Drill",
+        "When shown a diagram, do not panic. Ask these questions:",
+        "Classify each scenario. Then write one reason using a keyword from the section."
       ],
       "learnerTask": "Identify the network architecture or component from scenario behaviour, then justify the role.",
       "lecturerAssessment": "Mark scenario interpretation, device/component role, and architecture explanation.",
@@ -710,9 +821,19 @@
         "Computer Practice N5: Topic 2",
         "Section 2A - Networks and the Digital Era",
         "CBT-Framed Study Guide | Sankofa Digital Edu-Labs",
+        "Explain what is meant by the information age.",
+        "Describe how networks improve communication and connectability.",
+        "Explain how networks provide better access to information.",
+        "Define and identify e-collaboration.",
+        "Explain e-learning, e-health, e-education and e-government using examples.",
         "CPN5 Topic 2 - Section 2B Reasons for Using Networks",
         "CBT Guide | Networking and Communication Skills | Sankofa Digital Edu-Labs",
-        "1. The main reasons for using networks"
+        "1. The main reasons for using networks",
+        "Communication is one of the most common reasons for using networks. A network allows users to send messages, speak, share media or meet online even when they are in different places.",
+        "3. Access and sharing resources",
+        "A network allows users to share hardware, software, files and Internet connections. This can reduce cost because one resource can serve many users.",
+        "Centralisation means keeping data or services in one central place. This helps users work with the same updated information instead of many conflicting copies.",
+        "5. File transfer and funds transfer"
       ],
       "learnerTask": "Explain why networks are used in a scenario and separate benefit, risk, and purpose.",
       "lecturerAssessment": "Mark use-case reasoning, correct e-concept language, and scenario justification.",
@@ -779,9 +900,19 @@
         "CPN5 Topic 2 Mastery Assessment",
         "Unique Sankofa Digital Edu-Labs Assessment",
         "Evidence boundary: This document uses only the supplied Topic 2 images and the agreed Topic 2 plan. It does not add new textbook areas beyond networking types, architectures, digital era concepts and reasons for using networks.",
+        "This is a unique Sankofa Digital Edu-Labs Topic 2 mastery assessment. It is not a copy of a past paper. It tests theory, classification, comparison and scenario reasoning only within the supplied Topic 2 scope. Total: 150 marks.",
+        "Part A: Theory and definitions - 50 marks",
+        "3. Explain LAN, MAN and WAN. (9)",
+        "4. Explain why the Internet is classified as a WAN. (5)",
+        "5. Define network architecture. (4)",
         "Consolidation and Revision Map",
         "Evidence boundary: This document uses only the supplied Topic 2 images and the agreed Topic 2 plan. It does not add new textbook areas beyond networking types, architectures, digital era concepts and reasons for using networks.",
-        "Topic 2 has two big movements: first, understand network types and architectures; second, explain how networks enable digital services and why people use them."
+        "Topic 2 has two big movements: first, understand network types and architectures; second, explain how networks enable digital services and why people use them.",
+        "Use the 3-step method: 1) Find the clue. 2) Name the concept. 3) Explain using a keyword from the textbook. Never write only the acronym unless the question asks only for the acronym.",
+        "2. Differentiate LAN, MAN and WAN.",
+        "3. Explain why the Internet is a WAN.",
+        "4. Define network architecture.",
+        "5. Compare client-server and peer-to-peer using data storage and cost."
       ],
       "learnerTask": "Complete the Topic 2 mastery path and produce a correction map for all repeated leaks.",
       "lecturerAssessment": "Mark concept accuracy, scenario justification, and whether the learner can correct repeated leak types.",
@@ -821,6 +952,26 @@
         }
       ],
       "assessmentSources": [
+        {
+          "label": "N5 June 2025 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
+          "role": "assessment"
+        },
         {
           "label": "N5 June 2021 Paper",
           "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2021.pdf",
@@ -1340,6 +1491,26 @@
           "label": "Topic 4 3B Challenge 45 Marks",
           "relative_path": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
           "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
+          "role": "assessment"
         }
       ],
       "dataFolders": []
@@ -1395,6 +1566,26 @@
           "label": "Topic 4 Mastery 150 Marks",
           "relative_path": "external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
           "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
+          "role": "assessment"
         }
       ],
       "dataFolders": []
@@ -1415,9 +1606,19 @@
         "Emerging Technologies Student Guide | Digital Citizenship",
         "Evidence boundary: This file is built from the supplied Topic 5 pages only, with modern parallel examples used only to clarify the examinable ideas.",
         "How to Think About Emerging Technologies",
+        "Emerging technologies are new or developing technologies that may change how people live, work, communicate, learn, travel, receive healthcare and make decisions.",
+        "The exam usually rewards answers that connect the technology to a human effect: speed, access, safety, privacy, cost, employment, convenience or risk.",
+        "Do not answer only with a definition. Add a real-world use and a possible effect.",
+        "Common Traps and Corrections",
+        "1. A hospital uses software to identify disease patterns from scans. Identify the technology and explain the impact.",
         "Worked Examples: Emerging Technologies | Digital Citizenship",
         "Evidence boundary: This file is built from the supplied Topic 5 pages only, with modern parallel examples used only to clarify the examinable ideas.",
-        "Incomplete Answer vs Exam-Ready Answer"
+        "Incomplete Answer vs Exam-Ready Answer",
+        "Guided Practice: Learner Completes the Missing Parts",
+        "Award marks for accurate identification, clear function, relevant scenario link and a realistic impact point.",
+        "Do not require modern examples to match the textbook wording exactly if the syllabus concept is correct.",
+        "Where two technologies overlap, accept the answer only if the learner justifies it using the scenario clue.",
+        "This section is not about guessing future technology names. It is about recognising the role a technology plays in society."
       ],
       "learnerTask": "Build a guided emerging-technology scenario table, then explain the benefit, risk, and best-fit use case without buzzword answers.",
       "lecturerAssessment": "Mark whether the learner can separate definition, impact, and scenario fit before moving from guided recall into exam explanation.",
@@ -1466,6 +1667,26 @@
           "label": "Topic 5 Emerging Tech Challenge",
           "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx",
           "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
+          "role": "assessment"
         }
       ],
       "dataFolders": []
@@ -1484,9 +1705,27 @@
         "Evidence boundary: This file follows Topic 5 Digital Citizenship pages supplied from the N5 Computer Practice Office 2013 student book, specifically the 5.1 modern developments and trends block. It expands explanation for learning without adding unrelated syllabus content.",
         "ICT does not only give people devices. It changes how people communicate, learn, work, shop, govern, travel, organise information and make decisions. The exam expects learners to explain both benefits and risks.",
         "How advancement of ICT affects the human race",
+        "ICT makes communication easier across countries and cultures.",
+        "ICT gives more people access to education, services and information.",
+        "ICT creates new jobs while changing or replacing some older tasks.",
+        "ICT improves decision making through data collection and analysis.",
+        "ICT raises concerns about privacy, surveillance, dependence and digital inequality.",
         "Worked Examples: ICT Impact Scenarios",
         "Evidence boundary: This file follows Topic 5 Digital Citizenship pages supplied from the N5 Computer Practice Office 2013 student book, specifically the 5.1 modern developments and trends block. It expands explanation for learning without adding unrelated syllabus content.",
-        "Identify the ICT tool or situation."
+        "Identify the ICT tool or situation.",
+        "Name the impact area: communication, education, banking, work, government, healthcare or daily life.",
+        "Explain what changes because of ICT.",
+        "Add one benefit and, where suitable, one risk.",
+        "Use a concrete example so the marker sees application.",
+        "Worked example 1: Video conferencing",
+        "CPN5 Topic 5 - Micro-batch 3",
+        "Discussion Paragraph Builder | Future-Leader Answer Craft",
+        "Evidence boundary: This file supports Topic 5 Digital Citizenship and stays aligned to the supplied textbook pages on ICT impact, society, discussion writing and future leadership reasoning.",
+        "Topic 5 often asks learners to discuss, explain and evaluate. This file trains the answer structure so learners can move from short fragments to exam-ready paragraphs.",
+        "Practice: improve these answers",
+        "AI helps doctors by analysing medical data quickly, which can support earlier diagnosis and treatment planning. For example, AI systems can assist in identifying patterns in scans or patient records. This improves healthcare decisions but must still be supervised by trained professionals.",
+        "Mobile banking improves convenience because users can pay bills, transfer money and check balances without visiting a branch. This saves time and supports access, but users must protect passwords and avoid scams.",
+        "Your answer is not being judged as a person. We are checking the structure of your thinking. If the answer is short, the next step is to add reason, example and link. That is a skill, and skills can be trained."
       ],
       "learnerTask": "Compare ICT impact claims, identify the human consequence, then write a short prevention or ethical decision response.",
       "lecturerAssessment": "Mark impact reasoning, ethical wording, and whether the learner can recommend a defensible prevention action from the scenario.",
@@ -1540,6 +1779,26 @@
           "label": "Topic 5 Ethics Challenge",
           "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx",
           "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
+          "role": "assessment"
         }
       ],
       "dataFolders": []
@@ -1557,7 +1816,12 @@
       "primarySnippet": [
         "CPN5 Topic 5 - Micro-batch 3",
         "Human Race and Society Debate Pack",
-        "Evidence boundary: This file supports Topic 5 Digital Citizenship and stays aligned to the supplied textbook pages on ICT impact, society, discussion writing and future leadership reasoning."
+        "Evidence boundary: This file supports Topic 5 Digital Citizenship and stays aligned to the supplied textbook pages on ICT impact, society, discussion writing and future leadership reasoning.",
+        "This pack helps learners discuss the effect of ICT on the human race and society with balanced reasoning. It supports higher-order questions where learners must argue for and against a technology trend.",
+        "Debate map: benefits and risks",
+        "Will computers eventually make better decisions than humans?",
+        "Does mobile technology connect families or distract them?",
+        "Should schools rely more on e-learning?"
       ],
       "learnerTask": "Build a two-sided ICT impact debate answer, identify the human consequence, and write a final defensible judgement.",
       "lecturerAssessment": "Mark balance, evidence use, and whether the learner can explain a human consequence without opinion-only wording.",
@@ -1591,6 +1855,26 @@
           "label": "Topic 5 ICT Impact Challenge",
           "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx",
           "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
+          "role": "assessment"
         }
       ],
       "dataFolders": []
@@ -1611,9 +1895,19 @@
         "CPN5 Topic 5 - Digital Citizenship",
         "Micro-batch 4: Section 2A - Cybercrime Foundations Guide",
         "Student guide and examiner thinking map",
+        "Evidence boundary: This file is built from the supplied Topic 5 textbook pages on cybercrime foundations: cybercrime, cybercriminals, hackers, crackers, cyber gangs, virus authors and scenario-based recognition. It is expanded only to support understanding and exam readiness.",
+        "Cybercrime is criminal activity that uses a computer, computer network, networked device or the Internet. The key idea is not only that a computer is involved, but that digital systems are used to target people, information, money, services or organisations.",
+        "2. Do not answer too broadly",
+        "Find the digital action: access, steal, damage, threaten, deceive or distribute.",
+        "Identify the target: person, business, account, file, device, network or organisation.",
         "CPN5 Topic 5 - Digital Citizenship",
         "Micro-batch 4: Section 2A_1 - Cybercriminal Classification Matrix",
-        "Separating hackers, crackers, cyber gangs and virus authors"
+        "Separating hackers, crackers, cyber gangs and virus authors",
+        "Evidence boundary: This file is built from the supplied Topic 5 textbook pages on cybercrime foundations: cybercrime, cybercriminals, hackers, crackers, cyber gangs, virus authors and scenario-based recognition. It is expanded only to support understanding and exam readiness.",
+        "3. Worked classification examples",
+        "Identify the cybercriminal type in five scenarios.",
+        "Underline the clue that proves your answer.",
+        "Write one prevention method for each scenario."
       ],
       "learnerTask": "Decode a cybercrime scenario, classify the cybercriminal method, and explain the evidence clue that proves the choice.",
       "lecturerAssessment": "Mark method classification, scenario clue use, and whether the learner avoids broad crime labels.",
@@ -1652,6 +1946,26 @@
           "label": "Topic 5 2A Scenario Decoder",
           "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx",
           "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
+          "role": "assessment"
         }
       ],
       "dataFolders": []
@@ -1672,9 +1986,19 @@
         "N5 Computer Practice 2013 | Topic 5: Digital Citizenship",
         "Topic 5 Micro-batch 5 | Section 2B",
         "Evidence boundary: this file is aligned to the supplied Topic 5 textbook pages on cybercrime types, computer criminals, computer-based crimes, effects and prevention. It strengthens explanation and application without drifting away from the syllabus.",
+        "The Cybercrime Classification Method",
+        "Do not start by guessing the name of the cybercrime. Start by detecting the action. The action reveals the category.",
+        "1. Identify the cybercrime and justify your answer: A learner receives an email claiming to be from a bank and is asked to enter a password.",
+        "2. Identify the cybercrime and justify your answer: An employee copies confidential customer records before leaving a company.",
+        "3. Identify the cybercrime and justify your answer: A criminal encrypts a business database and demands payment.",
         "N5 Computer Practice 2013 | Topic 5: Digital Citizenship",
         "Topic 5 Micro-batch 5 | Section 2B_1",
-        "Spot the Cybercrime Worked Examples"
+        "Spot the Cybercrime Worked Examples",
+        "Evidence boundary: this file is aligned to the supplied Topic 5 textbook pages on cybercrime types, computer criminals, computer-based crimes, effects and prevention. It strengthens explanation and application without drifting away from the syllabus.",
+        "Step 1: Find the action: stealing, threatening, copying, impersonating, infecting, spying or locking data.",
+        "Step 2: Match the action to the exact cybercrime.",
+        "Step 3: Justify using the scenario clue.",
+        "Incomplete Answer vs Exam-Ready Answer"
       ],
       "learnerTask": "Spot the cybercrime type from examples, separate similar distractors, and write a short reason for the chosen type.",
       "lecturerAssessment": "Mark precise type naming, distractor rejection, and scenario reason quality.",
@@ -1713,6 +2037,26 @@
           "label": "Topic 5 2B Cybercrime Types Challenge",
           "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx",
           "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
+          "role": "assessment"
         }
       ],
       "dataFolders": []
@@ -1733,9 +2077,19 @@
         "Effects and Prevention of Cybercrime CBT Guide",
         "Evidence boundary: Topic 5 Digital Citizenship, section 5.2.4 effects of cybercrime and section 5.2.5 computer-based crimes/prevention from the supplied textbook pages. This file uses CBT framing: mistakes are data, not identity.",
         "Syllabus and critic-loop check",
+        "Cybercrime has a practical cost. It affects money, privacy, confidence, business operations, personal safety and trust in digital systems. Students must learn to explain both the damage and the prevention method.",
+        "Common traps and corrections",
+        "1. A learner receives an email asking for banking details. Name one possible effect and one prevention method.",
+        "2. A small business loses customer records after malware damages its computer. Explain two effects.",
+        "3. A user\u2019s password is guessed because it is their birthdate. Suggest two safer practices.",
         "Worked Examples: Effects and Prevention Advice",
         "Evidence boundary: Topic 5 Digital Citizenship, section 5.2.4 effects of cybercrime and section 5.2.5 computer-based crimes/prevention from the supplied textbook pages. This file uses CBT framing: mistakes are data, not identity.",
-        "This file follows the Section 2C guide and comes before the challenge test. It trains students to diagnose a cybercrime scenario and write prevention advice that earns marks."
+        "This file follows the Section 2C guide and comes before the challenge test. It trains students to diagnose a cybercrime scenario and write prevention advice that earns marks.",
+        "Incomplete answer vs exam-ready answer",
+        "1. Someone receives a message saying they won a prize and must enter a password. Use the three-step method.",
+        "2. A company\u2019s customer database is leaked. State two effects and two prevention measures.",
+        "3. A learner downloads software from an unknown site. Diagnose the risk and give advice.",
+        "4. A family loses photos after a virus corrupts files. Explain how backups change the outcome."
       ],
       "learnerTask": "Classify the effect of a cybercrime event, select the prevention control, and explain why that control fits.",
       "lecturerAssessment": "Mark effect-control fit, prevention precision, and whether the learner avoids generic safety advice.",
@@ -1774,6 +2128,26 @@
           "label": "Topic 5 2C Effects Prevention Challenge",
           "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx",
           "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
+          "role": "assessment"
         }
       ],
       "dataFolders": []
@@ -1792,9 +2166,19 @@
         "ICT Ethics Core Guide | Ethical Issues Relating to ICT",
         "Evidence boundary: This file follows Topic 5 Digital Citizenship, section 5.3 ethical issues relating to ICT. It focuses on ethical use of computers, care of devices, communication etiquette, social engineering, ethical use of networks, acceptable-use policies, privacy, databases and software/adware concepts.",
         "Ethics means choosing responsible, fair and respectful behaviour, even when nobody is watching. In ICT, ethics controls how people use computers, networks, data, software and communication tools.",
+        "2. Care of computers and storage devices",
+        "Keep food and liquids away from computers and storage devices.",
+        "Do not force cables, ports, flash drives or memory cards.",
+        "Store devices safely and protect them from heat, dust, moisture and physical damage.",
+        "Back up important work and safely eject removable storage devices.",
         "Worked Examples | Ethical ICT Decisions",
         "Evidence boundary: This file follows Topic 5 Digital Citizenship, section 5.3 ethical issues relating to ICT. It focuses on ethical use of computers, care of devices, communication etiquette, social engineering, ethical use of networks, acceptable-use policies, privacy, databases and software/adware concepts.",
-        "Critic-loop position in the plan"
+        "Critic-loop position in the plan",
+        "This file follows the ICT Ethics Core Guide and comes before the ICT Ethics Challenge Test. Its purpose is scenario training: read the situation, identify the ethical issue, explain the risk, and recommend responsible action.",
+        "Identify the behaviour or problem.",
+        "Name the ethical issue or ICT concept.",
+        "Explain why it is harmful or unacceptable.",
+        "Incomplete answer vs exam-ready answer"
       ],
       "learnerTask": "Read an ICT ethics scenario, identify the decision point, choose the ethical action, and justify it.",
       "lecturerAssessment": "Mark decision-point recognition, ethical wording, and whether the learner can justify the action simply.",
@@ -1832,6 +2216,26 @@
         {
           "label": "Topic 5 Ethics Challenge",
           "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 June 2025 Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N5 November 2023 Farming Memo",
+          "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
           "role": "assessment"
         }
       ],
@@ -1943,6 +2347,62 @@
       ]
     },
     {
+      "relativePath": "Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 3630592,
+      "hash": "1b073818b6f469f20ba0742d0374cfe1a2d528704fe6d8cf2772ee1c4c4e5fb8",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic1-mastery",
+        "topic2-mastery",
+        "topic4-mastery",
+        "topic4-section4",
+        "topic5-cybercrime-types",
+        "topic5-cybercriminal-methods",
+        "topic5-effects-prevention",
+        "topic5-emerging-tech",
+        "topic5-ethics-decisions",
+        "topic5-human-impact-discussion",
+        "topic5-ict-impact"
+      ]
+    },
+    {
+      "relativePath": "Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 3908362,
+      "hash": "a626ac7996fc2bba8a01e8b47ec44b9e42d51d3ec845a69173f47b1e01dadd45",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic1-mastery",
+        "topic2-mastery",
+        "topic4-mastery",
+        "topic4-section4",
+        "topic5-cybercrime-types",
+        "topic5-cybercriminal-methods",
+        "topic5-effects-prevention",
+        "topic5-emerging-tech",
+        "topic5-ethics-decisions",
+        "topic5-human-impact-discussion",
+        "topic5-ict-impact"
+      ]
+    },
+    {
       "relativePath": "Past_Papers/COMPUTER PRACTICE N5 MEMO NOV 2022-EduCoast.pdf",
       "classification": "assessment",
       "used": true,
@@ -2045,12 +2505,12 @@
       "promotedGateIds": []
     },
     {
-      "relativePath": "Past_Papers/N5 Computer Practice June 2019 Memorandum.pdf",
+      "relativePath": "Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
       "classification": "assessment",
       "used": true,
       "snippetUsed": false,
-      "sizeBytes": 1369233,
-      "hash": "3681219a0382249a400ec1972bc2f9b24c59b0c3c443d70fde7dc9ea642e3039",
+      "sizeBytes": 1138580,
+      "hash": "a1177764facec7266697a98696b5d7a553c8c75d0eb9238ee3c1060bbdafa610",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
       "artifactIds": [
@@ -2059,8 +2519,58 @@
         "nated5-content-manifest"
       ],
       "promotedGateIds": [
-        "topic1-mastery"
+        "topic1-mastery",
+        "topic2-mastery",
+        "topic4-mastery",
+        "topic4-section4",
+        "topic5-cybercrime-types",
+        "topic5-cybercriminal-methods",
+        "topic5-effects-prevention",
+        "topic5-emerging-tech",
+        "topic5-ethics-decisions",
+        "topic5-human-impact-discussion",
+        "topic5-ict-impact"
       ]
+    },
+    {
+      "relativePath": "Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 600443,
+      "hash": "8d4aba25ad564910b5aee6c571425d1c2a3f4dcff267e7ac1ed1feee2cf96424",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic1-mastery",
+        "topic2-mastery",
+        "topic4-mastery",
+        "topic4-section4",
+        "topic5-cybercrime-types",
+        "topic5-cybercriminal-methods",
+        "topic5-effects-prevention",
+        "topic5-emerging-tech",
+        "topic5-ethics-decisions",
+        "topic5-human-impact-discussion",
+        "topic5-ict-impact"
+      ]
+    },
+    {
+      "relativePath": "Past_Papers/N5 Computer Practice June 2019 Memorandum.pdf",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": false,
+      "sizeBytes": 1369233,
+      "hash": "3681219a0382249a400ec1972bc2f9b24c59b0c3c443d70fde7dc9ea642e3039",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "Past_Papers/N5 Computer Practice June 2019.pdf",
@@ -2071,14 +2581,8 @@
       "hash": "58570215a78181cd0555945fd5c572b256681e582727f0792986514c78574e25",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic1-mastery"
-      ]
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "Past_Papers/N5 Computer Practice June 2021 Memorandum.pdf",
@@ -2125,14 +2629,8 @@
       "hash": "bd44e606fdce9075426c11e568a8ee9333e5d78711e3209d77a638ac42b8a474",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic1-mastery"
-      ]
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "Past_Papers/N5 Computer Practice November 2019.pdf",
@@ -2143,14 +2641,8 @@
       "hash": "a20ddb02267ef6e7ddcbf806e885b8b39e1b6aae713ea9f86da0cfda705ceec5",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic1-mastery"
-      ]
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "Recovery_Pack/datasets/desktop.ini",
@@ -5576,26 +6068,26 @@
   "pastPaperMastery": {
     "priority": "last",
     "executionWindow": "2 days after core Nated_5 gates are verified",
-    "questionTypeRule": "Use two examples of each recurring question type across N5 2019, 2021, and 2022 papers.",
+    "questionTypeRule": "Use recent mastery patterns first: N5 2025, N5 Farming 2023, then 2021 and 2022 papers. Keep 2019 papers historical only.",
     "sources": [
       {
-        "label": "N5 June 2019 Paper",
-        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2019.pdf",
+        "label": "N5 June 2025 Paper",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897067923-N220-COMPUTER-PRACTICE-N5-QP-JUNE-2025-tvetpapers-co-za.pdf",
         "role": "assessment"
       },
       {
-        "label": "N5 June 2019 Memo",
-        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice June 2019 Memorandum.pdf",
+        "label": "N5 June 2025 Memo",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/897068273-N220-COMPUTER-PRACTICE-N5-MEMO-JUNE-2025-tvetpapers-co-za.pdf",
         "role": "assessment"
       },
       {
-        "label": "N5 November 2019 Paper",
-        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice November 2019.pdf",
+        "label": "N5 November 2023 Farming Paper",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 QP NOV 2023-EduCoast.pdf",
         "role": "assessment"
       },
       {
-        "label": "N5 November 2019 Memo",
-        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N5 Computer Practice November 2019 Memorandum.pdf",
+        "label": "N5 November 2023 Farming Memo",
+        "relative_path": "theory_and_guides/Nated/Nated_5/Past_Papers/N000 COMPUTER PRACTICE FARMING N5 MEMO NOV 2023-EduCoast.pdf",
         "role": "assessment"
       },
       {

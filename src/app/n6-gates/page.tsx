@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import {
   nated6Gates,
   nated6GeneratedAt,
+  nated6PastPaperMastery,
   nated6PublicArtifactHref,
   nated6SyllabusSource,
   nated6Strategy,
@@ -319,7 +320,15 @@ export default function N6GatesPage() {
           <GateCard gate={activeGate} />
         </section>
 
-        <section className="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 md:grid-cols-3">
+        <section className="mt-6 rounded-2xl border border-purple-200 bg-purple-50 p-5 text-purple-950 dark:border-purple-900/40 dark:bg-purple-950/20 dark:text-purple-200">
+          <h2 className="text-xl font-black">Past Paper Mastery - Last Priority</h2>
+          <p className="mt-2 text-sm leading-6">
+            {nated6PastPaperMastery.questionTypeRule} Execution window:{" "}
+            {nated6PastPaperMastery.executionWindow}.
+          </p>
+        </section>
+
+        <section className="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 md:grid-cols-4">
           <Link
             className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black text-slate-900 transition hover:bg-white dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
             href="/exam?subject=n6"
@@ -337,6 +346,12 @@ export default function N6GatesPage() {
             href={nated6PublicArtifactHref("lecturer")}
           >
             Lecturer DOCX Pack
+          </a>
+          <a
+            className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black text-slate-900 transition hover:bg-white dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
+            href={nated6PublicArtifactHref("exam")}
+          >
+            Exam Mastery Outline
           </a>
         </section>
       </div>

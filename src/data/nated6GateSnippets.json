@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-05-17T00:35:24",
+  "generatedAt": "2026-05-20T06:12:34",
   "syllabusSource": "theory_and_guides/Nated/N4-N6 Computer Practice Syllabus.pdf",
   "sourceRoot": "theory_and_guides/Nated/Nated_6",
   "integrationBrief": "Codex_Integration_Brief_Sankofa_N6_Web_App.md",
@@ -16,9 +16,19 @@
         "N6 Computer Practice Module 2",
         "Student Walkthrough Pack: Spreadsheets, Formulas, Macros and Charts",
         "Purpose: this file teaches the why and the how before the learner touches the task. It is aligned only to the uploaded Module 2 spreadsheet material. Anything not shown in that material is excluded from this production gate.",
+        "Read the human meaning first.",
+        "Do the exam-level variation.",
+        "Check the trap list before moving on.",
+        "1. Financial functions: PMT, FV, PV, RATE, NPER",
+        "Mental model: financial functions answer one missing part of a money story. Given three or four pieces, Excel calculates the missing one. The examiner changes the wording, not the logic.",
         "Module 2 Corrective Addendum",
         "Spreadsheets: recovery drills for formulas, macros, charts and print setup",
-        "Sankofa N6 Computer Practice | Corrective addendum, not a full rebuild"
+        "Sankofa N6 Computer Practice | Corrective addendum, not a full rebuild",
+        "The Module 2 pack is strong enough to keep. The correction needed is not another full walkthrough. The missing file is a deliberate recovery clinic that teaches students how to catch and repair the exact errors that cost marks under exam pressure.",
+        "Drill 1: Financial function recovery",
+        "For each scenario, students must complete four lines before using Excel: function, rate unit, period unit, cash-flow sign.",
+        "Drill 2: Lookup decision tree",
+        "What value am I searching for?"
       ],
       "learnerTask": "Complete a formula decision ladder, correct one workbook leak, and explain why the chosen function fits the instruction.",
       "lecturerAssessment": "Mark function choice, evidence workbook control, and whether the learner explains the command before executing it.",
@@ -70,6 +80,31 @@
         {
           "label": "Module 2 Memo Rubric",
           "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Memo_Rubric_Guide.docx",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2023 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-COMPUTER-PRACTICE-14-NOV-2023studypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2023 Memorandum",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-COMPUTER-PRACTICE-14-NOV-2023-MEMORANDUMstudypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2022 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-November-2022studypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2022 Memorandum",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-November-2022-Memorandumstudypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 June 2021 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-June-2021studypaperscoza.pdf",
           "role": "assessment"
         }
       ]
@@ -136,6 +171,26 @@
           "label": "Module 3 Memo Rubric",
           "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/06_Memo_Rubric.html",
           "role": "assessment"
+        },
+        {
+          "label": "N6 November 2023 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-COMPUTER-PRACTICE-14-NOV-2023studypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2023 Memorandum",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-COMPUTER-PRACTICE-14-NOV-2023-MEMORANDUMstudypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2022 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-November-2022studypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2022 Memorandum",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-November-2022-Memorandumstudypaperscoza.pdf",
+          "role": "assessment"
         }
       ]
     },
@@ -150,9 +205,19 @@
         "Module 4 Student Walkthrough",
         "DOS and System Software Without Fear",
         "Sankofa N6 Computer Practice | Module 4: System Software | Built with 3-Pass Analysis + Negative Critic Loop",
+        "Module 4 is not asking you to become a programmer. It is training you to understand how the computer is controlled before the pretty Windows layer appears. DOS is old, yes. Exam marks are not old. They are alive and waiting.",
+        "System software manages the computer itself. It controls hardware, supports application programs, manages files, accepts user instructions and keeps the machine usable.",
+        "A DOS command is a typed instruction. The computer does not guess. It reads the command structure.",
+        "Core pattern: COMMAND + TARGET + OPTION + DESTINATION",
+        "3. Internal vs external commands",
         "Syntax, Wildcards, Directories and Batch Files",
         "Sankofa N6 Computer Practice | Module 4: System Software | Built with 3-Pass Analysis + Negative Critic Loop",
-        "Section A: Command recognition"
+        "Section A: Command recognition",
+        "Section B: Wildcard interpretation",
+        "Section C: Write the command",
+        "1. Copy all .TXT files to a BACKUP directory.",
+        "Command: ________________________________________________",
+        "2. Rename REPORT.TXT to FINAL.TXT."
       ],
       "learnerTask": "Select the correct system software action, explain the command consequence, and verify the safer output.",
       "lecturerAssessment": "Mark command selection, risk reasoning, and whether the learner can reject unsafe or irrelevant actions.",
@@ -205,6 +270,26 @@
           "label": "Module 4 Memo Rubric",
           "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/05_Module4_Memo_Rubric_Guide.docx",
           "role": "assessment"
+        },
+        {
+          "label": "N6 November 2023 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-COMPUTER-PRACTICE-14-NOV-2023studypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2023 Memorandum",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-COMPUTER-PRACTICE-14-NOV-2023-MEMORANDUMstudypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2022 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-November-2022studypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2022 Memorandum",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-November-2022-Memorandumstudypaperscoza.pdf",
+          "role": "assessment"
         }
       ]
     },
@@ -219,9 +304,19 @@
         "Module 5 Student Walkthrough",
         "Viruses and Protection, taught slowly and exam-first",
         "Sankofa N6 Computer Practice | Module 5: Viruses | CRITIC_LOOP Edition",
+        "How to think about this module",
+        "This module is not asking you to become a cybersecurity specialist. It is asking whether you can explain virus concepts clearly, compare virus types and recommend sensible protection steps. That is the battlefield, sharp and small.",
+        "1. What is a computer virus?",
+        "A computer virus is a harmful program or piece of code that can attach itself to another file, program or boot area and spread when the infected item is used or executed.",
+        "A boot sector virus infects the boot area of a disk or storage device. It can activate when the computer starts from an infected disk/device. The key idea is location: it attacks the startup area.",
         "Define, Differentiate, Prevent, Detect",
         "Sankofa N6 Computer Practice | Module 5: Viruses | CRITIC_LOOP Edition",
-        "Section A: Definition drills"
+        "Section A: Definition drills",
+        "Answer: ______________________________________________________________________",
+        "2. Explain what activates a virus.",
+        "3. Define boot sector virus.",
+        "5. Explain why antivirus updates matter.",
+        "Section B: Choose the stronger answer"
       ],
       "learnerTask": "Classify the security risk, explain the infection or prevention clue, and recommend a defensible action.",
       "lecturerAssessment": "Mark technical wording, prevention fit, and whether the learner avoids generic security advice.",
@@ -273,6 +368,26 @@
         {
           "label": "Module 5 Memo Rubric",
           "relative_path": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/05_Module5_Memo_Rubric_Guide.docx",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2023 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-COMPUTER-PRACTICE-14-NOV-2023studypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2023 Memorandum",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-COMPUTER-PRACTICE-14-NOV-2023-MEMORANDUMstudypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2022 Paper",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-November-2022studypaperscoza.pdf",
+          "role": "assessment"
+        },
+        {
+          "label": "N6 November 2022 Memorandum",
+          "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-November-2022-Memorandumstudypaperscoza.pdf",
           "role": "assessment"
         }
       ]
@@ -2547,5 +2662,37 @@
       "artifactIds": [],
       "promotedGateIds": []
     }
-  ]
+  ],
+  "pastPaperMastery": {
+    "priority": "last",
+    "executionWindow": "2 days after core Nated_6 gates are verified",
+    "questionTypeRule": "Use recent N6 exam patterns first: November 2023, November 2022, then June 2021. Keep older papers for historical comparison only.",
+    "sources": [
+      {
+        "label": "N6 November 2023 Paper",
+        "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-COMPUTER-PRACTICE-14-NOV-2023studypaperscoza.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N6 November 2023 Memorandum",
+        "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-COMPUTER-PRACTICE-14-NOV-2023-MEMORANDUMstudypaperscoza.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N6 November 2022 Paper",
+        "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-November-2022studypaperscoza.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N6 November 2022 Memorandum",
+        "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-November-2022-Memorandumstudypaperscoza.pdf",
+        "role": "assessment"
+      },
+      {
+        "label": "N6 June 2021 Paper",
+        "relative_path": "theory_and_guides/Nated/Nated_6/past_papers/N6-Computer-Practice-June-2021studypaperscoza.pdf",
+        "role": "assessment"
+      }
+    ]
+  }
 }

@@ -9,6 +9,18 @@ This document completes the System Analysis and Design workflow by working backw
 
 The current product is not only a set of pages. It is a controlled teaching system. Nated 5 and Nated 6 content is source-led, learner gates are tied to evidence, lecturers can release or hold progression, student identities are controlled through scoped codes, and audit tools explain whether content is ready enough to use. Working backwards shows the student that good systems are designed from outcomes, evidence, risks, users, and controls before screens are built.
 
+## N5 To N6 Replication Proof
+
+The N6 system-analysis document mirrors the N5 pattern by proving that the same controls exist across source evidence, learner gates, lecturer packs, CBT progression, automated marking, leak routing, generated artifacts, and content contracts. The N6 implementation is not a copied label change; it extends the N5 pattern into N6 Modules 2-5 with N6-specific source packs, learner gates, and lecturer evidence.
+
+| N5 pattern already used | N6 replicated or extended pattern | Evidence |
+| --- | --- | --- |
+| N5 source-led learner gates are generated from classified source material. | N6 Modules 2-5 source-led gates are generated from classified N6 textbook and Sankofa pack material. | `scripts/generate-nated5-artifacts.py`, `scripts/generate-nated6-artifacts.py`, `docs/nated6-content-manifest.md` |
+| N5 has a lecturer DOCX gate pack with table of contents, CBT framing, conceptual teaching, and marking cues. | N6 has a parallel lecturer DOCX gate pack for Modules 2-5 with the same required proof structure. | `docs/Nated_5_Lecturer_Gate_Pack.docx`, `docs/Nated_6_Lecturer_Gate_Pack.docx`, `scripts/source-led-docx-contract.py` |
+| N5 learner gates use ELIM 15, ELIM 18, then Level 4/5 progression. | N6 learner gates keep the same Nated progression rule while adapting the work to N6 scenario, command, security, and evidence demands. | `src/data/nated5GateSnippets.json`, `src/data/nated6GateSnippets.json`, `src/lib/n6Intervention.ts` |
+| N5 marking identifies leaks and routes recovery instead of returning only a score. | N6 marking returns readiness band, leak counts, recommended focus, misconception feedback, and next path. | `scripts/nated5-marking-and-leaks.mjs`, `scripts/nated6-marking-and-leaks.mjs` |
+| N5 generated artifacts are checked by contracts before release. | N6 generated artifacts are checked by parallel N6 source, readiness, and DOCX contracts. | `scripts/nated5-content-contract.mjs`, `scripts/nated6-content-contract.mjs`, `scripts/source-led-readiness-contract.mjs` |
+
 ## Backward Workflow Map
 
 | Backward step | Current implemented reality | Earlier analysis/design question | Mentoring explanation | Repository evidence |
@@ -287,4 +299,3 @@ Use this checklist to test whether a student understands the workflow:
 - Can the student explain why a score is weaker than a score plus leak identifier?
 - Can the student explain why identity isolation is part of system design, not only security?
 - Can the student work backwards from an admin release decision to requirements, data, process, and evidence?
-

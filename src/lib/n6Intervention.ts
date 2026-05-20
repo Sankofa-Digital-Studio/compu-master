@@ -4,6 +4,7 @@ import { getAssessmentResourcePlan } from "@/lib/contentRegistry";
 import { getAssessmentEvidencePlan } from "@/lib/contentRegistry";
 import { nated6Gates, type Nated6Gate } from "@/lib/nated6GateLibrary";
 import type { LeakCode } from "@/lib/interventionAttempt";
+import type { RubricCategoryCode } from "@/lib/interventionAttempt";
 
 const validN6LeakCodes = new Set<LeakCode>([
   "EXCEL_FUNCTIONS",
@@ -19,26 +20,128 @@ function asN6LeakCode(value: string): LeakCode {
   return validN6LeakCodes.has(value as LeakCode) ? (value as LeakCode) : "INSTRUCTION_CONTROL";
 }
 
-function buildNated6Question(gate: Nated6Gate, index: number): InterventionQuestion {
-  const gateLeak = asN6LeakCode(gate.leakCode);
-  const evidenceCue = gate.evidence[0] ?? "lecturer-markable evidence";
-  const sourceCue = gate.primarySnippet[0] ?? gate.integrationFocus;
+function uniqueGateItems(items: Array<string | undefined | null>, limit: number) {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of items) {
+    const normalized = item?.replace(/\s+/g, " ").trim();
+    if (!normalized || normalized.length < 12 || seen.has(normalized.toLowerCase())) {
+      continue;
+    }
+    seen.add(normalized.toLowerCase());
+    result.push(normalized);
+    if (result.length >= limit) {
+      break;
+    }
+  }
+  return result;
+}
 
+function buildDistractors(correct: string, gate: Nated6Gate) {
+  return [
+    correct,
+    "Answer from memory and skip the N6 source pack evidence.",
+    `Use an unrelated ${gate.moduleTitle} keyword without scenario or command reasoning.`,
+    "Move to the next module before lecturer review and evidence correction.",
+  ];
+}
+
+function distributeMarks(questionCount: number, index: number) {
+  const base = Math.floor(100 / questionCount);
+  const remainder = 100 - base * questionCount;
+  return base + (index < remainder ? 1 : 0);
+}
+
+function buildSourceCueQuestion(gate: Nated6Gate, cue: string, index: number): InterventionQuestion {
+  const gateLeak = asN6LeakCode(gate.leakCode);
   return {
     id: `${gate.id}-q${index + 1}`,
-    prompt: `For ${gate.learnerTitle}, which action matches the Sankofa N6 source-led requirement?`,
-    options: [
-      `${gate.learnerTask} Evidence: ${evidenceCue}.`,
-      "Answer from memory and skip the source pack evidence.",
-      "Submit a generic theory paragraph without scenario wording.",
-      "Move to the next module before lecturer review.",
-    ],
+    prompt: `Which DOCX-derived source clue belongs in ${gate.learnerTitle}?`,
+    options: buildDistractors(cue, gate),
     correctIndex: 0,
     leak: gateLeak,
-    rationale: `The correct action follows the source cue: ${sourceCue}`,
+    rationale: `This question is drawn from the N6 source pack cue: ${cue}`,
     rubricCategory: "INSTRUCTION_CONTROL",
-    marks: 20,
+    marks: 1,
   };
+}
+
+function buildNated6QuestionBank(gate: Nated6Gate): InterventionQuestion[] {
+  const gateLeak = asN6LeakCode(gate.leakCode);
+  const sourceCues = uniqueGateItems(
+    [
+      ...gate.primarySnippet,
+      gate.integrationFocus,
+      gate.learnerTask,
+      gate.lecturerAssessment,
+      ...gate.primarySources.map((source) => `Primary source: ${source.label}`),
+      ...gate.assessmentSources.map((source) => `Assessment source: ${source.label}`),
+      ...gate.excellenceLayer,
+    ],
+    16
+  );
+  const evidenceCues = uniqueGateItems(gate.evidence, 5);
+  const progressionCues = uniqueGateItems(gate.progression, 5);
+
+  const questions: InterventionQuestion[] = [
+    ...sourceCues.map((cue, index) => buildSourceCueQuestion(gate, cue, index)),
+    ...evidenceCues.map((cue, index) => ({
+      id: `${gate.id}-evidence-q${index + 1}`,
+      prompt: `Which evidence item must be visible before ${gate.gateLabel} is treated as lecturer-markable?`,
+      options: buildDistractors(cue, gate),
+      correctIndex: 0,
+      leak: gateLeak,
+      rationale: `The lecturer evidence list for this gate includes: ${cue}`,
+      rubricCategory: "VERIFICATION_DISCIPLINE" as RubricCategoryCode,
+      marks: 1,
+    })),
+    ...progressionCues.map((cue, index) => ({
+      id: `${gate.id}-progression-q${index + 1}`,
+      prompt: "Which progression step is part of this N6 CBT path?",
+      options: buildDistractors(cue, gate),
+      correctIndex: 0,
+      leak: index === 0 ? "TIME_DISCIPLINE" : gateLeak,
+      rationale: "The N6 source-led flow must move from ELIM 15 to ELIM 18 to Level 4/5 before release.",
+      rubricCategory: "TIME_CONTROL" as RubricCategoryCode,
+      marks: 1,
+    })),
+    {
+      id: `${gate.id}-leak-q1`,
+      prompt: "Which leak identifier should the lecturer use if this N6 gate fails?",
+      options: [
+        gate.leakCode,
+        "NO_LEAK_RECORDED",
+        "ATTENDANCE_ONLY",
+        "UNRELATED_MODULE",
+      ],
+      correctIndex: 0,
+      leak: gateLeak,
+      rationale: `This source-led gate is mapped to ${gate.leakCode}.`,
+      rubricCategory: "ACCURACY",
+      marks: 1,
+    },
+    {
+      id: `${gate.id}-explanation-q1`,
+      prompt: "What is the strongest learner explanation style for this N6 source-led gate?",
+      options: [
+        "Name the command or concept, connect it to the scenario clue, and explain why the evidence proves it.",
+        "Write only the final answer word.",
+        "Describe a different module that feels easier.",
+        "Use formatting to hide an incomplete answer.",
+      ],
+      correctIndex: 0,
+      leak: "THEORY_EXPLANATION",
+      rationale:
+        "The lecturer pack expects a simple conceptual why that can be marked against source evidence.",
+      rubricCategory: "MANIPULATION",
+      marks: 1,
+    },
+  ];
+
+  return questions.map((question, index) => ({
+    ...question,
+    marks: distributeMarks(questions.length, index),
+  }));
 }
 
 function buildNated6GateAssessments(gates: Nated6Gate[]): InterventionAssessment[] {
@@ -73,10 +176,11 @@ function buildNated6GateAssessments(gates: Nated6Gate[]): InterventionAssessment
       applicationLabel: "NATED_6_SOURCE_LED",
       examScopeLabel: `${gate.moduleTitle} source-led gate`,
       examLens:
-        "This live gate uses the N6 Sankofa source pack, treats the syllabus as a floor, and adds scenario reasoning, evidence control, leak routing, and lecturer intervention.",
+        "This live gate is a module-level diagnostic sample from the Nated_6 source pack, not proof that the whole module is complete. Broad DOCX and paper coverage is handled through the source-led module sequence, exam-pattern sources, and lecturer evidence.",
       descriptors: [
         gate.integrationFocus,
         gate.lecturerAssessment,
+        "Online question count checks the rendered gate only; source coverage remains tied to the full module pack, recent N6 paper patterns, and lecturer evidence.",
         `Leak identifier: ${gate.leakCode}`,
       ],
       progressionSteps: gate.progression,
@@ -89,39 +193,7 @@ function buildNated6GateAssessments(gates: Nated6Gate[]): InterventionAssessment
       requiresCompletionOf: [previousGate],
       ...getAssessmentResourcePlan(gate.id),
       extractedEvidenceIds: getAssessmentEvidencePlan(gate.id),
-      questions: [
-        buildNated6Question(gate, 0),
-        {
-          id: `${gate.id}-q2`,
-          prompt: `What progression pattern must be complete before ${gate.gateLabel} progresses?`,
-          options: [
-            gate.progression.join(" -> "),
-            "Open the HTML hub once.",
-            "Submit any answer with the right keyword.",
-            "Skip lecturer evidence if the learner feels confident.",
-          ],
-          correctIndex: 0,
-          leak: "TIME_DISCIPLINE",
-          rationale: "The N6 source-led flow keeps ELIM 15, ELIM 18, and Level 4/5 progression discipline.",
-          rubricCategory: "TIME_CONTROL",
-          marks: 20,
-        },
-        {
-          id: `${gate.id}-q3`,
-          prompt: "Which evidence bundle is acceptable for lecturer review?",
-          options: [
-            gate.evidence.join(", "),
-            "One unsourced sentence from memory.",
-            "A screenshot without explanation.",
-            "A file name only.",
-          ],
-          correctIndex: 0,
-          leak: "SCREENSHOT_EVIDENCE",
-          rationale: "Lecturer release depends on markable evidence, not passive content access.",
-          rubricCategory: "VERIFICATION_DISCIPLINE",
-          marks: 20,
-        },
-      ],
+      questions: buildNated6QuestionBank(gate),
     };
   });
 }

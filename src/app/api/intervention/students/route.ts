@@ -126,6 +126,9 @@ export async function POST(request: NextRequest) {
     if (payload.lecturerOverride && !teacherAccess) {
       return jsonError(request, meta, 401, "teacher_access_required");
     }
+    if (payload.lecturerOverride && !payload.overrideReason?.trim()) {
+      return jsonError(request, meta, 400, "override_reason_required");
+    }
 
     const claimed = await claimStudentIdentity({
       subjectCode: resolveSubjectCode(payload.subjectCode, null),

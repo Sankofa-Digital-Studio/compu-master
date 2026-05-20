@@ -45,8 +45,9 @@ export const nated6Manifest = nated6Data.manifest as Nated6ManifestEntry[];
 export const nated6GeneratedAt = nated6Data.generatedAt;
 export const nated6SyllabusSource = nated6Data.syllabusSource;
 export const nated6Strategy = nated6Data.strategy;
+export const nated6PastPaperMastery = nated6Data.pastPaperMastery;
 
-export function nated6PublicArtifactHref(path: "learner" | "lecturer" | "manifest" | "critic") {
+export function nated6PublicArtifactHref(path: "learner" | "lecturer" | "manifest" | "critic" | "exam") {
   switch (path) {
     case "learner":
       return "/nated6/learner-gates.html";
@@ -56,5 +57,7 @@ export function nated6PublicArtifactHref(path: "learner" | "lecturer" | "manifes
       return "/nated6/nated6-content-manifest.md";
     case "critic":
       return "/nated6/nated6-critic-loop.md";
+    case "exam":
+      return "/nated6/nated6-exam-mastery-outline.md";
   }
 }

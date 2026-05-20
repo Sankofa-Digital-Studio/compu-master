@@ -114,19 +114,31 @@ export async function POST(request: Request) {
   }
 
   if (payload.action === "rotate_identity_access_code") {
-    if (!payload.subjectCode || !payload.studentCode || !payload.nextAllocatedNumber) {
+    const nextAllocatedNumber = payload.nextAllocatedNumber?.trim().toUpperCase() ?? "";
+    if (!payload.subjectCode || !payload.studentCode || !nextAllocatedNumber) {
       return NextResponse.json(
         { error: "subjectCode, studentCode, and nextAllocatedNumber are required" },
         { status: 400 }
       );
     }
-    const rotated = await rotateStudentIdentityAccessCode({
-      subjectCode: resolveSubjectCode(payload.subjectCode, null),
-      studentCode: payload.studentCode,
-      nextAllocatedNumber: payload.nextAllocatedNumber,
-      rotatedBy: "teacher",
-    });
-    return NextResponse.json({ ok: true, identity: rotated });
+    try {
+      const rotated = await rotateStudentIdentityAccessCode({
+        subjectCode: resolveSubjectCode(payload.subjectCode, null),
+        studentCode: payload.studentCode,
+        nextAllocatedNumber,
+        rotatedBy: "teacher",
+      });
+      return NextResponse.json({ ok: true, identity: rotated });
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "identity_rotation_failed";
+      const status =
+        code === "student_identity_not_found"
+          ? 404
+          : code === "access_code_already_allocated"
+            ? 409
+            : 500;
+      return NextResponse.json({ error: code }, { status });
+    }
   }
 
   if (payload.action === "export_identity_audit") {

@@ -19,6 +19,7 @@ SYLLABUS_PATH = ROOT / "theory_and_guides" / "Nated" / "N4-N6 Computer Practice 
 DATA_OUT = ROOT / "src" / "data" / "nated6GateSnippets.json"
 PUBLIC_DIR = ROOT / "public" / "nated6"
 DOCS_DIR = ROOT / "docs"
+EXAM_MD = DOCS_DIR / "nated6-exam-mastery-outline.md"
 
 
 @dataclass(frozen=True)
@@ -55,14 +56,16 @@ def src(label: str, path: Path, role: str) -> SourceRef:
     return SourceRef(label=label, relative_path=posix(path), role=role)
 
 
-def read_docx_snippet(path: Path, limit: int = 5) -> list[str]:
+def read_docx_snippet(path: Path, limit: int = 18) -> list[str]:
     if not path.exists() or path.suffix.lower() != ".docx":
         return []
     doc = Document(str(path))
     lines: list[str] = []
     for paragraph in doc.paragraphs:
         text = re.sub(r"\s+", " ", paragraph.text).strip()
-        if len(text) >= 28:
+        lower = text.lower()
+        heading_only = lower in {"student guide", "worked example", "draft | review | publish: 3-pass learning design"}
+        if len(text) >= 28 and not heading_only and text not in lines:
             lines.append(text)
         if len(lines) >= limit:
             break
@@ -83,6 +86,14 @@ module2 = N6_TEXTBOOK / "Sankofa_N6_Module2_Production_Pack"
 module3 = N6_TEXTBOOK / "Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack"
 module4 = N6_TEXTBOOK / "Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack"
 module5 = N6_TEXTBOOK / "Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack"
+
+N6_PAST_PAPERS = [
+    src("N6 November 2023 Paper", N6_ROOT / "past_papers" / "N6-COMPUTER-PRACTICE-14-NOV-2023studypaperscoza.pdf", "assessment"),
+    src("N6 November 2023 Memorandum", N6_ROOT / "past_papers" / "N6-COMPUTER-PRACTICE-14-NOV-2023-MEMORANDUMstudypaperscoza.pdf", "assessment"),
+    src("N6 November 2022 Paper", N6_ROOT / "past_papers" / "N6-Computer-Practice-November-2022studypaperscoza.pdf", "assessment"),
+    src("N6 November 2022 Memorandum", N6_ROOT / "past_papers" / "N6-Computer-Practice-November-2022-Memorandumstudypaperscoza.pdf", "assessment"),
+    src("N6 June 2021 Paper", N6_ROOT / "past_papers" / "N6-Computer-Practice-June-2021studypaperscoza.pdf", "assessment"),
+]
 
 
 GATES: list[N6GateSpec] = [
@@ -117,6 +128,7 @@ GATES: list[N6GateSpec] = [
         assessment_sources=[
             src("Module 2 Exam Paper", module2 / "Sankofa_N6_Module2_Exam_Paper_200_Marks.docx", "assessment"),
             src("Module 2 Memo Rubric", module2 / "Sankofa_N6_Module2_Memo_Rubric_Guide.docx", "assessment"),
+            *N6_PAST_PAPERS[:5],
         ],
     ),
     N6GateSpec(
@@ -150,6 +162,7 @@ GATES: list[N6GateSpec] = [
         assessment_sources=[
             src("Module 3 Exam Paper", module3 / "05_Exam_Paper_160.html", "assessment"),
             src("Module 3 Memo Rubric", module3 / "06_Memo_Rubric.html", "assessment"),
+            *N6_PAST_PAPERS[:4],
         ],
     ),
     N6GateSpec(
@@ -183,6 +196,7 @@ GATES: list[N6GateSpec] = [
         assessment_sources=[
             src("Module 4 Exam Paper", module4 / "04_Module4_Exam_Paper_160_Marks.docx", "assessment"),
             src("Module 4 Memo Rubric", module4 / "05_Module4_Memo_Rubric_Guide.docx", "assessment"),
+            *N6_PAST_PAPERS[:4],
         ],
     ),
     N6GateSpec(
@@ -216,6 +230,7 @@ GATES: list[N6GateSpec] = [
         assessment_sources=[
             src("Module 5 Exam Paper", module5 / "04_Module5_Exam_Paper_120_Marks.docx", "assessment"),
             src("Module 5 Memo Rubric", module5 / "05_Module5_Memo_Rubric_Guide.docx", "assessment"),
+            *N6_PAST_PAPERS[:4],
         ],
     ),
 ]
@@ -224,7 +239,7 @@ GATES: list[N6GateSpec] = [
 def gate_to_dict(gate: N6GateSpec) -> dict:
     snippet: list[str] = []
     for ref in gate.primary_sources[:2]:
-        snippet.extend(read_docx_snippet(ROOT / ref.relative_path, 3))
+        snippet.extend(read_docx_snippet(ROOT / ref.relative_path, 8))
     if not snippet:
         snippet = [gate.integration_focus, gate.learner_task]
     return {
@@ -234,7 +249,7 @@ def gate_to_dict(gate: N6GateSpec) -> dict:
         "gateLabel": gate.gate_label,
         "learnerTitle": gate.learner_title,
         "integrationFocus": gate.integration_focus,
-        "primarySnippet": snippet[:6],
+        "primarySnippet": snippet[:24],
         "learnerTask": gate.learner_task,
         "lecturerAssessment": gate.lecturer_assessment,
         "leakCode": gate.leak_code,
@@ -313,6 +328,12 @@ def write_json(gates: list[dict], manifest: list[dict]) -> None:
                 "strategy": "Use the syllabus as a minimum boundary, then add scenario reasoning, examiner wording, CBT progression, lecturer evidence, and leak-marked learning paths.",
                 "gates": gates,
                 "manifest": manifest,
+                "pastPaperMastery": {
+                    "priority": "last",
+                    "executionWindow": "2 days after core Nated_6 gates are verified",
+                    "questionTypeRule": "Use recent N6 exam patterns first: November 2023, November 2022, then June 2021. Keep older papers for historical comparison only.",
+                    "sources": [ref.__dict__ for ref in N6_PAST_PAPERS],
+                },
             },
             indent=2,
         ),
@@ -418,6 +439,30 @@ def write_critic_md(gates: list[dict]) -> None:
     (PUBLIC_DIR / "nated6-critic-loop.md").write_text(text, encoding="utf-8")
 
 
+def write_exam_md() -> None:
+    lines = [
+        "# Nated 6 Exam Mastery Outline",
+        "",
+        "Priority: last. Execute after the core Nated_6 source-led gates are verified, with a two-day build window.",
+        "",
+        "## Source Years",
+        "",
+        "| Year | Sitting | Included Source | Memo |",
+        "| --- | --- | --- | --- |",
+        "| 2023 | November | N6-COMPUTER-PRACTICE-14-NOV-2023studypaperscoza.pdf | N6-COMPUTER-PRACTICE-14-NOV-2023-MEMORANDUMstudypaperscoza.pdf |",
+        "| 2022 | November | N6-Computer-Practice-November-2022studypaperscoza.pdf | N6-Computer-Practice-November-2022-Memorandumstudypaperscoza.pdf |",
+        "| 2021 | June | N6-Computer-Practice-June-2021studypaperscoza.pdf | Pending memo in upload set |",
+        "| 2018-2020 | Historical comparison | Older N6 papers in the source folder | Not used as the primary mastery basis |",
+        "",
+        "## Mastery Rule",
+        "Compile one N6 syllabus-wide assessment with two examples of each recurring question type: advanced spreadsheet functions, mail merge and labels, information systems explanation, system software command reasoning, virus/security prevention, scenario justification, and evidence discipline.",
+    ]
+    text = "\n".join(lines) + "\n"
+    EXAM_MD.write_text(text, encoding="utf-8")
+    PUBLIC_DIR.mkdir(parents=True, exist_ok=True)
+    (PUBLIC_DIR / EXAM_MD.name).write_text(text, encoding="utf-8")
+
+
 def write_docx(gates: list[dict]) -> None:
     doc = Document()
     style = doc.styles["Normal"]
@@ -456,6 +501,7 @@ def main() -> None:
     write_html(gates)
     write_manifest_md(manifest, gates)
     write_critic_md(gates)
+    write_exam_md()
     write_docx(gates)
     print(f"Generated {len(gates)} Nated_6 gates and {len(manifest)} manifest entries.")
 

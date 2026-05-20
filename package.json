@@ -34,6 +34,7 @@
     "test:topic2-s1b-marking": "node scripts/topic2-s1b-marking-and-leaks.mjs --self-test",
     "test:student-access-navigation": "node scripts/student-access-navigation-contract.mjs",
     "test:student-access-isolation": "node scripts/student-access-isolation-contract.mjs",
+    "test:student-identity-lifecycle": "node scripts/student-access-identity-lifecycle-flow.mjs",
     "audit:microcopy": "node scripts/microcopy-audit.mjs",
     "deploy:preview": "vercel deploy --yes",
     "deploy:prod": "vercel deploy --prod --yes",

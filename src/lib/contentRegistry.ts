@@ -243,6 +243,20 @@ const contentAssets: ContentAsset[] = [
     recommendedUse: ["teacher_reference"],
   },
   {
+    id: "nated6-exam-mastery-outline",
+    title: "Nated 6 Exam Mastery Outline",
+    shortLabel: "Nated 6 Exam Mastery",
+    subjectCodes: ["n6"],
+    kind: "framework",
+    format: "md",
+    relativePath: "docs/nated6-exam-mastery-outline.md",
+    description:
+      "Last-priority N6 exam mastery plan that uses recent paper patterns after the source-led gates are stable.",
+    competencies: ["exam_patterning", "scenario_reasoning", "marking"],
+    paperTags: ["n6", "exam_mastery", "past_papers"],
+    recommendedUse: ["teacher_reference", "mock"],
+  },
+  {
     id: "n5-framework-spec",
     title: "N5 Locked Intervention System",
     shortLabel: "N5 Spec",
@@ -573,7 +587,7 @@ const nated6AssessmentResourcePlans: Record<string, AssessmentResourcePlan> =
     nated6Gates.map((gate) => [
       gate.id,
       {
-        sourceAssetIds: ["syllabus-n4-n6", "nated6-learner-gates", "nated6-lecturer-pack", "nated6-content-manifest"],
+        sourceAssetIds: ["syllabus-n4-n6", "nated6-learner-gates", "nated6-lecturer-pack", "nated6-content-manifest", "nated6-exam-mastery-outline"],
         remediationAssetIds: ["nated6-learner-gates", "nated6-lecturer-pack", "n6-theory-questions"],
         sourceRationale: `${gate.gateLabel} uses the N6 Sankofa source pack for ${gate.moduleTitle}, treats the syllabus as a floor, and routes learner evidence through leak identifier ${gate.leakCode}.`,
       } satisfies AssessmentResourcePlan,
