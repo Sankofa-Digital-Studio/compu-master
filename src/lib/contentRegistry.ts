@@ -1,6 +1,7 @@
 import type { SubjectCode } from "@/lib/interventionAttempt";
 import { nated5Gates } from "@/lib/nated5GateLibrary";
 import { nated6Gates } from "@/lib/nated6GateLibrary";
+import { catGates } from "@/lib/catGateLibrary";
 
 export type ContentAssetKind =
   | "lab"
@@ -115,6 +116,62 @@ const contentAssets: ContentAsset[] = [
     competencies: ["theory_recall", "terminology", "interpretation"],
     paperTags: ["n5", "theory"],
     recommendedUse: ["recovery", "gate"],
+  },
+  {
+    id: "cat-learner-gates",
+    title: "CAT Source-Led Learner Gates",
+    shortLabel: "CAT Gates",
+    subjectCodes: ["cat"],
+    kind: "guide",
+    format: "html",
+    relativePath: "public/cat/learner-gates.html",
+    description:
+      "Mobile-responsive CAT NSC first-wave learner gate artifact for file evidence and theory pressure.",
+    competencies: ["screenshot_evidence", "theory_explanation", "ied_integration"],
+    paperTags: ["cat", "source_led", "paper_1", "paper_2"],
+    recommendedUse: ["recovery", "gate", "teacher_reference"],
+  },
+  {
+    id: "cat-lecturer-pack",
+    title: "CAT Lecturer Gate Pack",
+    shortLabel: "CAT Lecturer",
+    subjectCodes: ["cat"],
+    kind: "guide",
+    format: "docx",
+    relativePath: "docs/CAT_Lecturer_Gate_Pack.docx",
+    description:
+      "Lecturer script, CBT framing, conceptual why, marking rubric, leak identifiers, and custom learning paths for CAT first-wave gates.",
+    competencies: ["teaching_script", "marking", "leak_mapping"],
+    paperTags: ["cat", "lecturer", "source_led"],
+    recommendedUse: ["teacher_reference", "gate"],
+  },
+  {
+    id: "cat-content-manifest",
+    title: "CAT Content Manifest",
+    shortLabel: "CAT Manifest",
+    subjectCodes: ["cat"],
+    kind: "framework",
+    format: "md",
+    relativePath: "docs/cat-content-manifest.md",
+    description:
+      "File-by-file CAT_NSC source classification showing Paper 1, Paper 2, application area, reproducibility, and promoted gate linkage.",
+    competencies: ["source_audit", "paper_mirror", "readiness"],
+    paperTags: ["cat", "manifest"],
+    recommendedUse: ["teacher_reference"],
+  },
+  {
+    id: "cat-critic-loop",
+    title: "CAT First Wave Critic Loop",
+    shortLabel: "CAT Critic",
+    subjectCodes: ["cat"],
+    kind: "framework",
+    format: "md",
+    relativePath: "docs/cat-critic-loop.md",
+    description:
+      "3-pass critic-loop review for CAT first-wave implementation, maintainability, and security readiness.",
+    competencies: ["critic_loop", "implementation_review", "security"],
+    paperTags: ["cat", "critic_loop"],
+    recommendedUse: ["teacher_reference"],
   },
   {
     id: "n5-readiness-guide",
@@ -594,9 +651,22 @@ const nated6AssessmentResourcePlans: Record<string, AssessmentResourcePlan> =
     ])
   );
 
+const catAssessmentResourcePlans: Record<string, AssessmentResourcePlan> =
+  Object.fromEntries(
+    catGates.map((gate) => [
+      gate.id,
+      {
+        sourceAssetIds: ["cat-learner-gates", "cat-lecturer-pack", "cat-content-manifest", "cat-critic-loop"],
+        remediationAssetIds: ["cat-learner-gates", "cat-lecturer-pack"],
+        sourceRationale: `${gate.gateLabel} uses CAT_NSC source evidence for ${gate.paper}, preserves CAT as its own NSC mirror, and routes learner evidence through leak identifier ${gate.leakCode}.`,
+      } satisfies AssessmentResourcePlan,
+    ])
+  );
+
 export const assessmentResourcePlans: Record<string, AssessmentResourcePlan> = {
   ...nated5AssessmentResourcePlans,
   ...nated6AssessmentResourcePlans,
+  ...catAssessmentResourcePlans,
   "gate-01": {
     sourceAssetIds: ["syllabus-n4-n6", "nated5-learner-gates", "nated5-content-manifest"],
     remediationAssetIds: ["nated5-learner-gates", "n5-theory-guide", "n5-readiness-guide"],
@@ -895,6 +965,33 @@ const extractedEvidenceItems: ExtractedEvidence[] = [
     summary:
       "The N6 guide is the main local lecturer-facing frame for advanced practical, workflow, and communication expectations.",
   },
+  {
+    id: "ev-cat-paper1-evidence",
+    title: "CAT Paper 1 needs evidence-controlled practical method",
+    assetId: "cat-content-manifest",
+    subjectCodes: ["cat"],
+    category: "paper_structure",
+    summary:
+      "The CAT first-wave manifest promotes file-path, metadata, folder, zip, naming, and screenshot evidence because these practical proof steps protect part marks.",
+  },
+  {
+    id: "ev-cat-paper2-theory",
+    title: "CAT Paper 2 needs full-sentence scenario explanation",
+    assetId: "cat-content-manifest",
+    subjectCodes: ["cat"],
+    category: "memo_logic",
+    summary:
+      "The CAT theory-pressure gate treats command words, CAT terminology, scenario consequence, and mark allocation as the core Paper 2 answer discipline.",
+  },
+  {
+    id: "ev-cat-critic-loop",
+    title: "CAT first wave keeps the NSC mirror separate from N5/N6",
+    assetId: "cat-critic-loop",
+    subjectCodes: ["cat"],
+    category: "guide_principle",
+    summary:
+      "The critic loop records that CAT reuses the shared intervention engine but keeps its own source mirror, leak taxonomy, guided simulator path, and IED progression.",
+  },
 ];
 
 const nated5AssessmentEvidencePlans: Record<string, string[]> = Object.fromEntries(
@@ -911,9 +1008,19 @@ const nated6AssessmentEvidencePlans: Record<string, string[]> = Object.fromEntri
   ])
 );
 
+const catAssessmentEvidencePlans: Record<string, string[]> = Object.fromEntries(
+  catGates.map((gate) => [
+    gate.id,
+    gate.id.includes("theory")
+      ? ["ev-cat-paper2-theory", "ev-cat-critic-loop"]
+      : ["ev-cat-paper1-evidence", "ev-cat-critic-loop"],
+  ])
+);
+
 export const assessmentEvidencePlans: Record<string, string[]> = {
   ...nated5AssessmentEvidencePlans,
   ...nated6AssessmentEvidencePlans,
+  ...catAssessmentEvidencePlans,
   "gate-01": ["ev-n5-intervention-order", "ev-n5-file-print-loss"],
   "gate-01b": [
     "ev-topic2-s1a-clue-method",

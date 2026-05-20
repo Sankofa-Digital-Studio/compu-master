@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import nated5Data from "../src/data/nated5GateSnippets.json" with { type: "json" };
 import nated6Data from "../src/data/nated6GateSnippets.json" with { type: "json" };
+import catData from "../src/data/catGateSnippets.json" with { type: "json" };
 
 const failures = [];
 
@@ -27,6 +28,7 @@ function checkManifest(subject, data) {
 
 checkManifest("Nated_5", nated5Data);
 checkManifest("Nated_6", nated6Data);
+checkManifest("CAT", catData);
 
 if ((nated5Data.topic5StagedSources ?? []).length !== 0) {
   failures.push("Nated_5 Topic 5 still has staged sources after completion bundle.");
@@ -53,6 +55,7 @@ for (const token of [
   "sourceReproducible",
   "docxContractReady",
   "mobileA11yCovered",
+  "catGates",
 ]) {
   if (!contentAudit.includes(token)) {
     failures.push(`contentAudit is missing source-led readiness field: ${token}`);

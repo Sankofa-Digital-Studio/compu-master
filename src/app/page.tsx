@@ -153,8 +153,8 @@ const learningPathCards: Array<{
   {
     code: "cat",
     title: "CAT Grade 12",
-    note: "CAT route mapping is visible; student access remains lecturer-controlled.",
-    status: "locked",
+    note: "Source-led C01/C06 guided CAT gates with lecturer-controlled release.",
+    status: "live",
   },
   {
     code: "comptia",
@@ -623,7 +623,21 @@ function HomeContent() {
                     >
                       Open N5 Gate Library
                     </Link>
-                  ) : null}
+                  ) : subjectCode === "n6" ? (
+                    <Link
+                      href="/n6-gates"
+                      className="w-full rounded-2xl border border-emerald-400/50 bg-emerald-950/40 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-emerald-100 transition hover:bg-emerald-900/50 sm:w-auto"
+                    >
+                      Open N6 Gate Library
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/cat-gates"
+                      className="w-full rounded-2xl border border-emerald-400/50 bg-emerald-950/40 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-emerald-100 transition hover:bg-emerald-900/50 sm:w-auto"
+                    >
+                      Open CAT Gate Library
+                    </Link>
+                  )}
                 </>
               )}
             </div>
