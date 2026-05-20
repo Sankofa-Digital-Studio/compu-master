@@ -24,8 +24,3 @@ Generated learner and lecturer artifacts use snippets. Full public source copies
 
 ## Topic 5 Warning-Only Groups
 
-- Section 1B extension - Human race ICT impact debate: Staged only: debate material supports Topic 5 Gate B but is not a standalone live gate until the lecturer marking script is expanded.
-- Section 2A - Cybercriminal methods and scenario decoding: Staged only: filenames still carry RENAME markers, so the material is classified and snippet-visible but not promoted into live progression.
-- Section 2B - Cybercrime types and spotting patterns: Staged only: source slice is present, but live gate evidence and leak rules still need a final pass before release.
-- Section 2C - Effects and prevention controls: Staged only: prevention material is classified for follow-up gates but remains a warning until the custom learning path is confirmed.
-- Section 3A - ICT ethics and decision discipline: Staged only: ethics guide material can support current Topic 5 discussion, but the 3A live gate remains unreleased until all evidence is complete.

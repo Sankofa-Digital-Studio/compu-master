@@ -18,6 +18,121 @@ const moduleStyles = {
   "module-5": "border-rose-200 bg-rose-50 text-rose-950",
 } as const;
 
+const simulatorPanels = {
+  "n6-module2-source": {
+    label: "Formula Recovery Simulator",
+    prompt: "Which action proves the workbook is controlled before release?",
+    choices: [
+      "Choose the function family, check the output, then explain the cell evidence.",
+      "Type the final answer manually and move to the next question.",
+      "Format the table first because layout proves the formula is correct.",
+    ],
+    correctIndex: 0,
+    feedback:
+      "Correct: Module 2 recovery must prove function choice, workbook evidence, and output control.",
+  },
+  "n6-module3-answer-engine": {
+    label: "Theory Answer Builder",
+    prompt: "Which answer structure is examiner-ready?",
+    choices: [
+      "Term only, then a memorised definition.",
+      "Term, scenario meaning, and consequence in one linked paragraph.",
+      "A long paragraph listing every related theory word.",
+    ],
+    correctIndex: 1,
+    feedback:
+      "Correct: Module 3 needs term, scenario meaning, and consequence, not isolated recall.",
+  },
+  "n6-module4-command-sim": {
+    label: "Command/System Software Simulator",
+    prompt: "Which response controls command risk?",
+    choices: [
+      "Run the command first, then decide what it probably did.",
+      "Name the command, predict safe output, and explain the system software consequence.",
+      "Pick any familiar utility because all system tools solve the same problem.",
+    ],
+    correctIndex: 1,
+    feedback:
+      "Correct: Module 4 requires command choice, safe output prediction, and consequence checking.",
+  },
+  "n6-module5-security": {
+    label: "Security Prevention Gate",
+    prompt: "Which security answer is markable?",
+    choices: [
+      "Be careful online.",
+      "Use antivirus because viruses are bad.",
+      "Identify the risk, match the prevention control, and use precise technical wording.",
+    ],
+    correctIndex: 2,
+    feedback:
+      "Correct: Module 5 marks risk recognition, prevention fit, and technical wording.",
+  },
+} as const;
+
+function SimulatorPanel({ gate }: { gate: Nated6Gate }) {
+  const simulator = simulatorPanels[gate.id as keyof typeof simulatorPanels];
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [reflection, setReflection] = useState("");
+
+  if (!simulator) {
+    return null;
+  }
+
+  const selectedCorrect = selectedIndex === simulator.correctIndex;
+  const reflectionReady = reflection.trim().split(/\s+/).filter(Boolean).length >= 8;
+
+  return (
+    <section
+      aria-label={`${gate.moduleTitle} interactive simulator`}
+      className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-950"
+    >
+      <div className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
+        {simulator.label}
+      </div>
+      <h3 className="mt-2 text-lg font-black text-slate-950 dark:text-white">
+        {simulator.prompt}
+      </h3>
+      <div className="mt-3 grid gap-2">
+        {simulator.choices.map((choice, index) => (
+          <button
+            key={choice}
+            type="button"
+            onClick={() => setSelectedIndex(index)}
+            className={`rounded-lg border px-3 py-2 text-left text-sm font-semibold leading-6 transition ${
+              selectedIndex === index
+                ? "border-emerald-500 bg-emerald-50 text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-100"
+                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200"
+            }`}
+          >
+            {choice}
+          </button>
+        ))}
+      </div>
+      <label className="mt-4 block text-sm font-bold text-slate-700 dark:text-slate-200">
+        Evidence reflection
+        <textarea
+          value={reflection}
+          onChange={(event) => setReflection(event.target.value)}
+          className="mt-2 min-h-24 w-full rounded-lg border border-slate-300 bg-white p-3 text-sm font-normal leading-6 text-slate-900 outline-none focus:border-emerald-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+          placeholder="Explain the source clue, decision, and evidence check."
+        />
+      </label>
+      <div className="mt-3 rounded-lg border border-slate-200 bg-white p-3 text-sm leading-6 text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
+        {selectedIndex === null ? (
+          "Choose an action to reveal the simulator feedback."
+        ) : selectedCorrect ? (
+          simulator.feedback
+        ) : (
+          "Leak detected: repeat the gate and explain the source clue before release."
+        )}
+      </div>
+      <div className="mt-3 text-xs font-black uppercase tracking-[0.14em] text-slate-500">
+        Simulator readiness: {selectedCorrect && reflectionReady ? "Ready for gate attempt" : "Needs evidence control"}
+      </div>
+    </section>
+  );
+}
+
 function GateCard({ gate }: { gate: Nated6Gate }) {
   return (
     <article
@@ -118,6 +233,8 @@ function GateCard({ gate }: { gate: Nated6Gate }) {
           ))}
         </ul>
       </div>
+
+      <SimulatorPanel gate={gate} />
     </article>
   );
 }

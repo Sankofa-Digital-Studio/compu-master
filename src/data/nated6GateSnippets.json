@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-05-14T22:14:03",
+  "generatedAt": "2026-05-17T00:35:24",
   "syllabusSource": "theory_and_guides/Nated/N4-N6 Computer Practice Syllabus.pdf",
   "sourceRoot": "theory_and_guides/Nated/Nated_6",
   "integrationBrief": "Codex_Integration_Brief_Sankofa_N6_Web_App.md",
@@ -284,1239 +284,2268 @@
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 217394
+      "sizeBytes": 217394,
+      "hash": "c9bbc548525301f7ea003799661d16119e69997b26a046f002f64cb0a768d643",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/10Clip.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 333152
+      "sizeBytes": 333152,
+      "hash": "e8211445e0c4d7946fe99c260660b966a47b4d532948eb8455a71d25fc3ad49c",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/10Form.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 166833
+      "sizeBytes": 166833,
+      "hash": "be2e58cc1f29d25d11d5aceabf613040d9efac60f51e2828b0dbc96b714d3e46",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/7Animals.jpg",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 187268
+      "sizeBytes": 187268,
+      "hash": "f693b3d2eece496265c233fdd15d506b1d2b28cacc470507a2995a3db20c95bd",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/7Asia.jpg",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 270087
+      "sizeBytes": 270087,
+      "hash": "e43096e7dc08afaca390655652561ed5c13819734adab5f20f1c1dece98cb707",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/7EndangeredGuide.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 4515393
+      "sizeBytes": 4515393,
+      "hash": "c8ddac96782e041c47e8ba69fbecde84d6dadac938b152e697cb9bd46386287a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/8Amphibians.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 61974
+      "sizeBytes": 61974,
+      "hash": "0d939fdf9b464836192c9c66ca2fbaaa2e41e73c5fa865a8dbc3baf66b6b14e8",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/8Hang.jpg",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 8506
+      "sizeBytes": 8506,
+      "hash": "a5b4bcaf40768a163b46eec4df203cce09c47223585477f4814518ace3be760a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/8Status.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 14373
+      "sizeBytes": 14373,
+      "hash": "e77fe5a3ff488c8c5ea03dd331299fd519329813411e8582b68f935de85d671a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/9Cheetahs.jpg",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 1625930
+      "sizeBytes": 1625930,
+      "hash": "5128c30a8bf4ac40142a92afd51411ba151afd7dc8fb96a555fdd02d776204d6",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/9Notebook.onepkg",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 318710
+      "sizeBytes": 318710,
+      "hash": "969d4f7296a1b48243be7f9b2eaf0d8b08ba49f3da83b9cddca6681921b4bb1d",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Data Files/9TechToSaveES.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 289072
+      "sizeBytes": 289072,
+      "hash": "584e512d28eb83164f0e40ffdb2f53188304bd18d2ff395e14d89703cb99f75c",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Question Paper/Sample Exam Paper A_Question Paper.docx",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 1437917
+      "sizeBytes": 1437917,
+      "hash": "6146c1dd81f9c46bbfabad69f58759f8f44bc0a129fbb85792a5bc59338e45cf",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/Sample Exam Paper A_Question Paper/~$mple Exam Paper A_Question Paper.docx",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 162
+      "sizeBytes": 162,
+      "hash": "d971aaccb32ecc9bab9d22733759c89bb146a41b9d771ca32b1e340aa7f9a9f1",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U10 DATA FILES/T1U10Act1Notes.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 18828
+      "sizeBytes": 18828,
+      "hash": "6e8cf5f304d88568e6add3fef2f715bf8f75e9538c2333b6edf367f1f2757f46",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U10 DATA FILES/T1U10ExamPrep.docx",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 10992
+      "sizeBytes": 10992,
+      "hash": "d7728188c172e91cb46c5457476fe917c6de1eedba089c0e0fc16296639fffdf",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/00001.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 11315
+      "sizeBytes": 11315,
+      "hash": "5cd300eacc4990ca0f1032b49af0848a6f4217fca746bdb6441c845ab89099ad",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0001.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 37599
+      "sizeBytes": 37599,
+      "hash": "c38f0cf8f1f8893a6297be70df162d3a4393d7b1eaba0583648826fa8a9b27ea",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0002.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 20689
+      "sizeBytes": 20689,
+      "hash": "fa3498d75e7e66ddfd1eb7210cd65f37ac0fbe7e81564889ed692847bd5d763b",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0003.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 20739
+      "sizeBytes": 20739,
+      "hash": "1f3ec30b9cc83e26d0964903c621faa61dfa9d4c476dd9c7701707249eb27416",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0004.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 23764
+      "sizeBytes": 23764,
+      "hash": "04c5288c1837f508470442c12a54a354892ecf8bcb41f56aa2e4959555c02a5f",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0005.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 22475
+      "sizeBytes": 22475,
+      "hash": "0364773fa58d8ad20733a032bc9bcfb90aad48c871b9627f8f66d58d5b64e5de",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0006.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 20561
+      "sizeBytes": 20561,
+      "hash": "b23d603d6af11df5e09b35763a466127a9fb3164d7984c60cca85a8f1e8f9d88",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0007.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 17957
+      "sizeBytes": 17957,
+      "hash": "d47ea9017e586479d1aa049dca40dbd760b48acaaf1db5a0e22cb1fd6bc51825",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0008.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 11034
+      "sizeBytes": 11034,
+      "hash": "270b2cb96a0612cbcddc141e7e96c0f7ec5e105459c0fdba4ebad3ba25b82828",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0009.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 11855
+      "sizeBytes": 11855,
+      "hash": "8d54e34aae0c39463f5fae7f380f39d5d3ed51ce4ad3d41d7ff1ac5008fd4d94",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0010.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 16769
+      "sizeBytes": 16769,
+      "hash": "066f89884857b890d0fec1c6dca5ace944bbd0af1341aee6c77f1c39fda2f911",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0011.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 13908
+      "sizeBytes": 13908,
+      "hash": "ba5481eccdc721b3f5dbafcf506149224d01ceaba3441c7eea90aef49177cb90",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0012.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 10715
+      "sizeBytes": 10715,
+      "hash": "b0a14386a2d9c2468e822dcea8b04080243a193a5fd2d94055f6547381dd851e",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0013.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 53039
+      "sizeBytes": 53039,
+      "hash": "5fbda60c0bd24d29c1c8a306989701fb64e7d8c8bb2eb08c68ce4a57e9fa4fc3",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/0014.png",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 37548
+      "sizeBytes": 37548,
+      "hash": "cbd7017271471164eadb28e4720dc5e922a12aafbf5751873a4cc6fd40670d7a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Screenshots/fssort.ini",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 151
+      "sizeBytes": 151,
+      "hash": "cdad2f9ca721182fed9c56731c19fc59f695c94f9ace7a6fe56b93bf1705af29",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Tech Terms Setup.exe",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 1818635
+      "sizeBytes": 1818635,
+      "hash": "37fbf90bf7bac32a191c88a6637a144d85c97d7236d85893d5fd81795eb06389",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U4 DATA FILES/T1U4Act5Software/Video.mp4",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 3576909
+      "sizeBytes": 3576909,
+      "hash": "deaf1b8164d7a9835d2b4179825ff5502d336105c6f2d9757718de8dbe1bcc12",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act10Bakery.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 31184
+      "sizeBytes": 31184,
+      "hash": "cba4a4d0b5f4197fe4df1ca8b40a64ff744d03c84753fe1ae2a28abb3a7313e8",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act11TrackComment.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 24726
+      "sizeBytes": 24726,
+      "hash": "aa05af1cb564abef621f93c03ea3430c997e78be0c8293cda0b15359cd379e8a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act12CompareMerge.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 14365
+      "sizeBytes": 14365,
+      "hash": "3e79407aaf0fb43003051e45254bbe37f36c8728cc40f657c1ba5c7df615d3fd",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act12Edit.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 14612
+      "sizeBytes": 14612,
+      "hash": "46c939cb54178a3173af8be30b5aaac25736b1a5200f3b832de04ef8a7c42c1a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act12Reviewed.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 15372
+      "sizeBytes": 15372,
+      "hash": "acd66b06f2150ffc1cb09cb8d08e1b7c1e7acc11df42a7c5720d8d33c278d011",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act13Share.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 11031
+      "sizeBytes": 11031,
+      "hash": "2e118f7b3a7b48937f5a01b98ab79e92a612075b139ccc439039367eb62217d8",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act14Cap.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 89123
+      "sizeBytes": 89123,
+      "hash": "7de7e282309d5aa13b005277e4475b4f54cd951ebb4eb8c5de9cde2ffbfec29e",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act14Science.jpg",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 212171
+      "sizeBytes": 212171,
+      "hash": "f5dc26a976fadbe382cd243b7aed342c342c9a50040608f6106f31f77e25dffc",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act15BkMark.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 48693
+      "sizeBytes": 48693,
+      "hash": "df55ff22cc8fa8222f232f6355e5036014e1aef3b1564cac465bc99f5144b22a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act16Choices.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 1062875
+      "sizeBytes": 1062875,
+      "hash": "bbd00a96a2d15b00677083ca5b95e2c4a2746ae7d9a18e1d70b3d4b142888acd",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17Abstract.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 16484
+      "sizeBytes": 16484,
+      "hash": "26a233eff90956ac539859a972ae7519cc64facf539b99b17f11cd441657f48c",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17ChartInt.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 13991
+      "sizeBytes": 13991,
+      "hash": "fceb07546068324e300ab4783db86156d186b0fd51bfed494f2d945da12cce9a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17Funds.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 76529
+      "sizeBytes": 76529,
+      "hash": "83e80c8f99bfbb87632fe7f54fc88d745a393250cb6ea2ffb7e08c301830912d",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17Link.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 18698
+      "sizeBytes": 18698,
+      "hash": "abde8de4838f060ee9c4f5ce102110036513445c1f822ed16052cd08174853e9",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17Plagiarism.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 86340
+      "sizeBytes": 86340,
+      "hash": "7fdd7504f8b772e3321bafaf694377c849602f417cb874e04d585feae3cae78f",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act17School.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 8158
+      "sizeBytes": 8158,
+      "hash": "c43e0ed5f1fdef7d70a5e0412b7598fb3977f31950dfed4c700d065924996949",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act18Bib.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 46617
+      "sizeBytes": 46617,
+      "hash": "b8c146d99e314dce84d68336e6de975af3745bfa0f19e2ff9d9501a21f37a3ad",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act19Letter.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 21933
+      "sizeBytes": 21933,
+      "hash": "30d725020a4b9d3145827c3de3c41e1f39c86f63d7fd42a2a63093e6b5756fc5",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act19Survey.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 39936
+      "sizeBytes": 39936,
+      "hash": "21a10415ff5043d695bda799c1e8b98569023231dc5560d910409e6ded85f1d2",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act20Judges.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 18933
+      "sizeBytes": 18933,
+      "hash": "f2377d6e05d1ffd13f51ba231d57e9b270102f2da3be2031245fc30c361ab58a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act22Report.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 112900
+      "sizeBytes": 112900,
+      "hash": "78f4614a86b5d20f267460280d7b89169c2037499b94a46ffd78ce98b25d5ad1",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act6Chart.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 13656
+      "sizeBytes": 13656,
+      "hash": "8b27a428bfbac4c5d260b9e39729cd0683c57812f1b6cbb61b84b47d6f027804",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act6Stats.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 17395
+      "sizeBytes": 17395,
+      "hash": "7a486e095ae0e46f4b524bbc92f124be7be958e6ef529b4c3d147c03591600a9",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act8TextBox.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 208917
+      "sizeBytes": 208917,
+      "hash": "ac4f4e928833fb62e8d62f47f6de2213ac554652d3e63619559e00809b45ea79",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6Act9Drones.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 743085
+      "sizeBytes": 743085,
+      "hash": "ef8a1ef85952e53bd9dc4f8cfb9f7c33f68ac15d2069b4470ecf0c1faea7668b",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep1Speech.docx",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 23241
+      "sizeBytes": 23241,
+      "hash": "ee08470810c81984ec9773b000db3938890a38591452d2956876652ce196c0bf",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep2Vote.docx",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 18041
+      "sizeBytes": 18041,
+      "hash": "708d1f9e38df4fcf58c030d4f5e811701f3818426b99535e0774d0b8f8b79daa",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep3Stats.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 17418
+      "sizeBytes": 17418,
+      "hash": "3b710c4c185e0691a6d42f58fd073fda4e14533e304f49259b767740680f0dc6",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep4Int.docx",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 486166
+      "sizeBytes": 486166,
+      "hash": "23b8fa7397889166392201baecf7afed2919be136db14b1319186f576bfcfb1d",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep6Rhino.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 9448
+      "sizeBytes": 9448,
+      "hash": "cfba892f40d80b81ac7a93b4f9652e698a1b6ca1e72655b01c970331e748d09a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U6 DATA FILES/T1U6ExamPrep7Abstract.docx",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 38109
+      "sizeBytes": 38109,
+      "hash": "ab67c9ef455a6368770b4f17cfbacaa7ac7fd835aa4acb378a9f0db81885eec7",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U7 DATA FILES/T1U7Act1ModernReport.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 980986
+      "sizeBytes": 980986,
+      "hash": "f6bb14dc05963a9a66f3149412ae5437e1084a08ed24f337cc9168e2cc41d91c",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U7 DATA FILES/T1U7Act3SalesY1toY3.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 11356
+      "sizeBytes": 11356,
+      "hash": "d73080dbd4f94daad0c206ef419f9b44d37ed7acf3e82aea2987cded3a1040fe",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U7 DATA FILES/T1U7Act4BusinessPlan/BusinessPlanTemplate.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 1295018
+      "sizeBytes": 1295018,
+      "hash": "fb780d6c28c271989000b989c7f4b34031dba86e46169262d70831ce917587b3",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U7 DATA FILES/T1U7Act4BusinessPlan/HomeBusinessTemplate.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 385310
+      "sizeBytes": 385310,
+      "hash": "5769b5f3e68d39b2b5d1d54624b3ce05c4ceb996eae733270621ed4f8e2e91df",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/AdditionalActivities_IF/IF_1.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 13945
+      "sizeBytes": 13945,
+      "hash": "930414aef1d0d389f061aa041780ec47c5346754d0c1a613d81f078070bf478b",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/AdditionalActivities_IF/IF_2.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 13908
+      "sizeBytes": 13908,
+      "hash": "a201a1529884f50931c1e5308d6b33a007982489219381fb41fca1d78f066f5c",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act10Licence.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 8924
+      "sizeBytes": 8924,
+      "hash": "b34b577223b60182ee673e1b3a329f3bfb6aeccbd12367d9afb96d57ce5c9bb3",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act11Tutor.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 7797
+      "sizeBytes": 7797,
+      "hash": "6219d5fec98eef57bd93ee9a0ff72315dca97aaa02d4363a28293e558c892acd",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act12Text.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 12248
+      "sizeBytes": 12248,
+      "hash": "d6dbadca212f30536d7c5874a4f48351961f960c71b6c1e335e7f17aa9267b03",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act13GuestList.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 8678
+      "sizeBytes": 8678,
+      "hash": "f76ddbda8eb5e61d2705ddb21b0e93351e3666f7c6efac448eee14e4d05f613c",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act14Users.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 7929
+      "sizeBytes": 7929,
+      "hash": "2dfccd33841738cbdb724c2dc95c3022e0f4efd70925bea245ea274421d69f6a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act15Egypt.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 9346
+      "sizeBytes": 9346,
+      "hash": "1cebaf96b88cd4c7e6e07f8b9dead1ba9544f1f5451db97b9defb1358251b056",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act16Rainfall.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 7823
+      "sizeBytes": 7823,
+      "hash": "3d1ae0def8c90efba5f2477bad8e3725d830859e76ff6292b82b52a91b9cc0f1",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act17Books.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 9545
+      "sizeBytes": 9545,
+      "hash": "aa4ccceaa5acd2bad7e5cfd2aaac307a07675c182587f3fc0d889a959d6a5923",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act18Invoice.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 12590
+      "sizeBytes": 12590,
+      "hash": "b7394f3c055aef8f2647308cd4e63b34dfc48b10f3b89e075e03d7ec5a35ed86",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act19Error.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 9997
+      "sizeBytes": 9997,
+      "hash": "a35506dafcb3163c3ea3a86389604840e2d8565e888e5aca8d96262a738c532e",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act1Revision.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 12101
+      "sizeBytes": 12101,
+      "hash": "03d350dabbc4a94a9c744b74f388bae37e5ea6e270a38965c6eaa70b34d55362",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act20Athletes.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 9198
+      "sizeBytes": 9198,
+      "hash": "cc9dc514d0979dc91ebf52c63e3548b81b439296b2eb168e756ba017668e2a18",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act21Vegetables.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 8669
+      "sizeBytes": 8669,
+      "hash": "9e72c88fe44441af6011bc518a8646a3dd2e18a52859623a02df0cf722f0f373",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act22Orders.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 8938
+      "sizeBytes": 8938,
+      "hash": "85cbe3d4ca6d41b032e80a8d352c03a120d232cd6430e713c9526b1ca3a3ecd8",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act23Earnings.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 11353
+      "sizeBytes": 11353,
+      "hash": "d5fcabfca10f567ddbc9513d1988ed438a7ec2b7bc32962eb629479b9a2d9142",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act24Rating.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 12330
+      "sizeBytes": 12330,
+      "hash": "cff0dcf8f7e572024c46d4bcc3d57eb1d037dd919c083154aa4cf96518f215ce",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act25Calculator.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 8853
+      "sizeBytes": 8853,
+      "hash": "f80de4bed4721873ab9283ebd6b140ccd7b1e0b554fef6f4a72701981add7d26",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act26Interest.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 8910
+      "sizeBytes": 8910,
+      "hash": "ecb63501963c32f897d160dba5b7e2203557b250493cec714087f79e22d22d92",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act28Dance.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 13001
+      "sizeBytes": 13001,
+      "hash": "1cd36ad50a5c8843e1f3f5759cfd313b4719a818e08c6bbe00636e8ef6e093c6",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act29Magazine.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 29482
+      "sizeBytes": 29482,
+      "hash": "05a46e3fe905d80daa4c2a317a0b6bcd03b2969176699ae3a92d0edf8a0d9a6b",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act2Fundraising.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 13104
+      "sizeBytes": 13104,
+      "hash": "e7fe4c255dd01cb09bba0f6427d2ea389ed4f89e0b549924d4d84043d6bf582c",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act3Marks.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 11201
+      "sizeBytes": 11201,
+      "hash": "3d5839bdce0f8af452b2db30b0ebaef974daa057b6505ecd46b30c8513b210a0",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act4Test.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 8131
+      "sizeBytes": 8131,
+      "hash": "d8de3c4efa23ef8aecfa40075cc90368a3ae7a3ecd297805da593623f48f1c78",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act5Smartphones.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 16235
+      "sizeBytes": 16235,
+      "hash": "188cdd6d9147b29a33e894c3027bffa336a4db49e52818fa798f8aeda6ee0f87",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act6Birthdata.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 11071
+      "sizeBytes": 11071,
+      "hash": "1a61d60d15b8311e19108bb7ddd677dad2b6ee5dd7e61acebacd450e7231712d",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act7Sales.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 22936
+      "sizeBytes": 22936,
+      "hash": "1537f639cdee2f9a7c4db77e2d358e976a5c70a1b554cea580ada75c6b46c402",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act8Facebook.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 8126
+      "sizeBytes": 8126,
+      "hash": "f042bb3f1df8c504f2bd3f62069a75f084ff1e9d085fbf6b28236b8efe3c9eb7",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8Act9Productivity.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 11136
+      "sizeBytes": 11136,
+      "hash": "8395529554a7f1b3b635173a82a8de0815437b7460b73df40abc6fa7345ef668",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8ExamPrep.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 14090
+      "sizeBytes": 14090,
+      "hash": "335a24a1a5963556eb544fcc18b48b1038b78a9d7b14f638c2f102b3f72fda67",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U8 DATA FILES/T1U8ExamPrepIF.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 22096
+      "sizeBytes": 22096,
+      "hash": "057369efe9f703705caa598e29fe77484421b9f6eeaeb578c1b8b3c66453a3d5",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act1Culture.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 7302
+      "sizeBytes": 7302,
+      "hash": "e662e11b03c3ea26d2c891409831d4e6f504ddf573d5d5bba008cb59d3ef7913",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act1Delegates.accdb",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 462848
+      "sizeBytes": 462848,
+      "hash": "91c0b8419becdbf36550d5df8ec27be15bd975ab378837e4163b671e0d0a5186",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act1Delegates.txt",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 1596
+      "sizeBytes": 1596,
+      "hash": "210a0c6f5e6fceeeb3bb1343214e879c3fa7dff9bdece9b39579bfa2b62a7037",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act2Expo.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 41742
+      "sizeBytes": 41742,
+      "hash": "13e01752eca18f5e982b8daaf51f2acb1292489160b35a10037c986c303fca87",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act2List.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 8417
+      "sizeBytes": 8417,
+      "hash": "6856039fc2cd9f5b372356cf3b895ed6b422e7b15908ffb975262901580a94c5",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act3Account.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 13929
+      "sizeBytes": 13929,
+      "hash": "bcc2c52b81cbaf92508b676cdba22c19cbd2bf858de62b0de4939e4817289ad4",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act3AnimalList.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 7964
+      "sizeBytes": 7964,
+      "hash": "e23e7ac8c8bb7363fadb3ba9dc86be86536b167bcc645a7283cf96eabe8b0239",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act4Electricity.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 11893
+      "sizeBytes": 11893,
+      "hash": "06ac0b86a289b4092222c90a2728fc69fc960b8129a542976629957feddce03a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act5Survey.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 16897
+      "sizeBytes": 16897,
+      "hash": "d88b97aa5555ead0d4012c94dc82166b226a45bf37b42ef40824e4b2d8b56fe6",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act6Clothing.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 11922
+      "sizeBytes": 11922,
+      "hash": "a6eab231018a9f1079fe4475e77e2129b4ec237361392e7d4181342a21ec7a74",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act7Damages.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 28041
+      "sizeBytes": 28041,
+      "hash": "ef5cc57d225d459e314ff8d5459c1c04126b286ca774b5f6abafedd9bd22f871",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9Act8Bookings.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 17284
+      "sizeBytes": 17284,
+      "hash": "b13b5d9b32efab4e216a90d41630cabb776f06a682add272e591e3c0e51320b1",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T1U9 DATA FILES/T1U9ExamPrep.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 20570
+      "sizeBytes": 20570,
+      "hash": "06f6f0a9b1d2a19245c39f266e98c5c2b049fd8704de4dbfbb566aae9e938f47",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U2 DATA FILES/T3U2Act6Rhino.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 25913
+      "sizeBytes": 25913,
+      "hash": "3c161eff4cdccc8506d40ae12cc6d0ed2de311170c08e6614c1ea084fc1d1ddd",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U3 DATA FILES/Choosing a blogging platform.pdf",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 2772996
+      "sizeBytes": 2772996,
+      "hash": "032b3d7bd13258c79169564ae70835423d07726127d34cfc84dbfb9f649c6d9b",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U3 DATA FILES/OneTwoTrees.ttf",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 244128
+      "sizeBytes": 244128,
+      "hash": "d15e79ece3bd7808a7d1bb3cacfd631957b98d2bd353b2cb916ebbf68ec40855",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U3 DATA FILES/T3U3Act4Books.jpg",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 3456039
+      "sizeBytes": 3456039,
+      "hash": "41f662c87dbe71ce8d8459c752dd8b1f7aeeb175a00e9745bef27520281e95a5",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U3 DATA FILES/T3U3Act4Members.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 9417
+      "sizeBytes": 9417,
+      "hash": "8becbb78857f8b9d931a025b4942324b00fa3c6ae23018d89efb82192e137aca",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/CPN6 Data Files for SB/T3U3 DATA FILES/T3U3Act4ReadingOwl.jpg",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 444570
+      "sizeBytes": 444570,
+      "hash": "867bee2ef39424a2cde6cc935cb8973e76c2f836df6a6a2fe2b88dbb19bf742d",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_A_Upgrade_Plan.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 38476
+      "sizeBytes": 38476,
+      "hash": "937622ee55b653229265dfa936d2ec9c338197da6909d3cf440dd7aa82e7932b",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_A_Upgrade_Plan_CRITIC_LOOP.docx",
       "classification": "support",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 39418
+      "sizeBytes": 39418,
+      "hash": "03fed71ab3233a3241a07950953faaf883b8a826a76f7f1342cd8376bf348d0a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_B_Student_Mastery_Pack.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 38134
+      "sizeBytes": 38134,
+      "hash": "17f15296c472ef38a9faaf7e7216cb07e6480fd60fde528ae02150fdb3ff1d27",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_B_Student_Mastery_Pack_CRITIC_LOOP.docx",
       "classification": "support",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 38984
+      "sizeBytes": 38984,
+      "hash": "db901dff8b5ce17b387923a8abee5f6158eb0f3338bc41a44274308a0e823cf1",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_C_Practical_Workbook.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 14956
+      "sizeBytes": 14956,
+      "hash": "f92942c55ba71377925f0d4110c154dc6f9e079e2ccfa0caac06144e34ee0125",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Module_2/N6_Module_2_C_Practical_Workbook_CRITIC_LOOP.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 17128
+      "sizeBytes": 17128,
+      "hash": "59f577e8f155c401a15cb42b9154398aa8b9146e395a1c85c5822893ad7ad7a1",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/N6 Computer Practice Mastery Assessment 300 Mark Sankofa.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 23015
+      "sizeBytes": 23015,
+      "hash": "85a7cbfa630db5a5f3f3d56988c5a70ca702ac5b950d64d09ff3d3cc4b7099e3",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/01_Module2_Targeted_Recovery_Drills.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38947
+      "sizeBytes": 38947,
+      "hash": "871adaa3de8d26def3d02bfcb84e5e22b261b1bc725b8534fe6a6f0e0009301c",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module2-source"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/01_Module2_Targeted_Recovery_Drills.pdf",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 90948
+      "sizeBytes": 90948,
+      "hash": "3c3daa297772921a14deffcf2aac506efe96da3792b8ec4748c0142efdfa6973",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_A_Upgrade_Plan.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 38476
+      "sizeBytes": 38476,
+      "hash": "937622ee55b653229265dfa936d2ec9c338197da6909d3cf440dd7aa82e7932b",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_A_Upgrade_Plan_CRITIC_LOOP.docx",
       "classification": "support",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 39418
+      "sizeBytes": 39418,
+      "hash": "03fed71ab3233a3241a07950953faaf883b8a826a76f7f1342cd8376bf348d0a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_B_Student_Mastery_Pack.docx",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 38134
+      "sizeBytes": 38134,
+      "hash": "17f15296c472ef38a9faaf7e7216cb07e6480fd60fde528ae02150fdb3ff1d27",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_B_Student_Mastery_Pack_CRITIC_LOOP.docx",
       "classification": "support",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 38984
+      "sizeBytes": 38984,
+      "hash": "db901dff8b5ce17b387923a8abee5f6158eb0f3338bc41a44274308a0e823cf1",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_C_Practical_Workbook.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 14956
+      "sizeBytes": 14956,
+      "hash": "f92942c55ba71377925f0d4110c154dc6f9e079e2ccfa0caac06144e34ee0125",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/First_Pass/N6_Module_2_C_Practical_Workbook_CRITIC_LOOP.xlsx",
       "classification": "data",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 17128
+      "sizeBytes": 17128,
+      "hash": "59f577e8f155c401a15cb42b9154398aa8b9146e395a1c85c5822893ad7ad7a1",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Exam_Paper_200_Marks.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 40335
+      "sizeBytes": 40335,
+      "hash": "2112e1928ae30d18b61004d05659de2f853debd16616c6374ec518ebb550a9ed",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module2-source"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Lecturer_Guide.docx",
       "classification": "support",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38749
+      "sizeBytes": 38749,
+      "hash": "e9a22bb03aba1f4ef59257f4921d5c8f3398a7d2650c1fa6fd88471b66bf383d",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module2-source"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Memo_Rubric_Guide.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38006
+      "sizeBytes": 38006,
+      "hash": "8aed3b09d0ff343784977c87aa6dc5e23030d6eb9c8d3336636190a4f6148828",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module2-source"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Student_Walkthrough.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 40645
+      "sizeBytes": 40645,
+      "hash": "b7091b7fee0639962172f2adf9e55a45bbf0042b12406463a95b77a5f5336a26",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module2-source"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module2_Production_Pack/Sankofa_N6_Module2_Training_Hub.html",
       "classification": "support",
       "used": true,
       "snippetUsed": false,
-      "sizeBytes": 4952
+      "sizeBytes": 4952,
+      "hash": "bd4d9259f1e1c91031d40cbe97f37f4db7581de3afda21be1853f980788692fb",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module2-source"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/01_Critic_Loop_Audit.html",
       "classification": "support",
       "used": true,
       "snippetUsed": false,
-      "sizeBytes": 8319
+      "sizeBytes": 8319,
+      "hash": "c27180c183429309081b195505ecdbbc309f14ef4572e57facac35d861d23100",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module3-answer-engine"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/02_Module3_Exam_Answer_Engine_Addendum.docx",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 39005
+      "sizeBytes": 39005,
+      "hash": "0cf0dd0e7921cf8790b7221dbb2ad2fa0553b1c4d7d9e2bd4f0a3e4dade4f353",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/02_Module3_Exam_Answer_Engine_Addendum.pdf",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 96055
+      "sizeBytes": 96055,
+      "hash": "2e36a5ddefb6278227202a14ec54be546acf72e7022228b3c6fed0d51550a0c8",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/02_Student_Walkthrough.html",
       "classification": "primary",
       "used": true,
       "snippetUsed": false,
-      "sizeBytes": 14219
+      "sizeBytes": 14219,
+      "hash": "aaa346e70c153bb0c878256de8a8d040d2a80162601d8ade8361c8103590bec0",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module3-answer-engine"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/03_Theory_Drills.html",
       "classification": "primary",
       "used": true,
       "snippetUsed": false,
-      "sizeBytes": 8698
+      "sizeBytes": 8698,
+      "hash": "cfb99a0dc9d5c85cfb63012c0602b5e8efc2d985d52f588e0cb6beebe67f2504",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module3-answer-engine"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/04_Lecturer_Guide.html",
       "classification": "support",
       "used": true,
       "snippetUsed": false,
-      "sizeBytes": 11540
+      "sizeBytes": 11540,
+      "hash": "288a6ebfbeffb2e316a7b9826b9ef9976b1df9871383e47236dcd14c78c1ed23",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module3-answer-engine"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/05_Exam_Paper_160.html",
       "classification": "assessment",
       "used": true,
       "snippetUsed": false,
-      "sizeBytes": 6279
+      "sizeBytes": 6279,
+      "hash": "8c3d3932818207b48d2495df9bfb12677cfc93aeb4aebb42fb78d1e5a8eaaaa5",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module3-answer-engine"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/06_Memo_Rubric.html",
       "classification": "assessment",
       "used": true,
       "snippetUsed": false,
-      "sizeBytes": 6354
+      "sizeBytes": 6354,
+      "hash": "3850b0d8f71b74c6bf498188d0110c26340c7585b8e7300951305634572fa16a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module3-answer-engine"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/07_Alignment_Matrix.html",
       "classification": "support",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 5980
+      "sizeBytes": 5980,
+      "hash": "35fef03b81410bad48a1cbd3766882f2e658e65bcaaa3992bada7da8b578823c",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_CRITIC_LOOP_Upgrade_Pack/index.html",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 4237
+      "sizeBytes": 4237,
+      "hash": "91a8d521150ff9985d87209d23a98d08971e11aadbc65d2f8c31f838ca562c3f",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/02_Module3_Exam_Answer_Engine_Addendum.docx",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 39005
+      "sizeBytes": 39005,
+      "hash": "0cf0dd0e7921cf8790b7221dbb2ad2fa0553b1c4d7d9e2bd4f0a3e4dade4f353",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/02_Module3_Exam_Answer_Engine_Addendum.pdf",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 96055
+      "sizeBytes": 96055,
+      "hash": "2e36a5ddefb6278227202a14ec54be546acf72e7022228b3c6fed0d51550a0c8",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/index.html",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 3512
+      "sizeBytes": 3512,
+      "hash": "e4cfa97ada48412f64fe7f8b5e85b97ec2f9369d3a23d0161cae0cedf46c8762",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Alignment_Checklist.html",
       "classification": "support",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 5163
+      "sizeBytes": 5163,
+      "hash": "4a93d2adc1a5f2beb7ba8663bcd47e0daf9569195cd88981e66207cae29b8b40",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Exam_Style_Question_Bank_120_Marks.html",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 4529
+      "sizeBytes": 4529,
+      "hash": "791930f830c2651d40b4f535356acf4e5b970338ad1cb8817661f410045be9c2",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Lecturer_Guide.html",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 6354
+      "sizeBytes": 6354,
+      "hash": "33e9ed0d2827624bf9f373658143fe3ecc20bb4191b86d1063ca0605709cb877",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Memo_and_Marking_Guide.html",
       "classification": "assessment",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 5074
+      "sizeBytes": 5074,
+      "hash": "da3d90ced915081da81be21dcbc505f630858de47415a29655e08434e14b9433",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Student_Walkthrough.html",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 13806
+      "sizeBytes": 13806,
+      "hash": "8f2ecc7c2c49139711bcef20f34052c05e0b9aa13502504ffee05dccef061901",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module3_Information_Systems_Pack/Sankofa_N6_Module3_Theory_Drill_Pack.html",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 5741
+      "sizeBytes": 5741,
+      "hash": "ba2b12d61ddbc3e7c7ab4a87fc38cc1c9a1268bd3ad9f9cca4052b4185ff42aa",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/00_Module4_3PASS_NEGATIVE_CRITIC_LOOP_Audit.docx",
       "classification": "support",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 38677
+      "sizeBytes": 38677,
+      "hash": "d220e98055166c86078289dab98d11530e9c8d08ff8b04d309b9547b0fcebe6b",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/01_Module4_Student_Walkthrough.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 39643
+      "sizeBytes": 39643,
+      "hash": "b1bad772fd5b7a1b504c2cb7759d43d47f511bc2fad6d49fb23968e9ac135e28",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module4-command-sim"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/02_Module4_Command_Drill_Pack.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 37910
+      "sizeBytes": 37910,
+      "hash": "18611eb2a9226f77588044cc0b25717f4c41dd1ff07f69f343c14718c0b247c9",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module4-command-sim"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/03_Module4_Command_Simulation_Addendum.docx",
       "classification": "support",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38483
+      "sizeBytes": 38483,
+      "hash": "3d67c39b915a77dc9d439b17264c6489653ddc8ae7e0c8a79d2b23c2274cbbdf",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module4-command-sim"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/03_Module4_Command_Simulation_Addendum.pdf",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 92052
+      "sizeBytes": 92052,
+      "hash": "844e822018f12e80a245bf99ef54bf08f61dae095c71aadcf19e2c1c6382579d",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/03_Module4_Lecturer_Guide.docx",
       "classification": "support",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38186
+      "sizeBytes": 38186,
+      "hash": "92bf5d738b42a67a79a527058d999ef72ac745ba1124a1218509572c0f66c22e",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module4-command-sim"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/04_Module4_Exam_Paper_160_Marks.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 37902
+      "sizeBytes": 37902,
+      "hash": "860000857df677809a97800af050cf31e957e7411dc57bb338d8640177c1577b",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module4-command-sim"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/05_Module4_Memo_Rubric_Guide.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38281
+      "sizeBytes": 38281,
+      "hash": "247b15a4f465c50c808625c2f82b025ea0028ff4c583fa1f46cddf42126c7136",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module4-command-sim"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module4_System_Software_CRITIC_LOOP_Pack/06_Module4_HTML_Training_Hub.html",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 1802
+      "sizeBytes": 1802,
+      "hash": "88f34bff9b49c5aec64d5dc42e06260d84e0ca12c888cae70261acbc267923f2",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/00_Module5_3PASS_NEGATIVE_CRITIC_LOOP_Audit.docx",
       "classification": "support",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 38480
+      "sizeBytes": 38480,
+      "hash": "2c58c2c3d4b97cc0e94dbdbf438282e7a8e97cc631e202b876e06daac254c3a2",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/01_Module5_Student_Walkthrough.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38536
+      "sizeBytes": 38536,
+      "hash": "dd18d3e01aa431a81b393663727c9b6a11e4c84ecb257ee20f68cceb0c10587a",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module5-security"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/02_Module5_Virus_Drill_Pack.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 37958
+      "sizeBytes": 37958,
+      "hash": "df784857c08e5bdb2d82a0da3a9a525e8e5fcbadaffc7cb836efeddeae2b683c",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module5-security"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/03_Module5_Lecturer_Guide.docx",
       "classification": "support",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 37860
+      "sizeBytes": 37860,
+      "hash": "f63caa6e90b5c657db99c901621aa020b977e473ac480c4da321fef99b4f0ee4",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module5-security"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/04_Module5_Exam_Paper_120_Marks.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 37599
+      "sizeBytes": 37599,
+      "hash": "40533f9d2b261e7d7464b78197b31d8e83100ef25688d66bcc337d84392a65f8",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module5-security"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/04_Module5_Technical_Wording_Addendum.docx",
       "classification": "support",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38278
+      "sizeBytes": 38278,
+      "hash": "47e312d82682c1afcc343c6721c4c5d720280cd6cd92e20d0ba4f3335a027e74",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module5-security"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/04_Module5_Technical_Wording_Addendum.pdf",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 78024
+      "sizeBytes": 78024,
+      "hash": "fff4ca7a0476c398e6f572dc5bdd26b2d9ee00ee29f2baffc3e402e98e9d2a49",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/05_Module5_Memo_Rubric_Guide.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 38134
+      "sizeBytes": 38134,
+      "hash": "781e919fd0df3ef1ace9008674580e3ed87296af608f9fd00512b71cae772360",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated6-learner-gates",
+        "nated6-lecturer-pack",
+        "nated6-content-manifest"
+      ],
+      "promotedGateIds": [
+        "n6-module5-security"
+      ]
     },
     {
       "relativePath": "theory_and_guides/Nated/Nated_6/Text_Book/Sankofa_N6_Module5_Viruses_CRITIC_LOOP_Pack/06_Module5_HTML_Training_Hub.html",
       "classification": "primary",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 1820
+      "sizeBytes": 1820,
+      "hash": "7f7339e149e0800d644d65411ad10206c2b16d0ea28fb33b385776909114ed73",
+      "reproducibilityStatus": "local_verified",
+      "severity": "info",
+      "artifactIds": [],
+      "promotedGateIds": []
     }
   ]
 }

@@ -24,6 +24,51 @@ const topic5Rubrics = {
     recoveryPath:
       "Repeat Topic 5 ICT impact control: explain the human effect, ethical decision, and communication consequence in examiner language.",
   },
+  "topic5-human-impact-discussion": {
+    requiredTerms: ["human", "impact", "debate", "evidence"],
+    misconceptionFeedback: [
+      "Do not give one-sided opinion only; present both sides before the judgement.",
+      "Use evidence language so the debate answer can be marked.",
+    ],
+    recoveryPath:
+      "Repeat Topic 5 human impact debate: build both sides, cite the evidence clue, and write a balanced judgement.",
+  },
+  "topic5-cybercriminal-methods": {
+    requiredTerms: ["cybercriminal", "method", "scenario", "clue"],
+    misconceptionFeedback: [
+      "Do not use a broad crime label where the question asks for the method.",
+      "Anchor the answer in the scenario clue before naming the cybercriminal action.",
+    ],
+    recoveryPath:
+      "Repeat Topic 5 cybercriminal methods: decode the scenario clue, name the method, and explain the consequence.",
+  },
+  "topic5-cybercrime-types": {
+    requiredTerms: ["cybercrime", "type", "distractor", "scenario"],
+    misconceptionFeedback: [
+      "Separate the cybercrime type from similar distractors.",
+      "Use the scenario wording as proof for the selected type.",
+    ],
+    recoveryPath:
+      "Repeat Topic 5 cybercrime types: reject close distractors and defend the selected type with scenario evidence.",
+  },
+  "topic5-effects-prevention": {
+    requiredTerms: ["effect", "prevention", "control", "technical"],
+    misconceptionFeedback: [
+      "Do not give generic safety advice without connecting it to the effect.",
+      "Use precise technical wording for the prevention control.",
+    ],
+    recoveryPath:
+      "Repeat Topic 5 prevention: match effect to control and justify the control using technical wording.",
+  },
+  "topic5-ethics-decisions": {
+    requiredTerms: ["ethical", "decision", "scenario", "justify"],
+    misconceptionFeedback: [
+      "Do not answer with vague right-or-wrong claims.",
+      "Identify the decision point and justify the ethical action in scenario language.",
+    ],
+    recoveryPath:
+      "Repeat Topic 5 ethics: identify the decision point, choose the ethical action, and justify it simply.",
+  },
 };
 
 function normalizeText(value) {
@@ -134,7 +179,7 @@ function runSelfTest() {
       evidence: gate.evidence,
       progressionConfirmed: true,
       scenarioResponse:
-        "Emerging technology ICT human ethical communication scenario impact benefit correction note.",
+        "Emerging technology ICT human ethical communication scenario impact benefit correction note debate evidence cybercriminal method clue cybercrime type distractor effect prevention control technical decision justify.",
       explanation:
         "The learner explains the concept in plain language and links the correct term to the scenario clue before moving on.",
     });
@@ -149,7 +194,7 @@ function runSelfTest() {
     evidence: firstGate.evidence,
     progressionConfirmed: true,
     scenarioResponse:
-      "Emerging technology ICT human ethical communication scenario impact benefit correction note.",
+      "Emerging technology ICT human ethical communication scenario impact benefit correction note debate evidence cybercriminal method clue cybercrime type distractor effect prevention control technical decision justify.",
     explanation:
       "The learner explains the concept in plain language and links the correct term to the scenario clue before moving on.",
   });

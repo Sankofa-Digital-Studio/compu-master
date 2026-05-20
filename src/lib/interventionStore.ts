@@ -445,6 +445,24 @@ function buildIdentityKey(subjectCode: SubjectCode, studentCode: string) {
   return `${resolveSubjectCode(subjectCode, null)}::${normalizeStudentCode(studentCode)}`;
 }
 
+function getIdentityRowByAllocatedNumber(
+  subjectCode: SubjectCode,
+  allocatedNumber: string
+) {
+  const db = getDb();
+  return db
+    .prepare(
+      `
+        SELECT student_code
+        FROM identities
+        WHERE subject_code = ? AND allocated_number = ?
+      `
+    )
+    .get(resolveSubjectCode(subjectCode, null), normalizeAllocatedNumber(allocatedNumber)) as
+    | { student_code: string }
+    | undefined;
+}
+
 function writeAttemptRow(attempt: AttemptState) {
   const db = getDb();
   const normalized = normalizeAttempt(attempt);
@@ -1182,6 +1200,53 @@ export async function reactivateAllStudentIdentities() {
   saveInactiveIdentityKeySet(new Set<string>());
 }
 
+export async function rotateStudentIdentityAccessCode(input: {
+  subjectCode: SubjectCode;
+  studentCode: string;
+  nextAllocatedNumber: string;
+  rotatedBy: string;
+}) {
+  await ensureLegacyMigration();
+  const subjectCode = resolveSubjectCode(input.subjectCode, null);
+  const studentCode = normalizeStudentCode(input.studentCode);
+  const nextAllocatedNumber = normalizeAllocatedNumber(input.nextAllocatedNumber);
+  const existing = await getStudentIdentity(studentCode, subjectCode);
+
+  if (!existing) {
+    throw new Error("student_identity_not_found");
+  }
+  if (!nextAllocatedNumber) {
+    throw new Error("next_access_code_required");
+  }
+
+  const conflicting = getIdentityRowByAllocatedNumber(subjectCode, nextAllocatedNumber);
+  if (conflicting && normalizeStudentCode(conflicting.student_code) !== studentCode) {
+    throw new Error("access_code_already_allocated");
+  }
+
+  const rotated = writeIdentityRow({
+    ...existing,
+    allocatedNumber: nextAllocatedNumber,
+    activeDeviceId: undefined,
+    lastVerifiedAt: undefined,
+    updatedAt: getNow(),
+  });
+
+  await saveInterventionEvent({
+    eventName: "access_code_rotated",
+    actor: "teacher",
+    studentCode,
+    subjectCode,
+    metadata: {
+      previousAllocatedNumber: existing.allocatedNumber,
+      nextAllocatedNumber,
+      rotatedBy: input.rotatedBy,
+    },
+  });
+
+  return rotated;
+}
+
 export async function detectDuplicateStudentIdentities() {
   const identities = await listStudentIdentities();
   const groups = new Map<string, StudentIdentity[]>();
@@ -1314,8 +1379,13 @@ export async function claimStudentIdentity(payload: {
   const subjectCode = resolveSubjectCode(payload.subjectCode, null);
   const allocatedNumber = normalizeAllocatedNumber(payload.allocatedNumber);
   const accessCode = normalizeAllocatedNumber(payload.accessCode ?? "");
+  const existingByAllocatedNumber = getIdentityRowByAllocatedNumber(
+    subjectCode,
+    allocatedNumber
+  );
   const studentCode =
     normalizeStudentCode(payload.studentCode ?? "") ||
+    normalizeStudentCode(existingByAllocatedNumber?.student_code ?? "") ||
     buildStudentCode(subjectCode, allocatedNumber);
   const deviceId = normalizeDeviceId(payload.deviceId);
   const allowDeviceOverride = Boolean(payload.allowDeviceOverride);

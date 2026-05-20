@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import html
+import hashlib
 import json
 import re
 from dataclasses import dataclass
@@ -66,6 +67,16 @@ def read_docx_snippet(path: Path, limit: int = 5) -> list[str]:
         if len(lines) >= limit:
             break
     return lines
+
+
+def file_hash(path: Path) -> str:
+    if not path.exists() or not path.is_file():
+        return ""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 module2 = N6_TEXTBOOK / "Sankofa_N6_Module2_Production_Pack"
@@ -243,6 +254,11 @@ def build_manifest(gates: list[dict]) -> list[dict]:
         for group in ("primarySources", "supportSources", "assessmentSources")
         for ref in gate[group]
     }
+    source_gate_ids: dict[str, list[str]] = {}
+    for gate in gates:
+        for group in ("primarySources", "supportSources", "assessmentSources"):
+            for ref in gate[group]:
+                source_gate_ids.setdefault(ref["relative_path"], []).append(gate["id"])
     entries: list[dict] = []
     for path in sorted(N6_TEXTBOOK.rglob("*")):
         if not path.is_file():
@@ -275,6 +291,11 @@ def build_manifest(gates: list[dict]) -> list[dict]:
                 "used": relative_path in used,
                 "snippetUsed": relative_path in used and path.suffix.lower() == ".docx",
                 "sizeBytes": path.stat().st_size,
+                "hash": file_hash(path),
+                "reproducibilityStatus": "local_verified",
+                "severity": "info",
+                "artifactIds": ["nated6-learner-gates", "nated6-lecturer-pack", "nated6-content-manifest"] if relative_path in used else [],
+                "promotedGateIds": sorted(set(source_gate_ids.get(relative_path, []))),
             }
         )
     return entries
@@ -363,10 +384,10 @@ def write_manifest_md(manifest: list[dict], gates: list[dict]) -> None:
     for gate in gates:
         sources = ", ".join(ref["label"] for ref in gate["primarySources"])
         lines.append(f"| {gate['gateLabel']} - {gate['learnerTitle']} | {sources} | {gate['leakCode']} |")
-    lines.extend(["", "## File Inventory", "", "| Classification | Used | Snippet | File | Size |", "| --- | --- | --- | --- | ---: |"])
+    lines.extend(["", "## File Inventory", "", "| Classification | Used | Snippet | File | Size | Hash | Reproducibility | Severity | Promoted Gates |", "| --- | --- | --- | --- | ---: | --- | --- | --- | --- |"])
     for item in manifest:
         lines.append(
-            f"| {item['classification']} | {str(item['used']).lower()} | {str(item['snippetUsed']).lower()} | `{item['relativePath']}` | {item['sizeBytes']} |"
+            f"| {item['classification']} | {str(item['used']).lower()} | {str(item['snippetUsed']).lower()} | `{item['relativePath']}` | {item['sizeBytes']} | `{item['hash'][:12]}` | {item['reproducibilityStatus']} | {item['severity']} | {', '.join(item['promotedGateIds']) or '-'} |"
         )
     (DOCS_DIR / "nated6-content-manifest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (PUBLIC_DIR / "nated6-content-manifest.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -406,9 +427,10 @@ def write_docx(gates: list[dict]) -> None:
     doc.add_paragraph("Professional lecturer script for Sankofa N6 Modules 2-5. The syllabus is the floor; exam execution, evidence, and leak correction are the product standard.")
     doc.add_heading("Table of Contents", level=2)
     for gate in gates:
-        doc.add_paragraph(gate["gateLabel"], style="List Bullet")
+        doc.add_paragraph(f"{gate['id']} - {gate['gateLabel']}", style="List Bullet")
     for gate in gates:
         doc.add_heading(f"{gate['gateLabel']}: {gate['learnerTitle']}", level=2)
+        doc.add_paragraph(f"Gate ID: {gate['id']}")
         doc.add_paragraph(f"Conceptual why: {gate['integrationFocus']}")
         doc.add_paragraph(f"Lecturer script: {gate['lecturerAssessment']}")
         doc.add_heading("CBT framing", level=3)

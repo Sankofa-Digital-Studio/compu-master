@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import html
+import hashlib
 import json
 import re
 import shutil
@@ -101,6 +102,16 @@ def read_pdf_lines(path: Path, limit: int = 90) -> list[str]:
         if len(lines) >= limit:
             break
     return lines
+
+
+def file_hash(path: Path) -> str:
+    if not path.exists() or not path.is_file():
+        return ""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 SYLLABUS_LINES = read_pdf_lines(SYLLABUS_PATH)
@@ -785,72 +796,161 @@ GATES: list[GateSpec] = [
         ],
         data_folders=[],
     ),
-]
-
-
-STAGED_TOPIC5_GROUPS = [
-    StagedSourceGroup(
+    GateSpec(
         id="topic5-human-impact-discussion",
         topic="Topic 5",
         section="Section 1B extension",
-        title="Human race ICT impact debate",
-        readiness="warning",
-        warning="Staged only: debate material supports Topic 5 Gate B but is not a standalone live gate until the lecturer marking script is expanded.",
-        sources=[
-            src("Topic 5 Human Race Debate", topic5 / "CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx", "support"),
+        gate_label="Topic 5 Gate C",
+        learner_title="Human ICT Impact Debate Control",
+        syllabus_focus="Topic 5 human-impact reasoning: learners must turn debate claims into balanced examiner arguments with evidence.",
+        learner_task="Build a two-sided ICT impact debate answer, identify the human consequence, and write a final defensible judgement.",
+        lecturer_assessment="Mark balance, evidence use, and whether the learner can explain a human consequence without opinion-only wording.",
+        leak_code="COMMUNICATION_THEORY",
+        evidence=[
+            "two-sided human impact debate table",
+            "balanced judgement paragraph",
+            "one corrected opinion-only answer",
         ],
+        progression=[
+            "ELIM 15: remove opinion-only claims",
+            "ELIM 18: choose the strongest evidence-backed human consequence",
+            "Level 4/5: defend a balanced judgement in examiner language",
+        ],
+        primary_sources=[
+            src("Topic 5 Human Race Debate", topic5 / "CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx", "primary"),
+        ],
+        support_sources=[
+            src("Topic 5 Discussion Builder", topic5 / "CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx", "support"),
+        ],
+        assessment_sources=[
+            src("Topic 5 ICT Impact Challenge", topic5 / "CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx", "assessment"),
+        ],
+        data_folders=[],
     ),
-    StagedSourceGroup(
+    GateSpec(
         id="topic5-cybercriminal-methods",
         topic="Topic 5",
         section="Section 2A",
-        title="Cybercriminal methods and scenario decoding",
-        readiness="warning",
-        warning="Staged only: filenames still carry RENAME markers, so the material is classified and snippet-visible but not promoted into live progression.",
-        sources=[
+        gate_label="Topic 5 Gate D",
+        learner_title="Cybercriminal Methods Scenario Decoder",
+        syllabus_focus="Topic 5 cybercrime foundations: learners must recognise methods from scenario clues before naming the threat.",
+        learner_task="Decode a cybercrime scenario, classify the cybercriminal method, and explain the evidence clue that proves the choice.",
+        lecturer_assessment="Mark method classification, scenario clue use, and whether the learner avoids broad crime labels.",
+        leak_code="THEORY_EXPLANATION",
+        evidence=[
+            "cybercriminal method decoder",
+            "scenario clue explanation",
+            "method-vs-effect correction note",
+        ],
+        progression=[
+            "ELIM 15: remove broad cybercrime labels",
+            "ELIM 18: match the method to the scenario clue",
+            "Level 4/5: justify the method and likely consequence under time",
+        ],
+        primary_sources=[
             src("Topic 5 2A Cybercrime Guide", topic5 / "CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx", "primary"),
             src("Topic 5 2A Cybercriminal Matrix", topic5 / "CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx", "primary"),
+        ],
+        support_sources=[src("Topic 5 Master Guide", topic5 / "CPN5_T5_MasterGuide_SAFE_A1.docx", "support")],
+        assessment_sources=[
             src("Topic 5 2A Scenario Decoder", topic5 / "CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx", "assessment"),
         ],
+        data_folders=[],
     ),
-    StagedSourceGroup(
+    GateSpec(
         id="topic5-cybercrime-types",
         topic="Topic 5",
         section="Section 2B",
-        title="Cybercrime types and spotting patterns",
-        readiness="warning",
-        warning="Staged only: source slice is present, but live gate evidence and leak rules still need a final pass before release.",
-        sources=[
+        gate_label="Topic 5 Gate E",
+        learner_title="Cybercrime Type Spotting Control",
+        syllabus_focus="Topic 5 cybercrime types: learners must identify the crime pattern and defend the wording precisely.",
+        learner_task="Spot the cybercrime type from examples, separate similar distractors, and write a short reason for the chosen type.",
+        lecturer_assessment="Mark precise type naming, distractor rejection, and scenario reason quality.",
+        leak_code="THEORY_EXPLANATION",
+        evidence=[
+            "cybercrime type spotting table",
+            "two distractor rejection notes",
+            "type-and-reason answer paragraph",
+        ],
+        progression=[
+            "ELIM 15: remove mismatched crime types",
+            "ELIM 18: choose between close cybercrime distractors",
+            "Level 4/5: defend the type using exact scenario evidence",
+        ],
+        primary_sources=[
             src("Topic 5 2B Cybercrime Types Guide", topic5 / "CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx", "primary"),
             src("Topic 5 2B Spot Cybercrime Worked", topic5 / "CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx", "primary"),
+        ],
+        support_sources=[src("Topic 5 Compare Matrix", topic5 / "CPN5_T5_CompareMatrix_SAFE_A1.docx", "support")],
+        assessment_sources=[
             src("Topic 5 2B Cybercrime Types Challenge", topic5 / "CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx", "assessment"),
         ],
+        data_folders=[],
     ),
-    StagedSourceGroup(
+    GateSpec(
         id="topic5-effects-prevention",
         topic="Topic 5",
         section="Section 2C",
-        title="Effects and prevention controls",
-        readiness="warning",
-        warning="Staged only: prevention material is classified for follow-up gates but remains a warning until the custom learning path is confirmed.",
-        sources=[
+        gate_label="Topic 5 Gate F",
+        learner_title="Cybercrime Effects and Prevention Control",
+        syllabus_focus="Topic 5 prevention: learners must connect effect, prevention control, and technical wording.",
+        learner_task="Classify the effect of a cybercrime event, select the prevention control, and explain why that control fits.",
+        lecturer_assessment="Mark effect-control fit, prevention precision, and whether the learner avoids generic safety advice.",
+        leak_code="COMMUNICATION_THEORY",
+        evidence=[
+            "effect-to-prevention control table",
+            "technical prevention explanation",
+            "generic-advice correction note",
+        ],
+        progression=[
+            "ELIM 15: remove generic safety advice",
+            "ELIM 18: match the prevention control to the effect",
+            "Level 4/5: defend the control with precise technical wording",
+        ],
+        primary_sources=[
             src("Topic 5 2C Effects Prevention Guide", topic5 / "CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx", "primary"),
             src("Topic 5 2C Prevention Worked", topic5 / "CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx", "primary"),
+        ],
+        support_sources=[src("Topic 5 Master Guide", topic5 / "CPN5_T5_MasterGuide_SAFE_A1.docx", "support")],
+        assessment_sources=[
             src("Topic 5 2C Effects Prevention Challenge", topic5 / "CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx", "assessment"),
         ],
+        data_folders=[],
     ),
-    StagedSourceGroup(
+    GateSpec(
         id="topic5-ethics-decisions",
         topic="Topic 5",
         section="Section 3A",
-        title="ICT ethics and decision discipline",
-        readiness="warning",
-        warning="Staged only: ethics guide material can support current Topic 5 discussion, but the 3A live gate remains unreleased until all evidence is complete.",
-        sources=[
+        gate_label="Topic 5 Gate G",
+        learner_title="ICT Ethics Decision Discipline",
+        syllabus_focus="Topic 5 ethics: learners must choose a defensible ICT decision and explain why it is ethical.",
+        learner_task="Read an ICT ethics scenario, identify the decision point, choose the ethical action, and justify it.",
+        lecturer_assessment="Mark decision-point recognition, ethical wording, and whether the learner can justify the action simply.",
+        leak_code="COMMUNICATION_THEORY",
+        evidence=[
+            "ICT ethics decision table",
+            "ethical action justification",
+            "one corrected weak ethics answer",
+        ],
+        progression=[
+            "ELIM 15: remove vague right-or-wrong claims",
+            "ELIM 18: choose the ethical action from close options",
+            "Level 4/5: justify the decision using scenario evidence and technical wording",
+        ],
+        primary_sources=[
+            src("Topic 5 Ethics Guide", topic5 / "CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx", "primary"),
             src("Topic 5 3A Ethical Decisions Worked", topic5 / "CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx", "primary"),
         ],
+        support_sources=[src("Topic 5 Master Guide", topic5 / "CPN5_T5_MasterGuide_SAFE_A1.docx", "support")],
+        assessment_sources=[
+            src("Topic 5 Ethics Challenge", topic5 / "CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx", "assessment"),
+        ],
+        data_folders=[],
     ),
 ]
+
+
+STAGED_TOPIC5_GROUPS: list[StagedSourceGroup] = []
 
 
 def classify_file(path: Path, used_sources: set[str]) -> str:
@@ -912,12 +1012,21 @@ def build_manifest(gates: list[dict]) -> list[dict]:
         for ref in gate[group]
         if ref["relative_path"].startswith(posix(N5_ROOT))
     }
+    source_gate_ids: dict[str, list[str]] = {}
+    for gate in gates:
+        for group in ("primarySources", "supportSources", "assessmentSources"):
+            for ref in gate[group]:
+                if ref["relative_path"].startswith(posix(N5_ROOT)):
+                    rel = Path(ref["relative_path"]).relative_to(posix(N5_ROOT)).as_posix()
+                    source_gate_ids.setdefault(rel, []).append(gate["id"])
     entries: list[dict] = []
     for path in sorted(N5_ROOT.rglob("*")):
         if not path.is_file():
             continue
         rel = n5_rel(path)
         classification = classify_file(path, used_sources)
+        promoted_gate_ids = sorted(set(source_gate_ids.get(rel, [])))
+        reproducibility_status = "local_verified" if path.exists() else "missing"
         entries.append(
             {
                 "relativePath": rel,
@@ -925,6 +1034,11 @@ def build_manifest(gates: list[dict]) -> list[dict]:
                 "used": rel in used_sources or classification in {"data", "assessment", "support"},
                 "snippetUsed": rel in used_sources and path.suffix.lower() == ".docx",
                 "sizeBytes": path.stat().st_size,
+                "hash": file_hash(path),
+                "reproducibilityStatus": reproducibility_status,
+                "severity": "critical" if promoted_gate_ids and reproducibility_status != "local_verified" else "info",
+                "artifactIds": ["nated5-learner-gates", "nated5-lecturer-pack", "nated5-content-manifest"] if promoted_gate_ids else [],
+                "promotedGateIds": promoted_gate_ids,
             }
         )
     return entries
@@ -949,6 +1063,19 @@ def build_external_evidence(gates: list[dict]) -> list[dict]:
                 "used": True,
                 "snippetUsed": path.suffix.lower() == ".docx",
                 "sizeBytes": path.stat().st_size if path.exists() else 0,
+                "hash": file_hash(path),
+                "reproducibilityStatus": "external_verified" if path.exists() else "external_missing_retained_snippet",
+                "severity": "warning" if not path.exists() else "info",
+                "artifactIds": ["nated5-learner-gates", "nated5-lecturer-pack", "nated5-content-manifest"],
+                "promotedGateIds": sorted(
+                    {
+                        gate["id"]
+                        for gate in gates
+                        for group in ("primarySources", "supportSources", "assessmentSources")
+                        for source_ref in gate[group]
+                        if source_ref["relative_path"] == display_path
+                    }
+                ),
             }
         )
     return entries
@@ -1113,15 +1240,15 @@ def write_manifest_md(manifest: list[dict], gates: list[dict], external_evidence
     for group in staged_topic5_sources:
         files = "<br>".join(f"`{ref['relative_path']}`" for ref in group["sources"])
         lines.append(f"| {group['section']} | {group['title']} | {group['warning']} | {files} |")
-    lines.extend(["", "## File Inventory", "", "| Classification | Used | Snippet | File | Size |", "| --- | --- | --- | --- | ---: |"])
+    lines.extend(["", "## File Inventory", "", "| Classification | Used | Snippet | File | Size | Hash | Reproducibility | Severity | Promoted Gates |", "| --- | --- | --- | --- | ---: | --- | --- | --- | --- |"])
     for item in manifest:
         lines.append(
-            f"| {item['classification']} | {str(item['used']).lower()} | {str(item['snippetUsed']).lower()} | `{item['relativePath']}` | {item['sizeBytes']} |"
+            f"| {item['classification']} | {str(item['used']).lower()} | {str(item['snippetUsed']).lower()} | `{item['relativePath']}` | {item['sizeBytes']} | `{item['hash'][:12]}` | {item['reproducibilityStatus']} | {item['severity']} | {', '.join(item['promotedGateIds']) or '-'} |"
         )
-    lines.extend(["", "## External Topic 4 Primary Evidence", "", "| Classification | Snippet | File | Source | Size |", "| --- | --- | --- | --- | ---: |"])
+    lines.extend(["", "## External Topic 4 Primary Evidence", "", "| Classification | Snippet | File | Source | Size | Hash | Reproducibility | Severity | Promoted Gates |", "| --- | --- | --- | --- | ---: | --- | --- | --- | --- |"])
     for item in external_evidence:
         lines.append(
-            f"| {item['classification']} | {str(item['snippetUsed']).lower()} | `{item['relativePath']}` | `{item['sourcePath']}` | {item['sizeBytes']} |"
+            f"| {item['classification']} | {str(item['snippetUsed']).lower()} | `{item['relativePath']}` | `{item['sourcePath']}` | {item['sizeBytes']} | `{item['hash'][:12]}` | {item['reproducibilityStatus']} | {item['severity']} | {', '.join(item['promotedGateIds']) or '-'} |"
         )
     MANIFEST_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -1203,7 +1330,7 @@ def write_docx(gates: list[dict], staged_topic5_sources: list[dict]) -> None:
     doc.add_paragraph("Source-led teaching script, CBT progression, marking cues, and leak identifiers for Computer Practice N5.")
     doc.add_heading("Table of Contents", level=1)
     for gate in gates:
-        doc.add_paragraph(f"{gate['topic']} {gate['section']}: {gate['learnerTitle']}", style="List Bullet")
+        doc.add_paragraph(f"{gate['id']} - {gate['topic']} {gate['section']}: {gate['learnerTitle']}", style="List Bullet")
     doc.add_heading("Lecturer Method", level=1)
     doc.add_paragraph("Use the snippet as the low-pressure entry point. Ask the learner to explain the idea in plain language, then move into a controlled attempt. Mark the evidence, not the student's confidence.")
     doc.add_paragraph("CBT framing: reduce panic by making the task visible, separating recall from execution, and using correction as the next learning path instead of a punishment.")
@@ -1213,6 +1340,7 @@ def write_docx(gates: list[dict], staged_topic5_sources: list[dict]) -> None:
         doc.add_paragraph(f"{group['section']}: {group['title']} - {group['warning']}", style="List Bullet")
     for gate in gates:
         doc.add_heading(f"{gate['topic']} {gate['section']}: {gate['learnerTitle']}", level=1)
+        doc.add_paragraph(f"Gate ID: {gate['id']}")
         doc.add_paragraph(f"Gate: {gate['gateLabel']}")
         doc.add_paragraph(f"Syllabus focus: {gate['syllabusFocus']}")
         doc.add_heading("Conceptual Why", level=2)

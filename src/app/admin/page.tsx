@@ -81,6 +81,20 @@ type AdminPayload = {
       missingAssetFiles: string[];
       status: "ok" | "missing_mapping" | "missing_file";
     }>;
+    sourceLedGateReadiness: Array<{
+      subjectCode: SubjectCode;
+      gateId: string;
+      gateTitle: string;
+      sourceClassified: boolean;
+      sourceReproducible: boolean;
+      artifactGenerated: boolean;
+      docxContractReady: boolean;
+      markingContractReady: boolean;
+      cypressCovered: boolean;
+      mobileA11yCovered: boolean;
+      releaseState: "ready" | "blocked";
+      blockers: string[];
+    }>;
   };
   storageMode?: "file" | "memory";
   topicSectionStates?: Array<{
@@ -198,6 +212,47 @@ async function reactivateAllIdentities() {
   if (!response.ok) {
     throw new Error("Failed to reactivate identities");
   }
+}
+
+async function rotateIdentityAccessCode(payload: {
+  subjectCode: SubjectCode;
+  studentCode: string;
+  nextAllocatedNumber: string;
+}) {
+  const response = await fetch("/api/intervention/admin", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "rotate_identity_access_code", ...payload }),
+  });
+
+  if (!response.ok) {
+    const data = (await response.json().catch(() => ({}))) as { error?: string };
+    throw new Error(data.error ?? "Failed to rotate identity access code");
+  }
+
+  const data = (await response.json()) as { identity: StudentIdentity };
+  return data.identity;
+}
+
+async function exportIdentityAudit(subjectCode: SubjectCode | "all") {
+  const response = await fetch("/api/intervention/admin", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "export_identity_audit",
+      subjectCode: subjectCode === "all" ? undefined : subjectCode,
+    }),
+  });
+
+  if (!response.ok) {
+    const data = (await response.json().catch(() => ({}))) as { error?: string };
+    throw new Error(data.error ?? "Failed to export identity audit");
+  }
+
+  return (await response.json()) as {
+    identities: StudentIdentity[];
+    events: InterventionEvent[];
+  };
 }
 
 async function fetchOperationalReport() {
@@ -492,6 +547,92 @@ function buildRosterProfileCodeCsv(groups: RosterProfileCodeGroup[]) {
   return rows.map((row) => row.map(escapeCsvValue).join(",")).join("\r\n");
 }
 
+function buildIdentityAuditCsv(input: {
+  identities: StudentIdentity[];
+  events: InterventionEvent[];
+  generatedAt: number;
+}) {
+  const identityRows = [
+    ["section", "subject", "learner", "profileCode", "studentCode", "status", "updatedAt"],
+    ...input.identities.map((identity) => [
+      "identity",
+      identity.subjectCode.toUpperCase(),
+      `${identity.firstName} ${identity.lastName}`.trim() || identity.studentCode,
+      identity.allocatedNumber,
+      identity.studentCode,
+      identity.isActive === false ? "inactive" : "active",
+      new Date(identity.updatedAt).toISOString(),
+    ]),
+  ];
+  const eventRows = [
+    ["section", "subject", "event", "studentCode", "assessmentId", "metadata", "createdAt"],
+    ...input.events.map((event) => [
+      "event",
+      event.subjectCode?.toUpperCase() ?? "SYSTEM",
+      event.eventName,
+      event.studentCode,
+      event.assessmentId ?? "",
+      JSON.stringify(event.metadata),
+      new Date(event.createdAt).toISOString(),
+    ]),
+  ];
+
+  return [
+    ["generatedAt", new Date(input.generatedAt).toISOString()].map(escapeCsvValue).join(","),
+    "",
+    ...identityRows.map((row) => row.map(escapeCsvValue).join(",")),
+    "",
+    ...eventRows.map((row) => row.map(escapeCsvValue).join(",")),
+  ].join("\r\n");
+}
+
+function buildIdentityAuditMarkdown(input: {
+  identities: StudentIdentity[];
+  events: InterventionEvent[];
+  generatedAt: number;
+}) {
+  const identityRows = input.identities
+    .map(
+      (identity) =>
+        `| ${identity.subjectCode.toUpperCase()} | ${getStudentDisplayName(
+          identity,
+          identity.studentCode
+        )} | ${identity.allocatedNumber} | ${identity.studentCode} | ${
+          identity.isActive === false ? "inactive" : "active"
+        } | ${new Date(identity.updatedAt).toISOString()} |`
+    )
+    .join("\n");
+  const eventRows = input.events
+    .map(
+      (event) =>
+        `| ${event.subjectCode?.toUpperCase() ?? "SYSTEM"} | ${event.eventName} | ${
+          event.studentCode
+        } | ${event.assessmentId ?? "-"} | ${JSON.stringify(event.metadata)} | ${new Date(
+          event.createdAt
+        ).toISOString()} |`
+    )
+    .join("\n");
+
+  return `# Lecturer Identity Audit Export
+
+Generated: ${new Date(input.generatedAt).toISOString()}
+
+This lecturer-only audit proves profile-code rotation, active/inactive state, and override activity without exposing it on student surfaces.
+
+## Identity Register
+
+| Subject | Learner | Profile code | Student code | Status | Updated |
+|---|---|---|---|---|---|
+${identityRows || "| - | - | - | - | - | - |"}
+
+## Audit Events
+
+| Subject | Event | Student code | Assessment | Metadata | Created |
+|---|---|---|---|---|---|
+${eventRows || "| - | - | - | - | - | - |"}
+`;
+}
+
 function buildRosterProfileCodeHandoutHtml(groups: RosterProfileCodeGroup[]) {
   const generatedAt = new Date().toLocaleString();
   const sections = groups
@@ -718,6 +859,10 @@ export default function AdminPage() {
   const [rosterSaving, setRosterSaving] = useState(false);
   const [rosterCleanupRunning, setRosterCleanupRunning] = useState(false);
   const [identityUpdating, setIdentityUpdating] = useState(false);
+  const [rotationStudentKey, setRotationStudentKey] = useState("");
+  const [rotationProfileCode, setRotationProfileCode] = useState("");
+  const [identityAuditSubject, setIdentityAuditSubject] = useState<SubjectCode | "all">("all");
+  const [identityAuditExporting, setIdentityAuditExporting] = useState(false);
 
   const [attemptSubjectFilter, setAttemptSubjectFilter] = useState<SubjectCode | "all">("all");
   const [attemptStudentFilter, setAttemptStudentFilter] = useState("");
@@ -1275,6 +1420,70 @@ export default function AdminPage() {
     }
   };
 
+  const handleRotateIdentityAccessCode = async () => {
+    const [subjectCode, studentCode] = rotationStudentKey.split("::") as [
+      SubjectCode | undefined,
+      string | undefined,
+    ];
+    const nextAllocatedNumber = rotationProfileCode.trim().toUpperCase();
+
+    if (!subjectCode || !studentCode || !nextAllocatedNumber) {
+      setRosterMessage("Select a learner and enter the new profile code before rotating.");
+      return;
+    }
+
+    setIdentityUpdating(true);
+    setRosterMessage("");
+    try {
+      const rotated = await rotateIdentityAccessCode({
+        subjectCode,
+        studentCode,
+        nextAllocatedNumber,
+      });
+      setRotationProfileCode("");
+      setRosterMessage(
+        `Rotated ${getStudentDisplayName(rotated, rotated.studentCode)} to ${rotated.allocatedNumber}.`
+      );
+      await loadAdminData();
+    } catch (error) {
+      setRosterMessage(error instanceof Error ? error.message : "Could not rotate profile code.");
+    } finally {
+      setIdentityUpdating(false);
+    }
+  };
+
+  const downloadIdentityAudit = async (format: "md" | "csv") => {
+    setIdentityAuditExporting(true);
+    setRosterMessage("");
+    try {
+      const audit = await exportIdentityAudit(identityAuditSubject);
+      const generatedAt = Date.now();
+      const content =
+        format === "md"
+          ? buildIdentityAuditMarkdown({ ...audit, generatedAt })
+          : buildIdentityAuditCsv({ ...audit, generatedAt });
+      const blob = new Blob([content], {
+        type: format === "md" ? "text/markdown;charset=utf-8" : "text/csv;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `lecturer-identity-audit-${identityAuditSubject}-${new Date(generatedAt)
+        .toISOString()
+        .slice(0, 10)}.${format}`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      setRosterMessage(`Lecturer identity audit ${format.toUpperCase()} downloaded.`);
+      await loadAdminData();
+    } catch (error) {
+      setRosterMessage(error instanceof Error ? error.message : "Could not export identity audit.");
+    } finally {
+      setIdentityAuditExporting(false);
+    }
+  };
+
   const handleSupportSave = async () => {
     if (!supportStudentCode || !supportAssessmentId) {
       setSupportMessage("Select a student and assessment first.");
@@ -1575,6 +1784,10 @@ export default function AdminPage() {
     };
   }, [data.attempts, data.identities.length]);
   const contentAudit = data.contentAudit;
+  const sourceLedReadiness = contentAudit?.sourceLedGateReadiness ?? [];
+  const readySourceLedGates = sourceLedReadiness.filter(
+    (row) => row.releaseState === "ready"
+  ).length;
   const recentSubmissionTrend = useMemo(() => {
     const now = Date.now();
     const oneDay = 24 * 60 * 60 * 1000;
@@ -2319,7 +2532,7 @@ export default function AdminPage() {
             Leak Analysis
           </button>
           <button type="button" role="tab" aria-selected={activePanel === "support"} className={panelButtonClass("support")} onClick={() => openConsolePanel("support")}>
-            Support Assignment
+            Resource Release
           </button>
           <button type="button" role="tab" aria-selected={activePanel === "uploads"} className={panelButtonClass("uploads")} onClick={() => openConsolePanel("uploads")}>
             Lecturer Uploads
@@ -2758,6 +2971,88 @@ export default function AdminPage() {
                 >
                   {identityUpdating ? "Updating..." : "Reactivate All Identities"}
                 </button>
+                <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                  <div className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
+                    Rotate Profile Code
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">
+                    Lecturer-only reset for compromised or incorrect profile codes. The stable
+                    student code stays unchanged and the audit trail records the rotation.
+                  </p>
+                  <select
+                    value={rotationStudentKey}
+                    onChange={(event) => setRotationStudentKey(event.target.value)}
+                    className="mt-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                  >
+                    <option value="">Select learner</option>
+                    {data.identities
+                      .slice()
+                      .sort(sortProfileCodesWithMrOttoFirst)
+                      .map((identity) => (
+                        <option
+                          key={`${identity.subjectCode}::${identity.studentCode}`}
+                          value={`${identity.subjectCode}::${identity.studentCode}`}
+                        >
+                          {identity.subjectCode.toUpperCase()} -{" "}
+                          {getStudentDisplayName(identity, identity.studentCode)} (
+                          {identity.studentCode})
+                        </option>
+                      ))}
+                  </select>
+                  <input
+                    value={rotationProfileCode}
+                    onChange={(event) => setRotationProfileCode(event.target.value.toUpperCase())}
+                    placeholder="New profile code"
+                    className="mt-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase dark:border-zinc-700 dark:bg-zinc-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void handleRotateIdentityAccessCode()}
+                    disabled={identityUpdating || !rotationStudentKey || !rotationProfileCode.trim()}
+                    className="mt-3 w-full rounded-lg bg-amber-500 px-4 py-2 text-sm font-black uppercase tracking-[0.12em] text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+                  >
+                    Rotate Code
+                  </button>
+                </div>
+                <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+                  <div className="text-xs font-black uppercase tracking-[0.16em] text-slate-500">
+                    Identity Audit Export
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">
+                    Downloads the lecturer register and matching lifecycle events for rotation,
+                    override, activation, and export review.
+                  </p>
+                  <select
+                    value={identityAuditSubject}
+                    onChange={(event) =>
+                      setIdentityAuditSubject(event.target.value as SubjectCode | "all")
+                    }
+                    className="mt-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                  >
+                    <option value="all">All subjects</option>
+                    <option value="cat">CAT</option>
+                    <option value="n5">N5</option>
+                    <option value="n6">N6</option>
+                  </select>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => void downloadIdentityAudit("md")}
+                      disabled={identityAuditExporting}
+                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                    >
+                      Export MD
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void downloadIdentityAudit("csv")}
+                      disabled={identityAuditExporting}
+                      className="rounded-lg bg-slate-900 px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-white hover:bg-slate-800 disabled:opacity-50"
+                    >
+                      Export CSV
+                    </button>
+                  </div>
+                </div>
               </div>
               {rosterMessage ? (
                 <div className="text-sm text-slate-500">{rosterMessage}</div>
@@ -3093,8 +3388,11 @@ export default function AdminPage() {
         <section className="mt-6 grid gap-8 lg:grid-cols-[0.9fr,1.1fr]">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-              Assign Support Pack
+              Release Learner Resources
             </h2>
+            <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
+              Lecturer-only resource release. Students see these assets only when you release them here or when their readiness reaches 85%.
+            </p>
             <p className="mb-4 text-[11px] text-slate-500 dark:text-slate-400">
               Last updated: {lastLoadedAt ? new Date(lastLoadedAt).toLocaleTimeString() : "--"}
             </p>
@@ -3143,7 +3441,7 @@ export default function AdminPage() {
               <textarea
                 value={supportNote}
                 onChange={(event) => setSupportNote(event.target.value)}
-                placeholder="Lecturer note for this support assignment."
+                placeholder="Lecturer note explaining why these resources are released."
                 className="min-h-32 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900"
               />
               <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs text-blue-900 dark:border-blue-900/40 dark:bg-blue-950/20 dark:text-blue-200">
@@ -3184,14 +3482,14 @@ export default function AdminPage() {
                 disabled={supportSaving}
                 className="w-full rounded-lg bg-slate-900 px-5 py-3 font-bold text-white hover:bg-slate-800 disabled:opacity-50"
               >
-                {supportSaving ? "Saving..." : "Save Support Assignment"}
+                {supportSaving ? "Saving..." : "Release Selected Resources"}
               </button>
               {supportMessage ? <div className="text-sm text-slate-500">{supportMessage}</div> : null}
             </div>
 
             <div className="mt-6">
               <h3 className="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-amber-600">
-                Current Assignments ({supportAssignmentsForSubject.length})
+                Current Resource Releases ({supportAssignmentsForSubject.length})
               </h3>
               <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
                 {supportAssignmentsForSubject.length ? (
@@ -3227,7 +3525,7 @@ export default function AdminPage() {
                   })
                 ) : (
                   <div className="rounded-xl border border-dashed border-slate-300 px-3 py-4 text-sm text-slate-500 dark:border-zinc-700">
-                    No support assignments for this subject yet.
+                    No lecturer-released resources for this subject yet.
                   </div>
                 )}
               </div>
@@ -3236,7 +3534,7 @@ export default function AdminPage() {
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-              Subject Resource Picks
+              Resource Tab Picks
             </h2>
             <div className="max-h-[34rem] space-y-3 overflow-y-auto pr-1">
               {supportAssets.map((asset) => {
@@ -3739,6 +4037,72 @@ export default function AdminPage() {
               <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
                 {contentAudit?.totals.missingFileAssessments ?? 0}
               </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-emerald-900/40 dark:bg-zinc-900">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">
+                  Source-Led Gate Readiness
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                  Release status for N5/N6 generated gates across source evidence, artifacts, DOCX, marking, Cypress, and mobile coverage.
+                </p>
+              </div>
+              <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
+                {readySourceLedGates}/{sourceLedReadiness.length} ready
+              </div>
+            </div>
+            <div className="mt-4 overflow-x-auto">
+              <table className="min-w-full text-sm">
+                <thead className="bg-slate-50 dark:bg-zinc-950">
+                  <tr>
+                    <th className="px-3 py-3 text-left">Gate</th>
+                    <th className="px-3 py-3 text-left">Subject</th>
+                    <th className="px-3 py-3 text-left">Evidence</th>
+                    <th className="px-3 py-3 text-left">Contracts</th>
+                    <th className="px-3 py-3 text-left">QA</th>
+                    <th className="px-3 py-3 text-left">State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sourceLedReadiness.map((row) => (
+                    <tr key={`${row.subjectCode}-${row.gateId}`} className="border-t border-slate-200 dark:border-zinc-800">
+                      <td className="px-3 py-3">
+                        <div className="font-semibold text-slate-900 dark:text-white">{row.gateId}</div>
+                        <div className="text-xs text-slate-500">{row.gateTitle}</div>
+                      </td>
+                      <td className="px-3 py-3 uppercase">{row.subjectCode}</td>
+                      <td className="px-3 py-3">
+                        {row.sourceClassified && row.sourceReproducible ? "Classified + reproducible" : "Blocked"}
+                      </td>
+                      <td className="px-3 py-3">
+                        {row.artifactGenerated && row.docxContractReady && row.markingContractReady ? "Ready" : "Blocked"}
+                      </td>
+                      <td className="px-3 py-3">
+                        {row.cypressCovered && row.mobileA11yCovered ? "Covered" : "Needs Cypress"}
+                      </td>
+                      <td className="px-3 py-3">
+                        <span
+                          className={`rounded-full px-2 py-1 text-[11px] font-bold uppercase tracking-[0.16em] ${
+                            row.releaseState === "ready"
+                              ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                              : "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
+                          }`}
+                        >
+                          {row.releaseState}
+                        </span>
+                        {row.blockers.length ? (
+                          <div className="mt-1 text-[11px] text-slate-500">
+                            {row.blockers.join(", ")}
+                          </div>
+                        ) : null}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
 

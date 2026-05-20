@@ -5,6 +5,13 @@ const n6GateIds = [
   "n6-module5-security",
 ];
 
+const viewportMatrix = [
+  { label: "iphone", width: 390, height: 844 },
+  { label: "android", width: 412, height: 915 },
+  { label: "tablet", width: 768, height: 1024 },
+  { label: "desktop", width: 1280, height: 720 },
+];
+
 describe("production critical application flows", () => {
   beforeEach(() => {
     cy.clearCookies();
@@ -25,11 +32,15 @@ describe("production critical application flows", () => {
     cy.contains("button", "Topic 5").click();
     cy.contains("Topic 5 Gate A").should("be.visible");
     cy.contains("Emerging Technology Scenario Control").should("be.visible");
+    cy.contains("button", "Section 3A").click();
+    cy.contains("Topic 5 Gate G").should("be.visible");
+    cy.contains("ICT Ethics Decision Discipline").should("be.visible");
 
     cy.visit("/n6-gates");
     cy.contains("N6 Live Gates For Recovery And Exam Execution").should("be.visible");
     cy.contains("Formula and Practical Recovery Control").should("be.visible");
     cy.contains("Leak: EXCEL_FUNCTIONS").should("be.visible");
+    cy.contains("Formula Recovery Simulator").should("be.visible");
 
     cy.visit("/resources/nated6-learner-gates");
     cy.contains("Nated 6 Source-Led Learner Gates").should("be.visible");
@@ -63,6 +74,41 @@ describe("production critical application flows", () => {
       expect(response.headers["content-type"]).to.include("text/html");
       expect(response.body).to.include("Sankofa N6 Source-Led Gates");
       expect(response.body).to.include("Formula and Practical Recovery Control");
+    });
+  });
+
+  it("keeps N5 and N6 gate pages usable across mobile, tablet, and desktop viewports", () => {
+    viewportMatrix.forEach(({ width, height }) => {
+      cy.viewport(width, height);
+
+      cy.visit("/n5-gates");
+      cy.contains("button", "Topic 5").should("be.visible").focus();
+      cy.focused().should("contain", "Topic 5");
+      cy.contains("button", "Topic 5").click();
+      cy.contains("button", "Section 3A").click();
+      cy.contains("Topic 5 Gate G").should("be.visible");
+      cy.window().then((win) => {
+        expect(win.document.documentElement.scrollWidth).to.be.lte(win.innerWidth + 8);
+      });
+
+      cy.visit("/n6-gates");
+      cy.contains("button", "Module 4").should("be.visible").focus();
+      cy.focused().should("contain", "Module 4");
+      cy.contains("button", "Module 4").click();
+      cy.contains("Command/System Software Simulator").should("be.visible");
+      cy.contains("button", "Name the command").click();
+      cy.contains("Simulator readiness: Needs evidence control").should("be.visible");
+
+      cy.contains("button", "Module 5").click();
+      cy.contains("Security Prevention Gate").should("be.visible");
+      cy.contains("button", "Identify the risk").click();
+      cy.get("textarea[placeholder='Explain the source clue, decision, and evidence check.']")
+        .clear()
+        .type("The scenario risk needs a prevention control and technical wording check.");
+      cy.contains("Simulator readiness: Ready for gate attempt").should("be.visible");
+      cy.window().then((win) => {
+        expect(win.document.documentElement.scrollWidth).to.be.lte(win.innerWidth + 8);
+      });
     });
   });
 
@@ -207,6 +253,91 @@ describe("production critical application flows", () => {
     cy.request("/api/intervention/admin").then((response) => {
       expect(response.status).to.eq(200);
       expect(response.body.subjects.map((subject) => subject.code)).to.include("n6");
+      expect(response.body.contentAudit.sourceLedGateReadiness).to.have.length.greaterThan(0);
+      const n6Security = response.body.contentAudit.sourceLedGateReadiness.find(
+        (row) => row.gateId === "n6-module5-security"
+      );
+      expect(n6Security.releaseState).to.eq("ready");
+      const n5Ethics = response.body.contentAudit.sourceLedGateReadiness.find(
+        (row) => row.gateId === "topic5-ethics-decisions"
+      );
+      expect(n5Ethics.sourceReproducible).to.eq(true);
+    });
+  });
+
+  it("supports lecturer identity lifecycle rotation, override reason, and audit export", () => {
+    cy.loginTeacher();
+    const nextAllocatedNumber = `N6R${Date.now().toString().slice(-6)}`;
+
+    cy.request({
+      method: "POST",
+      url: "/api/intervention/admin",
+      body: {
+        action: "rotate_identity_access_code",
+        subjectCode: "n6",
+        studentCode: "N6-N6002",
+        nextAllocatedNumber,
+      },
+    }).then((response) => {
+      expect(response.status).to.eq(200);
+      expect(response.body.identity.allocatedNumber).to.eq(nextAllocatedNumber);
+    });
+
+    cy.clearCookies();
+    cy.request({
+      method: "POST",
+      url: "/api/intervention/students",
+      failOnStatusCode: false,
+      body: {
+        subjectCode: "n6",
+        allocatedNumber: "N6002",
+        accessCode: "N6002",
+        verificationAllocatedNumber: "N6002",
+        deviceId: `cypress-old-code-${Date.now()}`,
+      },
+    }).then((response) => {
+      expect(response.status).to.eq(403);
+      expect(response.body.error).to.eq("invalid_access_code");
+    });
+
+    cy.claimStudentProfile({
+      subjectCode: "n6",
+      allocatedNumber: nextAllocatedNumber,
+      deviceId: `cypress-rotated-${Date.now()}`,
+    }).then((identity) => {
+      expect(identity.studentCode).to.eq("N6-N6002");
+    });
+
+    cy.loginTeacher();
+    cy.request({
+      method: "POST",
+      url: "/api/intervention/students",
+      body: {
+        subjectCode: "n6",
+        allocatedNumber: nextAllocatedNumber,
+        accessCode: nextAllocatedNumber,
+        studentCode: "N6-N6002",
+        deviceId: `cypress-override-${Date.now()}`,
+        lecturerOverride: true,
+        overrideReason: "Cypress lifecycle verification",
+      },
+    }).then((response) => {
+      expect(response.status).to.eq(200);
+    });
+
+    cy.request({
+      method: "POST",
+      url: "/api/intervention/admin",
+      body: {
+        action: "export_identity_audit",
+        subjectCode: "n6",
+      },
+    }).then((response) => {
+      expect(response.status).to.eq(200);
+      const eventNames = response.body.events.map((event) => event.eventName);
+      expect(eventNames).to.include("access_code_rotated");
+      expect(eventNames).to.include("lecturer_override_requested");
+      expect(eventNames).to.include("lecturer_override_completed");
     });
   });
 });

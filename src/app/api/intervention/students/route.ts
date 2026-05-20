@@ -89,6 +89,7 @@ export async function POST(request: NextRequest) {
     verificationLastName?: string;
     verificationAllocatedNumber?: string;
     lecturerOverride?: boolean;
+    overrideReason?: string;
     students?: Array<{
       subjectCode: string;
       allocatedNumber: string;
@@ -172,13 +173,25 @@ export async function POST(request: NextRequest) {
 
     if (payload.lecturerOverride && teacherAccess) {
       await saveInterventionEvent({
-        eventName: "lecturer_profile_override",
+        eventName: "lecturer_override_requested",
         actor: "teacher",
         studentCode: claimed.identity.studentCode,
         subjectCode: claimed.identity.subjectCode,
         metadata: {
           allocatedNumber: claimed.identity.allocatedNumber,
           deviceId: payload.deviceId ?? "",
+          overrideReason: payload.overrideReason?.trim() ?? "",
+        },
+      });
+      await saveInterventionEvent({
+        eventName: "lecturer_override_completed",
+        actor: "teacher",
+        studentCode: claimed.identity.studentCode,
+        subjectCode: claimed.identity.subjectCode,
+        metadata: {
+          allocatedNumber: claimed.identity.allocatedNumber,
+          deviceId: payload.deviceId ?? "",
+          overrideReason: payload.overrideReason?.trim() ?? "",
         },
       });
     }

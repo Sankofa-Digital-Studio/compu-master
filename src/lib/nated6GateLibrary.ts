@@ -33,6 +33,11 @@ export type Nated6ManifestEntry = {
   used: boolean;
   snippetUsed: boolean;
   sizeBytes: number;
+  hash: string;
+  reproducibilityStatus: string;
+  severity: "info" | "warning" | "critical";
+  artifactIds: string[];
+  promotedGateIds: string[];
 };
 
 export const nated6Gates = nated6Data.gates as Nated6Gate[];

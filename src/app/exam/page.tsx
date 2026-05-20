@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import AssetCollection from "@/components/AssetCollection";
-import EvidenceCollection from "@/components/EvidenceCollection";
 import ExpandableSection from "@/components/ExpandableSection";
 import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
 import MobilePriorityPanel from "@/components/MobilePriorityPanel";
@@ -151,6 +150,7 @@ function ExamPageContent() {
   const [saveState, setSaveState] = useState<"idle" | "saving" | "synced" | "failed">("idle");
   const [storageMode, setStorageMode] = useState<StorageMode | null>(null);
   const [lastSyncAt, setLastSyncAt] = useState<number | null>(null);
+  const [manualSyncSuccess, setManualSyncSuccess] = useState(false);
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
@@ -256,6 +256,7 @@ function ExamPageContent() {
       setSyncError("");
       setSaveState("synced");
       setLastSyncAt(Date.now());
+      return true;
     } catch (error) {
       if (error instanceof Error && error.message === STUDENT_ACCESS_REQUIRED) {
         const recovered = await recoverStudentAccessOrRedirect(
@@ -266,14 +267,27 @@ function ExamPageContent() {
           setSyncError("Secure student access was restored. Retry the save while keeping this tab open.");
           setSaveState("failed");
         }
-        return;
+        return false;
       }
       setSyncError(
         "Sync failed while saving this attempt. Keep this tab open and retry on a stable connection."
       );
       setSaveState("failed");
+      return false;
     }
   }, [pathname, subjectCode]);
+
+  const retryResultSync = useCallback(async () => {
+    if (!attempt) {
+      return;
+    }
+    setManualSyncSuccess(false);
+    const ok = await persistAttempt({ ...attempt, updatedAt: getNow() });
+    if (ok) {
+      setManualSyncSuccess(true);
+      window.setTimeout(() => setManualSyncSuccess(false), 3500);
+    }
+  }, [attempt, persistAttempt]);
 
   const handleSubmit = useCallback(() => {
     if (!attempt || releasedButNotBuilt) {
@@ -479,6 +493,19 @@ function ExamPageContent() {
     const readinessGuidance = getReadinessPlainLanguage(
       attempt?.result?.readinessBand ?? "critical"
     );
+    const deductions = attempt?.result?.deductions ?? [];
+    const hasDeductions = deductions.length > 0;
+    const incorrectQuestions = questions
+      .map((question, index) => ({
+        question,
+        index,
+        selectedIndex: attempt?.answers[question.id],
+      }))
+      .filter(
+        (item) =>
+          typeof item.selectedIndex === "number" &&
+          item.selectedIndex !== item.question.correctIndex
+      );
 
     return (
       <div className="mx-auto mt-6 max-w-5xl p-4 sm:p-8">
@@ -499,7 +526,27 @@ function ExamPageContent() {
           </span>
           {allocatedNumber ? <span className="ml-2">Allocated number: {allocatedNumber}</span> : null}
         </div>
-        {syncError ? <div className="mb-4 text-red-600">{syncError}</div> : null}
+        {syncError ? (
+          <div className="mb-4 rounded-xl border border-red-500/40 bg-red-950/20 px-4 py-3 text-sm text-red-200">
+            <div className="font-bold text-red-100">
+              Result not synced yet. Stay on this page.
+            </div>
+            <p className="mt-1">{syncError}</p>
+            <button
+              type="button"
+              onClick={() => void retryResultSync()}
+              disabled={saveState === "saving"}
+              className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {saveState === "saving" ? "Syncing result..." : "Retry Sync Result"}
+            </button>
+          </div>
+        ) : null}
+        {manualSyncSuccess ? (
+          <div className="mb-4 rounded-xl border border-emerald-500/40 bg-emerald-950/20 px-4 py-3 text-sm font-bold text-emerald-200">
+            Result synced successfully.
+          </div>
+        ) : null}
         {storageMode === "memory" ? (
           <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
             Temporary storage mode is active. Durable managed backend storage is
@@ -589,6 +636,68 @@ function ExamPageContent() {
                   </p>
                 )}
               </div>
+              {incorrectQuestions.length > 0 ? (
+                <div className="mt-6 space-y-4">
+                  <div className="text-[11px] font-black uppercase tracking-[0.18em] text-amber-600 dark:text-amber-300">
+                    Incorrect Question Review
+                  </div>
+                  {incorrectQuestions.map(({ question, index, selectedIndex }) => {
+                    const selectedAnswer =
+                      typeof selectedIndex === "number"
+                        ? question.options[selectedIndex]
+                        : "No answer selected";
+                    const correctAnswer = question.options[question.correctIndex];
+                    const incorrectOptions = question.options.filter(
+                      (_, optionIndex) => optionIndex !== question.correctIndex
+                    );
+
+                    return (
+                      <div
+                        key={question.id}
+                        className="rounded-xl border border-amber-500/20 bg-slate-50 px-4 py-4 text-sm dark:bg-zinc-950"
+                      >
+                        <div className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">
+                          Question {index + 1} - {question.leak.replaceAll("_", " ")}
+                        </div>
+                        <p className="mt-2 font-semibold text-slate-900 dark:text-white">
+                          {question.prompt}
+                        </p>
+                        <div className="mt-3 grid gap-3 md:grid-cols-2">
+                          <div>
+                            <div className="text-xs font-bold uppercase tracking-[0.12em] text-red-500">
+                              Student Answer
+                            </div>
+                            <p className="mt-1 text-slate-600 dark:text-slate-300">
+                              {selectedAnswer}
+                            </p>
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold uppercase tracking-[0.12em] text-emerald-600">
+                              Correct Answer
+                            </div>
+                            <p className="mt-1 font-semibold text-slate-900 dark:text-white">
+                              {correctAnswer}
+                            </p>
+                          </div>
+                        </div>
+                        <p className="mt-3 text-slate-600 dark:text-slate-300">
+                          <span className="font-semibold text-slate-900 dark:text-white">
+                            Why correct:
+                          </span>{" "}
+                          {question.rationale}
+                        </p>
+                        <p className="mt-2 text-slate-600 dark:text-slate-300">
+                          <span className="font-semibold text-slate-900 dark:text-white">
+                            Why the other options are incorrect:
+                          </span>{" "}
+                          {incorrectOptions.join("; ")} do not match the command,
+                          tab, method, or concept being tested by this question.
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
 
             <div id="exam-rubric" className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
@@ -623,13 +732,13 @@ function ExamPageContent() {
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <ExpandableSection
-              title="Applied Deductions"
-              description="This is a deeper result layer. Open it when you need the exact penalties that pulled the score down."
-            >
-              <div id="exam-focus" className="space-y-3">
-                {(attempt?.result?.deductions ?? []).length > 0 ? (
-                  attempt?.result?.deductions.map((item) => (
+            {hasDeductions ? (
+              <ExpandableSection
+                title="Applied Deductions"
+                description="This is a deeper result layer. Open it when you need the exact penalties that pulled the score down."
+              >
+                <div className="space-y-3">
+                  {deductions.map((item) => (
                     <div
                       key={item.code}
                       className="rounded-xl bg-slate-50 px-4 py-3 dark:bg-zinc-950"
@@ -644,16 +753,17 @@ function ExamPageContent() {
                       </div>
                       <p className="mt-1 text-xs text-slate-500">{item.reason}</p>
                     </div>
-                  ))
-                ) : (
-                  <p className="text-slate-600 dark:text-slate-400">
-                    No critical deductions were triggered.
-                  </p>
-                )}
-              </div>
-            </ExpandableSection>
+                  ))}
+                </div>
+              </ExpandableSection>
+            ) : null}
 
-            <div className="rounded-2xl border border-slate-200 p-6 dark:border-zinc-800">
+            <div
+              id="exam-focus"
+              className={`rounded-2xl border border-slate-200 p-6 dark:border-zinc-800 ${
+                hasDeductions ? "" : "lg:col-span-2"
+              }`}
+            >
               <h3 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
                 Forced Next Focus
               </h3>
@@ -685,18 +795,31 @@ function ExamPageContent() {
           </div>
 
           <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-            <Link
-              href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
-              className="rounded-lg bg-blue-600 px-6 py-3 text-center text-white hover:bg-blue-700"
-            >
-              View Intervention Dashboard
-            </Link>
-            <Link
-              href={{ pathname: "/", query: { subject: subjectCode } }}
-              className="rounded-lg border border-slate-300 px-6 py-3 text-center text-slate-900 hover:bg-slate-50 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-800"
-            >
-              Return Home
-            </Link>
+            {syncError ? (
+              <button
+                type="button"
+                onClick={() => void retryResultSync()}
+                disabled={saveState === "saving"}
+                className="rounded-lg bg-red-600 px-6 py-3 text-center font-bold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {saveState === "saving" ? "Syncing result..." : "Sync Result Before Leaving"}
+              </button>
+            ) : (
+              <>
+                <Link
+                  href={{ pathname: "/dashboard", query: { subject: subjectCode } }}
+                  className="rounded-lg bg-blue-600 px-6 py-3 text-center text-white hover:bg-blue-700"
+                >
+                  View Intervention Dashboard
+                </Link>
+                <Link
+                  href={{ pathname: "/", query: { subject: subjectCode } }}
+                  className="rounded-lg border border-slate-300 px-6 py-3 text-center text-slate-900 hover:bg-slate-50 dark:border-zinc-700 dark:text-white dark:hover:bg-zinc-800"
+                >
+                  Return Home
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -935,36 +1058,39 @@ function ExamPageContent() {
 
         <div id="exam-prestart-assets" className="mb-8">
           <ExpandableSection
-            title="Support Before Start"
-            description="This archive and lecturer support layer is secondary to the start action. Open it only if the learner still needs guided help before the timed gate."
+            title="Need Help Before Start?"
+            description={`Only use this if you are unsure about ${activeAssessment.code}: ${activeAssessment.title}. It is short support for this gate, not an archive.`}
           >
-            <SupportDetailPanel
-              title="Support and Lecturer Rationale"
-              description="These materials justify the current gate and provide optional support before the timed attempt. They are secondary to the primary student action."
-            >
-              <AssetCollection
-                title="Gate Source Pack"
-                description={activeAssessment.sourceRationale}
-                assetIds={activeAssessment.sourceAssetIds ?? []}
-                emptyMessage="This gate still needs archive-backed source mapping."
-              />
-
-              <EvidenceCollection
-                title="Extracted Gate Evidence"
-                description="These extracted points explain why this gate exists in its current form."
-                evidenceIds={activeAssessment.extractedEvidenceIds ?? []}
-                emptyMessage="No extracted evidence has been attached to this gate yet."
-              />
-
-              <div id="exam-prestart-recovery">
-                <AssetCollection
-                  title="Recovery Pack Before Start"
-                  description="Open these linked labs, guides, and papers before starting if this learner still needs correction on the active gate."
-                  assetIds={activeAssessment.remediationAssetIds ?? []}
-                  emptyMessage="No remediation pack has been assigned to this gate yet."
-                />
+            <div id="exam-prestart-recovery" className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-950/10 p-5">
+                <div className="text-[11px] font-black uppercase tracking-[0.18em] text-amber-600 dark:text-amber-300">
+                  This Gate Checks
+                </div>
+                <h2 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
+                  {activeAssessment.title}
+                </h2>
+                <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  {activeAssessment.target}
+                </p>
               </div>
-            </SupportDetailPanel>
+              <div className="rounded-xl border border-slate-200 p-5 dark:border-zinc-800">
+                <div className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                  Quick Self-Check
+                </div>
+                <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  {(activeAssessment.rubricFocus.length
+                    ? activeAssessment.rubricFocus.slice(0, 3)
+                    : [
+                        "Read the question first.",
+                        "Choose the best answer for this gate only.",
+                        "Start only when you can stay in the timed flow.",
+                      ]
+                  ).map((item) => (
+                    <li key={item}>- {item}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </ExpandableSection>
         </div>
 
@@ -982,10 +1108,16 @@ function ExamPageContent() {
   const currentQuestion = questions[currentQuestionIndex] as InterventionQuestion;
   const selectedAnswer = attempt?.answers[currentQuestion.id];
   const progress = attempt ? Object.keys(attempt.answers).length : 0;
+  const questionProgressPercent = Math.round(
+    ((currentQuestionIndex + 1) / Math.max(questions.length, 1)) * 100
+  );
+  const answeredProgressPercent = Math.round(
+    (progress / Math.max(questions.length, 1)) * 100
+  );
 
   return (
     <div className="mx-auto mt-6 max-w-4xl p-4 pb-28 sm:p-8 sm:pb-8">
-      <div className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
+      <div className="hidden">
         {(studentName || studentCode || "Student")} · {subjectCode.toUpperCase()} ·{" "}
         {allocatedNumber || "No access number"}
       </div>
@@ -1000,7 +1132,7 @@ function ExamPageContent() {
           { label: "Next release", state: "pending" },
         ]}
       />
-      <div className="mb-4 flex items-center justify-between gap-4 text-sm text-slate-500">
+      <div className="mb-6 flex flex-col gap-2 rounded-xl border border-amber-500/20 bg-black/20 px-4 py-3 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <div>
           Student:{" "}
           <span className="font-semibold text-slate-800 dark:text-slate-200">
@@ -1032,8 +1164,8 @@ function ExamPageContent() {
         )}
       </div>
       {lastSyncAt ? (
-        <div className="mb-3 text-xs font-medium text-slate-500">
-          Last synced {new Date(lastSyncAt).toLocaleTimeString()} • Shortcuts: N next, P previous, Ctrl+Enter continue/submit
+        <div className="mb-6 text-xs font-medium text-slate-500">
+          Last synced {new Date(lastSyncAt).toLocaleTimeString()} - Shortcuts: N next, P previous, Ctrl+Enter continue/submit
         </div>
       ) : null}
       {storageMode === "memory" ? (
@@ -1068,8 +1200,11 @@ function ExamPageContent() {
           { label: "Controls", onClick: () => scrollToId("exam-controls") },
         ]}
       />
-      <div id="exam-status" className="mb-8 flex items-center justify-between gap-4 rounded-lg border border-slate-200 bg-slate-100 p-4 dark:border-zinc-700 dark:bg-zinc-800">
+      <div id="exam-status" className="mb-4 flex items-center justify-between gap-4 rounded-xl border border-amber-500/40 bg-amber-950/20 p-5 shadow-[0_0_0_1px_rgba(246,195,95,0.08)]">
         <div>
+          <div className="mb-1 text-[11px] font-black uppercase tracking-[0.18em] text-amber-600 dark:text-amber-300">
+            Current Focus
+          </div>
           <div className="text-lg font-semibold text-slate-900 dark:text-white">
             {activeAssessment.code} • Question {currentQuestionIndex + 1} of {questions.length}
           </div>
@@ -1083,6 +1218,22 @@ function ExamPageContent() {
           }`}
         >
           {formatTime(timeLeft)}
+        </div>
+      </div>
+
+      <div className="mb-8 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+          <span>Gate Progress</span>
+          <span>
+            {questionProgressPercent}% viewed - {answeredProgressPercent}% answered
+          </span>
+        </div>
+        <div className="h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800">
+          <div
+            className="h-full rounded-full bg-amber-500 transition-all"
+            style={{ width: `${questionProgressPercent}%` }}
+            aria-hidden="true"
+          />
         </div>
       </div>
 

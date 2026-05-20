@@ -67,6 +67,14 @@ for (const entry of nated6Data.manifest) {
   if (!actualFiles.includes(entry.relativePath)) {
     failures.push(`Manifest references a missing Nated_6 file: ${entry.relativePath}`);
   }
+  for (const field of ["hash", "reproducibilityStatus", "severity", "artifactIds", "promotedGateIds"]) {
+    if (typeof entry[field] === "undefined") {
+      failures.push(`Manifest entry is missing reproducibility field ${field}: ${entry.relativePath}`);
+    }
+  }
+  if ((entry.promotedGateIds ?? []).length > 0 && entry.severity === "critical") {
+    failures.push(`Promoted Nated_6 source is not reproducible: ${entry.relativePath}`);
+  }
 }
 
 const artifacts = [

@@ -772,6 +772,14 @@ function DashboardPageContent() {
       mandatoryTotal,
     };
   }, [attempt?.submittedAt, progressionDecision.status, recoveryLoopSignal, topLeaks.length]);
+  const hasSubmittedGate = Boolean(attempt?.submittedAt);
+  const advancedResourceUnlocked = readiness >= 85;
+  const lecturerReleasedResources = assignedSupportAssetIds.length > 0;
+  const showStudentResources = lecturerReleasedResources || advancedResourceUnlocked;
+  const showRecoveryEntry =
+    hasSubmittedGate && progressionDecision.status !== "ready_for_release";
+  const showLeakReport = hasSubmittedGate;
+  const showAdvancedStudentPanels = advancedResourceUnlocked;
   const activeTopicModule = useMemo(
     () =>
       activeAssessment.sectionCode
@@ -935,8 +943,12 @@ function DashboardPageContent() {
             <a href="#dashboard-home" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Home</a>
             <a href="#dashboard-marks" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">My Marks</a>
             <a href="#dashboard-gate" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Active Gate</a>
-            <a href="#dashboard-recovery-entry" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Recovery</a>
-            <a href="#dashboard-resources-menu" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Resources</a>
+            {showRecoveryEntry ? (
+              <a href="#dashboard-recovery-entry" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Recovery</a>
+            ) : null}
+            {showStudentResources ? (
+              <a href="#dashboard-resources-menu" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Resources</a>
+            ) : null}
           </div>
           <div
             id="dashboard-home"
@@ -1086,6 +1098,7 @@ function DashboardPageContent() {
               </div>
             </div>
           ) : null}
+          {hasSubmittedGate ? (
           <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
             <div className="flex items-center justify-between gap-3">
               <div className="text-xs font-black uppercase tracking-[0.16em]">
@@ -1114,6 +1127,7 @@ function DashboardPageContent() {
               ))}
             </div>
           </div>
+          ) : null}
 
           <ExpandableSection
             title="More details"
@@ -1205,10 +1219,10 @@ function DashboardPageContent() {
                 : { label: "Open Recovery", href: `/practice?subject=${subjectCode}` }
             }
             jumpLinks={[
-              { label: "Leak Report", href: "#dashboard-leaks" },
+              ...(showLeakReport ? [{ label: "Leak Report", href: "#dashboard-leaks" }] : []),
               { label: "Marks", href: "#dashboard-marks-priority" },
-              { label: "Resources", href: "#dashboard-resources-menu" },
-              { label: "Recovery Entry", href: "#dashboard-recovery-entry" },
+              ...(showStudentResources ? [{ label: "Resources", href: "#dashboard-resources-menu" }] : []),
+              ...(showRecoveryEntry ? [{ label: "Recovery Entry", href: "#dashboard-recovery-entry" }] : []),
             ]}
           />
 
@@ -1781,12 +1795,15 @@ function DashboardPageContent() {
                 ) : null}
               </div>
 
+              {showStudentResources ? (
               <div id="dashboard-resources-menu" className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                  Resources (reading and assets)
+                  Released Resources
                 </h2>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                  Non-critical reading and assets are separated from recovery drills and support interventions.
+                  {advancedResourceUnlocked
+                    ? "Advanced resources are open because your readiness is at least 85%."
+                    : "These resources were released by the lecturer for this learner."}
                 </p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <Link
@@ -1812,10 +1829,12 @@ function DashboardPageContent() {
                   </Link>
                 </div>
               </div>
+              ) : null}
 
+              {showAdvancedStudentPanels ? (
               <ExpandableSection
                 title="Rubric Control Areas"
-                description="This is a secondary marking reference. Open it when you want the full rubric lens behind the current gate."
+                description="Unlocked for strong readiness. Open it when you want the full rubric lens behind the current gate."
               >
                 <div className="space-y-4">
                   {interventionRubric.map((item) => (
@@ -1828,6 +1847,7 @@ function DashboardPageContent() {
                   ))}
                 </div>
               </ExpandableSection>
+              ) : null}
 
               {attempt?.result?.rubricScores?.length ? (
                 <ExpandableSection
@@ -1866,6 +1886,7 @@ function DashboardPageContent() {
             </div>
 
             <div className="space-y-8">
+              {showLeakReport ? (
               <div id="dashboard-leaks" className="rounded-xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-800 dark:bg-amber-900/20">
                 <h2 className="mb-2 text-xl font-bold text-amber-900 dark:text-amber-100">
                   Leak Report
@@ -1911,6 +1932,7 @@ function DashboardPageContent() {
                   )}
                 </div>
               </div>
+              ) : null}
 
               {progressionDecision.status !== "ready_for_release" ? (
                 <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-900 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200">
@@ -1973,10 +1995,10 @@ function DashboardPageContent() {
                 </ExpandableSection>
               ) : null}
 
-              {academicEnabled && mixedPaper.length > 0 ? (
+              {academicEnabled && showAdvancedStudentPanels && mixedPaper.length > 0 ? (
                 <ExpandableSection
                   title="Curated Mixed Paper Reality Check"
-                  description="Open this only when you need the larger mixed-paper view. It is secondary to the immediate leak report and recovery action."
+                  description="Unlocked for learners averaging at least 85%. Otherwise lecturers release this from the resource side when appropriate."
                 >
                 <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                   <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">
@@ -2042,7 +2064,7 @@ function DashboardPageContent() {
                 </div>
               ) : null}
 
-              {academicEnabled ? (
+              {academicEnabled && showAdvancedStudentPanels ? (
                 <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-900 dark:border-rose-900/40 dark:bg-rose-950/20 dark:text-rose-200">
                   <div className="text-xs font-bold uppercase tracking-[0.18em]">
                     Deep-End Risk Tag
@@ -2064,6 +2086,7 @@ function DashboardPageContent() {
                 </div>
               ) : null}
 
+              {showRecoveryEntry ? (
               <div
                 id="dashboard-recovery-entry"
                 className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
@@ -2078,6 +2101,7 @@ function DashboardPageContent() {
                   View Practice Tracks
                 </Link>
               </div>
+              ) : null}
             </div>
           </div>
         </>

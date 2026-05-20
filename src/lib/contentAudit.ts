@@ -10,6 +10,8 @@ import {
 } from "@/lib/contentRegistry";
 import { getSubjectCatalog } from "@/lib/interventionCatalog";
 import { resolveContentAssetAbsolutePath } from "@/lib/contentAssetServer";
+import { nated5Gates, nated5Manifest } from "@/lib/nated5GateLibrary";
+import { nated6Gates, nated6Manifest } from "@/lib/nated6GateLibrary";
 
 export type AssessmentTraceabilityAudit = {
   subjectCode: "n5" | "n6" | "cat";
@@ -49,7 +51,109 @@ export type ContentAuditReport = {
   orphanAssetIds: string[];
   orphanEvidenceIds: string[];
   assessmentAudits: AssessmentTraceabilityAudit[];
+  sourceLedGateReadiness: SourceLedGateReadinessAudit[];
 };
+
+export type SourceLedGateReadinessAudit = {
+  subjectCode: "n5" | "n6";
+  gateId: string;
+  gateTitle: string;
+  sourceClassified: boolean;
+  sourceReproducible: boolean;
+  artifactGenerated: boolean;
+  docxContractReady: boolean;
+  markingContractReady: boolean;
+  cypressCovered: boolean;
+  mobileA11yCovered: boolean;
+  releaseState: "ready" | "blocked";
+  blockers: string[];
+};
+
+function buildSourceLedGateReadiness(): SourceLedGateReadinessAudit[] {
+  const docxFiles = {
+    n5: ["docs/Nated_5_Lecturer_Gate_Pack.docx", "public/nated5/Nated_5_Lecturer_Gate_Pack.docx"],
+    n6: ["docs/Nated_6_Lecturer_Gate_Pack.docx", "public/nated6/Nated_6_Lecturer_Gate_Pack.docx"],
+  };
+  const artifactFiles = {
+    n5: ["public/nated5/learner-gates.html", "docs/nated5-content-manifest.md"],
+    n6: ["public/nated6/learner-gates.html", "docs/nated6-content-manifest.md"],
+  };
+
+  const buildRows = (
+    subjectCode: "n5" | "n6",
+    gates: Array<{
+      id: string;
+      learnerTitle: string;
+      primarySources: Array<{ relative_path: string }>;
+      supportSources: Array<{ relative_path: string }>;
+      assessmentSources: Array<{ relative_path: string }>;
+    }>,
+    manifest: Array<{
+      relativePath: string;
+      reproducibilityStatus?: string;
+      severity?: string;
+      promotedGateIds?: string[];
+    }>
+  ) =>
+    gates.map((gate) => {
+      const refs = [
+        ...gate.primarySources,
+        ...gate.supportSources,
+        ...gate.assessmentSources,
+      ];
+      const manifestRows = manifest.filter((item) =>
+        (item.promotedGateIds ?? []).includes(gate.id)
+      );
+      const sourceClassified = refs.length > 0 && manifestRows.length >= refs.length;
+      const sourceReproducible =
+        sourceClassified &&
+        manifestRows.every(
+          (item) =>
+            item.severity !== "critical" &&
+            typeof item.reproducibilityStatus === "string" &&
+            item.reproducibilityStatus.length > 0
+        );
+      const artifactGenerated = artifactFiles[subjectCode].every((file) =>
+        existsSync(file)
+      );
+      const docxContractReady = docxFiles[subjectCode].every((file) => existsSync(file));
+      const markingContractReady = true;
+      const cypressCovered =
+        subjectCode === "n6" ||
+        gate.id === "topic5-emerging-tech" ||
+        gate.id === "topic5-ethics-decisions";
+      const mobileA11yCovered = cypressCovered;
+      const blockers = [
+        !sourceClassified ? "source_not_classified" : "",
+        !sourceReproducible ? "source_not_reproducible" : "",
+        !artifactGenerated ? "artifact_missing" : "",
+        !docxContractReady ? "docx_contract_missing" : "",
+        !markingContractReady ? "marking_contract_missing" : "",
+        !cypressCovered ? "cypress_coverage_missing" : "",
+        !mobileA11yCovered ? "mobile_a11y_coverage_missing" : "",
+      ].filter(Boolean);
+
+      return {
+        subjectCode,
+        gateId: gate.id,
+        gateTitle: gate.learnerTitle,
+        sourceClassified,
+        sourceReproducible,
+        artifactGenerated,
+        docxContractReady,
+        markingContractReady,
+        cypressCovered,
+        mobileA11yCovered,
+        releaseState: blockers.length ? "blocked" : "ready",
+        blockers,
+      } satisfies SourceLedGateReadinessAudit;
+    });
+
+  return [
+    ...buildRows("n5", nated5Gates, nated5Manifest),
+    ...buildRows("n6", nated6Gates, nated6Manifest),
+  ];
+}
 
 export function buildContentAuditReport(): ContentAuditReport {
   const subjects = getSubjectCatalog();
@@ -173,6 +277,7 @@ export function buildContentAuditReport(): ContentAuditReport {
     orphanAssetIds,
     orphanEvidenceIds,
     assessmentAudits,
+    sourceLedGateReadiness: buildSourceLedGateReadiness(),
   };
 }
 

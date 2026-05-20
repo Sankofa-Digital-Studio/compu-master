@@ -13,6 +13,7 @@ import {
   listStudentIdentities,
   listStudentProfiles,
   reactivateAllStudentIdentities,
+  rotateStudentIdentityAccessCode,
   saveInterventionEvent,
   setStudentIdentityActiveState,
   setTopicSectionState,
@@ -84,6 +85,9 @@ export async function POST(request: Request) {
     topicCode?: string;
     sectionCode?: string;
     contentState?: "draft" | "ready_for_review" | "released";
+    studentCode?: string;
+    nextAllocatedNumber?: string;
+    overrideReason?: string;
   };
   if (payload.action === "cleanup_legacy_duplicates") {
     const result = await deactivateLegacyDuplicateIdentities();
@@ -107,6 +111,45 @@ export async function POST(request: Request) {
   if (payload.action === "reactivate_all_identities") {
     await reactivateAllStudentIdentities();
     return NextResponse.json({ ok: true });
+  }
+
+  if (payload.action === "rotate_identity_access_code") {
+    if (!payload.subjectCode || !payload.studentCode || !payload.nextAllocatedNumber) {
+      return NextResponse.json(
+        { error: "subjectCode, studentCode, and nextAllocatedNumber are required" },
+        { status: 400 }
+      );
+    }
+    const rotated = await rotateStudentIdentityAccessCode({
+      subjectCode: resolveSubjectCode(payload.subjectCode, null),
+      studentCode: payload.studentCode,
+      nextAllocatedNumber: payload.nextAllocatedNumber,
+      rotatedBy: "teacher",
+    });
+    return NextResponse.json({ ok: true, identity: rotated });
+  }
+
+  if (payload.action === "export_identity_audit") {
+    const subjectCode = payload.subjectCode
+      ? resolveSubjectCode(payload.subjectCode, null)
+      : undefined;
+    const identities = await listStudentIdentities(subjectCode);
+    const events = await listInterventionEvents({
+      subjectCode,
+      limit: 500,
+    });
+    await saveInterventionEvent({
+      eventName: "identity_audit_exported",
+      actor: "teacher",
+      studentCode: "SYSTEM",
+      subjectCode: subjectCode ?? null,
+      assessmentId: null,
+      metadata: {
+        subjectCode: subjectCode ?? "all",
+        identityCount: identities.length,
+      },
+    });
+    return NextResponse.json({ ok: true, identities, events });
   }
 
   if (payload.action === "set_topic_section_state") {

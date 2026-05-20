@@ -61,6 +61,14 @@ for (const entry of nated5Data.manifest) {
   if (!["primary", "support", "assessment", "data", "archive", "exclude"].includes(entry.classification)) {
     failures.push(`Invalid classification for ${entry.relativePath}: ${entry.classification}`);
   }
+  for (const field of ["hash", "reproducibilityStatus", "severity", "artifactIds", "promotedGateIds"]) {
+    if (typeof entry[field] === "undefined") {
+      failures.push(`Manifest entry is missing reproducibility field ${field}: ${entry.relativePath}`);
+    }
+  }
+  if ((entry.promotedGateIds ?? []).length > 0 && entry.severity === "critical") {
+    failures.push(`Promoted source is not reproducible: ${entry.relativePath}`);
+  }
 }
 
 for (const file of actualFiles.filter((item) => item.startsWith("Text_Book/Topic_5/"))) {
@@ -85,6 +93,10 @@ for (const group of stagedTopic5Sources) {
     warnings.push(`Staged Topic 5 source is not ready yet: ${missingSource}`);
   }
   warnings.push(`Topic 5 staged warning: ${group.section} - ${group.title}`);
+}
+
+if (stagedTopic5Sources.length > 0) {
+  failures.push("Topic 5 still contains staged warning groups after completion bundle.");
 }
 
 const requiredGateIds = [
@@ -113,6 +125,11 @@ const requiredGateIds = [
   "topic4-mastery",
   "topic5-emerging-tech",
   "topic5-ict-impact",
+  "topic5-human-impact-discussion",
+  "topic5-cybercriminal-methods",
+  "topic5-cybercrime-types",
+  "topic5-effects-prevention",
+  "topic5-ethics-decisions",
 ];
 
 for (const gateId of requiredGateIds) {

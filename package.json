@@ -28,6 +28,8 @@
     "test:nated5-marking": "node scripts/nated5-marking-and-leaks.mjs --self-test",
     "test:nated6-content": "node scripts/nated6-content-contract.mjs",
     "test:nated6-marking": "node scripts/nated6-marking-and-leaks.mjs --self-test",
+    "test:source-led-docx": "python scripts/source-led-docx-contract.py",
+    "test:source-led-readiness": "node scripts/source-led-readiness-contract.mjs",
     "test:topic2-s1a-marking": "node scripts/topic2-s1a-marking-and-leaks.mjs --self-test",
     "test:topic2-s1b-marking": "node scripts/topic2-s1b-marking-and-leaks.mjs --self-test",
     "test:student-access-navigation": "node scripts/student-access-navigation-contract.mjs",

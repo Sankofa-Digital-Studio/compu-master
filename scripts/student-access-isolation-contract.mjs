@@ -19,6 +19,7 @@ const store = read("src/lib/interventionStore.ts");
 const studentsPage = read("src/app/students/page.tsx");
 const studentSession = read("src/lib/studentSession.ts");
 const profileRoute = read("src/app/api/intervention/profile/route.ts");
+const adminRoute = read("src/app/api/intervention/admin/route.ts");
 
 assertSource(
   /function redactStudentAccessCode[\s\S]*allocatedNumber:\s*""[\s\S]*activeDeviceId:\s*undefined[\s\S]*lastVerifiedAt:\s*undefined/.test(
@@ -71,6 +72,24 @@ assertSource(
     profileRoute
   ),
   "Student profile writes must be scoped to the session learner, not the request payload."
+);
+assertSource(
+  /rotateStudentIdentityAccessCode/.test(store) &&
+    /access_code_rotated/.test(store) &&
+    /getIdentityRowByAllocatedNumber/.test(store),
+  "Identity lifecycle must support lecturer-only access-code rotation without changing the stable student code."
+);
+assertSource(
+  /rotate_identity_access_code/.test(adminRoute) &&
+    /export_identity_audit/.test(adminRoute) &&
+    /identity_audit_exported/.test(adminRoute),
+  "Admin route must expose lecturer-only rotation and identity audit export actions."
+);
+assertSource(
+  /lecturer_override_requested/.test(studentsRoute) &&
+    /lecturer_override_completed/.test(studentsRoute) &&
+    /overrideReason/.test(studentsRoute),
+  "Lecturer override must capture a reason and write requested/completed audit events."
 );
 
 if (failures.length) {

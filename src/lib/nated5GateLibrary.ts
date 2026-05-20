@@ -34,6 +34,11 @@ export type Nated5ManifestEntry = {
   used: boolean;
   snippetUsed: boolean;
   sizeBytes: number;
+  hash: string;
+  reproducibilityStatus: string;
+  severity: "info" | "warning" | "critical";
+  artifactIds: string[];
+  promotedGateIds: string[];
 };
 
 export type Nated5StagedSourceGroup = {
