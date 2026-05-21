@@ -42,4 +42,18 @@ Supabase connection:
 
 - Local config scaffold: `supabase/config.toml`
 - First migration: `supabase/migrations/20260521000000_education_intervention_platform.sql`
-- External Supabase project creation still requires Supabase authentication outside this repo.
+- External Supabase project linking requires a Supabase access token in non-interactive terminals.
+- Project ref supplied for this setup: `mwmijgovvfwezuypvmtc`
+
+PowerShell setup:
+
+```powershell
+.\scripts\setup-supabase-local.ps1 -ProjectRef "mwmijgovvfwezuypvmtc" -AccessToken "<paste-token-for-this-run>"
+```
+
+Or set a temporary environment variable:
+
+```powershell
+$env:SUPABASE_ACCESS_TOKEN="<paste-token-for-this-session>"
+.\scripts\setup-supabase-local.ps1 -ProjectRef "mwmijgovvfwezuypvmtc" -SkipLogin
+```
