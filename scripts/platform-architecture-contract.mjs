@@ -8,6 +8,7 @@ const requiredFiles = [
   "docs/system-application-handoff/platform-architecture-critic-loop.md",
   "src/lib/educationPlatform.ts",
   "supabase/config.toml",
+  "supabase/.gitignore",
   "supabase/migrations/20260521000000_education_intervention_platform.sql",
   "subjects/README.md",
   "subjects/ebm6/manifest.md",
@@ -61,6 +62,10 @@ function main() {
   }
 
   const migration = read("supabase/migrations/20260521000000_education_intervention_platform.sql");
+  const supabaseIgnore = read("supabase/.gitignore");
+  for (const ignored of [".temp", ".env"]) {
+    assert(supabaseIgnore.includes(ignored), `Supabase ignore file must protect ${ignored}.`);
+  }
   for (const table of [
     "subject_streams",
     "learner_profiles",
@@ -72,6 +77,10 @@ function main() {
     assert(
       migration.includes(`alter table public.${table} enable row level security`),
       `Supabase migration must enable RLS for ${table}`
+    );
+    assert(
+      migration.includes(`revoke all on table public.${table} from anon, authenticated`),
+      `Supabase migration must keep Data API roles closed for ${table}`
     );
   }
 

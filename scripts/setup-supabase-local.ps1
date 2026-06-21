@@ -20,13 +20,12 @@ npx supabase --version
 
 if (-not $SkipLogin) {
   if ($AccessToken) {
-    Write-Host "Starting Supabase login with provided access token."
-    npx supabase login --token $AccessToken
+    Write-Host "Using the provided access token for this process only."
+    $env:SUPABASE_ACCESS_TOKEN = $AccessToken
   } elseif ($env:SUPABASE_ACCESS_TOKEN) {
     Write-Host "Using SUPABASE_ACCESS_TOKEN from the current environment."
   } else {
-    Write-Host "Starting Supabase login. In non-interactive terminals this requires -AccessToken or SUPABASE_ACCESS_TOKEN."
-    npx supabase login
+    throw "Non-interactive setup requires -AccessToken or SUPABASE_ACCESS_TOKEN."
   }
 }
 

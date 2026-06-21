@@ -65,6 +65,14 @@ alter table public.learner_attempts enable row level security;
 alter table public.source_artifacts enable row level security;
 alter table public.agent_handoffs enable row level security;
 
+-- This application currently enforces learner and lecturer access in its server routes.
+-- Keep Data API roles closed until subject-specific Supabase Auth policies are designed and tested.
+revoke all on table public.subject_streams from anon, authenticated;
+revoke all on table public.learner_profiles from anon, authenticated;
+revoke all on table public.learner_attempts from anon, authenticated;
+revoke all on table public.source_artifacts from anon, authenticated;
+revoke all on table public.agent_handoffs from anon, authenticated;
+
 create index if not exists learner_profiles_subject_stream_idx
   on public.learner_profiles(subject_stream_id);
 

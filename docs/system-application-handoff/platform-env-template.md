@@ -57,3 +57,11 @@ Or set a temporary environment variable:
 $env:SUPABASE_ACCESS_TOKEN="<paste-token-for-this-session>"
 .\scripts\setup-supabase-local.ps1 -ProjectRef "mwmijgovvfwezuypvmtc" -SkipLogin
 ```
+
+Connection verification:
+
+```powershell
+npm run verify:platform-connections
+```
+
+The verifier reports only presence/readiness. It never prints Supabase or Vercel secret values.

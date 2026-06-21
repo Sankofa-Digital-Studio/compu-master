@@ -85,3 +85,22 @@ Agent handoff reminder:
 Use one shared-engine platform with isolated-subject environments.
 
 Do not mix subject assumptions. Do not duplicate the entire app per subject unless privacy, branding, institutional ownership, or scale makes that necessary.
+
+## June 2026 Hardening Follow-Up
+
+Pass 1 weakness:
+
+- The platform scaffolding did not distinguish a linked local project from a fully authenticated Supabase/Vercel connection.
+- Dependency audit exposed high-severity findings in the original Next.js pin.
+
+Pass 2 improvement:
+
+- Added `verify:platform-connections` to report Git, Vercel link metadata, Supabase local link state, and required environment-variable presence without exposing secrets.
+- Updated Next.js and `eslint-config-next` together to the patched `16.2.9` release.
+- Scoped Next's nested PostCSS dependency to `8.5.10`, removing the remaining audit finding without using npm's destructive Next 9 downgrade recommendation.
+
+Pass 3 guardrail:
+
+- Supabase tables keep RLS enabled and explicitly revoke `anon` and `authenticated` access until real subject/institution policies are designed and tested.
+- Supabase `.temp` link state and `.env` files are ignored by Git.
+- External connection claims require the strict connection verifier plus a successful remote migration check; local config alone is not proof of a live connection.

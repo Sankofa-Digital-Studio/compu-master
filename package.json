@@ -39,6 +39,7 @@
     "test:student-access-isolation": "node scripts/student-access-isolation-contract.mjs",
     "test:student-identity-lifecycle": "node scripts/student-access-identity-lifecycle-flow.mjs",
     "test:platform-architecture": "node scripts/platform-architecture-contract.mjs",
+    "verify:platform-connections": "node scripts/verify-platform-connections.mjs",
     "scaffold:subject": "node scripts/create-subject-project.mjs",
     "audit:microcopy": "node scripts/microcopy-audit.mjs",
     "deploy:preview": "vercel deploy --yes",
@@ -47,7 +48,7 @@
     "verify:journey": "node scripts/verify-student-journeys.mjs"
   },
   "dependencies": {
-    "next": "16.2.2",
+    "next": "16.2.9",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
@@ -58,9 +59,14 @@
     "@types/react-dom": "^19",
     "cypress": "^15.6.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.2",
+    "eslint-config-next": "16.2.9",
     "supabase": "^2.101.0",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.10"
+    }
   }
 }
