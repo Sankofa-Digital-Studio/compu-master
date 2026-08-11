@@ -20,7 +20,7 @@ Generated learner and lecturer artifacts use snippets. Full public source copies
 
 ## External Primary Evidence Count
 
-- Topic 4 external primary/assessment files processed: 22
+- Topic 4 external primary/assessment files processed: 46
 
 ## Topic 5 Warning-Only Groups
 

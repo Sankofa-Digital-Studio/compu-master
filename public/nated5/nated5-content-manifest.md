@@ -6,11 +6,11 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 
 | Classification | Count |
 | --- | ---: |
-| archive | 158 |
-| assessment | 28 |
+| archive | 151 |
+| assessment | 21 |
 | exclude | 3 |
-| primary | 43 |
-| support | 9 |
+| primary | 30 |
+| support | 5 |
 
 ## Gate Coverage
 
@@ -77,14 +77,12 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 | assessment | true | false | `Past_Papers/N5 Computer Practice June 2021.pdf` | 489069 | `5de35e8d3d97` | local_verified | info | topic2-mastery |
 | assessment | true | false | `Past_Papers/N5 Computer Practice November 2019 Memorandum.pdf` | 1690738 | `bd44e606fdce` | local_verified | info | - |
 | assessment | true | false | `Past_Papers/N5 Computer Practice November 2019.pdf` | 649060 | `a20ddb02267e` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/datasets/desktop.ini` | 246 | `199089f9ac88` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/datasets/inventory.csv` | 562 | `5183327ddff7` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/datasets/payroll.csv` | 764 | `dd2b99ee9941` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/datasets/sales.csv` | 14508 | `379e2dcf1c96` | local_verified | info | - |
+| archive | false | false | `Recovery_Pack/datasets/inventory.csv` | 570 | `7b497c2a4d90` | local_verified | info | - |
+| archive | false | false | `Recovery_Pack/datasets/payroll.csv` | 773 | `89dcdf84d48b` | local_verified | info | - |
+| archive | false | false | `Recovery_Pack/datasets/sales.csv` | 14689 | `0d5cd87474fc` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Excel_Practice_Workbook.xlsx` | 22844 | `194dba9dc10c` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/README.txt` | 974 | `aba6d300ccf8` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/Student_Workbook.html` | 10659 | `576b1ed05277` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/Task_A/desktop.ini` | 246 | `199089f9ac88` | local_verified | info | - |
+| archive | false | false | `Recovery_Pack/README.txt` | 997 | `30182cf1aa81` | local_verified | info | - |
+| archive | false | false | `Recovery_Pack/Student_Workbook.html` | 10861 | `373c663d9d7b` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_A/N5_Mock_Exam_Datasets_Retail_Corporate.xlsx` | 10802 | `f4efacfb6b89` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_A/N5_Practical_Master_Workbook_v2_With_Mocks.xlsx` | 13819 | `2bc2766b006f` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_A/N5_SectionA_Theory_Distinction.docx` | 38152 | `0ef2d1ee5988` | local_verified | info | - |
@@ -92,23 +90,18 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 | archive | false | false | `Recovery_Pack/Task_A/N5_SectionB_Practical_Mock_Distinction.docx` | 38202 | `49d185741df1` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_A/N5_SectionB_Practical_Mock_Standard.docx` | 38203 | `ae9cab91668a` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_A/Retail_Sales_Import_STD.csv` | 178 | `d4050dda93a6` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/Task_A/~$N5_Mock_Exam_Datasets_Retail_Corporate.xlsx` | 165 | `60c2253c1457` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/Task_A/~$N5_Practical_Master_Workbook_v2_With_Mocks.xlsx` | 165 | `60c2253c1457` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/Task_B/desktop.ini` | 246 | `199089f9ac88` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_B/N5_Excel_Theory_Module_Office2016.docx` | 38149 | `95ed88f7e04c` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_B/N5_MailMerge_Letter_Template.docx` | 37403 | `c390ef6a0f40` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_B/N5_MailMerge_QuickGuide_Word2016.docx` | 37067 | `194542809bfa` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_B/N5_MailMerge_RetailClients_Data.xlsx` | 5798 | `9b6817add1d2` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_B/N5_N6_Mastery_Tracking_Checklist.xlsx` | 10692 | `034cef020d22` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_B/N5_Practical_Master_Workbook_Retail_Corporate.xlsx` | 19049 | `a8f80b800d25` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/Task_C/desktop.ini` | 246 | `199089f9ac88` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_C/N5_BranchSales_Import_NEW.csv` | 361 | `6c7aee35b796` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_C/N5_MailMerge_VIP_Template_NEW.docx` | 36935 | `107745f1ca30` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_C/N5_Missing_Sections_New_Datasets_Student_AddOn.docx` | 38694 | `a213c65ddf6b` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_C/N5_New_Datasets_Missing_Skills_Pack.xlsx` | 10521 | `4f503ca3ebd0` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/Task_C/N5_Retail_Sales_Import_New.csv` | 395 | `5e368225b3de` | local_verified | info | - |
+| archive | false | false | `Recovery_Pack/Task_C/N5_Retail_Sales_Import_New.csv` | 404 | `d7e9b88667cf` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_C/N5_Word_Report_Template_NEW.docx` | 36890 | `52ccb36b9c7f` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/Task_D/desktop.ini` | 246 | `199089f9ac88` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_D/N5_BranchSales_Import_V2.csv` | 363 | `c22c695e35d1` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_D/N5_MailMerge_Overdue_Template_V2.docx` | 36915 | `1512d69e2902` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_D/N5_MailMerge_VIP_Template_V2.docx` | 36884 | `76be19a2625f` | local_verified | info | - |
@@ -116,7 +109,7 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 | archive | false | false | `Recovery_Pack/Task_D/N5_Master_Integrated_Practical_Paper_V2_FullSaturation.docx` | 38967 | `7f45ac8161a4` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Task_D/N5_Word_Report_Template_V2.docx` | 36863 | `cff0e1b6ddaa` | local_verified | info | - |
 | archive | false | false | `Recovery_Pack/Word_Practice_Text.docx` | 37508 | `6d9b13158fb0` | local_verified | info | - |
-| archive | false | false | `Recovery_Pack/Word_Practice_Text.txt` | 578 | `6931aa0dc070` | local_verified | info | - |
+| archive | false | false | `Recovery_Pack/Word_Practice_Text.txt` | 606 | `e08b4d0b817c` | local_verified | info | - |
 | archive | false | false | `Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_3 DATA FILES/t1u3act3Compress/cans.png` | 14889 | `087455bd2340` | local_verified | info | - |
 | archive | false | false | `Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_3 DATA FILES/t1u3act3Compress/Logo.jpg` | 55092 | `3816a414db23` | local_verified | info | - |
 | archive | false | false | `Text_Book/CP N5 DATA FILES STUDENT_S BOOK/1_3 DATA FILES/t1u3act3Compress/Map.jpg` | 370559 | `59e5b54d5ce4` | local_verified | info | - |
@@ -273,54 +266,54 @@ Strategy: extract syllabus-aligned snippets for learner and lecturer artifacts. 
 | archive | false | false | `Text_Book/Topic_4/Section_3/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx` | 38258 | `3eb166d6c81b` | local_verified | info | - |
 | archive | false | false | `Text_Book/Topic_4/Section_3/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx` | 38548 | `c1d75bc8fd70` | local_verified | info | - |
 | archive | false | false | `Text_Book/Topic_4/Section_4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | 39131 | `946184e54187` | local_verified | info | - |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx` | 39399 | `d15676a1210c` | local_verified | info | topic5-emerging-tech |
-| assessment | true | true | `Text_Book/Topic_5/CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx` | 38915 | `4195375f9fe3` | local_verified | info | topic5-emerging-tech |
-| assessment | true | true | `Text_Book/Topic_5/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx` | 39220 | `2bd99d9e429f` | local_verified | info | topic5-emerging-tech |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx` | 40005 | `97e3d3a4e906` | local_verified | info | topic5-emerging-tech |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx` | 39321 | `b775216ccc22` | local_verified | info | topic5-ict-impact |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx` | 39792 | `2cb9530c3dd6` | local_verified | info | topic5-ict-impact |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx` | 38707 | `9162a545190a` | local_verified | info | topic5-effects-prevention |
-| assessment | true | true | `Text_Book/Topic_5/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx` | 38500 | `8d8c99315191` | local_verified | info | topic5-effects-prevention |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx` | 39394 | `199bb2383a01` | local_verified | info | topic5-effects-prevention |
-| support | true | true | `Text_Book/Topic_5/CPN5_T5_CompareMatrix_SAFE_A1.docx` | 39263 | `003f6db225d4` | local_verified | info | topic5-cybercrime-types, topic5-emerging-tech |
-| support | true | true | `Text_Book/Topic_5/CPN5_T5_ConceptAtlas_SAFE_A1.docx` | 40016 | `cd3e661043d1` | local_verified | info | topic5-emerging-tech |
-| support | true | true | `Text_Book/Topic_5/CPN5_T5_MasterGuide_SAFE_A1.docx` | 39226 | `0f8b20ebff1b` | local_verified | info | topic5-cybercriminal-methods, topic5-effects-prevention, topic5-ethics-decisions, topic5-ict-impact |
-| assessment | true | true | `Text_Book/Topic_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx` | 38484 | `8b125e63a738` | local_verified | info | topic5-human-impact-discussion, topic5-ict-impact |
-| support | true | true | `Text_Book/Topic_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx` | 38456 | `e85d345ab044` | local_verified | info | topic5-human-impact-discussion, topic5-ict-impact |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx` | 38626 | `cefb648c2154` | local_verified | info | topic5-human-impact-discussion |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx` | 38510 | `ebc4bed2ea62` | local_verified | info | topic5-cybercriminal-methods |
-| assessment | true | true | `Text_Book/Topic_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx` | 38258 | `123366e62498` | local_verified | info | topic5-cybercriminal-methods |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx` | 38664 | `22ef791b6980` | local_verified | info | topic5-cybercriminal-methods |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx` | 39082 | `11ab9f605244` | local_verified | info | topic5-cybercrime-types |
-| assessment | true | true | `Text_Book/Topic_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx` | 38761 | `c8289345ccaa` | local_verified | info | topic5-cybercrime-types |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx` | 39665 | `7382e87ec2a1` | local_verified | info | topic5-cybercrime-types |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx` | 39369 | `af6ab8f7656d` | local_verified | info | topic5-ethics-decisions |
-| assessment | true | true | `Text_Book/Topic_5/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx` | 38465 | `cf78fc077da7` | local_verified | info | topic5-ethics-decisions, topic5-ict-impact |
-| primary | true | true | `Text_Book/Topic_5/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx` | 39667 | `f6752aa7ac33` | local_verified | info | topic5-ethics-decisions, topic5-ict-impact |
 
-## External Topic 4 Primary Evidence
+## External Primary Evidence
 
-| Classification | Snippet | File | Source | Size | Hash | Reproducibility | Severity | Promoted Gates |
+| Classification | Snippet | File | Locator | Size | Hash | Reproducibility | Severity | Promoted Gates |
 | --- | --- | --- | --- | ---: | --- | --- | --- | --- |
-| assessment | true | `external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section3a, topic4-section4 |
-| primary | true | `external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section3b |
-| assessment | true | `external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section3b, topic4-section4 |
-| primary | true | `external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx` | `C:/Users/thoso/Downloads/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section3b |
-| assessment | true | `external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-mastery |
-| primary | true | `external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | `C:/Users/thoso/Downloads/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-mastery, topic4-section4 |
-| primary | true | `external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section1a |
-| assessment | true | `external/Topic4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section1a |
-| primary | true | `external/Topic4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section1a |
-| primary | true | `external/Topic4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section1b |
-| assessment | true | `external/Topic4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section1c |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section2a |
-| assessment | true | `external/Topic4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section2a |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section2a |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section2b |
-| assessment | true | `external/Topic4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section2b |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section2b |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section2c |
-| assessment | true | `external/Topic4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section2c |
-| primary | true | `external/Topic4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section2c |
-| primary | true | `external/Topic4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section3a |
-| primary | true | `external/Topic4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx` | `C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section3a |
+| assessment | true | `external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx` | `external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx` | 38836 | `0fe9f413d7bd` | external_verified | info | topic4-section3a, topic4-section4 |
+| primary | true | `external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx` | `external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx` | 38859 | `01ae23bae14a` | external_verified | info | topic4-section3b |
+| assessment | true | `external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx` | `external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx` | 38738 | `79332b12efe7` | external_verified | info | topic4-section3b, topic4-section4 |
+| primary | true | `external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx` | `external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx` | 39144 | `bb4a5038b38f` | external_verified | info | topic4-section3b |
+| assessment | true | `external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx` | `external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx` | 38939 | `05ff4fc69413` | external_verified | info | topic4-mastery |
+| primary | true | `external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | `external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx` | 39131 | `946184e54187` | external_verified | info | topic4-mastery, topic4-section4 |
+| primary | true | `external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx` | `external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx` | 39966 | `a8f905300c2f` | external_verified | info | topic4-section1a |
+| assessment | true | `external/Topic4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx` | `external/Topic4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx` | 39076 | `4738bc2ea30f` | external_verified | info | topic4-section1a |
+| primary | true | `external/Topic4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx` | `external/Topic4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx` | 40810 | `f404dd0fd4c6` | external_verified | info | topic4-section1a |
+| primary | true | `external/Topic4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx` | `external/Topic4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx` | 39340 | `3148cab845f7` | external_verified | info | topic4-section1b |
+| assessment | true | `external/Topic4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx` | `external/Topic4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx` | 38212 | `c93dfa7963bd` | external_verified | info | topic4-section1c |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx` | `external/Topic4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx` | 38325 | `596713701c5d` | external_verified | info | topic4-section2a |
+| assessment | true | `external/Topic4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx` | `external/Topic4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx` | 38437 | `d595633fcf31` | external_verified | info | topic4-section2a |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx` | `external/Topic4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx` | 38739 | `bafe70483dd8` | external_verified | info | topic4-section2a |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx` | `external/Topic4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx` | 38256 | `623686363841` | external_verified | info | topic4-section2b |
+| assessment | true | `external/Topic4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx` | `external/Topic4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx` | 38546 | `111dbe9c7434` | external_verified | info | topic4-section2b |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx` | `external/Topic4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx` | 38621 | `62f960588716` | external_verified | info | topic4-section2b |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx` | `external/Topic4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx` | 38762 | `110b4e6e7054` | external_verified | info | topic4-section2c |
+| assessment | true | `external/Topic4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx` | `external/Topic4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section2c |
+| primary | true | `external/Topic4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx` | `external/Topic4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx` | 39318 | `6f80f6f6cf3c` | external_verified | info | topic4-section2c |
+| primary | true | `external/Topic4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx` | `external/Topic4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section3a |
+| primary | true | `external/Topic4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx` | `external/Topic4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx` | 0 | `` | external_missing_retained_snippet | warning | topic4-section3a |
+| primary | true | `external/Topic5/Section_1/CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx` | `external/Topic5/Section_1/CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx` | 39399 | `d15676a1210c` | external_verified | info | topic5-emerging-tech |
+| assessment | true | `external/Topic5/Section_1/CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx` | `external/Topic5/Section_1/CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx` | 38915 | `4195375f9fe3` | external_verified | info | topic5-emerging-tech |
+| assessment | true | `external/Topic5/Section_1/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx` | `external/Topic5/Section_1/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx` | 39220 | `2bd99d9e429f` | external_verified | info | topic5-emerging-tech |
+| primary | true | `external/Topic5/Section_1/CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx` | `external/Topic5/Section_1/CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx` | 40005 | `97e3d3a4e906` | external_verified | info | topic5-emerging-tech |
+| primary | true | `external/Topic5/Section_1/CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx` | `external/Topic5/Section_1/CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx` | 39321 | `b775216ccc22` | external_verified | info | topic5-ict-impact |
+| primary | true | `external/Topic5/Section_1/CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx` | `external/Topic5/Section_1/CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx` | 39792 | `2cb9530c3dd6` | external_verified | info | topic5-ict-impact |
+| support | true | `external/Topic5/Section_1/CPN5_T5_CompareMatrix_SAFE_A1.docx` | `external/Topic5/Section_1/CPN5_T5_CompareMatrix_SAFE_A1.docx` | 39263 | `003f6db225d4` | external_verified | info | topic5-cybercrime-types, topic5-emerging-tech |
+| support | true | `external/Topic5/Section_1/CPN5_T5_ConceptAtlas_SAFE_A1.docx` | `external/Topic5/Section_1/CPN5_T5_ConceptAtlas_SAFE_A1.docx` | 40016 | `cd3e661043d1` | external_verified | info | topic5-emerging-tech |
+| support | true | `external/Topic5/Section_1/CPN5_T5_MasterGuide_SAFE_A1.docx` | `external/Topic5/Section_1/CPN5_T5_MasterGuide_SAFE_A1.docx` | 39226 | `0f8b20ebff1b` | external_verified | info | topic5-cybercriminal-methods, topic5-effects-prevention, topic5-ethics-decisions, topic5-ict-impact |
+| primary | true | `external/Topic5/Section_2/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx` | `external/Topic5/Section_2/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx` | 38707 | `9162a545190a` | external_verified | info | topic5-effects-prevention |
+| assessment | true | `external/Topic5/Section_2/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx` | `external/Topic5/Section_2/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx` | 38500 | `8d8c99315191` | external_verified | info | topic5-effects-prevention |
+| primary | true | `external/Topic5/Section_2/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx` | `external/Topic5/Section_2/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx` | 39394 | `199bb2383a01` | external_verified | info | topic5-effects-prevention |
+| primary | true | `external/Topic5/Section_3/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx` | `external/Topic5/Section_3/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx` | 39369 | `af6ab8f7656d` | external_verified | info | topic5-ethics-decisions |
+| assessment | true | `external/Topic5/Section_3/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx` | `external/Topic5/Section_3/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx` | 38465 | `cf78fc077da7` | external_verified | info | topic5-ethics-decisions, topic5-ict-impact |
+| primary | true | `external/Topic5/Section_3/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx` | `external/Topic5/Section_3/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx` | 39667 | `f6752aa7ac33` | external_verified | info | topic5-ethics-decisions, topic5-ict-impact |
+| assessment | true | `external/Topic5/Section_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx` | `external/Topic5/Section_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx` | 38484 | `8b125e63a738` | external_verified | info | topic5-human-impact-discussion, topic5-ict-impact |
+| support | true | `external/Topic5/Section_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx` | `external/Topic5/Section_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx` | 38456 | `e85d345ab044` | external_verified | info | topic5-human-impact-discussion, topic5-ict-impact |
+| primary | true | `external/Topic5/Section_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx` | `external/Topic5/Section_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx` | 38626 | `cefb648c2154` | external_verified | info | topic5-human-impact-discussion |
+| primary | true | `external/Topic5/Section_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx` | `external/Topic5/Section_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx` | 38510 | `ebc4bed2ea62` | external_verified | info | topic5-cybercriminal-methods |
+| assessment | true | `external/Topic5/Section_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx` | `external/Topic5/Section_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx` | 38258 | `123366e62498` | external_verified | info | topic5-cybercriminal-methods |
+| primary | true | `external/Topic5/Section_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx` | `external/Topic5/Section_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx` | 38664 | `22ef791b6980` | external_verified | info | topic5-cybercriminal-methods |
+| primary | true | `external/Topic5/Section_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx` | `external/Topic5/Section_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx` | 39082 | `11ab9f605244` | external_verified | info | topic5-cybercrime-types |
+| assessment | true | `external/Topic5/Section_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx` | `external/Topic5/Section_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx` | 38761 | `c8289345ccaa` | external_verified | info | topic5-cybercrime-types |
+| primary | true | `external/Topic5/Section_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx` | `external/Topic5/Section_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx` | 39665 | `7382e87ec2a1` | external_verified | info | topic5-cybercrime-types |

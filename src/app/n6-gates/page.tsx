@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  nated6Gates,
+  nated6ReadyGates,
+  nated6StagedGates,
   nated6GeneratedAt,
   nated6PastPaperMastery,
   nated6PublicArtifactHref,
@@ -209,7 +210,7 @@ function GateCard({ gate }: { gate: Nated6Gate }) {
         </div>
         <div>
           <div className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
-            ELIM Progression
+            NATED Progression
           </div>
           <div className="mt-2 grid gap-2 sm:grid-cols-3">
             {gate.progression.map((item) => (
@@ -243,7 +244,7 @@ function GateCard({ gate }: { gate: Nated6Gate }) {
 export default function N6GatesPage() {
   const moduleGroups = useMemo(
     () =>
-      nated6Gates.map((gate) => ({
+      nated6ReadyGates.map((gate) => ({
         id: gate.moduleId,
         title: gate.moduleTitle,
         gate,
@@ -252,7 +253,7 @@ export default function N6GatesPage() {
   );
   const [activeModuleId, setActiveModuleId] = useState(moduleGroups[0]?.id ?? "");
   const activeGate =
-    moduleGroups.find((group) => group.id === activeModuleId)?.gate ?? nated6Gates[0];
+    moduleGroups.find((group) => group.id === activeModuleId)?.gate;
 
   return (
     <main className="min-h-screen bg-[linear-gradient(180deg,#f8fafc_0%,#ecfeff_45%,#fff7ed_100%)] px-4 py-8 text-slate-950 dark:bg-zinc-950 dark:text-white sm:px-6 lg:px-8">
@@ -264,12 +265,12 @@ export default function N6GatesPage() {
           <div className="mt-4 grid gap-6">
             <div>
               <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
-                N6 Live Gates For Recovery And Exam Execution
+                {activeGate ? "N6 Live Gates For Recovery And Exam Execution" : "N6 Source Packs Staged For Verification"}
               </h1>
               <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">
-                Use each module gate as a controlled CBT route: source clue, evidence
-                submission, lecturer check, leak code, then custom recovery before the next
-                gate is released.
+                {activeGate
+                  ? "Use each module gate as a controlled CBT route: source clue, evidence submission, lecturer check, leak code, then custom recovery before the next gate is released."
+                  : `${nated6StagedGates.length} source-led module gates are documented for lecturers but withheld from learners until every referenced source is supplied and hashed.`}
               </p>
               <p className="mt-3 max-w-4xl text-sm leading-6 text-slate-500">
                 {nated6Strategy} Syllabus source: {nated6SyllabusSource}. Generated:{" "}
@@ -316,9 +317,16 @@ export default function N6GatesPage() {
           ))}
         </section>
 
-        <section className="mt-6">
-          <GateCard gate={activeGate} />
-        </section>
+        {activeGate ? (
+          <section className="mt-6">
+            <GateCard gate={activeGate} />
+          </section>
+        ) : (
+          <section className="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-950" role="status">
+            <h2 className="text-xl font-black">No source-led N6 gate is live yet</h2>
+            <p className="mt-2 text-sm leading-6">The existing core N6 pathway remains available. These additional module gates will appear only after source verification succeeds.</p>
+          </section>
+        )}
 
         <section className="mt-6 rounded-2xl border border-purple-200 bg-purple-50 p-5 text-purple-950 dark:border-purple-900/40 dark:bg-purple-950/20 dark:text-purple-200">
           <h2 className="text-xl font-black">Past Paper Mastery - Last Priority</h2>

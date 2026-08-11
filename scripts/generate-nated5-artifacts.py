@@ -3,6 +3,7 @@ from __future__ import annotations
 import html
 import hashlib
 import json
+import os
 import re
 import shutil
 from dataclasses import dataclass
@@ -19,8 +20,13 @@ ROOT = Path(__file__).resolve().parents[1]
 NATED_ROOT = ROOT / "theory_and_guides" / "Nated"
 N5_ROOT = NATED_ROOT / "Nated_5"
 TOPIC4_EXTERNAL_ROOT = Path(
-    "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4"
+    os.environ.get(
+        "NATED5_TOPIC4_SOURCE_ROOT",
+        "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4",
+    )
 )
+TOPIC5_EXTERNAL_VALUE = os.environ.get("NATED5_SOURCE_ROOT", "").strip()
+TOPIC5_EXTERNAL_ROOT = Path(TOPIC5_EXTERNAL_VALUE).expanduser() if TOPIC5_EXTERNAL_VALUE else None
 DOWNLOADS_ROOT = Path("C:/Users/thoso/Downloads")
 SYLLABUS_PATH = NATED_ROOT / "N4-N6 Computer Practice Syllabus.pdf"
 DATA_OUT = ROOT / "src" / "data" / "nated5GateSnippets.json"
@@ -67,6 +73,23 @@ class StagedSourceGroup:
     readiness: str
     warning: str
     sources: list[SourceRef]
+
+
+def is_transient_source(path: Path) -> bool:
+    name = path.name.lower()
+    return name in {"desktop.ini", "thumbs.db", ".ds_store"} or name.startswith("~$")
+
+
+def nated_progression(items: list[str]) -> list[str]:
+    replacements = {
+        "Guided recovery:": "Guided recovery:",
+        "Supported application:": "Supported application:",
+        "Independent exam proof:": "Independent exam proof:",
+    }
+    return [
+        next((item.replace(prefix, replacement, 1) for prefix, replacement in replacements.items() if item.startswith(prefix)), item)
+        for item in items
+    ]
 
 
 def posix(path: Path) -> str:
@@ -145,9 +168,25 @@ topic4 = TOPIC4_EXTERNAL_ROOT
 SOURCE_PATH_LOOKUP: dict[str, Path] = {}
 
 
+def resolve_topic5_source(path: Path) -> Path:
+    if path.exists() or TOPIC5_EXTERNAL_ROOT is None or not path.is_relative_to(topic5):
+        return path
+    matches = sorted(candidate for candidate in TOPIC5_EXTERNAL_ROOT.rglob(path.name) if candidate.is_file() and not is_transient_source(candidate))
+    if not matches:
+        return path
+    hashes = {file_hash(candidate) for candidate in matches}
+    if len(hashes) > 1:
+        raise RuntimeError(f"Conflicting external Topic 5 sources share the filename {path.name}")
+    return matches[0]
+
+
 def src(label: str, path: Path, role: str) -> SourceRef:
-    display_path = posix(path)
-    SOURCE_PATH_LOOKUP[display_path] = path
+    resolved_path = resolve_topic5_source(path)
+    if resolved_path != path and TOPIC5_EXTERNAL_ROOT is not None:
+        display_path = f"external/Topic5/{resolved_path.relative_to(TOPIC5_EXTERNAL_ROOT).as_posix()}"
+    else:
+        display_path = posix(path)
+    SOURCE_PATH_LOOKUP[display_path] = resolved_path
     return SourceRef(label=label, relative_path=display_path, role=role)
 
 
@@ -244,32 +283,32 @@ TOPIC4_SOURCES = {
     ),
     "3a_challenge": external_src(
         "Topic 4 3A Challenge 35 Marks",
-        DOWNLOADS_ROOT / "CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+        topic4 / "CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
         "assessment",
     ),
     "3b_guide": external_src(
         "Topic 4 3B Search Evaluation Guide",
-        DOWNLOADS_ROOT / "CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+        topic4 / "CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
         "primary",
     ),
     "3b_worked": external_src(
         "Topic 4 3B Worked Examples",
-        DOWNLOADS_ROOT / "CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+        topic4 / "CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
         "primary",
     ),
     "3b_challenge": external_src(
         "Topic 4 3B Challenge 45 Marks",
-        DOWNLOADS_ROOT / "CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+        topic4 / "CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
         "assessment",
     ),
     "section4_consolidation": external_src(
         "Topic 4 Section 4 Consolidation",
-        DOWNLOADS_ROOT / "CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+        topic4 / "CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
         "primary",
     ),
     "mastery_150": external_src(
         "Topic 4 Mastery 150 Marks",
-        DOWNLOADS_ROOT / "CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+        topic4 / "CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
         "assessment",
     ),
 }
@@ -311,7 +350,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark for correct terminology, plain-language explanation, and whether the learner can link each term to a real computer task.",
         leak_code="THEORY_RECALL",
         evidence=["12-term concept ladder", "three short scenario answers", "one-minute oral terminology check"],
-        progression=["ELIM 15: remove wrong or vague terms", "ELIM 18: choose the best definition from close distractors", "Level 4/5: explain why the term fits the scenario"],
+        progression=["Guided recovery: remove wrong or vague terms", "Supported application: choose the best definition from close distractors", "Independent exam proof: explain why the term fits the scenario"],
         primary_sources=[src("Section 1 Weak Learner Guide", topic1 / "Section 1" / "CPN5_Topic1_Section1_Computing_Concepts_Weak_Learner_Guide.docx", "primary")],
         support_sources=SUPPORT_SOURCES[1:],
         assessment_sources=[],
@@ -328,7 +367,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark role accuracy and whether the student explains function rather than memorising disconnected labels.",
         leak_code="THEORY_RECALL",
         evidence=["systems role table", "five clue-to-part justifications", "correction note"],
-        progression=["ELIM 15: remove wrong system role", "ELIM 18: match the role to the clue", "Level 4/5: justify the match using the scenario"],
+        progression=["Guided recovery: remove wrong system role", "Supported application: match the role to the clue", "Independent exam proof: justify the match using the scenario"],
         primary_sources=[src("Section 2 Weak Learner Guide", topic1 / "Section 2" / "CPN5_Topic1_Section2_Systems_Technologies_Weak_Learner_Guide.docx", "primary")],
         support_sources=SUPPORT_SOURCES[1:],
         assessment_sources=[],
@@ -345,7 +384,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark exact filenames, extensions, folder paths, before/after proof, and copy-vs-move explanation.",
         leak_code="FILE_MGMT",
         evidence=["folder screenshot", "before/after file list", "copy-vs-move explanation"],
-        progression=["ELIM 15: identify the required file action", "ELIM 18: execute the action exactly", "Level 4/5: verify path, name, and extension"],
+        progression=["Guided recovery: identify the required file action", "Supported application: execute the action exactly", "Independent exam proof: verify path, name, and extension"],
         primary_sources=[
             src("Section 3 Weak Learner Guide", topic1 / "Section 3" / "CPN5_Topic1_Section3_OS_File_Management_Weak_Learner_Guide.docx", "primary"),
             src("Section 3 Worked Example", topic1 / "Section 3" / "CPN5_Topic1_Section3B_File_Management_Worked_Example_CBT_Guide_v3.docx", "primary"),
@@ -365,7 +404,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark command choice, document structure, layout accuracy, object control, and visible correction discipline.",
         leak_code="WORD_LAYOUT",
         evidence=["finished Word output", "layout proof", "object/control proof"],
-        progression=["ELIM 15: identify the Word tool", "ELIM 18: apply the command accurately", "Level 4/5: verify output against instruction"],
+        progression=["Guided recovery: identify the Word tool", "Supported application: apply the command accurately", "Independent exam proof: verify output against instruction"],
         primary_sources=[
             src("4A Foundations", topic1 / "Section 4" / "CPN5_Topic1_Section4A_Word_Processing_Foundations_CBT_Guide.docx", "primary"),
             src("4B Formatting and Layout", topic1 / "Section 4" / "CPN5_Topic1_Section4B_Word_Processing_Formatting_Page_Layout_CBT_Guide.docx", "primary"),
@@ -386,7 +425,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark data-source selection, field placement, preview discipline, final output, and print/output readiness.",
         leak_code="MAIL_MERGE",
         evidence=["merge source proof", "field insertion proof", "final merged document"],
-        progression=["ELIM 15: identify source and output", "ELIM 18: insert merge fields correctly", "Level 4/5: finish and verify merge output"],
+        progression=["Guided recovery: identify source and output", "Supported application: insert merge fields correctly", "Independent exam proof: finish and verify merge output"],
         primary_sources=[
             src("Mail Merge Guide", topic1 / "Section 4" / "CPN5_Topic1_Section5_Mail_Merge_External_Data_CBT_Guide.docx", "primary"),
             src("Mail Merge Worked Example", topic1 / "Section 4" / "CPN5_Topic1_Section5B_Mail_Merge_Worked_Example_CBT_Guide.docx", "primary"),
@@ -406,7 +445,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark formulas, function choice, copied references, data handling, formatting, and verification comments.",
         leak_code="EXCEL_FUNCTIONS",
         evidence=["formula workbook", "function explanation", "challenge workbook"],
-        progression=["ELIM 15: identify the calculation", "ELIM 18: choose formula or function", "Level 4/5: copy, check, and explain the result"],
+        progression=["Guided recovery: identify the calculation", "Supported application: choose formula or function", "Independent exam proof: copy, check, and explain the result"],
         primary_sources=[
             src("6A Spreadsheet Foundations", topic1 / "Section 6" / "CPN5_Topic1_Section6A_Spreadsheet_Foundations_CBT_Guide.docx", "primary"),
             src("6A Worked Example", topic1 / "Section 6" / "CPN5_Topic1_Section6A1_Spreadsheet_Foundations_Worked_Example_CBT_Guide.docx", "primary"),
@@ -432,7 +471,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark notebook structure, file naming, evidence placement, retrieval speed, and explanation quality.",
         leak_code="FILE_MGMT",
         evidence=["notebook proof", "file management proof", "integration output"],
-        progression=["ELIM 15: identify evidence required", "ELIM 18: place proof correctly", "Level 4/5: retrieve and explain the proof"],
+        progression=["Guided recovery: identify evidence required", "Supported application: place proof correctly", "Independent exam proof: retrieve and explain the proof"],
         primary_sources=[
             src("7A Integration Guide", topic1 / "Section 7" / "CPN5_Topic1_Section7A_Notebook_File_Management_Integration_100_Marks_CBT_Guide.docx", "primary"),
             src("7B Worked Example", topic1 / "Section 7" / "CPN5_Topic1_Section7B_Notebook_File_Management_Worked_Example_CBT_Guide.docx", "primary"),
@@ -452,7 +491,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark honesty of weakness diagnosis, correctness of selected recovery action, and readiness proof.",
         leak_code="INSTRUCTION_CONTROL",
         evidence=["revision map", "weakness list", "next-action plan"],
-        progression=["ELIM 15: find the weak area", "ELIM 18: choose the correction path", "Level 4/5: prove readiness"],
+        progression=["Guided recovery: find the weak area", "Supported application: choose the correction path", "Independent exam proof: prove readiness"],
         primary_sources=[src("Topic 1 Consolidation Map", topic1 / "Section 8" / "CPN5_Topic1_Section8_Topic1_Consolidation_Revision_Map_CBT_Guide.docx", "primary")],
         support_sources=SUPPORT_SOURCES,
         assessment_sources=[],
@@ -469,7 +508,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Use the tracker to score readiness, identify leaks, and decide whether the learner can progress.",
         leak_code="TIME_DISCIPLINE",
         evidence=["mastery script", "rubric tracker", "readiness decision"],
-        progression=["ELIM 15: isolate weak sections", "ELIM 18: close repeated leaks", "Level 4/5: complete mastery proof"],
+        progression=["Guided recovery: isolate weak sections", "Supported application: close repeated leaks", "Independent exam proof: complete mastery proof"],
         primary_sources=[
             src("Mastery Assessment 300 Marks", topic1 / "Mastery Assessment" / "CPN5_Topic1_Ultimate_Mastery_Assessment_300_Marks.docx", "primary"),
             src("Master Readiness Framework", topic1 / "Mastery Assessment" / "CPN5_Topic1_Master_Map_Ultimate_Readiness_Framework.docx", "primary"),
@@ -489,7 +528,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark coverage clue reading, classification accuracy, and explanation discipline.",
         leak_code="THEORY_RECALL",
         evidence=["coverage-clue table", "worked example response", "challenge response"],
-        progression=["ELIM 15: remove wrong network type", "ELIM 18: match coverage clue", "Level 4/5: justify the classification"],
+        progression=["Guided recovery: remove wrong network type", "Supported application: match coverage clue", "Independent exam proof: justify the classification"],
         primary_sources=[
             src("1A Network Types Guide", topic2 / "Section_1" / "Section_1A" / "CPN5_Topic2_Section1_1A_A_Network_Types_Coverage_CBT_Guide.docx", "primary"),
             src("1A Worked Examples", topic2 / "Section_1" / "Section_1A" / "CPN5_Topic2_Section1_1A_B_Worked_Examples_LAN_MAN_WAN_CBT_Guide.docx", "primary"),
@@ -509,7 +548,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark scenario interpretation, device/component role, and architecture explanation.",
         leak_code="THEORY_RECALL",
         evidence=["architecture table", "component role answer", "40-mark challenge"],
-        progression=["ELIM 15: remove wrong component", "ELIM 18: match component to role", "Level 4/5: justify with scenario evidence"],
+        progression=["Guided recovery: remove wrong component", "Supported application: match component to role", "Independent exam proof: justify with scenario evidence"],
         primary_sources=[
             src("1B Network Architectures Guide", topic2 / "Section_1" / "Section_1B" / "CPN5_Topic2_Section1B_Network_Architectures_CBT_Guide.docx", "primary"),
             src("1B Worked Examples", topic2 / "Section_1" / "Section_1B" / "CPN5_Topic2_Section1B1_Worked_Examples_Network_Architectures_CBT_Guide.docx", "primary"),
@@ -529,7 +568,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark use-case reasoning, correct e-concept language, and scenario justification.",
         leak_code="INSTRUCTION_CONTROL",
         evidence=["e-concept summary", "network-use case table", "challenge response"],
-        progression=["ELIM 15: identify the network purpose", "ELIM 18: match reason to use case", "Level 4/5: defend benefit and risk"],
+        progression=["Guided recovery: identify the network purpose", "Supported application: match reason to use case", "Independent exam proof: defend benefit and risk"],
         primary_sources=[
             src("2A Digital Era Guide", topic2 / "Section_2" / "CPN5_Topic2_Section2A_Networks_Digital_Era_CBT_Guide_REGENERATED.docx", "primary"),
             src("2B Reasons for Networks Guide", topic2 / "Section_2" / "CPN5_Topic2_Section2B_Reasons_for_Using_Networks_CBT_Guide.docx", "primary"),
@@ -552,7 +591,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark concept accuracy, scenario justification, and whether the learner can correct repeated leak types.",
         leak_code="TIME_DISCIPLINE",
         evidence=["150-mark mastery", "revision map", "leak correction table"],
-        progression=["ELIM 15: isolate wrong concept", "ELIM 18: correct scenario matching", "Level 4/5: sustain timed explanation"],
+        progression=["Guided recovery: isolate wrong concept", "Supported application: correct scenario matching", "Independent exam proof: sustain timed explanation"],
         primary_sources=[
             src("Topic 2 Mastery 150 Marks", topic2 / "Section_2" / "CPN5_Topic2_Mastery_Assessment_150_Marks.docx", "primary"),
             src("Topic 2 Consolidation Map", topic2 / "Section_2" / "CPN5_Topic2_Section3_Consolidation_Revision_Map.docx", "primary"),
@@ -572,7 +611,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark correct application/plugin identification, scenario justification, and whether the learner avoids memorised one-word answers.",
         leak_code="THEORY_RECALL",
         evidence=["application-purpose table", "worked example corrections", "30-mark challenge response"],
-        progression=["ELIM 15: remove wrong application or plugin", "ELIM 18: match the use case to the tool", "Level 4/5: justify the choice using scenario evidence"],
+        progression=["Guided recovery: remove wrong application or plugin", "Supported application: match the use case to the tool", "Independent exam proof: justify the choice using scenario evidence"],
         primary_sources=[TOPIC4_SOURCES["1a_guide"], TOPIC4_SOURCES["1a_worked"]],
         support_sources=[SUPPORT_SOURCES[2]],
         assessment_sources=[TOPIC4_SOURCES["1a_challenge"]],
@@ -589,7 +628,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark scenario clue reading, correct classification, and quality of explanation.",
         leak_code="INSTRUCTION_CONTROL",
         evidence=["web-generation clue table", "scenario paragraph", "lecturer oral check"],
-        progression=["ELIM 15: remove wrong generation or behaviour", "ELIM 18: match the behaviour clue", "Level 4/5: explain what changed for the user"],
+        progression=["Guided recovery: remove wrong generation or behaviour", "Supported application: match the behaviour clue", "Independent exam proof: explain what changed for the user"],
         primary_sources=[TOPIC4_SOURCES["1b_guide"]],
         support_sources=[SUPPORT_SOURCES[2]],
         assessment_sources=[],
@@ -606,7 +645,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark terminology, platform-purpose classification, and whether the learner can justify safe use.",
         leak_code="THEORY_RECALL",
         evidence=["30-mark challenge response", "platform-purpose correction", "safe-use explanation"],
-        progression=["ELIM 15: identify the platform category", "ELIM 18: match platform to purpose", "Level 4/5: justify multimedia or safe-use decision"],
+        progression=["Guided recovery: identify the platform category", "Supported application: match platform to purpose", "Independent exam proof: justify multimedia or safe-use decision"],
         primary_sources=[TOPIC4_SOURCES["1c_challenge"]],
         support_sources=[SUPPORT_SOURCES[2]],
         assessment_sources=[TOPIC4_SOURCES["1c_challenge"]],
@@ -623,7 +662,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark service role, correct term use, and whether the learner separates service, device, and user action.",
         leak_code="THEORY_RECALL",
         evidence=["service-role table", "worked example response", "35-mark challenge response"],
-        progression=["ELIM 15: remove wrong service term", "ELIM 18: match service to role", "Level 4/5: explain why that service fits the scenario"],
+        progression=["Guided recovery: remove wrong service term", "Supported application: match service to role", "Independent exam proof: explain why that service fits the scenario"],
         primary_sources=[TOPIC4_SOURCES["2a_guide"], TOPIC4_SOURCES["2a_worked"]],
         support_sources=[SUPPORT_SOURCES[2]],
         assessment_sources=[TOPIC4_SOURCES["2a_challenge"]],
@@ -640,7 +679,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark classification, clue selection, and whether the explanation fits the website behaviour.",
         leak_code="INSTRUCTION_CONTROL",
         evidence=["static/dynamic classification table", "worked example corrections", "40-mark challenge response"],
-        progression=["ELIM 15: remove wrong website type", "ELIM 18: match behaviour clue", "Level 4/5: justify classification with evidence"],
+        progression=["Guided recovery: remove wrong website type", "Supported application: match behaviour clue", "Independent exam proof: justify classification with evidence"],
         primary_sources=[TOPIC4_SOURCES["2b_guide"], TOPIC4_SOURCES["2b_worked"]],
         support_sources=[SUPPORT_SOURCES[2]],
         assessment_sources=[TOPIC4_SOURCES["2b_challenge"]],
@@ -657,7 +696,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark concept distinction, scenario clue use, and whether the learner can explain user benefit and risk.",
         leak_code="INSTRUCTION_CONTROL",
         evidence=["mobile/e-commerce scenario table", "worked example response", "40-mark challenge response"],
-        progression=["ELIM 15: remove wrong service category", "ELIM 18: match service to user action", "Level 4/5: justify benefit and risk"],
+        progression=["Guided recovery: remove wrong service category", "Supported application: match service to user action", "Independent exam proof: justify benefit and risk"],
         primary_sources=[TOPIC4_SOURCES["2c_guide"], TOPIC4_SOURCES["2c_worked"]],
         support_sources=[SUPPORT_SOURCES[2]],
         assessment_sources=[TOPIC4_SOURCES["2c_challenge"]],
@@ -674,7 +713,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark source evaluation, reliability reasoning, and whether the learner can reject weak sources with evidence.",
         leak_code="VERIFICATION_DISCIPLINE",
         evidence=["source evaluation table", "worked example correction", "35-mark challenge response"],
-        progression=["ELIM 15: identify weak source clues", "ELIM 18: select the better source", "Level 4/5: justify reliability and usefulness"],
+        progression=["Guided recovery: identify weak source clues", "Supported application: select the better source", "Independent exam proof: justify reliability and usefulness"],
         primary_sources=[TOPIC4_SOURCES["3a_guide"], TOPIC4_SOURCES["3a_worked"]],
         support_sources=[SUPPORT_SOURCES[2]],
         assessment_sources=[TOPIC4_SOURCES["3a_challenge"]],
@@ -691,7 +730,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark query control, operator choice, website-evaluation criteria, and whether the learner can explain plagiarism risk in plain language.",
         leak_code="VERIFICATION_DISCIPLINE",
         evidence=["search operator table", "website evaluation paragraph", "45-mark challenge response"],
-        progression=["ELIM 15: identify the search need", "ELIM 18: choose the correct operator or evaluation criterion", "Level 4/5: justify the query and website decision"],
+        progression=["Guided recovery: identify the search need", "Supported application: choose the correct operator or evaluation criterion", "Independent exam proof: justify the query and website decision"],
         primary_sources=[TOPIC4_SOURCES["3b_guide"], TOPIC4_SOURCES["3b_worked"]],
         support_sources=[SUPPORT_SOURCES[2]],
         assessment_sources=[TOPIC4_SOURCES["3b_challenge"]],
@@ -708,7 +747,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Mark whether the learner connects definitions, examples, and scenario clues instead of listing labels without reasons.",
         leak_code="INSTRUCTION_CONTROL",
         evidence=["Topic 4 revision map", "keyword correction bank", "scenario clue table"],
-        progression=["ELIM 15: find the weak Topic 4 block", "ELIM 18: correct the clue-to-concept match", "Level 4/5: explain the answer path across sections"],
+        progression=["Guided recovery: find the weak Topic 4 block", "Supported application: correct the clue-to-concept match", "Independent exam proof: explain the answer path across sections"],
         primary_sources=[TOPIC4_SOURCES["section4_consolidation"]],
         support_sources=SUPPORT_SOURCES[2:],
         assessment_sources=[TOPIC4_SOURCES["3a_challenge"], TOPIC4_SOURCES["3b_challenge"], *RECENT_N5_EXAM_PATTERN_SOURCES],
@@ -725,7 +764,7 @@ GATES: list[GateSpec] = [
         lecturer_assessment="Use the mastery score, scenario explanations, and leak evidence to decide whether the learner progresses or returns to a targeted Topic 4 gate.",
         leak_code="TIME_DISCIPLINE",
         evidence=["150-mark mastery script", "leak correction table", "lecturer readiness decision"],
-        progression=["ELIM 15: isolate the weakest Topic 4 block", "ELIM 18: close repeated search, service, or evaluation leaks", "Level 4/5: sustain timed scenario reasoning across Topic 4"],
+        progression=["Guided recovery: isolate the weakest Topic 4 block", "Supported application: close repeated search, service, or evaluation leaks", "Independent exam proof: sustain timed scenario reasoning across Topic 4"],
         primary_sources=[TOPIC4_SOURCES["section4_consolidation"]],
         support_sources=SUPPORT_SOURCES[2:],
         assessment_sources=[TOPIC4_SOURCES["mastery_150"], *RECENT_N5_EXAM_PATTERN_SOURCES],
@@ -747,9 +786,9 @@ GATES: list[GateSpec] = [
             "one corrected weak buzzword answer",
         ],
         progression=[
-            "ELIM 15: remove vague technology labels and unsupported claims",
-            "ELIM 18: choose the best technology from close scenario distractors",
-            "Level 4/5: justify impact, risk, and use case in examiner language",
+            "Guided recovery: remove vague technology labels and unsupported claims",
+            "Supported application: choose the best technology from close scenario distractors",
+            "Independent exam proof: justify impact, risk, and use case in examiner language",
         ],
         primary_sources=[
             src("Topic 5 1A Emerging Tech Guide", topic5 / "CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx", "primary"),
@@ -782,9 +821,9 @@ GATES: list[GateSpec] = [
             "one ethical or prevention recommendation",
         ],
         progression=[
-            "ELIM 15: remove one-sided impact statements",
-            "ELIM 18: choose the strongest consequence from similar distractors",
-            "Level 4/5: defend a prevention or ethical action with scenario evidence",
+            "Guided recovery: remove one-sided impact statements",
+            "Supported application: choose the strongest consequence from similar distractors",
+            "Independent exam proof: defend a prevention or ethical action with scenario evidence",
         ],
         primary_sources=[
             src("Topic 5 1B ICT Impact Guide", topic5 / "CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx", "primary"),
@@ -818,9 +857,9 @@ GATES: list[GateSpec] = [
             "one corrected opinion-only answer",
         ],
         progression=[
-            "ELIM 15: remove opinion-only claims",
-            "ELIM 18: choose the strongest evidence-backed human consequence",
-            "Level 4/5: defend a balanced judgement in examiner language",
+            "Guided recovery: remove opinion-only claims",
+            "Supported application: choose the strongest evidence-backed human consequence",
+            "Independent exam proof: defend a balanced judgement in examiner language",
         ],
         primary_sources=[
             src("Topic 5 Human Race Debate", topic5 / "CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx", "primary"),
@@ -850,9 +889,9 @@ GATES: list[GateSpec] = [
             "method-vs-effect correction note",
         ],
         progression=[
-            "ELIM 15: remove broad cybercrime labels",
-            "ELIM 18: match the method to the scenario clue",
-            "Level 4/5: justify the method and likely consequence under time",
+            "Guided recovery: remove broad cybercrime labels",
+            "Supported application: match the method to the scenario clue",
+            "Independent exam proof: justify the method and likely consequence under time",
         ],
         primary_sources=[
             src("Topic 5 2A Cybercrime Guide", topic5 / "CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx", "primary"),
@@ -881,9 +920,9 @@ GATES: list[GateSpec] = [
             "type-and-reason answer paragraph",
         ],
         progression=[
-            "ELIM 15: remove mismatched crime types",
-            "ELIM 18: choose between close cybercrime distractors",
-            "Level 4/5: defend the type using exact scenario evidence",
+            "Guided recovery: remove mismatched crime types",
+            "Supported application: choose between close cybercrime distractors",
+            "Independent exam proof: defend the type using exact scenario evidence",
         ],
         primary_sources=[
             src("Topic 5 2B Cybercrime Types Guide", topic5 / "CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx", "primary"),
@@ -912,9 +951,9 @@ GATES: list[GateSpec] = [
             "generic-advice correction note",
         ],
         progression=[
-            "ELIM 15: remove generic safety advice",
-            "ELIM 18: match the prevention control to the effect",
-            "Level 4/5: defend the control with precise technical wording",
+            "Guided recovery: remove generic safety advice",
+            "Supported application: match the prevention control to the effect",
+            "Independent exam proof: defend the control with precise technical wording",
         ],
         primary_sources=[
             src("Topic 5 2C Effects Prevention Guide", topic5 / "CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx", "primary"),
@@ -943,9 +982,9 @@ GATES: list[GateSpec] = [
             "one corrected weak ethics answer",
         ],
         progression=[
-            "ELIM 15: remove vague right-or-wrong claims",
-            "ELIM 18: choose the ethical action from close options",
-            "Level 4/5: justify the decision using scenario evidence and technical wording",
+            "Guided recovery: remove vague right-or-wrong claims",
+            "Supported application: choose the ethical action from close options",
+            "Independent exam proof: justify the decision using scenario evidence and technical wording",
         ],
         primary_sources=[
             src("Topic 5 Ethics Guide", topic5 / "CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx", "primary"),
@@ -988,6 +1027,8 @@ def classify_file(path: Path, used_sources: set[str]) -> str:
 
 
 def gate_to_dict(gate: GateSpec) -> dict:
+    refs = [*gate.primary_sources, *gate.support_sources, *gate.assessment_sources]
+    missing_sources = [ref.relative_path for ref in refs if not source_path(ref).is_file()]
     primary_snippets: list[str] = []
     for ref in gate.primary_sources[:3]:
         primary_snippets.extend(read_docx_snippet(source_path(ref), 8))
@@ -995,6 +1036,8 @@ def gate_to_dict(gate: GateSpec) -> dict:
         primary_snippets = [gate.syllabus_focus, gate.learner_task]
 
     return {
+        "releaseState": "staged" if missing_sources else "ready",
+        "missingSources": missing_sources,
         "id": gate.id,
         "topic": gate.topic,
         "section": gate.section,
@@ -1007,7 +1050,7 @@ def gate_to_dict(gate: GateSpec) -> dict:
         "lecturerAssessment": gate.lecturer_assessment,
         "leakCode": gate.leak_code,
         "evidence": gate.evidence,
-        "progression": gate.progression,
+        "progression": nated_progression(gate.progression),
         "primarySources": [ref.__dict__ for ref in gate.primary_sources],
         "supportSources": [ref.__dict__ for ref in gate.support_sources],
         "assessmentSources": [ref.__dict__ for ref in gate.assessment_sources],
@@ -1033,6 +1076,8 @@ def build_manifest(gates: list[dict]) -> list[dict]:
     entries: list[dict] = []
     for path in sorted(N5_ROOT.rglob("*")):
         if not path.is_file():
+            continue
+        if is_transient_source(path):
             continue
         rel = n5_rel(path)
         classification = classify_file(path, used_sources)
@@ -1069,7 +1114,8 @@ def build_external_evidence(gates: list[dict]) -> list[dict]:
         entries.append(
             {
                 "relativePath": display_path,
-                "sourcePath": path.as_posix(),
+                "sourceOrigin": "external",
+                "sourceLocatorId": display_path,
                 "classification": ref["role"],
                 "used": True,
                 "snippetUsed": path.suffix.lower() == ".docx",
@@ -1201,7 +1247,7 @@ def write_html(gates: list[dict], staged_topic5_sources: list[dict]) -> None:
     <header>
       <div class="meta">Computer Practice N5 / Source-led gate library</div>
       <h1>Nated 5 gates built from textbook snippets</h1>
-      <p>The full uploaded sources stay out of the learner route. Each gate uses syllabus-aligned snippets, CBT framing, ELIM 15 to ELIM 18 to Level 4/5 progression, and lecturer-visible evidence checks.</p>
+      <p>The full uploaded sources stay out of the learner route. Each gate uses syllabus-aligned snippets, CBT framing, guided recovery to supported application to independent exam proof progression, and lecturer-visible evidence checks.</p>
     </header>
     <section class="workflow">
       <div><strong>Read</strong><p>Start with the extracted source snippet and syllabus focus.</p></div>
@@ -1256,10 +1302,10 @@ def write_manifest_md(manifest: list[dict], gates: list[dict], external_evidence
         lines.append(
             f"| {item['classification']} | {str(item['used']).lower()} | {str(item['snippetUsed']).lower()} | `{item['relativePath']}` | {item['sizeBytes']} | `{item['hash'][:12]}` | {item['reproducibilityStatus']} | {item['severity']} | {', '.join(item['promotedGateIds']) or '-'} |"
         )
-    lines.extend(["", "## External Topic 4 Primary Evidence", "", "| Classification | Snippet | File | Source | Size | Hash | Reproducibility | Severity | Promoted Gates |", "| --- | --- | --- | --- | ---: | --- | --- | --- | --- |"])
+    lines.extend(["", "## External Primary Evidence", "", "| Classification | Snippet | File | Locator | Size | Hash | Reproducibility | Severity | Promoted Gates |", "| --- | --- | --- | --- | ---: | --- | --- | --- | --- |"])
     for item in external_evidence:
         lines.append(
-            f"| {item['classification']} | {str(item['snippetUsed']).lower()} | `{item['relativePath']}` | `{item['sourcePath']}` | {item['sizeBytes']} | `{item['hash'][:12]}` | {item['reproducibilityStatus']} | {item['severity']} | {', '.join(item['promotedGateIds']) or '-'} |"
+            f"| {item['classification']} | {str(item['snippetUsed']).lower()} | `{item['relativePath']}` | `{item['sourceLocatorId']}` | {item['sizeBytes']} | `{item['hash'][:12]}` | {item['reproducibilityStatus']} | {item['severity']} | {', '.join(item['promotedGateIds']) or '-'} |"
         )
     MANIFEST_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -1385,11 +1431,27 @@ def write_docx(gates: list[dict], staged_topic5_sources: list[dict]) -> None:
 
 def main() -> None:
     gates = [gate_to_dict(gate) for gate in GATES]
+    previous_missing: set[str] = set()
+    if DATA_OUT.exists():
+        previous_data = json.loads(DATA_OUT.read_text(encoding="utf-8"))
+        previous_missing = {
+            source
+            for gate in previous_data.get("gates", [])
+            for source in gate.get("missingSources", [])
+        }
+    current_missing = {source for gate in gates for source in gate["missingSources"]}
+    unexpected_missing = sorted(current_missing - previous_missing)
+    if unexpected_missing:
+        raise FileNotFoundError(
+            "Generation stopped because previously available Nated_5 sources disappeared:\n- "
+            + "\n- ".join(unexpected_missing)
+        )
     manifest = build_manifest(gates)
     external_evidence = build_external_evidence(gates)
     staged_topic5_sources = build_staged_topic5_sources()
     write_json(gates, manifest, external_evidence, staged_topic5_sources)
-    write_html(gates, staged_topic5_sources)
+    ready_gates = [gate for gate in gates if gate["releaseState"] == "ready"]
+    write_html(ready_gates, staged_topic5_sources)
     write_manifest_md(manifest, gates, external_evidence, staged_topic5_sources)
     write_critic_md(gates, manifest, external_evidence, staged_topic5_sources)
     write_exam_md()
@@ -1397,7 +1459,7 @@ def main() -> None:
     for path in (LECTURER_DOCX, MANIFEST_MD, CRITIC_MD, EXAM_MD):
         shutil.copyfile(path, PUBLIC_OUT.parent / path.name)
     print(
-        f"Generated {len(gates)} Nated_5 gates, {len(manifest)} manifest entries, {len(external_evidence)} external Topic 4 evidence entries, and {len(staged_topic5_sources)} staged Topic 5 source groups."
+        f"Generated {len(gates)} Nated_5 gates ({len(ready_gates)} ready), {len(manifest)} manifest entries, {len(external_evidence)} external Topic 4 evidence entries, and {len(staged_topic5_sources)} staged Topic 5 source groups."
     )
 
 

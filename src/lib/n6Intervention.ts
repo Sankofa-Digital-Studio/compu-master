@@ -2,7 +2,7 @@ import type { InterventionAssessment } from "@/lib/n5Intervention";
 import type { InterventionQuestion } from "@/lib/n5Intervention";
 import { getAssessmentResourcePlan } from "@/lib/contentRegistry";
 import { getAssessmentEvidencePlan } from "@/lib/contentRegistry";
-import { nated6Gates, type Nated6Gate } from "@/lib/nated6GateLibrary";
+import { nated6ReadyGates, type Nated6Gate } from "@/lib/nated6GateLibrary";
 import type { LeakCode } from "@/lib/interventionAttempt";
 import type { RubricCategoryCode } from "@/lib/interventionAttempt";
 
@@ -101,7 +101,7 @@ function buildNated6QuestionBank(gate: Nated6Gate): InterventionQuestion[] {
       options: buildDistractors(cue, gate),
       correctIndex: 0,
       leak: index === 0 ? "TIME_DISCIPLINE" : gateLeak,
-      rationale: "The N6 source-led flow must move from ELIM 15 to ELIM 18 to Level 4/5 before release.",
+      rationale: "The N6 source-led flow must move from Guided recovery to Supported application to Independent exam proof before release.",
       rubricCategory: "TIME_CONTROL" as RubricCategoryCode,
       marks: 1,
     })),
@@ -753,5 +753,5 @@ export const n6Assessments: InterventionAssessment[] = [
       },
     ],
   },
-  ...buildNated6GateAssessments(nated6Gates),
+  ...buildNated6GateAssessments(nated6ReadyGates),
 ];

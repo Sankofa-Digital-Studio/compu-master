@@ -169,14 +169,6 @@ const DEFAULT_ROSTER: Array<{
   firstName: string;
   lastName: string;
 }> = [
-  { subjectCode: "n5", allocatedNumber: "N5001", firstName: "Bohlokwa", lastName: "" },
-  { subjectCode: "n5", allocatedNumber: "N5002", firstName: "Naledi", lastName: "" },
-  { subjectCode: "n5", allocatedNumber: "N5003", firstName: "Tumelo", lastName: "" },
-  { subjectCode: "n5", allocatedNumber: "N5004", firstName: "Lucky", lastName: "" },
-  { subjectCode: "n6", allocatedNumber: "N6001", firstName: "Nhlapho", lastName: "" },
-  { subjectCode: "n6", allocatedNumber: "N6002", firstName: "Chabedi", lastName: "" },
-  { subjectCode: "cat", allocatedNumber: "CAT001", firstName: "Karabelo", lastName: "" },
-  { subjectCode: "cat", allocatedNumber: "CAT002", firstName: "Tshepang", lastName: "" },
   { subjectCode: "n5", allocatedNumber: "N5OTTO1", firstName: "Mr", lastName: "Otto" },
   { subjectCode: "n6", allocatedNumber: "N6OTTO1", firstName: "Mr", lastName: "Otto" },
   { subjectCode: "cat", allocatedNumber: "CATOTTO1", firstName: "Mr", lastName: "Otto" },

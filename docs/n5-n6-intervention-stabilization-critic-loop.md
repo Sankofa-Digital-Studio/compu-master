@@ -37,7 +37,7 @@ Scope: N5 Topic 5 first slice, N6 Modules 2-5 source-led gates, production Cypre
 | --- | --- | --- | --- |
 | Systems analyst | N6 gates are visible, catalogued, asset-backed, and tested through a production-mode Cypress runner with individual telemetry submissions for Modules 2-5. | Module 3-5 simulator depth is still thinner than Module 2 practical recovery. | High |
 | Lecturer | Gate cards show lecturer evidence and leak identifiers; DOCX lecturer pack remains available. | Lecturer scripts for remaining N5 Topic 5 subgroups need the same depth as the first live slice. | Medium |
-| Learner | N6 learners can find their dedicated gate route and follow ELIM 15, ELIM 18, Level 4/5 progression. | In-app attempt UI still depends on existing exam route patterns; `/n6-gates` is a guided launch page, not a full simulator screen. | High |
+| Learner | N6 learners can find their dedicated gate route and follow Guided recovery, Supported application, Independent exam proof progression. | In-app attempt UI still depends on existing exam route patterns; `/n6-gates` is a guided launch page, not a full simulator screen. | High |
 | QA/release | Cypress validates route health, N6 catalog, N6 resource delivery, access-code rejection, redaction, teacher access, and N6 telemetry against a fresh production build. | Browser visual assertions are functional, not pixel or accessibility audits. | Medium |
 | Security/privacy | Public roster redaction and wrong-code rejection are covered in Cypress; student attempt scope is exercised through valid N6 claim. | Durable identity hardening, rate-limit tuning, and production storage guarantees remain separate rollout work. | High |
 

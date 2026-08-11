@@ -120,7 +120,7 @@ def build():
         [
             ["Subject", "Computer Practice N5"],
             ["Live gate", "gate-01b2 - Topic 2 Network Components Gate"],
-            ["Student path", "ELIM 15 -> ELIM 18 -> Level 4/5"],
+            ["Student path", "Guided recovery -> Supported application -> Independent exam proof"],
             ["IED note", "Not used for N5; reserve IED for NSC/CAT paths."],
         ],
     )

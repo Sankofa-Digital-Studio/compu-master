@@ -9,6 +9,8 @@ export type Nated5SourceRef = {
 };
 
 export type Nated5Gate = {
+  releaseState: "ready" | "staged";
+  missingSources: string[];
   id: string;
   topic: "Topic 1" | "Topic 2" | "Topic 4" | "Topic 5";
   section: string;
@@ -54,6 +56,8 @@ export type Nated5StagedSourceGroup = {
 };
 
 export const nated5Gates = nated5Data.gates as Nated5Gate[];
+export const nated5ReadyGates = nated5Gates.filter((gate) => gate.releaseState === "ready");
+export const nated5StagedGates = nated5Gates.filter((gate) => gate.releaseState === "staged");
 export const nated5Manifest = nated5Data.manifest as Nated5ManifestEntry[];
 export const nated5GeneratedAt = nated5Data.generatedAt;
 export const nated5SyllabusSource = nated5Data.syllabusSource;

@@ -65,7 +65,7 @@ export type SourceLedGateReadinessAudit = {
   markingContractReady: boolean;
   cypressCovered: boolean;
   mobileA11yCovered: boolean;
-  releaseState: "ready" | "blocked";
+  releaseState: "ready" | "staged" | "blocked";
   blockers: string[];
 };
 
@@ -87,6 +87,8 @@ function buildSourceLedGateReadiness(): SourceLedGateReadinessAudit[] {
       primarySources: Array<{ relative_path: string }>;
       supportSources: Array<{ relative_path: string }>;
       assessmentSources: Array<{ relative_path: string }>;
+      releaseState?: "ready" | "staged";
+      missingSources?: string[];
     }>,
     manifest: Array<{
       relativePath: string;
@@ -109,6 +111,7 @@ function buildSourceLedGateReadiness(): SourceLedGateReadinessAudit[] {
         sourceClassified &&
         manifestRows.every(
           (item) =>
+            item.reproducibilityStatus !== "missing" &&
             item.severity !== "critical" &&
             typeof item.reproducibilityStatus === "string" &&
             item.reproducibilityStatus.length > 0
@@ -131,6 +134,7 @@ function buildSourceLedGateReadiness(): SourceLedGateReadinessAudit[] {
         !markingContractReady ? "marking_contract_missing" : "",
         !cypressCovered ? "cypress_coverage_missing" : "",
         !mobileA11yCovered ? "mobile_a11y_coverage_missing" : "",
+        ...(gate.missingSources ?? []).map((source) => `missing_source:${source}`),
       ].filter(Boolean);
 
       return {
@@ -144,7 +148,7 @@ function buildSourceLedGateReadiness(): SourceLedGateReadinessAudit[] {
         markingContractReady,
         cypressCovered,
         mobileA11yCovered,
-        releaseState: blockers.length ? "blocked" : "ready",
+        releaseState: gate.releaseState === "staged" ? "staged" : blockers.length ? "blocked" : "ready",
         blockers,
       } satisfies SourceLedGateReadinessAudit;
     });

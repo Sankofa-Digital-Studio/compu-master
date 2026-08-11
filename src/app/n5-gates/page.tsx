@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  nated5Gates,
+  nated5ReadyGates,
+  nated5StagedGates,
   nated5GeneratedAt,
   nated5PastPaperMastery,
   nated5SyllabusSource,
@@ -88,7 +89,7 @@ function GateCard({ gate }: { gate: Nated5Gate }) {
         </div>
         <div>
           <div className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
-            ELIM Progression
+            NATED Progression
           </div>
           <div className="mt-2 grid gap-2 sm:grid-cols-3">
             {gate.progression.map((item) => (
@@ -117,14 +118,14 @@ function GateCard({ gate }: { gate: Nated5Gate }) {
 }
 
 export default function N5GatesPage() {
-  const topic1Count = nated5Gates.filter((gate) => gate.topic === "Topic 1").length;
-  const topic2Count = nated5Gates.filter((gate) => gate.topic === "Topic 2").length;
-  const topic4Count = nated5Gates.filter((gate) => gate.topic === "Topic 4").length;
+  const topic1Count = nated5ReadyGates.filter((gate) => gate.topic === "Topic 1").length;
+  const topic2Count = nated5ReadyGates.filter((gate) => gate.topic === "Topic 2").length;
+  const topic4Count = nated5ReadyGates.filter((gate) => gate.topic === "Topic 4").length;
   const topicJumpGroups = useMemo(
     () =>
       topicOrder.map((topic) => ({
       topic,
-      gates: nated5Gates.filter((gate) => gate.topic === topic),
+      gates: nated5ReadyGates.filter((gate) => gate.topic === topic),
       })),
     []
   );
@@ -133,7 +134,7 @@ export default function N5GatesPage() {
   const activeGroup = topicJumpGroups.find((group) => group.topic === activeTopic);
   const activeTopicGates = activeGroup?.gates ?? [];
   const [activeGateId, setActiveGateId] = useState(
-    activeTopicGates[0]?.id ?? nated5Gates[0]?.id ?? ""
+    activeTopicGates[0]?.id ?? nated5ReadyGates[0]?.id ?? ""
   );
   const activeGate =
     activeTopicGates.find((gate) => gate.id === activeGateId) ?? activeTopicGates[0];
@@ -178,7 +179,7 @@ export default function N5GatesPage() {
               <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600 dark:text-slate-300">
                 Open the gate that matches your current route, read the small source clue,
                 complete the learner task, and submit the evidence listed on the card. The
-                lecturer-only files stay out of this view.
+                lecturer-only files stay out of this view. {nated5StagedGates.length} source-led gates remain staged until missing evidence is supplied.
               </p>
               <p className="mt-3 text-sm leading-6 text-slate-500">
                 Syllabus source: {nated5SyllabusSource}. Generated: {nated5GeneratedAt}.

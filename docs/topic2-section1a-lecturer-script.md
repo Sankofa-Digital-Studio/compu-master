@@ -69,9 +69,9 @@ Use these frames consistently.
 
 Topic 2 Section 1A should move in this order:
 
-1. **ELIM 15**: remove impossible options. If the clue is one room, remove MAN and WAN first.
-2. **ELIM 18**: choose the strongest remaining option using evidence from the scenario.
-3. **Level 4/5**: give the final answer with a reason. The minimum answer is type plus coverage clue.
+1. **Guided recovery**: remove impossible options. If the clue is one room, remove MAN and WAN first.
+2. **Supported application**: choose the strongest remaining option using evidence from the scenario.
+3. **Independent exam proof**: give the final answer with a reason. The minimum answer is type plus coverage clue.
 4. **IED**: not used for N5. Keep IED for NSC/CAT paths only.
 
 ## Automated Marking Map

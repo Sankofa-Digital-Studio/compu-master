@@ -8,7 +8,7 @@
 } from "@/lib/interventionAttempt";
 import { getAssessmentResourcePlan } from "@/lib/contentRegistry";
 import { getAssessmentEvidencePlan } from "@/lib/contentRegistry";
-import { nated5Gates, type Nated5Gate } from "@/lib/nated5GateLibrary";
+import { nated5ReadyGates, type Nated5Gate } from "@/lib/nated5GateLibrary";
 
 export type InterventionQuestion = {
   id: string;
@@ -241,7 +241,7 @@ function buildNated5QuestionBank(gate: Nated5Gate): InterventionQuestion[] {
       options: buildDistractors(cue, gate),
       correctIndex: 0,
       leak: index === 0 ? "TIME_DISCIPLINE" : gateLeak,
-      rationale: "The source-led flow must move from ELIM 15 to ELIM 18 to Level 4/5 before release.",
+      rationale: "The source-led flow must move from Guided recovery to Supported application to Independent exam proof before release.",
       rubricCategory: "TIME_CONTROL" as RubricCategoryCode,
       marks: 1,
     })),
@@ -588,9 +588,9 @@ const coreN5Assessments: InterventionAssessment[] = [
       "Internet: treated as a global WAN context in this N5 section.",
     ],
     progressionSteps: [
-      "ELIM 15: remove impossible options by checking whether the scenario is local, city-wide, or wide-area.",
-      "ELIM 18: choose the best remaining network type and attach the coverage clue.",
-      "Level 4/5: write a complete classification answer with the network type, clue, and one-sentence reason.",
+      "Guided recovery: remove impossible options by checking whether the scenario is local, city-wide, or wide-area.",
+      "Supported application: choose the best remaining network type and attach the coverage clue.",
+      "Independent exam proof: write a complete classification answer with the network type, clue, and one-sentence reason.",
     ],
     studyGuideReference: [
       "Topic 2 Section 1A student CBT guide",
@@ -713,9 +713,9 @@ const coreN5Assessments: InterventionAssessment[] = [
       "Router/modem: links the local network to other networks or Internet access.",
     ],
     progressionSteps: [
-      "ELIM 15: remove components that do not match the role clue.",
-      "ELIM 18: choose the device or role that best matches the scenario action.",
-      "Level 4/5: write the component name with the scenario role that proves it.",
+      "Guided recovery: remove components that do not match the role clue.",
+      "Supported application: choose the device or role that best matches the scenario action.",
+      "Independent exam proof: write the component name with the scenario role that proves it.",
     ],
     studyGuideReference: [
       "Topic 2 Section 1B student CBT guide",
@@ -2010,7 +2010,7 @@ const coreN5Assessments: InterventionAssessment[] = [
 
 export const n5Assessments: InterventionAssessment[] = [
   ...coreN5Assessments,
-  ...buildNated5GateAssessments(nated5Gates),
+  ...buildNated5GateAssessments(nated5ReadyGates),
 ];
 
 function buildRubricScores(assessment: InterventionAssessment, attempt: AttemptState) {

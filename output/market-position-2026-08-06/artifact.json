@@ -1,0 +1,331 @@
+{
+  "surface": "report",
+  "manifest": {
+    "version": 1,
+    "surface": "report",
+    "title": "Computer Mastery in the South African EdTech Market",
+    "description": "A decision-ready comparison of the current product scope with South African education platforms and institutional requirements.",
+    "generatedAt": "2026-08-06T12:00:00+02:00",
+    "filters": [],
+    "cards": [],
+    "charts": [
+      {
+        "id": "readiness_chart",
+        "title": "Current readiness by commercial requirement",
+        "subtitle": "Analyst assessment: 1 = not established; 5 = pilot-ready evidence",
+        "type": "bar",
+        "dataset": "readiness_profile",
+        "sourceId": "combined_evidence",
+        "valueFormat": "number",
+        "encodings": {
+          "x": {
+            "field": "dimension",
+            "type": "nominal",
+            "label": "Commercial requirement"
+          },
+          "y": {
+            "field": "readiness_score",
+            "type": "quantitative",
+            "label": "Readiness score (1-5)"
+          },
+          "tooltip": [
+            {
+              "field": "readiness_label",
+              "type": "nominal",
+              "label": "Assessment"
+            },
+            {
+              "field": "evidence",
+              "type": "nominal",
+              "label": "Evidence"
+            }
+          ]
+        }
+      }
+    ],
+    "tables": [],
+    "sources": [
+      {
+        "id": "repo_audit",
+        "label": "Computer Mastery project scope audit",
+        "path": "output/project-scope-audit-2026-08-06.md"
+      },
+      {
+        "id": "dbe_caps",
+        "label": "Department of Basic Education CAPS",
+        "path": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements%28CAPS%29/tabid/420/Default.aspx"
+      },
+      {
+        "id": "dhet_nated",
+        "label": "DHET Revised Report 191 Computer Practice curriculum",
+        "path": "https://www.dhet.gov.za/Revised%20Report%20191%20Nated%20Syllabus/Business%20Studies/2025-2026/N4-N6%20Computer%20Practice%20Introductory_Final%202021.pdf"
+      },
+      {
+        "id": "stats_sa",
+        "label": "Statistics South Africa General Household Survey 2025",
+        "path": "https://www.statssa.gov.za/publications/P0318/P03182025.pdf"
+      },
+      {
+        "id": "combined_evidence",
+        "label": "Repository and South African market evidence synthesis",
+        "path": "output/market-position-2026-08-06/artifact.json"
+      }
+    ],
+    "blocks": [
+      {
+        "id": "title",
+        "type": "markdown",
+        "body": "# Computer Mastery in the South African EdTech Market"
+      },
+      {
+        "id": "executive_summary",
+        "type": "markdown",
+        "body": "## Executive Summary\n\n- **It is promising as a specialist intervention product, not yet competitive as a complete institutional system.** Its strongest capability is the controlled loop from assessment to leak identification, targeted recovery and lecturer release.\n- **The South African context strengthens the niche.** CAT is formally governed through CAPS, Computer Practice N4-N6 remains part of the DHET Report 191 environment, and TVET digital transformation is an active policy direction.\n- **The product should sit beside an LMS or college administration system.** Moodle-based college systems, Snapplify, Siyavula and local learner-management products already cover course delivery, libraries, enrolment, moderation or institutional reporting more comprehensively.\n- **Commercial readiness is still conditional.** Missing content packages, unproven production durability, oversized application modules and incomplete build/accessibility evidence prevent a responsible multi-campus claim today."
+      },
+      {
+        "id": "positioning_finding",
+        "type": "markdown",
+        "body": "## The strongest position is between an LMS and a tutoring platform\n\nComputer Mastery should not try to beat Moodle or Snapplify at broad learning delivery, MySpace-Edu at institutional enrolment and compliance, or Siyavula at large-scale adaptive question supply. Its defendable role is narrower: **a curriculum- and examination-specific intervention engine that tells a lecturer what a learner is getting wrong, assigns a corrective route, and controls progression.**\n\nThat is a meaningful distinction because most general platforms record completion and marks, while this project attempts to encode misconception or leak identifiers, lecturer evidence, recovery tasks and release prerequisites. The product is therefore best sold as an intervention layer or specialist subject application, with exports or integrations into the institution's existing systems."
+      },
+      {
+        "id": "south_african_context",
+        "type": "markdown",
+        "sourceId": "stats_sa",
+        "body": "## South Africa rewards mobile-first specialisation, but punishes heavy infrastructure assumptions\n\nStatistics South Africa reports that **85.6% of households had some form of internet access in 2025**, but only **20.6% had fixed internet at home**; **78.9% accessed the internet through mobile devices**. This is a strong argument for a compact mobile web/PWA experience, resumable assessments, low-bandwidth assets and lecturer-mediated classroom use. It is not evidence that every learner has an individual modern device, affordable continuous data or reliable connectivity.\n\nThe product's current responsive web direction is appropriate, but commercial claims should require measured page weight, offline recovery, slow-network testing, shared-device session controls and zero-rated or institution-sponsored access options."
+      },
+      {
+        "id": "curriculum_context",
+        "type": "markdown",
+        "body": "## Curriculum alignment is a real advantage only when source integrity is operational\n\nThe Department of Basic Education maintains CAPS as the governing curriculum and assessment framework for Grades 10-12, including CAT amendments. DHET's revised Report 191 material confirms a defined Computer Practice curriculum for the NATED environment. This gives Computer Mastery a credible local alignment opportunity that broad international platforms cannot supply out of the box.\n\nHowever, alignment must be provable. The current repository audit found that N5 and N6 marking self-tests pass while both source-content contracts fail because referenced files or directories are missing. Until source packs, manifests, lecturer scripts and live gates regenerate from one controlled source, curriculum alignment is an intention with partial evidence rather than a production guarantee."
+      },
+      {
+        "id": "readiness_interpretation",
+        "type": "markdown",
+        "body": "## The product is closest to pilot-ready in assessment logic, not institutional operations`n`nThe readiness profile below is an analyst judgement based on the reviewed repository and market requirements, not a measured customer score. It shows the strategic imbalance clearly: the product has meaningful curriculum and assessment depth, while integration, compliance and operational trust remain much earlier. **The implication is to run a bounded departmental pilot, not sell an all-in-one institutional replacement.**"
+      },
+      {
+        "id": "readiness_chart_block",
+        "type": "chart",
+        "chartId": "readiness_chart"
+      },
+      {
+        "id": "market_reality",
+        "type": "markdown",
+        "body": "## Existing South African systems are stronger around the institution\n\nSnapplify offers large content libraries, integrations, single sign-on, institutional administration and zero-rated access in South Africa. Siyavula offers extensive question generation, automatic marking, instant feedback and teacher progress tools, although its primary public subject focus is Mathematics and Physical Sciences. Moodle and Moodle-powered college environments already support course materials, submissions, communication and general assessment. MySpace-Edu explicitly targets South African TVET and training-provider enrolment, moderation, portfolios of evidence and SETA/QCTO reporting.\n\nComputer Mastery therefore loses if evaluated as an all-in-one LMS, student-information system or general digital library. It fares better when evaluated on **Computer Practice/CAT diagnostic depth, corrective routing and lecturer-controlled readiness decisions**."
+      },
+      {
+        "id": "recommendations",
+        "type": "markdown",
+        "body": "## Recommended next steps\n\n1. **Position the product as a specialist intervention layer.** Lead with N5/N6 Computer Practice and CAT exam readiness, not generic e-learning.\n2. **Complete one narrow institutional pilot before widening scope.** Use one lecturer, one subject, one cohort and one term; compare baseline marks, repeated leak rates, recovery completion and lecturer time.\n3. **Repair source integrity and durability first.** Content contracts, deployment storage, backup/restore, privacy, role audit and bounded CI must pass before multi-campus selling.\n4. **Design for mobile constraints.** Cap page weight, support interruption/resume, reduce long screens and test shared-device logout/session recovery.\n5. **Integrate instead of duplicating.** Prioritise CSV/API exports for roster, marks, intervention evidence and audit logs; defer feeds, chat, calendars, video, full SIS and general libraries.\n6. **Prove the human advantage.** Measure whether leak-driven recovery helps lecturers intervene faster and learners reduce repeated errors. That outcome, not the volume of features, should become the product claim."
+      },
+      {
+        "id": "further_questions",
+        "type": "markdown",
+        "body": "## Questions that determine commercial viability\n\n- Can the product reduce repeated misconception or leak rates relative to ordinary revision?\n- How much lecturer time does the intervention cockpit save per class each week?\n- Can a learner complete the critical journey on an entry-level Android phone with intermittent mobile data?\n- Which system will remain authoritative for enrolment, official marks, moderation and certification?\n- Does the target institution require POPIA documentation, data residency, SSO, TVETMIS/SIS exports or formal assessment moderation?\n- Will the first buyer be a lecturer, department, college, provincial structure or private training provider? The required product and sales cycle differ substantially."
+      },
+      {
+        "id": "caveats",
+        "type": "markdown",
+        "body": "## Caveats and assumptions\n\nThis is a feature- and context-based assessment, not a market-share study or procurement recommendation. Competitor claims are drawn from current official or vendor-authored product pages and were not independently penetration-tested. The repository assessment reflects the checkout reviewed on 6 August 2026; it does not prove the state of any private deployment. No controlled learner-outcome, retention, willingness-to-pay or lecturer-time dataset was available, so commercial viability remains **provisional until a measured pilot is completed**."
+      }
+    ]
+  },
+  "snapshot": {
+    "version": 1,
+    "generatedAt": "2026-08-06T12:00:00+02:00",
+    "status": "ready",
+    "datasets": {
+      "competitive_position": [
+        {
+          "position_order": 1,
+          "category": "General LMS / college LMS",
+          "existing_strength": "Course delivery, submissions, communication, enrolment integration and broad administration",
+          "computer_mastery_position": "Too narrow and not institution-ready",
+          "decision": "Integrate; do not replace"
+        },
+        {
+          "position_order": 2,
+          "category": "Digital library / content ecosystem",
+          "existing_strength": "Large licensed catalogues, SSO, integrations, analytics and zero-rated access",
+          "computer_mastery_position": "Small curated source archive with deeper subject logic",
+          "decision": "Link or partner; do not duplicate catalogue scale"
+        },
+        {
+          "position_order": 3,
+          "category": "Adaptive practice platform",
+          "existing_strength": "Large question banks, instant feedback, automatic marking and mature teacher reporting",
+          "computer_mastery_position": "Narrower content, but stronger lecturer-gated leak and recovery framing for its subjects",
+          "decision": "Differentiate on exam-specific intervention"
+        },
+        {
+          "position_order": 4,
+          "category": "TVET learner/compliance management",
+          "existing_strength": "Enrolment, assessor/moderator workflows, portfolios, certification and regulatory reporting",
+          "computer_mastery_position": "No complete institutional or compliance lifecycle",
+          "decision": "Export evidence into the authoritative system"
+        },
+        {
+          "position_order": 5,
+          "category": "CAT / NATED Computer Practice intervention",
+          "existing_strength": "Fragmented across lecturer notes, past papers, generic LMS quizzes and manual remediation",
+          "computer_mastery_position": "Potentially differentiated through source-led CBT gates, leak identifiers, targeted recovery and release control",
+          "decision": "Own this niche and prove outcomes"
+        }
+      ],
+      "south_african_fit": [
+        {
+          "priority_order": 1,
+          "dimension": "Curriculum relevance",
+          "fit": "High",
+          "readiness": "Medium",
+          "evidence": "CAT CAPS and DHET Computer Practice curricula create a clear local target, but source contracts currently fail."
+        },
+        {
+          "priority_order": 2,
+          "dimension": "Mobile and data context",
+          "fit": "High",
+          "readiness": "Medium-low",
+          "evidence": "Mobile internet access dominates; responsive UI exists, but low-data, offline and device-matrix proof is incomplete."
+        },
+        {
+          "priority_order": 3,
+          "dimension": "Lecturer intervention need",
+          "fit": "High",
+          "readiness": "Medium",
+          "evidence": "Leak tracking and release control are implemented; the 4,256-line admin surface is not yet an efficient classroom cockpit."
+        },
+        {
+          "priority_order": 4,
+          "dimension": "Institutional integration",
+          "fit": "Required",
+          "readiness": "Low",
+          "evidence": "No proven SIS/TVETMIS/SSO integration or authoritative institutional data boundary."
+        },
+        {
+          "priority_order": 5,
+          "dimension": "Assessment and recovery depth",
+          "fit": "High",
+          "readiness": "Medium-high",
+          "evidence": "Access isolation and N5/N6 marking tests pass; content availability and richer simulations remain incomplete."
+        },
+        {
+          "priority_order": 6,
+          "dimension": "Compliance and operational trust",
+          "fit": "Required",
+          "readiness": "Low",
+          "evidence": "Production durability, POPIA governance, moderation workflow and multi-campus audit evidence are not established."
+        }
+      ],
+      "recommended_positioning": [
+        {
+          "priority_order": 1,
+          "action": "Build",
+          "decision": "Leak taxonomy, CBT gates, targeted recovery, lecturer next-action queue and local curriculum provenance."
+        },
+        {
+          "priority_order": 2,
+          "action": "Integrate",
+          "decision": "Roster, official marks, SSO, moderation evidence, TVETMIS/SIS exports and content-library links."
+        },
+        {
+          "priority_order": 3,
+          "action": "Defer",
+          "decision": "Chat, calendars, video, generic course building, full enrolment, certification and a broad content marketplace."
+        },
+        {
+          "priority_order": 4,
+          "action": "Validate",
+          "decision": "Outcome improvement, lecturer time saved, repeated-leak reduction, mobile completion and willingness to pay."
+        }
+      ],
+      "readiness_profile": [
+        {
+          "dimension": "Assessment",
+          "readiness_score": 4,
+          "readiness_label": "Pilot foundation",
+          "evidence": "Access and marking tests pass."
+        },
+        {
+          "dimension": "Curriculum",
+          "readiness_score": 3,
+          "readiness_label": "Incomplete",
+          "evidence": "Source contracts currently fail."
+        },
+        {
+          "dimension": "Mobile",
+          "readiness_score": 2,
+          "readiness_label": "Early",
+          "evidence": "Offline and slow-network proof is missing."
+        },
+        {
+          "dimension": "Institution",
+          "readiness_score": 1,
+          "readiness_label": "Not established",
+          "evidence": "Integration and compliance proof is missing."
+        }
+      ]
+    },
+    "accessIssues": []
+  },
+  "sources": [
+    {
+      "id": "repo_audit",
+      "query": {
+        "engine": "document_review",
+        "description": "Review of the current repository scope, incomplete work and verification outcomes.",
+        "url": "https://github.com/OhhttooeXCIV/computer-master-class",
+        "executed_at": "2026-08-06T11:00:00+02:00"
+      }
+    },
+    {
+      "id": "dbe_caps",
+      "query": {
+        "engine": "web",
+        "description": "Official Department of Basic Education CAPS framework and CAT amendment listing.",
+        "url": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements%28CAPS%29/tabid/420/Default.aspx",
+        "executed_at": "2026-08-06T12:00:00+02:00"
+      }
+    },
+    {
+      "id": "dhet_nated",
+      "query": {
+        "engine": "web",
+        "description": "Official DHET revised Report 191 Computer Practice curriculum evidence.",
+        "url": "https://www.dhet.gov.za/Revised%20Report%20191%20Nated%20Syllabus/Business%20Studies/2025-2026/N4-N6%20Computer%20Practice%20Introductory_Final%202021.pdf",
+        "executed_at": "2026-08-06T12:00:00+02:00"
+      }
+    },
+    {
+      "id": "stats_sa",
+      "query": {
+        "engine": "web",
+        "description": "Official Statistics South Africa household internet access measures for 2025.",
+        "url": "https://www.statssa.gov.za/publications/P0318/P03182025.pdf",
+        "executed_at": "2026-08-06T12:00:00+02:00",
+        "metric_definitions": {
+          "any_internet_access": "Household has at least one member accessing or using the internet at any listed location or means.",
+          "mobile_internet": "Household internet access using mobile devices.",
+          "fixed_home_internet": "Household access to fixed internet at home."
+        }
+      }
+    },
+    {
+      "id": "combined_evidence",
+      "query": {
+        "engine": "duckdb",
+        "description": "Analyst synthesis of the reviewed repository evidence, official curriculum/context sources and current platform feature pages.",
+        "url": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements%28CAPS%29/tabid/420/Default.aspx",
+        "executed_at": "2026-08-06T12:00:00+02:00",
+        "sql": "SELECT dimension, score AS readiness_score, label AS readiness_label, evidence\nFROM (VALUES\n ('Assessment',4,'Pilot foundation','Access and marking tests pass.'),\n ('Curriculum',3,'Incomplete','Source contracts currently fail.'),\n ('Mobile',2,'Early','Offline and slow-network proof is missing.'),\n ('Institution',1,'Not established','Integration and compliance proof is missing.')\n) AS t(dimension, score, label, evidence)",
+        "language": "sql"
+      }
+    }
+  ],
+  "package_info": {
+    "originUrl": "artifact://computer-mastery-south-africa-market-position",
+    "controls": {
+      "edit": false,
+      "refresh": false
+    }
+  }
+}

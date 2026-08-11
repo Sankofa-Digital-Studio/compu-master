@@ -1,10 +1,12 @@
 {
-  "generatedAt": "2026-05-20T05:30:31",
+  "generatedAt": "2026-08-07T21:41:22",
   "syllabusSource": "theory_and_guides/Nated/N4-N6 Computer Practice Syllabus.pdf",
   "sourceRoot": "theory_and_guides/Nated/Nated_5",
   "strategy": "Extract snippets; do not publish full uploaded source documents unless the gate requires a data file or assessment reference.",
   "gates": [
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic1-section1",
       "topic": "Topic 1",
       "section": "Section 1",
@@ -33,9 +35,9 @@
         "one-minute oral terminology check"
       ],
       "progression": [
-        "ELIM 15: remove wrong or vague terms",
-        "ELIM 18: choose the best definition from close distractors",
-        "Level 4/5: explain why the term fits the scenario"
+        "Guided recovery: remove wrong or vague terms",
+        "Supported application: choose the best definition from close distractors",
+        "Independent exam proof: explain why the term fits the scenario"
       ],
       "primarySources": [
         {
@@ -65,6 +67,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic1-section2",
       "topic": "Topic 1",
       "section": "Section 2",
@@ -93,9 +97,9 @@
         "correction note"
       ],
       "progression": [
-        "ELIM 15: remove wrong system role",
-        "ELIM 18: match the role to the clue",
-        "Level 4/5: justify the match using the scenario"
+        "Guided recovery: remove wrong system role",
+        "Supported application: match the role to the clue",
+        "Independent exam proof: justify the match using the scenario"
       ],
       "primarySources": [
         {
@@ -125,6 +129,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic1-section3",
       "topic": "Topic 1",
       "section": "Section 3",
@@ -163,9 +169,9 @@
         "copy-vs-move explanation"
       ],
       "progression": [
-        "ELIM 15: identify the required file action",
-        "ELIM 18: execute the action exactly",
-        "Level 4/5: verify path, name, and extension"
+        "Guided recovery: identify the required file action",
+        "Supported application: execute the action exactly",
+        "Independent exam proof: verify path, name, and extension"
       ],
       "primarySources": [
         {
@@ -192,6 +198,8 @@
       ]
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic1-section4",
       "topic": "Topic 1",
       "section": "Section 4",
@@ -236,9 +244,9 @@
         "object/control proof"
       ],
       "progression": [
-        "ELIM 15: identify the Word tool",
-        "ELIM 18: apply the command accurately",
-        "Level 4/5: verify output against instruction"
+        "Guided recovery: identify the Word tool",
+        "Supported application: apply the command accurately",
+        "Independent exam proof: verify output against instruction"
       ],
       "primarySources": [
         {
@@ -275,6 +283,8 @@
       ]
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic1-section5",
       "topic": "Topic 1",
       "section": "Section 5",
@@ -313,9 +323,9 @@
         "final merged document"
       ],
       "progression": [
-        "ELIM 15: identify source and output",
-        "ELIM 18: insert merge fields correctly",
-        "Level 4/5: finish and verify merge output"
+        "Guided recovery: identify source and output",
+        "Supported application: insert merge fields correctly",
+        "Independent exam proof: finish and verify merge output"
       ],
       "primarySources": [
         {
@@ -347,6 +357,8 @@
       ]
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic1-section6",
       "topic": "Topic 1",
       "section": "Section 6",
@@ -391,9 +403,9 @@
         "challenge workbook"
       ],
       "progression": [
-        "ELIM 15: identify the calculation",
-        "ELIM 18: choose formula or function",
-        "Level 4/5: copy, check, and explain the result"
+        "Guided recovery: identify the calculation",
+        "Supported application: choose formula or function",
+        "Independent exam proof: copy, check, and explain the result"
       ],
       "primarySources": [
         {
@@ -451,6 +463,8 @@
       ]
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic1-section7",
       "topic": "Topic 1",
       "section": "Section 7",
@@ -487,9 +501,9 @@
         "integration output"
       ],
       "progression": [
-        "ELIM 15: identify evidence required",
-        "ELIM 18: place proof correctly",
-        "Level 4/5: retrieve and explain the proof"
+        "Guided recovery: identify evidence required",
+        "Supported application: place proof correctly",
+        "Independent exam proof: retrieve and explain the proof"
       ],
       "primarySources": [
         {
@@ -516,6 +530,8 @@
       ]
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic1-section8",
       "topic": "Topic 1",
       "section": "Section 8",
@@ -544,9 +560,9 @@
         "next-action plan"
       ],
       "progression": [
-        "ELIM 15: find the weak area",
-        "ELIM 18: choose the correction path",
-        "Level 4/5: prove readiness"
+        "Guided recovery: find the weak area",
+        "Supported application: choose the correction path",
+        "Independent exam proof: prove readiness"
       ],
       "primarySources": [
         {
@@ -584,6 +600,8 @@
       ]
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic1-mastery",
       "topic": "Topic 1",
       "section": "Mastery",
@@ -620,9 +638,9 @@
         "readiness decision"
       ],
       "progression": [
-        "ELIM 15: isolate weak sections",
-        "ELIM 18: close repeated leaks",
-        "Level 4/5: complete mastery proof"
+        "Guided recovery: isolate weak sections",
+        "Supported application: close repeated leaks",
+        "Independent exam proof: complete mastery proof"
       ],
       "primarySources": [
         {
@@ -670,6 +688,8 @@
       ]
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic2-section1a",
       "topic": "Topic 2",
       "section": "Section 1A",
@@ -706,9 +726,9 @@
         "challenge response"
       ],
       "progression": [
-        "ELIM 15: remove wrong network type",
-        "ELIM 18: match coverage clue",
-        "Level 4/5: justify the classification"
+        "Guided recovery: remove wrong network type",
+        "Supported application: match coverage clue",
+        "Independent exam proof: justify the classification"
       ],
       "primarySources": [
         {
@@ -739,6 +759,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic2-section1b",
       "topic": "Topic 2",
       "section": "Section 1B",
@@ -775,9 +797,9 @@
         "40-mark challenge"
       ],
       "progression": [
-        "ELIM 15: remove wrong component",
-        "ELIM 18: match component to role",
-        "Level 4/5: justify with scenario evidence"
+        "Guided recovery: remove wrong component",
+        "Supported application: match component to role",
+        "Independent exam proof: justify with scenario evidence"
       ],
       "primarySources": [
         {
@@ -808,6 +830,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic2-section2",
       "topic": "Topic 2",
       "section": "Section 2",
@@ -844,9 +868,9 @@
         "challenge response"
       ],
       "progression": [
-        "ELIM 15: identify the network purpose",
-        "ELIM 18: match reason to use case",
-        "Level 4/5: defend benefit and risk"
+        "Guided recovery: identify the network purpose",
+        "Supported application: match reason to use case",
+        "Independent exam proof: defend benefit and risk"
       ],
       "primarySources": [
         {
@@ -887,6 +911,8 @@
       ]
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic2-mastery",
       "topic": "Topic 2",
       "section": "Mastery",
@@ -923,9 +949,9 @@
         "leak correction table"
       ],
       "progression": [
-        "ELIM 15: isolate wrong concept",
-        "ELIM 18: correct scenario matching",
-        "Level 4/5: sustain timed explanation"
+        "Guided recovery: isolate wrong concept",
+        "Supported application: correct scenario matching",
+        "Independent exam proof: sustain timed explanation"
       ],
       "primarySources": [
         {
@@ -1006,6 +1032,8 @@
       ]
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic4-section1a",
       "topic": "Topic 4",
       "section": "Section 1A",
@@ -1016,8 +1044,22 @@
         "Internet and"
       ],
       "primarySnippet": [
-        "Topic 4: internet and communication skills, including software and services that render internet use practical.",
-        "Classify an internet application or plugin by purpose, scenario clue, and user need."
+        "CPN5 Topic 4 - Section 1A Internet Applications and Plug-ins",
+        "Evidence boundary: This guide is built from the supplied Topic 4 images and the listed syllabus outcomes 4.1.1 to 4.1.3. It focuses on Internet applications and plug-in applications only. Web 1.0 to Web 4.0, social media, multimedia, website types and search queries come in later sections.",
+        "CBT framing: This section is not about memorising a list of old software names. Your job is to recognise the purpose: what extra Internet or browser function is being added? Once you can explain the purpose, the names become easier to remember.",
+        "1. Syllabus Check Before We Start",
+        "An Internet application is a program that uses the Internet to operate successfully. A plug-in is extra software that adds a function to a browser or application. Think of the browser as a basic toolbox. A plug-in is a special tool added when the browser cannot do a task properly by itself.",
+        "3. Plug-in Examples and Their Purposes",
+        "4. How to Answer Plug-in Questions",
+        "Use this three-part answer pattern:",
+        "Worked Examples: Internet Applications and Plug-in Scenarios",
+        "Evidence boundary and syllabus check: This worked-example file supports Topic 4 outcomes 4.1.1 to 4.1.3 only: Internet applications, plug-in applications, and examples/purposes of browser plug-ins. It uses the supplied pages for PDF converters, Flash Player, Java, QuickTime player, RealPlayer and Silverlight. It does not move into Web 1.0 to Web 4.0 yet.",
+        "Read what the user wants to do.",
+        "Identify the task: convert, stream, play, download/run, or display multimedia.",
+        "Match the task to the correct plug-in or application.",
+        "Explain the purpose using exam keywords.",
+        "3. Incomplete answer vs exam-ready answer",
+        "Choose the best plug-in/application for converting a PDF invoice into Word format."
       ],
       "learnerTask": "Classify an internet application or plugin by purpose, scenario clue, and user need.",
       "lecturerAssessment": "Mark correct application/plugin identification, scenario justification, and whether the learner avoids memorised one-word answers.",
@@ -1028,9 +1070,9 @@
         "30-mark challenge response"
       ],
       "progression": [
-        "ELIM 15: remove wrong application or plugin",
-        "ELIM 18: match the use case to the tool",
-        "Level 4/5: justify the choice using scenario evidence"
+        "Guided recovery: remove wrong application or plugin",
+        "Supported application: match the use case to the tool",
+        "Independent exam proof: justify the choice using scenario evidence"
       ],
       "primarySources": [
         {
@@ -1061,6 +1103,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic4-section1b",
       "topic": "Topic 4",
       "section": "Section 1B",
@@ -1071,8 +1115,14 @@
         "Internet and"
       ],
       "primarySnippet": [
-        "Topic 4: internet communication skills and how internet services change user behaviour and interaction.",
-        "Read a web-use scenario and explain which generation or application behaviour is being shown."
+        "CPN5 Topic 4 - Section 1B Web Evolution: Web 1.0 to Web 4.0",
+        "CBT Guide | Internet and Communication Skills | Sankofa Digital Edu-Labs",
+        "1. What does web evolution mean?",
+        "Web evolution means the way the World Wide Web changed over time. The web moved from mostly static pages that users could only read, to interactive platforms where users create content, then toward smarter services that understand data and respond more intelligently.",
+        "3. How exam questions hide the answer",
+        "4. Incomplete answer vs exam-ready answer",
+        "5. Common traps and corrections",
+        "1. A website only displays a company address and opening hours. Web generation: __________ Reason: ______________________________"
       ],
       "learnerTask": "Read a web-use scenario and explain which generation or application behaviour is being shown.",
       "lecturerAssessment": "Mark scenario clue reading, correct classification, and quality of explanation.",
@@ -1083,9 +1133,9 @@
         "lecturer oral check"
       ],
       "progression": [
-        "ELIM 15: remove wrong generation or behaviour",
-        "ELIM 18: match the behaviour clue",
-        "Level 4/5: explain what changed for the user"
+        "Guided recovery: remove wrong generation or behaviour",
+        "Supported application: match the behaviour clue",
+        "Independent exam proof: explain what changed for the user"
       ],
       "primarySources": [
         {
@@ -1105,6 +1155,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic4-section1c",
       "topic": "Topic 4",
       "section": "Section 1C",
@@ -1115,8 +1167,14 @@
         "of social networks to appropriately access, manage, integrate, evaluate and create"
       ],
       "primarySnippet": [
-        "Topic 4: social network use, multimedia communication, and responsible internet participation.",
-        "Use the challenge prompts to classify platform purpose, multimedia use, and safe digital choices."
+        "Challenge Test: Social Media, Social Platforms and Website Multimedia (30 Marks)",
+        "This test closes Topic 4 block 4.1. It only assesses social media, social platforms and website multimedia from the supplied pages. It does not move into Internet service technologies.",
+        "Name any two website multimedia elements. (2)",
+        "Part B: Match the item to the correct category (8 marks)",
+        "Categories: social networking, microblogging, photo sharing, video sharing, website multimedia.",
+        "Part C: Scenario classification (8 marks)",
+        "Part D: Correct the false statements (4 marks)",
+        "All social media platforms are only for video sharing. Correct it."
       ],
       "learnerTask": "Use the challenge prompts to classify platform purpose, multimedia use, and safe digital choices.",
       "lecturerAssessment": "Mark terminology, platform-purpose classification, and whether the learner can justify safe use.",
@@ -1127,9 +1185,9 @@
         "safe-use explanation"
       ],
       "progression": [
-        "ELIM 15: identify the platform category",
-        "ELIM 18: match platform to purpose",
-        "Level 4/5: justify multimedia or safe-use decision"
+        "Guided recovery: identify the platform category",
+        "Supported application: match platform to purpose",
+        "Independent exam proof: justify multimedia or safe-use decision"
       ],
       "primarySources": [
         {
@@ -1155,6 +1213,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic4-section2a",
       "topic": "Topic 4",
       "section": "Section 2A",
@@ -1165,8 +1225,22 @@
         "Internet and"
       ],
       "primarySnippet": [
-        "Topic 4: software and services involved in rendering internet access and communication.",
-        "Identify the internet service technology in a scenario and explain what role it performs."
+        "Internet Service Technologies CBT Guide",
+        "This file starts Topic 4 block 4.2. It covers Internet service technologies from the supplied images: HTTP, HTTPS, web development, website production/design, networking, e-commerce, website maintenance, database management, graphic design, domain registration, content management, internet marketing, email services, SEO, web hosting and maintenance.",
+        "Internet service technologies are the services, tools and technical activities that allow websites and online services to be created, hosted, maintained, found and used safely.",
+        "A shop wants a secure checkout page. Which technology is important?",
+        "A school wants its website to be easier to find on Google. What service helps?",
+        "A business bought a website name. Which service is this?",
+        "A website stores product information and customer orders. Which service manages this data?",
+        "Credit answers that use the correct service name and explain the purpose. Do not award full marks for vague answers such as \u201cinternet thing\u201d or \u201cwebsite stuff\u201d.",
+        "Worked Examples: Internet Service Technologies",
+        "This file follows Section 2A and remains inside Topic 4 block 4.2. It shows how to choose the correct Internet service technology from a practical scenario.",
+        "Step 1: Identify what the user wants to do. Step 2: Choose the correct service or technology. Step 3: Explain the purpose using a marker keyword.",
+        "Incomplete answer vs exam-ready answer",
+        "A website needs a place to store its files. Identify the service and justify your answer.",
+        "A company wants to send emails to clients. Identify the service and justify your answer.",
+        "A web page needs new text and photos every week. Identify the service and justify your answer.",
+        "A site must store login details and product records. Identify the service and justify your answer."
       ],
       "learnerTask": "Identify the internet service technology in a scenario and explain what role it performs.",
       "lecturerAssessment": "Mark service role, correct term use, and whether the learner separates service, device, and user action.",
@@ -1177,9 +1251,9 @@
         "35-mark challenge response"
       ],
       "progression": [
-        "ELIM 15: remove wrong service term",
-        "ELIM 18: match service to role",
-        "Level 4/5: explain why that service fits the scenario"
+        "Guided recovery: remove wrong service term",
+        "Supported application: match service to role",
+        "Independent exam proof: explain why that service fits the scenario"
       ],
       "primarySources": [
         {
@@ -1210,6 +1284,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic4-section2b",
       "topic": "Topic 4",
       "section": "Section 2B",
@@ -1222,8 +1298,22 @@
         "Topic 4 covers internet and communication skills."
       ],
       "primarySnippet": [
-        "Topic 4: internet communication tools and website behaviour at a non-technical to low-technical level.",
-        "Classify websites as static or dynamic from behaviour clues and explain the evidence."
+        "Website Types and Static vs Dynamic Websites CBT Guide",
+        "CBT framing: This test checks the current skill pattern. Corrections are data, not identity.",
+        "A website type is the category or purpose of a website. In exam answers, do not only name a site. Explain what the site is used for.",
+        "A static website has fixed content. The same page is shown to users unless the page files are manually changed.",
+        "A dynamic website can change content, respond to users, store information, and display personalised or updated data.",
+        "A local bakery has a simple site with opening hours and contact details. Static or dynamic? Explain.",
+        "A school portal lets learners log in and view marks. Static or dynamic? Explain.",
+        "A designer displays previous work for clients. Which website type?",
+        "Worked Examples: Website Type Classification",
+        "CBT framing: This test checks the current skill pattern. Corrections are data, not identity.",
+        "Use this method: 1) Find the purpose clue. 2) Identify the website type. 3) Decide static or dynamic if asked. 4) Justify using one precise feature.",
+        "Incomplete answer vs exam-ready answer",
+        "Classify: an online newspaper with daily updates.",
+        "Classify: a personal blog about travel.",
+        "Classify: a company homepage with only product descriptions.",
+        "Classify: a learning portal with quizzes and login."
       ],
       "learnerTask": "Classify websites as static or dynamic from behaviour clues and explain the evidence.",
       "lecturerAssessment": "Mark classification, clue selection, and whether the explanation fits the website behaviour.",
@@ -1234,9 +1324,9 @@
         "40-mark challenge response"
       ],
       "progression": [
-        "ELIM 15: remove wrong website type",
-        "ELIM 18: match behaviour clue",
-        "Level 4/5: justify classification with evidence"
+        "Guided recovery: remove wrong website type",
+        "Supported application: match behaviour clue",
+        "Independent exam proof: justify classification with evidence"
       ],
       "primarySources": [
         {
@@ -1267,6 +1357,10 @@
       "dataFolders": []
     },
     {
+      "releaseState": "staged",
+      "missingSources": [
+        "external/Topic4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx"
+      ],
       "id": "topic4-section2c",
       "topic": "Topic 4",
       "section": "Section 2C",
@@ -1279,8 +1373,20 @@
         "Topic 4 covers internet and communication skills."
       ],
       "primarySnippet": [
-        "Topic 4: internet-enabled services, mobile access, location-aware use, and e-commerce decisions.",
-        "Read a mobile/e-commerce scenario and classify the location, mobile, or transaction service being used."
+        "Location-Based Services, Mobile Accessibility and E-Commerce | CBT Guide",
+        "1. Location-based service sites",
+        "A location-based service uses the user's location to provide relevant information or services. The service becomes useful because the networked device can connect place, user and service.",
+        "Mobile accessibility means a website or online service can be used effectively on mobile devices such as smartphones, tablets and wearable devices. It should display properly and remain usable on smaller screens.",
+        "E-commerce is online buying and selling through a website or electronic platform. It commonly includes product pages, a shopping cart and payment or card facilities.",
+        "Common traps and corrections",
+        "A customer uses a phone to order food for delivery. Identify two concepts involved.",
+        "A clothing website changes layout from laptop view to phone view. Name the feature.",
+        "Worked Examples: Location-Based Services, Mobile Accessibility and E-Commerce",
+        "Step 1: Read the scenario and find the clue.",
+        "Step 2: Decide whether the clue points to location, mobile access or online buying.",
+        "Step 3: Name the correct concept.",
+        "Step 4: Explain why using evidence from the scenario.",
+        "Incomplete answer vs exam-ready answer"
       ],
       "learnerTask": "Read a mobile/e-commerce scenario and classify the location, mobile, or transaction service being used.",
       "lecturerAssessment": "Mark concept distinction, scenario clue use, and whether the learner can explain user benefit and risk.",
@@ -1291,9 +1397,9 @@
         "40-mark challenge response"
       ],
       "progression": [
-        "ELIM 15: remove wrong service category",
-        "ELIM 18: match service to user action",
-        "Level 4/5: justify benefit and risk"
+        "Guided recovery: remove wrong service category",
+        "Supported application: match service to user action",
+        "Independent exam proof: justify benefit and risk"
       ],
       "primarySources": [
         {
@@ -1324,6 +1430,11 @@
       "dataFolders": []
     },
     {
+      "releaseState": "staged",
+      "missingSources": [
+        "external/Topic4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx",
+        "external/Topic4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx"
+      ],
       "id": "topic4-section3a",
       "topic": "Topic 4",
       "section": "Section 3A",
@@ -1348,9 +1459,9 @@
         "35-mark challenge response"
       ],
       "progression": [
-        "ELIM 15: identify weak source clues",
-        "ELIM 18: select the better source",
-        "Level 4/5: justify reliability and usefulness"
+        "Guided recovery: identify weak source clues",
+        "Supported application: select the better source",
+        "Independent exam proof: justify reliability and usefulness"
       ],
       "primarySources": [
         {
@@ -1381,6 +1492,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic4-section3b",
       "topic": "Topic 4",
       "section": "Section 3B",
@@ -1391,8 +1504,22 @@
         "tool to learn, research, organise, evaluate and communicate information."
       ],
       "primarySnippet": [
-        "Topic 4: use the World Wide Web to obtain information, control search results, evaluate website quality, and avoid plagiarism.",
-        "Choose the correct search query type or operator, then evaluate a website using authority, accuracy, objectivity, and currency."
+        "Advanced Search Engine Queries and Website Evaluation",
+        "Evidence boundary: This file uses only the supplied Topic 4 material on Internet information sources, advanced search queries, Boolean operators, website evaluation, and plagiarism awareness.",
+        "CBT framing: The goal is accurate reasoning, not panic memorisation. Read the clue, name the concept, then justify it in one clean sentence.",
+        "2. Advanced search operators",
+        "3. Website evaluation criteria",
+        "4. Plagiarism and responsible use",
+        "Do not copy website text exactly as your own answer. Read, understand, rewrite in your own words, and reference the source where required. Copying without acknowledgement is plagiarism and can break copyright rules.",
+        "1. Define a navigational search query. (2)",
+        "Worked Examples: Search Queries and Website Evaluation",
+        "Evidence boundary: This file uses only the supplied Topic 4 material on Internet information sources, advanced search queries, Boolean operators, website evaluation, and plagiarism awareness.",
+        "CBT framing: The goal is accurate reasoning, not panic memorisation. Read the clue, name the concept, then justify it in one clean sentence.",
+        "Step 1: Identify the research need. Step 2: Choose the search operator. Step 3: Write the query. Step 4: Evaluate the website using authority, accuracy, objectivity and currency.",
+        "Incomplete answer vs exam-ready answer",
+        "1. Write an exact-phrase query for website multimedia. (2)",
+        "2. Write a query using AND for e-commerce and shopping cart. (2)",
+        "3. Write a query using OR for social networking and social media. (2)"
       ],
       "learnerTask": "Choose the correct search query type or operator, then evaluate a website using authority, accuracy, objectivity, and currency.",
       "lecturerAssessment": "Mark query control, operator choice, website-evaluation criteria, and whether the learner can explain plagiarism risk in plain language.",
@@ -1403,9 +1530,9 @@
         "45-mark challenge response"
       ],
       "progression": [
-        "ELIM 15: identify the search need",
-        "ELIM 18: choose the correct operator or evaluation criterion",
-        "Level 4/5: justify the query and website decision"
+        "Guided recovery: identify the search need",
+        "Supported application: choose the correct operator or evaluation criterion",
+        "Independent exam proof: justify the query and website decision"
       ],
       "primarySources": [
         {
@@ -1436,6 +1563,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic4-section4",
       "topic": "Topic 4",
       "section": "Section 4",
@@ -1446,8 +1575,14 @@
         "The diagram below illustrates how the main topic areas of the computer practice subject support the"
       ],
       "primarySnippet": [
-        "Topic 4: consolidate internet applications, internet service technologies, sources of information, search queries, and website evaluation.",
-        "Build a revision map that links each Topic 4 keyword to a scenario clue, common wrong answer, and correction rule."
+        "Consolidation and Revision Map",
+        "Name: __________________________ Date: _______________ Class: __________",
+        "Plan reference: This consolidates all Topic 4 sections after 3B_2.",
+        "Syllabus evidence: 4.1 Internet applications and web-based services, 4.2 Internet service technologies, 4.3 obtaining information and using the WWW.",
+        "Purpose: connect definitions, examples and scenario clues so learners can answer with reasons, not labels only.",
+        "Master map: Topic 4 in one view",
+        "HTTP - sends webpages from web server to browser; HTTPS - secure/encrypted version used for sensitive transactions.",
+        "SEO - Search Engine Optimisation; helps sites become more visible in search results."
       ],
       "learnerTask": "Build a revision map that links each Topic 4 keyword to a scenario clue, common wrong answer, and correction rule.",
       "lecturerAssessment": "Mark whether the learner connects definitions, examples, and scenario clues instead of listing labels without reasons.",
@@ -1458,9 +1593,9 @@
         "scenario clue table"
       ],
       "progression": [
-        "ELIM 15: find the weak Topic 4 block",
-        "ELIM 18: correct the clue-to-concept match",
-        "Level 4/5: explain the answer path across sections"
+        "Guided recovery: find the weak Topic 4 block",
+        "Supported application: correct the clue-to-concept match",
+        "Independent exam proof: explain the answer path across sections"
       ],
       "primarySources": [
         {
@@ -1516,6 +1651,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic4-mastery",
       "topic": "Topic 4",
       "section": "Mastery",
@@ -1526,8 +1663,14 @@
         "Internet and"
       ],
       "primarySnippet": [
-        "Topic 4: final readiness across syllabus blocks 4.1, 4.2, and 4.3 using theory, scenarios, and integrated search evaluation.",
-        "Complete the 150-mark mastery assessment and produce a learning-path decision from the repeated leak categories."
+        "Consolidation and Revision Map",
+        "Name: __________________________ Date: _______________ Class: __________",
+        "Plan reference: This consolidates all Topic 4 sections after 3B_2.",
+        "Syllabus evidence: 4.1 Internet applications and web-based services, 4.2 Internet service technologies, 4.3 obtaining information and using the WWW.",
+        "Purpose: connect definitions, examples and scenario clues so learners can answer with reasons, not labels only.",
+        "Master map: Topic 4 in one view",
+        "HTTP - sends webpages from web server to browser; HTTPS - secure/encrypted version used for sensitive transactions.",
+        "SEO - Search Engine Optimisation; helps sites become more visible in search results."
       ],
       "learnerTask": "Complete the 150-mark mastery assessment and produce a learning-path decision from the repeated leak categories.",
       "lecturerAssessment": "Use the mastery score, scenario explanations, and leak evidence to decide whether the learner progresses or returns to a targeted Topic 4 gate.",
@@ -1538,9 +1681,9 @@
         "lecturer readiness decision"
       ],
       "progression": [
-        "ELIM 15: isolate the weakest Topic 4 block",
-        "ELIM 18: close repeated search, service, or evaluation leaks",
-        "Level 4/5: sustain timed scenario reasoning across Topic 4"
+        "Guided recovery: isolate the weakest Topic 4 block",
+        "Supported application: close repeated search, service, or evaluation leaks",
+        "Independent exam proof: sustain timed scenario reasoning across Topic 4"
       ],
       "primarySources": [
         {
@@ -1591,6 +1734,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic5-emerging-tech",
       "topic": "Topic 5",
       "section": "Section 1A",
@@ -1629,43 +1774,43 @@
         "one corrected weak buzzword answer"
       ],
       "progression": [
-        "ELIM 15: remove vague technology labels and unsupported claims",
-        "ELIM 18: choose the best technology from close scenario distractors",
-        "Level 4/5: justify impact, risk, and use case in examiner language"
+        "Guided recovery: remove vague technology labels and unsupported claims",
+        "Supported application: choose the best technology from close scenario distractors",
+        "Independent exam proof: justify impact, risk, and use case in examiner language"
       ],
       "primarySources": [
         {
           "label": "Topic 5 1A Emerging Tech Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx",
           "role": "primary"
         },
         {
           "label": "Topic 5 1A Emerging Tech Worked Example",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx",
           "role": "primary"
         }
       ],
       "supportSources": [
         {
           "label": "Topic 5 Concept Atlas",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_ConceptAtlas_SAFE_A1.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_ConceptAtlas_SAFE_A1.docx",
           "role": "support"
         },
         {
           "label": "Topic 5 Compare Matrix",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_CompareMatrix_SAFE_A1.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_CompareMatrix_SAFE_A1.docx",
           "role": "support"
         }
       ],
       "assessmentSources": [
         {
           "label": "Topic 5 Emerging Tech Scenario Lab",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx",
           "role": "assessment"
         },
         {
           "label": "Topic 5 Emerging Tech Challenge",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx",
           "role": "assessment"
         },
         {
@@ -1692,6 +1837,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic5-ict-impact",
       "topic": "Topic 5",
       "section": "Section 1B",
@@ -1736,48 +1883,48 @@
         "one ethical or prevention recommendation"
       ],
       "progression": [
-        "ELIM 15: remove one-sided impact statements",
-        "ELIM 18: choose the strongest consequence from similar distractors",
-        "Level 4/5: defend a prevention or ethical action with scenario evidence"
+        "Guided recovery: remove one-sided impact statements",
+        "Supported application: choose the strongest consequence from similar distractors",
+        "Independent exam proof: defend a prevention or ethical action with scenario evidence"
       ],
       "primarySources": [
         {
           "label": "Topic 5 1B ICT Impact Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx",
           "role": "primary"
         },
         {
           "label": "Topic 5 1B ICT Impact Worked Example",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx",
           "role": "primary"
         },
         {
           "label": "Topic 5 Discussion Builder",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx",
+          "relative_path": "external/Topic5/Section_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx",
           "role": "primary"
         }
       ],
       "supportSources": [
         {
           "label": "Topic 5 Master Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MasterGuide_SAFE_A1.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_MasterGuide_SAFE_A1.docx",
           "role": "support"
         },
         {
           "label": "Topic 5 Ethics Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx",
+          "relative_path": "external/Topic5/Section_3/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx",
           "role": "support"
         }
       ],
       "assessmentSources": [
         {
           "label": "Topic 5 ICT Impact Challenge",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx",
+          "relative_path": "external/Topic5/Section_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx",
           "role": "assessment"
         },
         {
           "label": "Topic 5 Ethics Challenge",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx",
+          "relative_path": "external/Topic5/Section_3/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx",
           "role": "assessment"
         },
         {
@@ -1804,6 +1951,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic5-human-impact-discussion",
       "topic": "Topic 5",
       "section": "Section 1B extension",
@@ -1832,28 +1981,28 @@
         "one corrected opinion-only answer"
       ],
       "progression": [
-        "ELIM 15: remove opinion-only claims",
-        "ELIM 18: choose the strongest evidence-backed human consequence",
-        "Level 4/5: defend a balanced judgement in examiner language"
+        "Guided recovery: remove opinion-only claims",
+        "Supported application: choose the strongest evidence-backed human consequence",
+        "Independent exam proof: defend a balanced judgement in examiner language"
       ],
       "primarySources": [
         {
           "label": "Topic 5 Human Race Debate",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx",
+          "relative_path": "external/Topic5/Section_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx",
           "role": "primary"
         }
       ],
       "supportSources": [
         {
           "label": "Topic 5 Discussion Builder",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx",
+          "relative_path": "external/Topic5/Section_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx",
           "role": "support"
         }
       ],
       "assessmentSources": [
         {
           "label": "Topic 5 ICT Impact Challenge",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx",
+          "relative_path": "external/Topic5/Section_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx",
           "role": "assessment"
         },
         {
@@ -1880,6 +2029,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic5-cybercriminal-methods",
       "topic": "Topic 5",
       "section": "Section 2A",
@@ -1918,33 +2069,33 @@
         "method-vs-effect correction note"
       ],
       "progression": [
-        "ELIM 15: remove broad cybercrime labels",
-        "ELIM 18: match the method to the scenario clue",
-        "Level 4/5: justify the method and likely consequence under time"
+        "Guided recovery: remove broad cybercrime labels",
+        "Supported application: match the method to the scenario clue",
+        "Independent exam proof: justify the method and likely consequence under time"
       ],
       "primarySources": [
         {
           "label": "Topic 5 2A Cybercrime Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx",
+          "relative_path": "external/Topic5/Section_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx",
           "role": "primary"
         },
         {
           "label": "Topic 5 2A Cybercriminal Matrix",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx",
+          "relative_path": "external/Topic5/Section_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx",
           "role": "primary"
         }
       ],
       "supportSources": [
         {
           "label": "Topic 5 Master Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MasterGuide_SAFE_A1.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_MasterGuide_SAFE_A1.docx",
           "role": "support"
         }
       ],
       "assessmentSources": [
         {
           "label": "Topic 5 2A Scenario Decoder",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx",
+          "relative_path": "external/Topic5/Section_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx",
           "role": "assessment"
         },
         {
@@ -1971,6 +2122,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic5-cybercrime-types",
       "topic": "Topic 5",
       "section": "Section 2B",
@@ -2009,33 +2162,33 @@
         "type-and-reason answer paragraph"
       ],
       "progression": [
-        "ELIM 15: remove mismatched crime types",
-        "ELIM 18: choose between close cybercrime distractors",
-        "Level 4/5: defend the type using exact scenario evidence"
+        "Guided recovery: remove mismatched crime types",
+        "Supported application: choose between close cybercrime distractors",
+        "Independent exam proof: defend the type using exact scenario evidence"
       ],
       "primarySources": [
         {
           "label": "Topic 5 2B Cybercrime Types Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx",
+          "relative_path": "external/Topic5/Section_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx",
           "role": "primary"
         },
         {
           "label": "Topic 5 2B Spot Cybercrime Worked",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx",
+          "relative_path": "external/Topic5/Section_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx",
           "role": "primary"
         }
       ],
       "supportSources": [
         {
           "label": "Topic 5 Compare Matrix",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_CompareMatrix_SAFE_A1.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_CompareMatrix_SAFE_A1.docx",
           "role": "support"
         }
       ],
       "assessmentSources": [
         {
           "label": "Topic 5 2B Cybercrime Types Challenge",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx",
+          "relative_path": "external/Topic5/Section_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx",
           "role": "assessment"
         },
         {
@@ -2062,6 +2215,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic5-effects-prevention",
       "topic": "Topic 5",
       "section": "Section 2C",
@@ -2100,33 +2255,33 @@
         "generic-advice correction note"
       ],
       "progression": [
-        "ELIM 15: remove generic safety advice",
-        "ELIM 18: match the prevention control to the effect",
-        "Level 4/5: defend the control with precise technical wording"
+        "Guided recovery: remove generic safety advice",
+        "Supported application: match the prevention control to the effect",
+        "Independent exam proof: defend the control with precise technical wording"
       ],
       "primarySources": [
         {
           "label": "Topic 5 2C Effects Prevention Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx",
+          "relative_path": "external/Topic5/Section_2/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx",
           "role": "primary"
         },
         {
           "label": "Topic 5 2C Prevention Worked",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx",
+          "relative_path": "external/Topic5/Section_2/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx",
           "role": "primary"
         }
       ],
       "supportSources": [
         {
           "label": "Topic 5 Master Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MasterGuide_SAFE_A1.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_MasterGuide_SAFE_A1.docx",
           "role": "support"
         }
       ],
       "assessmentSources": [
         {
           "label": "Topic 5 2C Effects Prevention Challenge",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx",
+          "relative_path": "external/Topic5/Section_2/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx",
           "role": "assessment"
         },
         {
@@ -2153,6 +2308,8 @@
       "dataFolders": []
     },
     {
+      "releaseState": "ready",
+      "missingSources": [],
       "id": "topic5-ethics-decisions",
       "topic": "Topic 5",
       "section": "Section 3A",
@@ -2189,33 +2346,33 @@
         "one corrected weak ethics answer"
       ],
       "progression": [
-        "ELIM 15: remove vague right-or-wrong claims",
-        "ELIM 18: choose the ethical action from close options",
-        "Level 4/5: justify the decision using scenario evidence and technical wording"
+        "Guided recovery: remove vague right-or-wrong claims",
+        "Supported application: choose the ethical action from close options",
+        "Independent exam proof: justify the decision using scenario evidence and technical wording"
       ],
       "primarySources": [
         {
           "label": "Topic 5 Ethics Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx",
+          "relative_path": "external/Topic5/Section_3/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx",
           "role": "primary"
         },
         {
           "label": "Topic 5 3A Ethical Decisions Worked",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx",
+          "relative_path": "external/Topic5/Section_3/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx",
           "role": "primary"
         }
       ],
       "supportSources": [
         {
           "label": "Topic 5 Master Guide",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MasterGuide_SAFE_A1.docx",
+          "relative_path": "external/Topic5/Section_1/CPN5_T5_MasterGuide_SAFE_A1.docx",
           "role": "support"
         }
       ],
       "assessmentSources": [
         {
           "label": "Topic 5 Ethics Challenge",
-          "relative_path": "theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx",
+          "relative_path": "external/Topic5/Section_3/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx",
           "role": "assessment"
         },
         {
@@ -2645,24 +2802,12 @@
       "promotedGateIds": []
     },
     {
-      "relativePath": "Recovery_Pack/datasets/desktop.ini",
-      "classification": "archive",
-      "used": false,
-      "snippetUsed": false,
-      "sizeBytes": 246,
-      "hash": "199089f9ac88da880629c04bf80e3ce27ceb2099d218408ad04b72c4442572c7",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [],
-      "promotedGateIds": []
-    },
-    {
       "relativePath": "Recovery_Pack/datasets/inventory.csv",
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 562,
-      "hash": "5183327ddff70f3d666bad41ac6fd1603838dcf9d2d462cdf79076a7ddb0e3e6",
+      "sizeBytes": 570,
+      "hash": "7b497c2a4d90fd7245684ff170284a62f374746439db1b4219c8af6ea156937b",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
       "artifactIds": [],
@@ -2673,8 +2818,8 @@
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 764,
-      "hash": "dd2b99ee994110134d1e105422f1d9537f5be9af91457d90b5cc6cb9e680a076",
+      "sizeBytes": 773,
+      "hash": "89dcdf84d48baf3e8dbc02ea3e1978f186b0511019198358bdef89a9d2c35313",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
       "artifactIds": [],
@@ -2685,8 +2830,8 @@
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 14508,
-      "hash": "379e2dcf1c96342bcd7ccf7e8a41b7b865b7c5e87dc91488b99d278bd94b5ea7",
+      "sizeBytes": 14689,
+      "hash": "0d5cd87474fc69df6609d98d5bd9e991c9b0d270bfe9af4e1ec81246ac6044f2",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
       "artifactIds": [],
@@ -2709,8 +2854,8 @@
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 974,
-      "hash": "aba6d300ccf8197a9cef064c3f1abfd48be7e56f97b80b365b58e3a8aca2db84",
+      "sizeBytes": 997,
+      "hash": "30182cf1aa8143f3d34c705130e1449df930567300bfe1af8898f9191cb4b4e3",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
       "artifactIds": [],
@@ -2721,20 +2866,8 @@
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 10659,
-      "hash": "576b1ed05277bcf8755752d029a14f6a3109ea59a0578bca457f9dc256ad19d9",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [],
-      "promotedGateIds": []
-    },
-    {
-      "relativePath": "Recovery_Pack/Task_A/desktop.ini",
-      "classification": "archive",
-      "used": false,
-      "snippetUsed": false,
-      "sizeBytes": 246,
-      "hash": "199089f9ac88da880629c04bf80e3ce27ceb2099d218408ad04b72c4442572c7",
+      "sizeBytes": 10861,
+      "hash": "373c663d9d7b095a31c41f0270e54294d5f9d9116f881eb66f85d8d529a7d7a6",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
       "artifactIds": [],
@@ -2825,42 +2958,6 @@
       "promotedGateIds": []
     },
     {
-      "relativePath": "Recovery_Pack/Task_A/~$N5_Mock_Exam_Datasets_Retail_Corporate.xlsx",
-      "classification": "archive",
-      "used": false,
-      "snippetUsed": false,
-      "sizeBytes": 165,
-      "hash": "60c2253c14570b61059d2cdf50f897f01072e30ecbefd988f5e7d003f2796324",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [],
-      "promotedGateIds": []
-    },
-    {
-      "relativePath": "Recovery_Pack/Task_A/~$N5_Practical_Master_Workbook_v2_With_Mocks.xlsx",
-      "classification": "archive",
-      "used": false,
-      "snippetUsed": false,
-      "sizeBytes": 165,
-      "hash": "60c2253c14570b61059d2cdf50f897f01072e30ecbefd988f5e7d003f2796324",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [],
-      "promotedGateIds": []
-    },
-    {
-      "relativePath": "Recovery_Pack/Task_B/desktop.ini",
-      "classification": "archive",
-      "used": false,
-      "snippetUsed": false,
-      "sizeBytes": 246,
-      "hash": "199089f9ac88da880629c04bf80e3ce27ceb2099d218408ad04b72c4442572c7",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [],
-      "promotedGateIds": []
-    },
-    {
       "relativePath": "Recovery_Pack/Task_B/N5_Excel_Theory_Module_Office2016.docx",
       "classification": "archive",
       "used": false,
@@ -2933,18 +3030,6 @@
       "promotedGateIds": []
     },
     {
-      "relativePath": "Recovery_Pack/Task_C/desktop.ini",
-      "classification": "archive",
-      "used": false,
-      "snippetUsed": false,
-      "sizeBytes": 246,
-      "hash": "199089f9ac88da880629c04bf80e3ce27ceb2099d218408ad04b72c4442572c7",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [],
-      "promotedGateIds": []
-    },
-    {
       "relativePath": "Recovery_Pack/Task_C/N5_BranchSales_Import_NEW.csv",
       "classification": "archive",
       "used": false,
@@ -2997,8 +3082,8 @@
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 395,
-      "hash": "5e368225b3dedef0610738c35781f9aee94df97fa3840544564b343f8741e176",
+      "sizeBytes": 404,
+      "hash": "d7e9b88667cfc61a937d54116b52254459c1409fb030e2bec4200e108a67ea09",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
       "artifactIds": [],
@@ -3011,18 +3096,6 @@
       "snippetUsed": false,
       "sizeBytes": 36890,
       "hash": "52ccb36b9c7f7c60acc427c77156a7f7220fdf36808b9970b49e7426f25eceed",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [],
-      "promotedGateIds": []
-    },
-    {
-      "relativePath": "Recovery_Pack/Task_D/desktop.ini",
-      "classification": "archive",
-      "used": false,
-      "snippetUsed": false,
-      "sizeBytes": 246,
-      "hash": "199089f9ac88da880629c04bf80e3ce27ceb2099d218408ad04b72c4442572c7",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
       "artifactIds": [],
@@ -3117,8 +3190,8 @@
       "classification": "archive",
       "used": false,
       "snippetUsed": false,
-      "sizeBytes": 578,
-      "hash": "6931aa0dc0708fd3ed75456fc01d7ba1f0c26a7d39b813db22039557c550247e",
+      "sizeBytes": 606,
+      "hash": "e08b4d0b817cc2e9245f1748d09a6ae2e65fe76ac88b3e410e485d4255af2e04",
       "reproducibilityStatus": "local_verified",
       "severity": "info",
       "artifactIds": [],
@@ -5199,459 +5272,20 @@
       "severity": "info",
       "artifactIds": [],
       "promotedGateIds": []
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 39399,
-      "hash": "d15676a1210c9f8065bff52136b1b5fb62085ffb2778efbb354656507b420ea4",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-emerging-tech"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx",
-      "classification": "assessment",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 38915,
-      "hash": "4195375f9fe3760442683a9199ed32db4cc86688d1504410969b371738bf35ac",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-emerging-tech"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx",
-      "classification": "assessment",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 39220,
-      "hash": "2bd99d9e429f78acfcc502ad76d020babe3b805070df513fc112639b507d0d52",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-emerging-tech"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 40005,
-      "hash": "97e3d3a4e9069ad6fb5600d7edc7a0728ca981028328fee6053304d862c5c915",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-emerging-tech"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 39321,
-      "hash": "b775216ccc223624facdb1e6ceba3b6d01090bd60860594dd0ddf0247495d90f",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-ict-impact"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 39792,
-      "hash": "2cb9530c3dd642df514ac2af0a7c50bec06bcb79dc5a895bbfb095c9298e7cd2",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-ict-impact"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 38707,
-      "hash": "9162a545190a9cf86f5b3877f13aa7ead75e05ea18fc293b3b9ebb85a203c005",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-effects-prevention"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx",
-      "classification": "assessment",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 38500,
-      "hash": "8d8c9931519180668a242b99e696e5b5b0d0e0da61a3e82dd1c3cc4de2492e33",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-effects-prevention"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 39394,
-      "hash": "199bb2383a018174b2edd6db6e99497bdeb6362e31ac6882c172b2183644c535",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-effects-prevention"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_CompareMatrix_SAFE_A1.docx",
-      "classification": "support",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 39263,
-      "hash": "003f6db225d430c43c3f099e2012f0daf50078e0f0e3082079c8efb941d95f25",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-cybercrime-types",
-        "topic5-emerging-tech"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_ConceptAtlas_SAFE_A1.docx",
-      "classification": "support",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 40016,
-      "hash": "cd3e661043d178361e8f8ebc418d16a89e2c9f070e2a1b252364f5fb38c07241",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-emerging-tech"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MasterGuide_SAFE_A1.docx",
-      "classification": "support",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 39226,
-      "hash": "0f8b20ebff1be0c51fcc57fcb0caa77ed83ecf17ff09ad9167f8d0153ce939f4",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-cybercriminal-methods",
-        "topic5-effects-prevention",
-        "topic5-ethics-decisions",
-        "topic5-ict-impact"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx",
-      "classification": "assessment",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 38484,
-      "hash": "8b125e63a7389808bf370a7612f17be737681028b7897e4dfdbda0f0513138b3",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-human-impact-discussion",
-        "topic5-ict-impact"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx",
-      "classification": "support",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 38456,
-      "hash": "e85d345ab0448db63365f74146abac8c08658b8542df6eff538f85f0c06c2d5c",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-human-impact-discussion",
-        "topic5-ict-impact"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 38626,
-      "hash": "cefb648c21549bfc8e1fa727ce61c52ecb493be19c39d0c4e128eb8150eb38d9",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-human-impact-discussion"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 38510,
-      "hash": "ebc4bed2ea62fefab08039c4ccfec683f88b050cc4f78fcaf27d2c34557a0686",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-cybercriminal-methods"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx",
-      "classification": "assessment",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 38258,
-      "hash": "123366e6249850651d6d1b1e4e254e475339d8d94f95cc0cd0194970a78986d2",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-cybercriminal-methods"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 38664,
-      "hash": "22ef791b6980476e4df8509701b47ff073cbe3008f6973c078a860c9f20f52d1",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-cybercriminal-methods"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 39082,
-      "hash": "11ab9f6052448e0239ac84697d336f0827d715b20acb0cb1bcec788011091232",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-cybercrime-types"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx",
-      "classification": "assessment",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 38761,
-      "hash": "c8289345ccaa630183ac79b19639dd6983ce87f9ea48e5d6c6deef0a954a0e50",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-cybercrime-types"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 39665,
-      "hash": "7382e87ec2a191f22b7ad8ec0829848f3e088230e070243fdfa6b01accf77f1e",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-cybercrime-types"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 39369,
-      "hash": "af6ab8f7656da326ea102310dfb329614ce5e33c84c3cb6f66ebc81439da7f66",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-ethics-decisions"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx",
-      "classification": "assessment",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 38465,
-      "hash": "cf78fc077da7377a319f72f47b6bc27a91344a00ab0c80126d04fd6384efdf6e",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-ethics-decisions",
-        "topic5-ict-impact"
-      ]
-    },
-    {
-      "relativePath": "Text_Book/Topic_5/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx",
-      "classification": "primary",
-      "used": true,
-      "snippetUsed": true,
-      "sizeBytes": 39667,
-      "hash": "f6752aa7ac33c9c05395da59cadb3b35a4ac91d6cce3f88de2c40283440b5a86",
-      "reproducibilityStatus": "local_verified",
-      "severity": "info",
-      "artifactIds": [
-        "nated5-learner-gates",
-        "nated5-lecturer-pack",
-        "nated5-content-manifest"
-      ],
-      "promotedGateIds": [
-        "topic5-ethics-decisions",
-        "topic5-ict-impact"
-      ]
     }
   ],
   "externalPrimaryEvidence": [
     {
       "relativePath": "external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_T4_3A2_InfoSources_Challenge_SAFEFILE_20260510A.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38836,
+      "hash": "0fe9f413d7bdef3c7bbe80d0a239e8388affe5973a1b9f41591ad0981b376559",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5664,14 +5298,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_T4_3B1_Search_Evaluation_Worked_SAFEFILE_20260510A.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38859,
+      "hash": "01ae23bae14afbbf81e781ced4c393928bfbb60136231663cc015c679c2328d3",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5683,14 +5318,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_T4_3B2_SearchEval_Challenge_SAFEFILE_20260510B.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38738,
+      "hash": "79332b12efe707f98290abd45ca034abcfce45cabe565276a1e8afc833bb2eef",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5703,14 +5339,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_T4_3B_Search_Evaluation_Guide_SAFEFILE_20260510A.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 39144,
+      "hash": "bb4a5038b38fee7834c4d29d7207cceab8638038eb4d946fe54b4ed927237259",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5722,14 +5359,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_T4_Mastery150_SAFEFILE_20260510B.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38939,
+      "hash": "05ff4fc694136c7dfc3cdf11da6434706c453816c6250f9ea1d2e69179de2da1",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5741,14 +5379,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
-      "sourcePath": "C:/Users/thoso/Downloads/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_T4_Section4_Consolidation_SAFEFILE_20260510B.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 39131,
+      "hash": "946184e54187b590c929856b43fd590898d5f3efed0cbbd4f7ebf1837f0192df",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5761,14 +5400,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section1A1_Worked_Examples_Internet_Applications_Plugins_CBT_Guide.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 39966,
+      "hash": "a8f905300c2f4bc2c20f3b7c81fc748c0887d7bb836f3bd06cb6a640a46f3ad3",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5780,14 +5420,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section1A2_Internet_Applications_Plugins_Challenge_Test_30_Marks_FRESH.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 39076,
+      "hash": "4738bc2ea30fb4edc1c1c737cf34512f0cf02d4649b8dbcddb0df0da8bab3af3",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5799,14 +5440,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section1A_Internet_Applications_and_Plugins_CBT_Guide.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 40810,
+      "hash": "f404dd0fd4c6822cfa93ff5c91c300361cefeddd00f6064cc0fda7d3cd42d038",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5818,14 +5460,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section1B_Internet_Applications_and_Plugins_CBT_Guide.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 39340,
+      "hash": "3148cab845f7518969a81936bed341c4d56f7cfd463e48ae39aead5fb209a478",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5837,14 +5480,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section1C2_Social_Platforms_Multimedia_Challenge_Test_30_Marks_MICROBATCH1.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38212,
+      "hash": "c93dfa7963bdaa1d4b373d4940bbf65acd198aab9d576afbb572183457ecc797",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5856,14 +5500,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section2A1_Worked_Examples_Internet_Service_Technologies_MICROBATCH1.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38325,
+      "hash": "596713701c5d39065849b0232cad5c2177654ebcf3469d1543a57ab637151cda",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5875,14 +5520,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section2A2_Internet_Service_Technologies_Challenge_Test_35_Marks_MB2.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38437,
+      "hash": "d595633fcf310825c67ce8e7694be68f399116f83824d1d0d2cc0d6e158d8ca9",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5894,14 +5540,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section2A_Internet_Service_Technologies_CBT_Guide_MICROBATCH1.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38739,
+      "hash": "bafe70483dd8896d956c41aa27ab036c977a6f21e172a2e109925aa44594f411",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5913,14 +5560,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section2B1_Worked_Examples_Website_Type_Classification_MB2.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38256,
+      "hash": "623686363841bb5b72af683f481c1662649ab74c8de15ee89166dc2c71230bdb",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5932,14 +5580,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section2B2_Website_Types_Static_Dynamic_Challenge_40_Marks_MB3_NEW.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38546,
+      "hash": "111dbe9c743450c5d3977a4653f7716f2e273b3696f502558cba0a0601917c5f",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5951,14 +5600,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section2B_Website_Types_Static_Dynamic_CBT_Guide_MB2.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38621,
+      "hash": "62f960588716bd60cc9d5ca9f608884adf7dfb4e1e20a59a07e5f4891c3b906e",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5970,14 +5620,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section2C1_Worked_Examples_Location_Mobile_Ecommerce_MB3_NEW.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 38762,
+      "hash": "110b4e6e705480ae080d7c81aa3f85fb39fbc8eb831ec347f2569271b33eacca",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -5989,7 +5640,8 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section2C2_Location_Mobile_Ecommerce_Challenge_40_Marks_MB4_FRESH.docx",
       "classification": "assessment",
       "used": true,
       "snippetUsed": true,
@@ -6008,14 +5660,15 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section2C_Location_Mobile_Ecommerce_CBT_Guide_MB3_NEW.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
-      "sizeBytes": 0,
-      "hash": "",
-      "reproducibilityStatus": "external_missing_retained_snippet",
-      "severity": "warning",
+      "sizeBytes": 39318,
+      "hash": "6f80f6f6cf3ce5b127fc0d7f3d7a284c112bffd8a7480c96ce2993b1eec03402",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
       "artifactIds": [
         "nated5-learner-gates",
         "nated5-lecturer-pack",
@@ -6027,7 +5680,8 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section3A1_Worked_Examples_Internet_Information_Sources_MB4_FRESH.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
@@ -6046,7 +5700,8 @@
     },
     {
       "relativePath": "external/Topic4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx",
-      "sourcePath": "C:/Users/thoso/OneDrive/Documents/Sankofa_Digital_CP_five/Topic 4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic4/CPN5_Topic4_Section3A_Sources_of_Information_Internet_CBT_Guide_MB4_FRESH.docx",
       "classification": "primary",
       "used": true,
       "snippetUsed": true,
@@ -6061,6 +5716,494 @@
       ],
       "promotedGateIds": [
         "topic4-section3a"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_1/CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_1/CPN5_T5_1A1_EmergingTech_Worked_SAFE_B1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39399,
+      "hash": "d15676a1210c9f8065bff52136b1b5fb62085ffb2778efbb354656507b420ea4",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-emerging-tech"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_1/CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_1/CPN5_T5_1A2_EmergingTech_ScenarioLab_SAFE_B1.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38915,
+      "hash": "4195375f9fe3760442683a9199ed32db4cc86688d1504410969b371738bf35ac",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-emerging-tech"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_1/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_1/CPN5_T5_1A3_EmergingTech_Challenge_SAFE_B2.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39220,
+      "hash": "2bd99d9e429f78acfcc502ad76d020babe3b805070df513fc112639b507d0d52",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-emerging-tech"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_1/CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_1/CPN5_T5_1A_EmergingTech_Guide_SAFE_B1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40005,
+      "hash": "97e3d3a4e9069ad6fb5600d7edc7a0728ca981028328fee6053304d862c5c915",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-emerging-tech"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_1/CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_1/CPN5_T5_1B1_ICTImpact_Worked_SAFE_B2.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39321,
+      "hash": "b775216ccc223624facdb1e6ceba3b6d01090bd60860594dd0ddf0247495d90f",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-ict-impact"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_1/CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_1/CPN5_T5_1B_ICTImpact_Guide_SAFE_B2.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39792,
+      "hash": "2cb9530c3dd642df514ac2af0a7c50bec06bcb79dc5a895bbfb095c9298e7cd2",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-ict-impact"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_1/CPN5_T5_CompareMatrix_SAFE_A1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_1/CPN5_T5_CompareMatrix_SAFE_A1.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39263,
+      "hash": "003f6db225d430c43c3f099e2012f0daf50078e0f0e3082079c8efb941d95f25",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-cybercrime-types",
+        "topic5-emerging-tech"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_1/CPN5_T5_ConceptAtlas_SAFE_A1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_1/CPN5_T5_ConceptAtlas_SAFE_A1.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 40016,
+      "hash": "cd3e661043d178361e8f8ebc418d16a89e2c9f070e2a1b252364f5fb38c07241",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-emerging-tech"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_1/CPN5_T5_MasterGuide_SAFE_A1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_1/CPN5_T5_MasterGuide_SAFE_A1.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39226,
+      "hash": "0f8b20ebff1be0c51fcc57fcb0caa77ed83ecf17ff09ad9167f8d0153ce939f4",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-cybercriminal-methods",
+        "topic5-effects-prevention",
+        "topic5-ethics-decisions",
+        "topic5-ict-impact"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_2/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_2/CPN5_T5_2C1_Prevention_Worked_SAFE_D1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38707,
+      "hash": "9162a545190a9cf86f5b3877f13aa7ead75e05ea18fc293b3b9ebb85a203c005",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-effects-prevention"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_2/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_2/CPN5_T5_2C2_Effects_Prevention_Challenge_SAFE_D1.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38500,
+      "hash": "8d8c9931519180668a242b99e696e5b5b0d0e0da61a3e82dd1c3cc4de2492e33",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-effects-prevention"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_2/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_2/CPN5_T5_2C_Effects_Prevention_Guide_SAFE_D1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39394,
+      "hash": "199bb2383a018174b2edd6db6e99497bdeb6362e31ac6882c172b2183644c535",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-effects-prevention"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_3/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_3/CPN5_T5_MB7_3A1_Ethical_Decisions_Worked_SAFE_E1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39369,
+      "hash": "af6ab8f7656da326ea102310dfb329614ce5e33c84c3cb6f66ebc81439da7f66",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-ethics-decisions"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_3/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_3/CPN5_T5_MB7_3A2_ICT_Ethics_Challenge_SAFE_E1.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38465,
+      "hash": "cf78fc077da7377a319f72f47b6bc27a91344a00ab0c80126d04fd6384efdf6e",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-ethics-decisions",
+        "topic5-ict-impact"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_3/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_3/CPN5_T5_MB7_3A_ICT_Ethics_Guide_SAFE_E1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39667,
+      "hash": "f6752aa7ac33c9c05395da59cadb3b35a4ac91d6cce3f88de2c40283440b5a86",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-ethics-decisions",
+        "topic5-ict-impact"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_5/CPN5_T5_MB3_1B2_ICTImpact_Challenge_SAFE_REGEN_G3.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38484,
+      "hash": "8b125e63a7389808bf370a7612f17be737681028b7897e4dfdbda0f0513138b3",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-human-impact-discussion",
+        "topic5-ict-impact"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_5/CPN5_T5_MB3_DiscussionBuilder_SAFE_REGEN_G3.docx",
+      "classification": "support",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38456,
+      "hash": "e85d345ab0448db63365f74146abac8c08658b8542df6eff538f85f0c06c2d5c",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-human-impact-discussion",
+        "topic5-ict-impact"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_5/CPN5_T5_MB3_HumanRaceDebate_SAFE_REGEN_G3.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38626,
+      "hash": "cefb648c21549bfc8e1fa727ce61c52ecb493be19c39d0c4e128eb8150eb38d9",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-human-impact-discussion"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_5/CPN5_T5_MB4_2A1_CybercriminalMatrix_RENAME_J1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38510,
+      "hash": "ebc4bed2ea62fefab08039c4ccfec683f88b050cc4f78fcaf27d2c34557a0686",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-cybercriminal-methods"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_5/CPN5_T5_MB4_2A2_ScenarioDecoder_RENAME_J1.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38258,
+      "hash": "123366e6249850651d6d1b1e4e254e475339d8d94f95cc0cd0194970a78986d2",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-cybercriminal-methods"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_5/CPN5_T5_MB4_2A_CybercrimeGuide_RENAME_J1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38664,
+      "hash": "22ef791b6980476e4df8509701b47ff073cbe3008f6973c078a860c9f20f52d1",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-cybercriminal-methods"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_5/CPN5_T5_MB5_2B1_SpotCybercrime_Worked_SAFE_K1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39082,
+      "hash": "11ab9f6052448e0239ac84697d336f0827d715b20acb0cb1bcec788011091232",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-cybercrime-types"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_5/CPN5_T5_MB5_2B2_CybercrimeTypes_Challenge_SAFE_K1.docx",
+      "classification": "assessment",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 38761,
+      "hash": "c8289345ccaa630183ac79b19639dd6983ce87f9ea48e5d6c6deef0a954a0e50",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-cybercrime-types"
+      ]
+    },
+    {
+      "relativePath": "external/Topic5/Section_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx",
+      "sourceOrigin": "external",
+      "sourceLocatorId": "external/Topic5/Section_5/CPN5_T5_MB5_2B_CybercrimeTypes_Guide_SAFE_K1.docx",
+      "classification": "primary",
+      "used": true,
+      "snippetUsed": true,
+      "sizeBytes": 39665,
+      "hash": "7382e87ec2a191f22b7ad8ec0829848f3e088230e070243fdfa6b01accf77f1e",
+      "reproducibilityStatus": "external_verified",
+      "severity": "info",
+      "artifactIds": [
+        "nated5-learner-gates",
+        "nated5-lecturer-pack",
+        "nated5-content-manifest"
+      ],
+      "promotedGateIds": [
+        "topic5-cybercrime-types"
       ]
     }
   ],

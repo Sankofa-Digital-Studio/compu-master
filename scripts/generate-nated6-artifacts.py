@@ -48,6 +48,23 @@ class N6GateSpec:
     assessment_sources: list[SourceRef]
 
 
+def is_transient_source(path: Path) -> bool:
+    name = path.name.lower()
+    return name in {"desktop.ini", "thumbs.db", ".ds_store"} or name.startswith("~$")
+
+
+def nated_progression(items: list[str]) -> list[str]:
+    replacements = {
+        "Guided recovery:": "Guided recovery:",
+        "Supported application:": "Supported application:",
+        "Independent exam proof:": "Independent exam proof:",
+    }
+    return [
+        next((item.replace(prefix, replacement, 1) for prefix, replacement in replacements.items() if item.startswith(prefix)), item)
+        for item in items
+    ]
+
+
 def posix(path: Path) -> str:
     return path.relative_to(ROOT).as_posix()
 
@@ -109,9 +126,9 @@ GATES: list[N6GateSpec] = [
         leak_code="EXCEL_FUNCTIONS",
         evidence=["formula decision ladder", "corrected workbook evidence", "function-fit explanation"],
         progression=[
-            "ELIM 15: remove wrong function families and manual shortcuts",
-            "ELIM 18: choose between close formula distractors",
-            "Level 4/5: justify the function, cell evidence, and output check under time",
+            "Guided recovery: remove wrong function families and manual shortcuts",
+            "Supported application: choose between close formula distractors",
+            "Independent exam proof: justify the function, cell evidence, and output check under time",
         ],
         excellence_layer=[
             "Use syllabus scope as the minimum, then require workbook verification and method explanation.",
@@ -143,9 +160,9 @@ GATES: list[N6GateSpec] = [
         leak_code="THEORY_EXPLANATION",
         evidence=["three-part answer builder", "self-graded correction note", "lecturer-ready explanation paragraph"],
         progression=[
-            "ELIM 15: remove one-word answers",
-            "ELIM 18: choose the strongest explanation from close distractors",
-            "Level 4/5: write a complete examiner-style paragraph with consequence",
+            "Guided recovery: remove one-word answers",
+            "Supported application: choose the strongest explanation from close distractors",
+            "Independent exam proof: write a complete examiner-style paragraph with consequence",
         ],
         excellence_layer=[
             "Require answer structure and misconception feedback, not only topic coverage.",
@@ -177,9 +194,9 @@ GATES: list[N6GateSpec] = [
         leak_code="INSTRUCTION_CONTROL",
         evidence=["command decision table", "simulation explanation", "safe-output verification note"],
         progression=[
-            "ELIM 15: remove commands that do not match the task verb",
-            "ELIM 18: choose between close system-software distractors",
-            "Level 4/5: explain the consequence and verify the output path",
+            "Guided recovery: remove commands that do not match the task verb",
+            "Supported application: choose between close system-software distractors",
+            "Independent exam proof: explain the consequence and verify the output path",
         ],
         excellence_layer=[
             "Push beyond definitions into command consequence and safe execution.",
@@ -211,9 +228,9 @@ GATES: list[N6GateSpec] = [
         leak_code="COMMUNICATION_THEORY",
         evidence=["security risk classifier", "technical wording correction", "prevention recommendation"],
         progression=[
-            "ELIM 15: remove generic safety statements",
-            "ELIM 18: choose the precise risk and prevention match",
-            "Level 4/5: defend the prevention action in scenario language",
+            "Guided recovery: remove generic safety statements",
+            "Supported application: choose the precise risk and prevention match",
+            "Independent exam proof: defend the prevention action in scenario language",
         ],
         excellence_layer=[
             "Make technical wording markable so learners stop using broad safety slogans.",
@@ -237,12 +254,16 @@ GATES: list[N6GateSpec] = [
 
 
 def gate_to_dict(gate: N6GateSpec) -> dict:
+    refs = [*gate.primary_sources, *gate.support_sources, *gate.assessment_sources]
+    missing_sources = [ref.relative_path for ref in refs if not (ROOT / ref.relative_path).is_file()]
     snippet: list[str] = []
     for ref in gate.primary_sources[:2]:
         snippet.extend(read_docx_snippet(ROOT / ref.relative_path, 8))
     if not snippet:
         snippet = [gate.integration_focus, gate.learner_task]
     return {
+        "releaseState": "staged" if missing_sources else "ready",
+        "missingSources": missing_sources,
         "id": gate.id,
         "moduleId": gate.module_id,
         "moduleTitle": gate.module_title,
@@ -254,7 +275,7 @@ def gate_to_dict(gate: N6GateSpec) -> dict:
         "lecturerAssessment": gate.lecturer_assessment,
         "leakCode": gate.leak_code,
         "evidence": gate.evidence,
-        "progression": gate.progression,
+        "progression": nated_progression(gate.progression),
         "excellenceLayer": gate.excellence_layer,
         "primarySources": [ref.__dict__ for ref in gate.primary_sources],
         "supportSources": [ref.__dict__ for ref in gate.support_sources],
@@ -277,6 +298,8 @@ def build_manifest(gates: list[dict]) -> list[dict]:
     entries: list[dict] = []
     for path in sorted(N6_TEXTBOOK.rglob("*")):
         if not path.is_file():
+            continue
+        if is_transient_source(path):
             continue
         relative_path = posix(path)
         lower = path.name.lower()
@@ -313,6 +336,23 @@ def build_manifest(gates: list[dict]) -> list[dict]:
                 "promotedGateIds": sorted(set(source_gate_ids.get(relative_path, []))),
             }
         )
+    inventoried = {entry["relativePath"] for entry in entries}
+    source_roles = {ref["relative_path"]: ref["role"] for gate in gates for group in ("primarySources", "supportSources", "assessmentSources") for ref in gate[group]}
+    for relative_path in sorted(used - inventoried):
+        source = ROOT / relative_path
+        verified = source.is_file() and not is_transient_source(source)
+        entries.append({
+            "relativePath": relative_path,
+            "classification": source_roles[relative_path],
+            "used": verified,
+            "snippetUsed": verified and source.suffix.lower() == ".docx",
+            "sizeBytes": source.stat().st_size if verified else 0,
+            "hash": file_hash(source) if verified else "",
+            "reproducibilityStatus": "local_verified" if verified else "missing",
+            "severity": "info" if verified else "warning",
+            "artifactIds": ["nated6-learner-gates", "nated6-lecturer-pack", "nated6-content-manifest"] if verified else ["nated6-lecturer-pack", "nated6-content-manifest"],
+            "promotedGateIds": sorted(set(source_gate_ids.get(relative_path, []))),
+        })
     return entries
 
 
@@ -498,12 +538,13 @@ def main() -> None:
     gates = [gate_to_dict(gate) for gate in GATES]
     manifest = build_manifest(gates)
     write_json(gates, manifest)
-    write_html(gates)
+    ready_gates = [gate for gate in gates if gate["releaseState"] == "ready"]
+    write_html(ready_gates)
     write_manifest_md(manifest, gates)
     write_critic_md(gates)
     write_exam_md()
     write_docx(gates)
-    print(f"Generated {len(gates)} Nated_6 gates and {len(manifest)} manifest entries.")
+    print(f"Generated {len(gates)} Nated_6 gates ({len(ready_gates)} ready) and {len(manifest)} manifest entries.")
 
 
 if __name__ == "__main__":

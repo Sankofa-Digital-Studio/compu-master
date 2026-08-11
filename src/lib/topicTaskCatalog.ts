@@ -1,4 +1,4 @@
-import { nated5Gates } from "@/lib/nated5GateLibrary";
+import { nated5ReadyGates } from "@/lib/nated5GateLibrary";
 
 export type TopicTaskEntry = {
   code: string;
@@ -16,7 +16,7 @@ function normalizeNatedTopic(topic: string): TopicTaskEntry["topic"] {
 }
 
 function buildNated5TopicTaskEntries(): TopicTaskEntry[] {
-  return nated5Gates.map((gate) => ({
+  return nated5ReadyGates.map((gate) => ({
     code: gate.id,
     label: `${gate.topic} - ${gate.section} Source-Led Gate`,
     topic: normalizeNatedTopic(gate.topic),

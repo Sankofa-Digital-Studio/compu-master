@@ -68,9 +68,9 @@ This pass removes the main weakness from the first two passes: students must jus
 
 Topic 2 Section 1B should move in this order:
 
-1. **ELIM 15**: remove impossible components that do not match the role clue.
-2. **ELIM 18**: choose the strongest remaining component using the scenario action.
-3. **Level 4/5**: give the final answer with the component and the role clue.
+1. **Guided recovery**: remove impossible components that do not match the role clue.
+2. **Supported application**: choose the strongest remaining component using the scenario action.
+3. **Independent exam proof**: give the final answer with the component and the role clue.
 4. **IED**: not used for N5. Keep IED for NSC/CAT paths only.
 
 ## Automated Marking Map

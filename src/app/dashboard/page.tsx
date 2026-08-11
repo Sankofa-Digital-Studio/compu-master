@@ -41,6 +41,12 @@ import {
   type StudentAcademicProfile,
 } from "@/lib/studentPerformance";
 import { getReadinessPlainLanguage } from "@/lib/readinessLanguage";
+import {
+  getN5CurriculumCurrentFocus,
+  getN5CurriculumTotals,
+  n5PracticalCurriculum,
+} from "@/lib/n5PracticalCurriculum";
+import { evaluateN5AssessmentReadiness } from "@/lib/n5AssessmentReadiness";
 import { getTopic1ModuleBySectionCode } from "@/lib/topic1Modules";
 
 type ReleaseState = {
@@ -695,6 +701,13 @@ function DashboardPageContent() {
     () => (academicProfile ? getCourseworkSummary(academicProfile) : null),
     [academicProfile]
   );
+  const n5AssessmentReadiness = useMemo(
+    () =>
+      academicProfile?.subjectCode === "n5"
+        ? evaluateN5AssessmentReadiness(academicProfile, attempt?.leakCounts)
+        : null,
+    [academicProfile, attempt?.leakCounts]
+  );
   const targetSummary = useMemo(
     () => (academicProfile ? getTargetSummary(academicProfile) : null),
     [academicProfile]
@@ -780,6 +793,10 @@ function DashboardPageContent() {
     hasSubmittedGate && progressionDecision.status !== "ready_for_release";
   const showLeakReport = hasSubmittedGate;
   const showAdvancedStudentPanels = advancedResourceUnlocked;
+  const n5CurriculumFocus =
+    subjectCode === "n5" ? getN5CurriculumCurrentFocus() : null;
+  const n5CurriculumTotals =
+    subjectCode === "n5" ? getN5CurriculumTotals() : null;
   const activeTopicModule = useMemo(
     () =>
       activeAssessment.sectionCode
@@ -939,6 +956,53 @@ function DashboardPageContent() {
         </div>
       ) : (
         <>
+          {n5CurriculumFocus && n5CurriculumTotals ? (
+            <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/20">
+              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-300">
+                    Sankofa N5 Practical Curriculum Pathway
+                  </div>
+                  <h2 className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">
+                    Curriculum Pathway: class teaches, LMS traces and remediates
+                  </h2>
+                  <p className="mt-2 max-w-3xl text-sm text-slate-700 dark:text-slate-300">
+                    {n5PracticalCurriculum.examWindow.label}. Exact Computer Practice N5 date remains a verification milestone; planning uses the official Oct/Nov window until DHET confirms the subject timetable.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-amber-200 bg-white px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900/50 dark:bg-zinc-950 dark:text-amber-100">
+                  {n5CurriculumTotals.weekCount} weeks · {n5CurriculumTotals.classCount} classes · {n5PracticalCurriculum.classModel.minutesPerClass} min each
+                </div>
+              </div>
+              <div className="mt-5 grid gap-3 md:grid-cols-3">
+                <div className="rounded-xl bg-white p-4 dark:bg-zinc-950">
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Current class focus</div>
+                  <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
+                    Week {n5CurriculumFocus.week}, Class {n5CurriculumFocus.classNo}: {n5CurriculumFocus.title}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{n5CurriculumFocus.classFocus}</p>
+                </div>
+                <div className="rounded-xl bg-white p-4 dark:bg-zinc-950">
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Reasoning and proof</div>
+                  <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">{n5CurriculumFocus.reasoningRequirement}</p>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Proof task: {n5CurriculumFocus.proofTask}</p>
+                </div>
+                <div className="rounded-xl bg-white p-4 dark:bg-zinc-950">
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">LMS extension and remediation</div>
+                  <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">{n5CurriculumFocus.lmsExtensionTask}</p>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{n5CurriculumFocus.remediationRule}</p>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["Paper Formula Proof", "Paper Inspection", "Correction Theory", "PBQ Practical", "Timed Execution", "Evidence Upload"].map((label) => (
+                  <span key={label} className="rounded-full border border-amber-200 bg-white px-3 py-1 text-xs font-bold text-amber-800 dark:border-amber-800 dark:bg-zinc-950 dark:text-amber-200">
+                    {label}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-4 text-xs font-semibold text-slate-600 dark:text-slate-400">N6 transfer link: {n5CurriculumFocus.n6TransferLink}</p>
+            </section>
+          ) : null}
           <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs font-bold uppercase tracking-[0.1em] text-slate-700 shadow-sm sm:grid-cols-5 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
             <a href="#dashboard-home" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Home</a>
             <a href="#dashboard-marks" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">My Marks</a>
@@ -1235,6 +1299,63 @@ function DashboardPageContent() {
             </div>
           ) : null}
 
+          {academicEnabled && academicProfile && n5AssessmentReadiness ? (
+            <div
+              id="dashboard-n5-assessment-readiness"
+              className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-6 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/20"
+            >
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-black text-amber-950 dark:text-amber-100">
+                    Bundle 5 Assessment Readiness
+                  </h2>
+                  <p className="mt-1 text-sm text-amber-900 dark:text-amber-200">
+                    40% DHET internal threshold: Assignment 20%, Test 1 30%, Internal Exam 50%.
+                  </p>
+                </div>
+                <div className="rounded-full bg-white px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-amber-900 dark:bg-zinc-950 dark:text-amber-100">
+                  {n5AssessmentReadiness.label}
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-3">
+                <div className="rounded-lg bg-white p-4 dark:bg-zinc-950">
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                    Secured
+                  </div>
+                  <div className="mt-2 text-2xl font-black text-slate-900 dark:text-white">
+                    {n5AssessmentReadiness.securedWeight}%
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Confirmed internal coursework weighting.
+                  </p>
+                </div>
+                <div className="rounded-lg bg-white p-4 dark:bg-zinc-950">
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                    Internal exam need
+                  </div>
+                  <div className="mt-2 text-2xl font-black text-slate-900 dark:text-white">
+                    {n5AssessmentReadiness.internalExamPending
+                      ? `${n5AssessmentReadiness.marksNeededInInternalExam}%`
+                      : "Written"}
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Raw internal exam mark needed to reach exam-entry threshold.
+                  </p>
+                </div>
+                <div className="rounded-lg bg-white p-4 dark:bg-zinc-950">
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+                    Next intervention route
+                  </div>
+                  <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
+                    {n5AssessmentReadiness.interventionRoute}
+                  </p>
+                </div>
+              </div>
+              <p className="mt-4 text-sm text-amber-900 dark:text-amber-200">
+                {n5AssessmentReadiness.interventionReason}
+              </p>
+            </div>
+          ) : null}
           {academicEnabled && academicProfile && courseworkSummary ? (
             <div
               id="dashboard-marks-priority"

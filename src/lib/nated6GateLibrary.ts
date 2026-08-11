@@ -9,6 +9,8 @@ export type Nated6SourceRef = {
 };
 
 export type Nated6Gate = {
+  releaseState: "ready" | "staged";
+  missingSources: string[];
   id: string;
   moduleId: string;
   moduleTitle: string;
@@ -41,6 +43,8 @@ export type Nated6ManifestEntry = {
 };
 
 export const nated6Gates = nated6Data.gates as Nated6Gate[];
+export const nated6ReadyGates = nated6Gates.filter((gate) => gate.releaseState === "ready");
+export const nated6StagedGates = nated6Gates.filter((gate) => gate.releaseState === "staged");
 export const nated6Manifest = nated6Data.manifest as Nated6ManifestEntry[];
 export const nated6GeneratedAt = nated6Data.generatedAt;
 export const nated6SyllabusSource = nated6Data.syllabusSource;

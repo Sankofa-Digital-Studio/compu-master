@@ -1,6 +1,6 @@
 import type { SubjectCode } from "@/lib/interventionAttempt";
 import { topicTaskCatalogN5 } from "@/lib/topicTaskCatalog";
-import { nated6Gates } from "@/lib/nated6GateLibrary";
+import { nated6ReadyGates } from "@/lib/nated6GateLibrary";
 
 export type AssessmentCodePreset = { value: string; label: string };
 
@@ -56,7 +56,7 @@ const nated5SourceLedPresets: AssessmentCodePreset[] = topicTaskCatalogN5
     label: task.label,
   }));
 
-const nated6SourceLedPresets: AssessmentCodePreset[] = nated6Gates.map((gate) => ({
+const nated6SourceLedPresets: AssessmentCodePreset[] = nated6ReadyGates.map((gate) => ({
   value: gate.id,
   label: `${gate.moduleTitle} - ${gate.learnerTitle}`,
 }));
