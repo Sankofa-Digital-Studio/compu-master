@@ -1000,7 +1000,7 @@ function DashboardPageContent() {
                   </span>
                 ))}
               </div>
-              <p className="mt-4 text-xs font-semibold text-slate-600 dark:text-slate-400">N6 transfer link: {n5CurriculumFocus.n6TransferLink}</p>
+              <p className="mt-4 text-xs font-semibold text-slate-600 dark:text-slate-400">Skill-transfer target: {n5CurriculumFocus.n6TransferLink}</p>
             </section>
           ) : null}
           <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs font-bold uppercase tracking-[0.1em] text-slate-700 shadow-sm sm:grid-cols-5 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
@@ -2239,3 +2239,4 @@ export default function DashboardPage() {
     </Suspense>
   );
 }
+

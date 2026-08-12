@@ -127,3 +127,104 @@ export function getN5CurriculumTotals() {
     requiredHours: Number((requiredMinutes / 60).toFixed(1)),
   };
 }
+export type N5ProofEvidenceMode =
+  | "written_reasoning"
+  | "annotated_inspection"
+  | "corrected_statement"
+  | "practical_artifact"
+  | "timed_log"
+  | "upload_receipt";
+
+export type N5ProofTaskModel = {
+  type: N5ProofTaskType;
+  label: string;
+  purpose: string;
+  learnerEvidence: N5ProofEvidenceMode[];
+  lecturerChecks: string[];
+  lmsSignals: N5RemediationCategory[];
+  passStandard: string;
+  n6TransferValue: string;
+};
+
+export const n5ProofTaskModels: Record<N5ProofTaskType, N5ProofTaskModel> = {
+  paper_formula_proof: {
+    type: "paper_formula_proof",
+    label: "Paper Formula Proof",
+    purpose: "Prove formula logic before Excel execution so marks reflect reasoning, not menu-hunting.",
+    learnerEvidence: ["written_reasoning"],
+    lecturerChecks: ["function selected", "arguments named", "references justified", "expected output predicted"],
+    lmsSignals: ["formula_logic", "excel_functions", "verification_discipline"],
+    passStandard: "Learner writes a valid formula, explains each argument, and predicts likely error points.",
+    n6TransferValue: "N6 spreadsheet tasks become larger, but the formula anatomy and fault-tracing method is the same.",
+  },
+  paper_inspection_checklist: {
+    type: "paper_inspection_checklist",
+    label: "Paper Inspection Checklist",
+    purpose: "Train learners to identify mark-bearing layout, file, and output evidence before clicking.",
+    learnerEvidence: ["annotated_inspection"],
+    lecturerChecks: ["command verbs marked", "output evidence circled", "trap risk named", "application chosen"],
+    lmsSignals: ["paper_inspection", "instruction_control", "word_layout", "file_control"],
+    passStandard: "Learner annotates what must be produced, where evidence appears, and what mistake would lose marks.",
+    n6TransferValue: "N6 unseen tasks require the same inspection discipline under harder wording.",
+  },
+  true_false_correction: {
+    type: "true_false_correction",
+    label: "True/False Correction",
+    purpose: "Convert theory recall into corrected exam language instead of guessing true or false.",
+    learnerEvidence: ["corrected_statement", "written_reasoning"],
+    lecturerChecks: ["false item corrected", "concept stated precisely", "example or consequence included"],
+    lmsSignals: ["memory_recall", "instruction_control", "verification_discipline"],
+    passStandard: "Learner corrects the statement and explains why the correction changes the answer.",
+    n6TransferValue: "Concept correction supports N6 theory explanation and practical fault diagnosis.",
+  },
+  pbq_practical: {
+    type: "pbq_practical",
+    label: "PBQ Practical",
+    purpose: "Represent scenario-based Word, Excel, OneNote, and file-management practical work.",
+    learnerEvidence: ["practical_artifact", "written_reasoning"],
+    lecturerChecks: ["scenario decoded", "correct app selected", "artifact produced", "method justified"],
+    lmsSignals: ["word_layout", "excel_functions", "file_control", "instruction_control"],
+    passStandard: "Learner completes the practical output and can explain the method used to earn marks.",
+    n6TransferValue: "PBQs are the bridge from isolated N5 skills to integrated N6 workflows.",
+  },
+  timed_execution: {
+    type: "timed_execution",
+    label: "Timed Execution",
+    purpose: "Measure whether method, accuracy, and verification survive under test timing.",
+    learnerEvidence: ["timed_log", "practical_artifact"],
+    lecturerChecks: ["start plan captured", "checkpoint used", "final verification completed", "time leak recorded"],
+    lmsSignals: ["time_discipline", "verification_discipline", "instruction_control"],
+    passStandard: "Learner completes the task within the limit and records what was checked before submission.",
+    n6TransferValue: "N6 pressure increases, so timing discipline must be built in N5.",
+  },
+  final_evidence_upload: {
+    type: "final_evidence_upload",
+    label: "Final Evidence Upload",
+    purpose: "Make final proof auditable: file name, artifact, screenshot/checklist, and reflection are linked.",
+    learnerEvidence: ["upload_receipt", "practical_artifact", "written_reasoning"],
+    lecturerChecks: ["correct file submitted", "naming convention followed", "evidence complete", "reflection matches performance"],
+    lmsSignals: ["file_control", "verification_discipline", "paper_inspection"],
+    passStandard: "Learner submits the correct evidence package and can defend why it proves readiness.",
+    n6TransferValue: "Evidence control prevents N6 integration work from becoming untraceable.",
+  },
+};
+
+export function getN5ProofTaskModel(type: N5ProofTaskType) {
+  return n5ProofTaskModels[type];
+}
+
+export function getN5ProofTaskModelsForSession(session: N5CurriculumSession) {
+  const text = `${session.focus} ${session.proofTask} ${session.lmsExtensionTask}`.toLowerCase();
+  return n5PracticalCurriculum.proofTaskTypes
+    .map((type) => n5ProofTaskModels[type])
+    .filter((model) => {
+      if (model.type === "paper_formula_proof") return /formula|function|reference/.test(text);
+      if (model.type === "paper_inspection_checklist") return /inspect|checklist|annotate|paper/.test(text);
+      if (model.type === "true_false_correction") return /true\/false|correct/.test(text);
+      if (model.type === "pbq_practical") return /pbq|practical|scenario/.test(text);
+      if (model.type === "timed_execution") return /timed|time/.test(text);
+      if (model.type === "final_evidence_upload") return /upload|evidence|submit|file/.test(text);
+      return false;
+    });
+}
+
