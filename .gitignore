@@ -61,3 +61,11 @@ next-env.d.ts
 
 .vercel
 cleanup_quarantine/
+# local deployment/API response snapshots
+vercel-project*.json
+vercel-dev-patch*.json
+
+# mutable runtime intervention data; default roster is seeded by code
+/data/intervention-attempts.json
+/data/script_uploads/
+
