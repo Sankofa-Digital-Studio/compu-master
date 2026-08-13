@@ -142,6 +142,7 @@ type LearningPathCard = {
   title: string;
   note: string;
   status: "live" | "locked" | "roadmap";
+  href?: string;
 };
 
 const learningPathGroups: Array<{
@@ -166,7 +167,7 @@ const learningPathGroups: Array<{
     description: "Industry certification learning paths",
     paths: [
       { code: "cisco", title: "Cisco", note: "Networking certification learning path reserved for a later build pass.", status: "roadmap" },
-      { code: "comptia", title: "CompTIA", note: "Technology certification learning path reserved for a later build pass.", status: "roadmap" },
+      { code: "comptia", title: "CompTIA A+", note: "Foundation onboarding preview is open. Modules and lab resources remain lecturer-reviewed before release.", status: "live", href: "/comptia" },
     ],
   },
   {
@@ -533,7 +534,7 @@ function HomeContent() {
                           ) : (
                             <Link
                               key={path.code}
-                              href={{ pathname, query: { subject: path.code } }}
+                              href={path.href ?? { pathname, query: { subject: path.code } }}
                               aria-current={path.code === subjectCode ? "page" : undefined}
                               className={
                                 path.code === subjectCode

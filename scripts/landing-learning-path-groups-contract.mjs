@@ -4,7 +4,7 @@ import { join } from "node:path";
 const landingPage = readFileSync(join(process.cwd(), "src", "app", "page.tsx"), "utf8");
 const expectedGroups = [
   ["NATED", "Computer Practice N5", "Computer Practice N6", "Information Processing N6"],
-  ["Certifications", "Cisco", "CompTIA"],
+  ["Certifications", "Cisco", "CompTIA A+"],
   ["NSC", "CAT Grade 12"],
 ];
 const failures = [];
