@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import ExpandableSection from "@/components/ExpandableSection";
+import LearningJourney from "@/components/LearningJourney";
 import MobilePriorityPanel from "@/components/MobilePriorityPanel";
 import StudentHelpFab from "@/components/StudentHelpFab";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
@@ -908,6 +909,13 @@ function DashboardPageContent() {
     setReadinessAccessRoute(null);
   };
 
+  const journeyStage = integrityHold || !attempt?.submittedAt
+    ? "gate"
+    : progressionDecision.status === "ready_for_release"
+      ? "release"
+      : recoveryLoopSignal
+        ? "proof"
+        : "recovery";
   const resumeActions = useMemo<ResumeAction[]>(() => {
     if (!attempt?.submittedAt) {
       return [
@@ -957,7 +965,8 @@ function DashboardPageContent() {
       ) : (
         <>
           {n5CurriculumFocus && n5CurriculumTotals ? (
-            <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-6 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/20">
+            <ExpandableSection title="N5 curriculum pathway" description="Class context and extension detail. Open this after you know your current mission.">
+              <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-900/40 dark:bg-amber-950/20">
               <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
                 <div>
                   <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-300">
@@ -1001,7 +1010,8 @@ function DashboardPageContent() {
                 ))}
               </div>
               <p className="mt-4 text-xs font-semibold text-slate-600 dark:text-slate-400">Skill-transfer target: {n5CurriculumFocus.n6TransferLink}</p>
-            </section>
+              </section>
+            </ExpandableSection>
           ) : null}
           <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs font-bold uppercase tracking-[0.1em] text-slate-700 shadow-sm sm:grid-cols-5 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
             <a href="#dashboard-home" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Home</a>
@@ -1022,8 +1032,13 @@ function DashboardPageContent() {
               Topic 1 Action Card
             </div>
             <h2 className="mt-2 text-xl font-black text-slate-900 dark:text-white">
-              Marks, Risk, and Next Step
+              Your current mission
             </h2>
+            <p className="mt-2 text-sm text-slate-700 dark:text-slate-200">{microCoach}</p>
+            <div className="mt-5">
+              <LearningJourney activeStage={journeyStage} blocked={integrityHold || progressionDecision.status === "hold_recovery"} />
+            </div>
+            <ExpandableSection title="My Progress" description="Readiness, risk, and current section. Open it when you need the detail.">
             <div id="dashboard-marks" className="mt-4 grid gap-3 md:grid-cols-4">
               <div className="rounded-lg border border-emerald-200 bg-white px-3 py-3 dark:border-emerald-900/40 dark:bg-zinc-950">
                 <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">Authoritative Readiness</div>
@@ -1046,6 +1061,7 @@ function DashboardPageContent() {
                 </div>
               </div>
             </div>
+            </ExpandableSection>
             <p className="mt-4 text-sm text-slate-700 dark:text-slate-200">
               {activeAssessment.nextAction ??
                 activeTopicModule?.nextAction ??
