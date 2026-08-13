@@ -8,7 +8,7 @@ const registerSteps = [
 
 export default function RegisterPage() {
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#fff7ed_0%,#f8fafc_44%,#ecfeff_100%)] px-4 py-10 text-slate-950 sm:px-6 lg:px-8">
+    <main className="sankofa-route-page min-h-screen px-4 py-10 sm:px-6 lg:px-8">
       <section className="mx-auto max-w-4xl rounded-[2rem] border border-white bg-white/95 p-8 text-slate-950 shadow-xl shadow-amber-100/60">
         <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-700">
           Online Register

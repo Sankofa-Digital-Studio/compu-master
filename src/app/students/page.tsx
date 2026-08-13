@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import LearnerProgressRibbon from "@/components/LearnerProgressRibbon";
+import SingleOpenAccordion from "@/components/SingleOpenAccordion";
 import {
   getSubjectCatalog,
   resolveSubjectCode,
@@ -26,6 +27,7 @@ import {
 } from "@/lib/studentSession";
 
 type StorageMode = "file" | "memory";
+type ToastTone = "success" | "warning" | "failure";
 const studentSubjectCatalog = getSubjectCatalog();
 
 async function fetchStudents(subjectCode?: SubjectCode) {
@@ -144,10 +146,13 @@ function StudentAccessContent() {
   const [continuingLock, setContinuingLock] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
   const [toastMessage, setToastMessage] = useState("");
+  const [toastTone, setToastTone] = useState<ToastTone>("success");
+  const [openProfileCluster, setOpenProfileCluster] = useState<string | null>(null);
   const [profileReportStatus, setProfileReportStatus] = useState<
     "idle" | "sending" | "sent" | "failed"
   >("idle");
   const alertRef = useRef<HTMLDivElement | null>(null);
+  const accessCodeRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
@@ -259,21 +264,24 @@ function StudentAccessContent() {
     setError("");
     setToastMessage("");
 
-    const restored = await ensureStudentServerSession();
-    if (restored) {
-      window.location.href = sanitizeStudentNextPath(
-        searchParams.get("next"),
-        lockedSubjectCode
-      );
-      return;
+    try {
+      const restored = await ensureStudentServerSession();
+      if (!restored) {
+        throw new Error("session_restore_failed");
+      }
+      setToastTone("success");
+      setToastMessage("Learner session restored. Opening your requested page...");
+      await new Promise((resolve) => window.setTimeout(resolve, 280));
+      window.location.href = sanitizeStudentNextPath(searchParams.get("next"), lockedSubjectCode);
+    } catch {
+      const message = "This device still has a local learner lock, but the secure server session could not be restored. Re-select the profile once to rebuild access.";
+      setError(message);
+      setToastTone("warning");
+      setToastMessage("The learner session could not be restored. Follow the guidance below.");
+    } finally {
+      setContinuingLock(false);
     }
-
-    setContinuingLock(false);
-    setError(
-      "This device still has a local learner lock, but the secure server session could not be restored. Re-select the profile once to rebuild access."
-    );
   };
-
   const handleMissingProfileReport = async () => {
     setProfileReportStatus("sending");
     setError("");
@@ -300,9 +308,18 @@ function StudentAccessContent() {
       }
 
       setProfileReportStatus("sent");
+      setToastTone("success");
+      setToastMessage("Your missing-profile request was sent to the lecturer.");
     } catch {
       setProfileReportStatus("failed");
+      setToastTone("failure");
+      setToastMessage("The missing-profile request could not be sent. Please try again.");
     }
+  };
+
+  const scrollToAccessCode = () => {
+    accessCodeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => accessCodeRef.current?.focus(), 350);
   };
 
   const handleClaimExisting = async () => {
@@ -324,6 +341,9 @@ function StudentAccessContent() {
         verificationAllocatedNumber: verificationAllocatedNumber || accessCode,
       });
       lockIdentity(claimed.identity);
+      setToastTone("success");
+      setToastMessage("Student access confirmed. Opening your learning space...");
+      await new Promise((resolve) => window.setTimeout(resolve, 280));
       redirectAfterStudentLock(claimed.identity);
     } catch (claimError) {
       const message =
@@ -335,6 +355,9 @@ function StudentAccessContent() {
           "number"
           ? (claimError as Error & { remainingAttempts?: number }).remainingAttempts
           : null;
+
+      setToastTone("warning");
+      setToastMessage("Student access could not be confirmed. Review the warning below.");
 
       if (message === "device_profile_mismatch") {
         const warning = `This device is locked to another student profile. Switching profiles is not allowed. ${
@@ -374,8 +397,8 @@ function StudentAccessContent() {
   };
 
   return (
-    <div id="top" className="mx-auto mt-8 max-w-6xl p-4 sm:p-8">
-      <div className="mb-8 rounded-3xl border border-amber-200 bg-[linear-gradient(120deg,#fff7ed_0%,#fffbeb_52%,#f8fafc_100%)] p-6 text-slate-950 shadow-sm dark:border-amber-900/40 dark:bg-[linear-gradient(120deg,#fff7ed_0%,#fffbeb_52%,#f8fafc_100%)] dark:text-slate-950 sm:p-8">
+    <div id="top" className="sankofa-route-page mx-auto mt-8 max-w-6xl rounded-[2rem] p-4 sm:p-8">
+      <div className="sankofa-route-hero mb-8 rounded-3xl border p-6 sm:p-8">
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-700">
           Welcome
         </p>
@@ -462,9 +485,10 @@ function StudentAccessContent() {
                 type="button"
                 onClick={handleContinueCurrentLock}
                 disabled={continuingLock || clearingLock}
-                className="rounded-lg bg-green-700 px-3 py-2 text-xs font-bold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="relative overflow-hidden rounded-lg bg-green-700 px-3 py-2 text-xs font-bold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {continuingLock ? "Opening..." : "Continue current profile"}
+                {continuingLock ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 animate-pulse bg-green-300" /> : null}
               </button>
               <button
                 type="button"
@@ -473,8 +497,14 @@ function StudentAccessContent() {
                   setError("");
                   setToastMessage("");
                   clearServerStudentSession()
+                    .then(() => {
+                      setToastTone("success");
+                      setToastMessage("Student lock cleared. You can choose another profile.");
+                    })
                     .catch(() => {
                       setError("Could not clear server lock right now. Local lock will still be cleared.");
+                      setToastTone("warning");
+                      setToastMessage("The server lock could not be cleared. The local profile was still removed.");
                     })
                     .finally(() => {
                       clearStoredStudentIdentity();
@@ -482,15 +512,15 @@ function StudentAccessContent() {
                       setAccessCode("");
                       setVerificationAllocatedNumber("");
                       setVerificationLastName("");
-                      setToastMessage("Student lock cleared. You can now select a profile.");
                       setRefreshNonce((current) => current + 1);
                       setClearingLock(false);
                     });
                 }}
                 disabled={clearingLock || continuingLock}
-                className="rounded-lg border border-green-300 px-3 py-2 text-xs font-semibold hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-green-700 dark:hover:bg-green-900/30"
+                className="relative overflow-hidden rounded-lg border border-green-300 px-3 py-2 text-xs font-semibold hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-green-700 dark:hover:bg-green-900/30"
               >
                 {clearingLock ? "Clearing..." : "Log out learner"}
+                {clearingLock ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 animate-pulse bg-green-300" /> : null}
               </button>
             </div>
             <p className="mt-2 text-xs font-medium text-green-800 dark:text-green-200">
@@ -530,7 +560,7 @@ function StudentAccessContent() {
         </div>
       ) : null}
       {toastMessage ? (
-        <div className="mb-6 rounded-2xl border border-emerald-300 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-900 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-200">
+        <div className={`mb-6 rounded-2xl border px-5 py-4 text-sm font-semibold shadow-sm ${toastTone === "success" ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-200" : toastTone === "warning" ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-200" : "border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/20 dark:text-red-200"}` }>
           {toastMessage}
         </div>
       ) : null}
@@ -542,77 +572,54 @@ function StudentAccessContent() {
             Choose your profile
           </h2>
           <div className="space-y-3">
-            {profileClusters.map((cluster, index) => (
-              <details
-                key={cluster.label}
-                open={
-                  index === 0 ||
-                  cluster.students.some((item) => item.studentCode === selectedIdentity?.studentCode)
-                }
-                className="group rounded-2xl border border-slate-200 bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-700 dark:text-slate-200">
-                  <span>{cluster.label} Profiles ({cluster.students.length})</span>
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 transition-transform group-open:rotate-180 dark:border-zinc-700 dark:bg-zinc-900 dark:text-slate-200"
-                  >
-                    <svg
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      className="h-4 w-4"
-                      focusable="false"
-                    >
-                      <path
-                        d="M5 7.5 10 12.5 15 7.5"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </span>
-                </summary>
-                <div className="space-y-3 px-3 pb-3">
-                  {cluster.students.map((identity) => (
-                    <button
-                      key={`${identity.subjectCode}-${identity.studentCode}`}
-                      type="button"
-                      onClick={() => {
-                        setSelectedIdentity(identity);
-                        setAccessCode("");
-                        setVerificationAllocatedNumber("");
-                      }}
-                      className={`w-full rounded-[1.25rem] border bg-white px-5 py-5 text-left transition-colors dark:bg-zinc-900 ${
-                        selectedIdentity?.studentCode === identity.studentCode
-                          ? "border-amber-500 bg-amber-50 shadow-sm dark:border-amber-400 dark:bg-amber-950/20"
-                          : "border-slate-200 hover:bg-slate-50 dark:border-zinc-800 dark:hover:bg-zinc-950"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-4">
-                        <div>
-                          <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                            {formatStudentName(identity)}
+            <SingleOpenAccordion
+              openItemId={openProfileCluster}
+              onOpenItemChange={setOpenProfileCluster}
+              items={profileClusters.map((cluster) => ({
+                id: cluster.label,
+                label: <>{cluster.label} Profiles ({cluster.students.length})</>,
+                content: (
+                  <>
+                    {cluster.students.map((identity) => (
+                      <button
+                        key={`${identity.subjectCode}-${identity.studentCode}`}
+                        type="button"
+                        onClick={() => {
+                          setSelectedIdentity(identity);
+                          setAccessCode("");
+                          setVerificationAllocatedNumber("");
+                          setOpenProfileCluster(null);
+                        }}
+                        className={`w-full rounded-[1.25rem] border bg-white px-5 py-5 text-left transition-colors dark:bg-zinc-900 ${
+                          selectedIdentity?.studentCode === identity.studentCode
+                            ? "border-amber-500 bg-amber-50 shadow-sm dark:border-amber-400 dark:bg-amber-950/20"
+                            : "border-slate-200 hover:bg-slate-50 dark:border-zinc-800 dark:hover:bg-zinc-950"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-4">
+                          <div>
+                            <div className="text-lg font-semibold text-slate-900 dark:text-white">
+                              {formatStudentName(identity)}
+                            </div>
+                            <div className="mt-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                              Learner access
+                            </div>
+                            <div className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                              Private code required
+                            </div>
                           </div>
-                          <div className="mt-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
-                            Learner access
-                          </div>
-                          <div className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-                            Private code required
-                          </div>
+                          {selectedIdentity?.studentCode === identity.studentCode ? (
+                            <span className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
+                              Selected
+                            </span>
+                          ) : null}
                         </div>
-                        {selectedIdentity?.studentCode === identity.studentCode ? (
-                          <span className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
-                            Selected
-                          </span>
-                        ) : null}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </details>
-            ))}
-
+                      </button>
+                    ))}
+                  </>
+                ),
+              }))}
+            />
             {!profileClusters.length ? (
               <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-sm text-slate-500 dark:border-zinc-700">
                 No saved students for this subject yet. Use the missing-profile report so the lecturer can add the roster entry.
@@ -638,12 +645,23 @@ function StudentAccessContent() {
                 <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
                   This profile will be used on this device for dashboard, active gate, and recovery drills.
                 </p>
+                <button
+                  type="button"
+                  onClick={scrollToAccessCode}
+                  className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/60 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900 transition hover:bg-amber-100 dark:bg-amber-950/20 dark:text-amber-200 dark:hover:bg-amber-950/40"
+                >
+                  Enter lecturer code
+                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-5 w-5 animate-bounce">
+                    <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
                 <label className="mb-4 block text-sm font-semibold text-slate-700 dark:text-slate-200">
                   Learner access code
                   <input
                     value={accessCode}
                     onChange={(e) => setAccessCode(e.target.value)}
                     placeholder="Enter code from lecturer"
+                    ref={accessCodeRef}
                     autoComplete="one-time-code"
                     className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono tracking-[0.12em] dark:border-zinc-700 dark:bg-zinc-900"
                   />
@@ -652,9 +670,10 @@ function StudentAccessContent() {
                   type="button"
                   onClick={() => void handleClaimExisting()}
                   disabled={claiming || !accessCode.trim()}
-                  className="mt-4 w-full rounded-xl bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+                  className="relative mt-4 w-full overflow-hidden rounded-xl bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
                 >
                   {claiming ? "Opening student access..." : "Open Student Access"}
+                  {claiming ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 animate-pulse bg-amber-200" /> : null}
                 </button>
                 <details className="mt-4 rounded-2xl border border-slate-200 px-4 py-4 dark:border-zinc-800">
                   <summary className="cursor-pointer list-none text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -692,13 +711,14 @@ function StudentAccessContent() {
               type="button"
               onClick={() => void handleMissingProfileReport()}
               disabled={profileReportStatus === "sending" || profileReportStatus === "sent"}
-              className="w-full rounded-xl bg-slate-950 px-5 py-3 text-center text-sm font-black uppercase tracking-[0.14em] text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="relative w-full overflow-hidden rounded-xl bg-slate-950 px-5 py-3 text-center text-sm font-black uppercase tracking-[0.14em] text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {profileReportStatus === "sending"
                 ? "Sending profile issue..."
                 : profileReportStatus === "sent"
                   ? "Profile issue sent"
                   : "Report missing profile"}
+              {profileReportStatus === "sending" ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 animate-pulse bg-amber-300" /> : null}
             </button>
             {profileReportStatus === "sent" ? (
               <p className="mt-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
@@ -717,9 +737,10 @@ function StudentAccessContent() {
               type="button"
               onClick={() => void handleContinueCurrentLock()}
               disabled={continuingLock || clearingLock}
-              className="w-full rounded-xl border border-slate-300 bg-white px-5 py-3 text-center font-semibold text-slate-900 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
+              className="relative w-full overflow-hidden rounded-xl border border-slate-300 bg-white px-5 py-3 text-center font-semibold text-slate-900 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800"
             >
               {continuingLock ? "Opening..." : "Continue to requested learner page"}
+              {continuingLock ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 animate-pulse bg-amber-300" /> : null}
             </button>
           ) : null}
         </section>

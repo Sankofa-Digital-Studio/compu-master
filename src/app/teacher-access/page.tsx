@@ -42,8 +42,8 @@ function TeacherAccessContent() {
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-[linear-gradient(180deg,#f8fafc_0%,#fff7ed_44%,#fffbeb_100%)] px-4 py-16">
-      <div className="w-full max-w-md rounded-[2rem] border border-white/70 bg-white/95 p-8 shadow-xl shadow-amber-100/50">
+    <div className="sankofa-route-page flex flex-1 items-center justify-center px-4 py-16">
+      <div className="sankofa-route-hero w-full max-w-md rounded-[2rem] border p-8">
         <p className="text-xs font-semibold uppercase tracking-[0.28em] text-amber-600">
           Sankofa Digital
         </p>

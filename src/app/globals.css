@@ -84,6 +84,20 @@ html.dark body :is(.bg-white, .bg-slate-50, [class*="bg-white/"], [class*="bg-sl
   background: rgba(12, 9, 5, 0.82);
 }
 
+.sankofa-route-page {
+  background:
+    radial-gradient(circle at top, rgba(246, 195, 95, 0.14), transparent 34rem),
+    linear-gradient(180deg, #060402 0%, #0c0804 52%, #060402 100%);
+  color: var(--surface-dark-text);
+}
+
+.sankofa-route-hero {
+  border-color: rgba(246, 195, 95, 0.32) !important;
+  background: linear-gradient(145deg, rgba(10, 8, 5, 0.98), rgba(35, 23, 9, 0.94)) !important;
+  color: var(--surface-dark-text) !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+}
+
 html.dark .bg-white,
 html.dark .bg-slate-50 {
   background-color: var(--surface-dark) !important;

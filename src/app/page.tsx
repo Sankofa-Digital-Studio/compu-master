@@ -288,6 +288,8 @@ function HomeContent() {
   const [streamBootstrapLoading, setStreamBootstrapLoading] = useState(true);
   const [routeChecking, setRouteChecking] = useState(false);
   const [showReadinessPrompt, setShowReadinessPrompt] = useState(false);
+  const [showReadinessReview, setShowReadinessReview] = useState(false);
+  const [openReadinessSection, setOpenReadinessSection] = useState<string | null>(null);
   const [openLearningPathGroup, setOpenLearningPathGroup] = useState<
     (typeof learningPathGroups)[number]["code"] | null
   >(null);
@@ -406,16 +408,20 @@ function HomeContent() {
   }
 
   function openStudentAccessAfterReadiness() {
-    const fallbackSubject = subjectCode ?? lockedSubjectCode ?? "n5";
     if (!readinessMapComplete) {
       setShowReadinessPrompt(true);
       return;
     }
 
+    setShowReadinessReview(true);
+  }
+
+  function confirmReadinessAndOpenStudentAccess() {
+    const fallbackSubject = subjectCode ?? lockedSubjectCode ?? "n5";
     writeReadinessAccessRoute(fallbackSubject, readinessAccessRoute);
     window.location.href = buildStudentAccessHref(
       fallbackSubject,
-      `/dashboard?subject=${encodeURIComponent(fallbackSubject)}`
+      "/dashboard?subject=" + encodeURIComponent(fallbackSubject)
     );
   }
 
@@ -566,7 +572,7 @@ function HomeContent() {
             </div>
           </section>
         </main>
-        {showReadinessPrompt ? (
+      {showReadinessPrompt ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
             <div className="max-w-md rounded-3xl border border-amber-400/40 bg-zinc-950 p-6 text-amber-50 shadow-2xl">
               <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
@@ -735,20 +741,11 @@ function HomeContent() {
 
         <div id="readiness-map" className="mt-8 scroll-mt-8">
           <div className="sankofa-panel rounded-[2rem] p-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <div className="text-xs font-black uppercase tracking-[0.2em] text-amber-700">
-                  Required First
-                </div>
-                <h2 className="mt-2 text-2xl font-bold text-amber-50">Readiness Map</h2>
+            <div>
+              <div className="text-xs font-black uppercase tracking-[0.2em] text-amber-700">
+                Required First
               </div>
-              <button
-                type="button"
-                onClick={openStudentAccessAfterReadiness}
-                className="rounded-xl border border-amber-400/50 px-4 py-3 text-xs font-black uppercase tracking-[0.14em] text-amber-100 hover:bg-amber-950/40"
-              >
-                Open Student Access
-              </button>
+              <h2 className="mt-2 text-2xl font-bold text-amber-50">Readiness Map</h2>
             </div>
             <p className="mt-3 text-sm leading-6 text-amber-100/70">
               Select the band that matches the current evidence. A learner working around 70%
@@ -756,60 +753,111 @@ function HomeContent() {
               proof; foundation routes receive the support needed before pressure increases.
             </p>
             <div className="mt-6 space-y-4">
-              {readinessCards.map(({ section, confidence, plan }) => (
-                <details
-                  key={section.id}
-                  className="group sankofa-card rounded-[1.5rem] p-5 open:border-amber-300/50"
-                >
-                  <summary className="flex cursor-pointer list-none items-start justify-between gap-4">
-                    <div>
-                      <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-600">
-                        {section.paperLabel}
-                      </div>
-                      <h3 className="mt-2 text-lg font-bold text-amber-50">{section.title}</h3>
-                    </div>
-                    <span className="rounded-full bg-amber-500 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950">
-                      {confidence ?? "Select band"}
-                    </span>
-                  </summary>
-                  <p className="mt-4 text-sm leading-6 text-amber-100/75">{section.focus}</p>
-                  <p className="mt-3 text-sm leading-6 text-amber-100/60">{section.support}</p>
-                  <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {confidenceLabels.map((option) => (
+              {readinessCards.map(({ section, confidence, plan }) => {
+                const isOpen = openReadinessSection === section.id;
+                const panelId = "readiness-panel-" + section.id;
+
+                return (
+                  <section
+                    key={section.id}
+                    className={
+                      isOpen
+                        ? "overflow-hidden rounded-[1.5rem] border border-amber-300/50 bg-amber-950/15"
+                        : "overflow-hidden rounded-[1.5rem] border border-amber-400/25 bg-black/20"
+                    }
+                  >
+                    <h3>
                       <button
-                        key={option}
                         type="button"
-                        onClick={() => updateConfidence(section.id, option)}
-                        className={`rounded-xl px-3 py-3 text-xs font-bold uppercase tracking-[0.18em] transition ${
-                          option === confidence
-                            ? "bg-amber-500 text-slate-950"
-                            : "bg-black/30 text-amber-100 hover:bg-amber-950/40"
-                        }`}
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() =>
+                          setOpenReadinessSection((current) =>
+                            current === section.id ? null : section.id
+                          )
+                        }
+                        className="flex w-full items-start justify-between gap-4 px-5 py-5 text-left transition hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-300"
                       >
-                        {option}
-                        <span className="mt-1 block text-[10px] font-semibold tracking-[0.08em] opacity-75">
-                          {getConfidencePlan(option).threshold}
+                        <span>
+                          <span className="block text-[11px] font-bold uppercase tracking-[0.22em] text-amber-600">
+                            {section.paperLabel}
+                          </span>
+                          <span className="mt-2 block text-lg font-bold text-amber-50">
+                            {section.title}
+                          </span>
+                        </span>
+                        <span className="flex shrink-0 items-center gap-2">
+                          <span className="rounded-full bg-amber-500 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950">
+                            {confidence ?? "Select band"}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className={
+                              isOpen
+                                ? "flex h-8 w-8 rotate-180 items-center justify-center rounded-full border border-amber-300/50 bg-amber-400 text-lg font-black text-slate-950 transition"
+                                : "flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/50 bg-black/40 text-lg font-black text-amber-200 transition hover:bg-amber-400 hover:text-slate-950"
+                            }
+                          >
+                            ▾
+                          </span>
                         </span>
                       </button>
-                    ))}
-                  </div>
-                  <div className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-950/30 px-4 py-4">
-                    <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
-                      Curated Route
-                    </div>
-                    <div className="mt-2 text-xl font-black text-amber-50">
-                      {plan?.route ?? "Select a readiness band"}
-                    </div>
-                    <p className="mt-2 text-sm text-amber-100/75">
-                      {plan?.message ??
-                        "Choose the current evidence band before opening student access."}
-                    </p>
-                    <p className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-amber-300/80">
-                      Elite 90%+ is lecturer released only.
-                    </p>
-                  </div>
-                </details>
-              ))}
+                    </h3>
+                    {isOpen ? (
+                      <div id={panelId} className="border-t border-amber-400/20 px-5 py-5">
+                        <p className="text-sm leading-6 text-amber-100/75">{section.focus}</p>
+                        <p className="mt-3 text-sm leading-6 text-amber-100/60">{section.support}</p>
+                        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                          {confidenceLabels.map((option) => (
+                            <button
+                              key={option}
+                              type="button"
+                              onClick={() => updateConfidence(section.id, option)}
+                              className={
+                                option === confidence
+                                  ? "rounded-xl bg-amber-500 px-3 py-3 text-xs font-bold uppercase tracking-[0.18em] text-slate-950 transition"
+                                  : "rounded-xl bg-black/30 px-3 py-3 text-xs font-bold uppercase tracking-[0.18em] text-amber-100 transition hover:bg-amber-950/40"
+                              }
+                            >
+                              {option}
+                              <span className="mt-1 block text-[10px] font-semibold tracking-[0.08em] opacity-75">
+                                {getConfidencePlan(option).threshold}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                        <div className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-950/30 px-4 py-4">
+                          <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
+                            Curated Route
+                          </div>
+                          <div className="mt-2 text-xl font-black text-amber-50">
+                            {plan?.route ?? "Select a readiness band"}
+                          </div>
+                          <p className="mt-2 text-sm text-amber-100/75">
+                            {plan?.message ??
+                              "Choose the current evidence band before opening student access."}
+                          </p>
+                          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-amber-300/80">
+                            Elite 90%+ is lecturer released only.
+                          </p>
+                        </div>
+                      </div>
+                    ) : null}
+                  </section>
+                );
+              })}
+            </div>
+            <div className="mt-6 border-t border-amber-400/20 pt-5">
+              <button
+                type="button"
+                onClick={openStudentAccessAfterReadiness}
+                className="w-full rounded-2xl bg-amber-500 px-5 py-4 text-sm font-black uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+              >
+                Review selections and open Student Access
+              </button>
+              <p className="mt-3 text-center text-xs text-amber-100/60">
+                Review all three readiness selections before continuing.
+              </p>
             </div>
           </div>
         </div>
@@ -859,6 +907,58 @@ function HomeContent() {
           </div>
         </div>
       </main>
+      {showReadinessReview ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 py-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="readiness-review-title"
+        >
+          <div className="w-full max-w-2xl rounded-3xl border border-amber-400/50 bg-zinc-950 p-6 text-amber-50 shadow-2xl">
+            <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
+              Readiness selection summary
+            </div>
+            <h2 id="readiness-review-title" className="mt-3 text-2xl font-black">
+              Confirm your learning route
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-amber-100/75">
+              Check these selections before opening Student Access. Cancel returns you to the
+              Readiness Map so you can make changes.
+            </p>
+            <dl className="mt-5 grid gap-3">
+              {readinessCards.map(({ section, confidence, plan }) => (
+                <div key={section.id} className="rounded-2xl border border-amber-400/25 bg-black/30 px-4 py-3">
+                  <dt className="text-xs font-black uppercase tracking-[0.14em] text-amber-300">
+                    {section.paperLabel} - {section.title}
+                  </dt>
+                  <dd className="mt-2 flex flex-wrap items-center gap-2 text-sm text-amber-100">
+                    <span className="rounded-full bg-amber-500 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-slate-950">
+                      {confidence}
+                    </span>
+                    <span>{plan?.route}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setShowReadinessReview(false)}
+                className="rounded-xl border border-amber-300/50 px-4 py-3 text-sm font-bold uppercase tracking-[0.14em] text-amber-100 transition hover:bg-amber-500/15"
+              >
+                Cancel and change
+              </button>
+              <button
+                type="button"
+                onClick={confirmReadinessAndOpenStudentAccess}
+                className="rounded-xl bg-amber-500 px-4 py-3 text-sm font-black uppercase tracking-[0.14em] text-slate-950 transition hover:bg-amber-400"
+              >
+                Confirm and open Student Access
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       {showReadinessPrompt ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
           <div className="max-w-md rounded-3xl border border-amber-400/40 bg-zinc-950 p-6 text-amber-50 shadow-2xl">

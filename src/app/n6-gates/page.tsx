@@ -256,7 +256,7 @@ export default function N6GatesPage() {
     moduleGroups.find((group) => group.id === activeModuleId)?.gate;
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(180deg,#f8fafc_0%,#ecfeff_45%,#fff7ed_100%)] px-4 py-8 text-slate-950 dark:bg-zinc-950 dark:text-white sm:px-6 lg:px-8">
+    <main className="sankofa-route-page min-h-screen px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <section className="rounded-2xl border border-white bg-white/95 p-6 shadow-xl shadow-cyan-100/50 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="text-xs font-black uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-300">
