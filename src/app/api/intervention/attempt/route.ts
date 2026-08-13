@@ -18,6 +18,7 @@ import { getApiMeta, isSameOriginWrite, jsonError, jsonOk } from "@/lib/apiRunti
 import { withIdempotency } from "@/lib/idempotency";
 import { logRequest } from "@/lib/requestLog";
 import { buildLowScoreSupportTemplate } from "@/lib/supportIntervention";
+import { buildN5GateLecturerProtocol } from "@/lib/n5GateLecturerProtocol";
 
 function getAttemptMaxSeconds() {
   const raw = Number(process.env.STUDENT_ATTEMPT_MAX_SECONDS ?? "5400");
@@ -243,6 +244,11 @@ export async function POST(request: NextRequest) {
 
       const readinessPercent = attempt.result?.percent ?? 0;
       const readinessBand = attempt.result?.readinessBand ?? "unknown";
+      const topLeaks = Object.entries(attempt.leakCounts ?? {})
+        .sort((left, right) => right[1] - left[1])
+        .slice(0, 3)
+        .map(([leak]) => leak);
+      let supportAutoAssigned = false;
       const requiresAutoSupport = readinessBand === "critical" || readinessPercent <= 40;
       if (requiresAutoSupport) {
         const existingSupport = await getSupportAssignment(
@@ -266,6 +272,7 @@ export async function POST(request: NextRequest) {
               assignedAt: Date.now(),
               updatedAt: Date.now(),
             });
+            supportAutoAssigned = true;
             await saveInterventionEvent({
               eventName: "support_auto_assigned",
               actor: "system",
@@ -284,6 +291,28 @@ export async function POST(request: NextRequest) {
         }
       }
 
+      const lecturerProtocol = buildN5GateLecturerProtocol({
+        subjectCode: resolvedSubject,
+        studentCode: scopedStudentCode,
+        assessmentId: payload.assessmentId,
+        readinessPercent,
+        readinessBand,
+        leakIdentifier,
+        topLeaks,
+        suspiciouslyFast,
+        lowAnswerCoverage,
+        supportAutoAssigned,
+      });
+      if (lecturerProtocol) {
+        await saveInterventionEvent({
+          eventName: lecturerProtocol.eventName,
+          actor: "system",
+          studentCode: scopedStudentCode,
+          subjectCode: resolvedSubject,
+          assessmentId: payload.assessmentId,
+          metadata: lecturerProtocol.metadata,
+        });
+      }
       if (suspiciouslyFast || lowAnswerCoverage) {
         await saveInterventionEvent({
           eventName: "attempt_anomaly_flagged",

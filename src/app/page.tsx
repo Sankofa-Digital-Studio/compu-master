@@ -15,7 +15,11 @@ import {
 import type { SubjectCode } from "@/lib/interventionAttempt";
 
 type ConfidenceBand = "low" | "unstable" | "working" | "strong";
-type LearningPathCode = SubjectCode | "comptia" | "cisco";
+type LearningPathCode =
+  | SubjectCode
+  | "information-processing-n6"
+  | "comptia"
+  | "cisco";
 type ReadinessAccessRoute = "low" | "unstable" | "working" | "strong";
 
 type StreamSection = {
@@ -132,41 +136,45 @@ const streamBlueprints: Record<
 };
 
 const confidenceLabels: ConfidenceBand[] = ["low", "unstable", "working", "strong"];
-const learningPathCards: Array<{
+type LearningPathCard = {
   code: LearningPathCode;
   title: string;
   note: string;
   status: "live" | "locked" | "roadmap";
+};
+
+const learningPathGroups: Array<{
+  code: "nated" | "certifications" | "nsc";
+  title: string;
+  description: string;
+  paths: LearningPathCard[];
 }> = [
   {
-    code: "n5",
-    title: "Computer Practice N5",
-    note: "Live CBT gates, dashboard, recovery, and lecturer-controlled release path.",
-    status: "live",
+    code: "nated",
+    title: "NATED",
+    description: "National N Diploma learning paths",
+    paths: [
+      { code: "n5", title: "Computer Practice N5", note: "Live CBT gates, dashboard, recovery, and lecturer-controlled release path.", status: "live" },
+      { code: "n6", title: "Computer Practice N6", note: "Live learner access shell with N6 progression controls.", status: "live" },
+      { code: "information-processing-n6", title: "Information Processing N6", note: "NATED learning path reserved for a later build pass.", status: "roadmap" },
+    ],
   },
   {
-    code: "n6",
-    title: "Computer Practice N6",
-    note: "Live learner access shell with N6 progression controls.",
-    status: "live",
+    code: "certifications",
+    title: "Certifications",
+    description: "Industry certification learning paths",
+    paths: [
+      { code: "cisco", title: "Cisco", note: "Networking certification learning path reserved for a later build pass.", status: "roadmap" },
+      { code: "comptia", title: "CompTIA", note: "Technology certification learning path reserved for a later build pass.", status: "roadmap" },
+    ],
   },
   {
-    code: "cat",
-    title: "CAT Grade 12",
-    note: "CAT route mapping is visible; student access remains lecturer-controlled.",
-    status: "locked",
-  },
-  {
-    code: "comptia",
-    title: "CompTIA",
-    note: "Certification learning path reserved for a later build pass.",
-    status: "roadmap",
-  },
-  {
-    code: "cisco",
-    title: "Cisco",
-    note: "Networking learning path reserved for a later build pass.",
-    status: "roadmap",
+    code: "nsc",
+    title: "NSC",
+    description: "National Senior Certificate learning paths",
+    paths: [
+      { code: "cat", title: "CAT Grade 12", note: "CAT route mapping is visible; student access remains lecturer-controlled.", status: "locked" },
+    ],
   },
 ];
 
@@ -279,6 +287,9 @@ function HomeContent() {
   const [streamBootstrapLoading, setStreamBootstrapLoading] = useState(true);
   const [routeChecking, setRouteChecking] = useState(false);
   const [showReadinessPrompt, setShowReadinessPrompt] = useState(false);
+  const [openLearningPathGroup, setOpenLearningPathGroup] = useState<
+    (typeof learningPathGroups)[number]["code"] | null
+  >(null);
 
   useEffect(() => {
     if (requestedSubjectCode) {
@@ -457,34 +468,86 @@ function HomeContent() {
               Choose a learning path first. Live paths open student access, resources, and
               progression controls; roadmap paths show where the platform is going next.
             </p>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {learningPathCards.map((path) => (
-                path.status === "roadmap" ? (
-                  <div
-                    key={path.code}
-                    className="sankofa-card rounded-[1.25rem] border border-dashed border-amber-400/20 px-4 py-5 opacity-75"
+            <nav aria-label="Learning path groups" className="mt-5 grid gap-3">
+              {learningPathGroups.map((group) => {
+                const isOpen = openLearningPathGroup === group.code;
+                const panelId = "learning-path-panel-" + group.code;
+
+                return (
+                  <section
+                    key={group.code}
+                    className={
+                      isOpen
+                        ? "overflow-hidden rounded-[1.25rem] border border-amber-300/70 bg-amber-950/20 shadow-lg shadow-amber-950/20 transition"
+                        : "overflow-hidden rounded-[1.25rem] border border-amber-400/25 bg-black/20 transition"
+                    }
                   >
-                    <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-500">
-                      Roadmap
-                    </div>
-                    <h3 className="mt-2 font-bold uppercase text-amber-100">{path.title}</h3>
-                    <p className="mt-2 text-xs leading-5 text-amber-100/65">{path.note}</p>
-                  </div>
-                ) : (
-                  <Link
-                    key={path.code}
-                    href={{ pathname, query: { subject: path.code } }}
-                    className="sankofa-card rounded-[1.25rem] px-4 py-5 transition hover:border-amber-300/60"
-                  >
-                    <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-500">
-                      {path.status === "live" ? "Live" : "Lecturer gated"}
-                    </div>
-                    <h3 className="mt-2 font-bold uppercase text-amber-100">{path.title}</h3>
-                    <p className="mt-2 text-xs leading-5 text-amber-100/70">{path.note}</p>
-                  </Link>
-                )
-              ))}
-            </div>
+                    <h3>
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        onClick={() =>
+                          setOpenLearningPathGroup((current) =>
+                            current === group.code ? null : group.code
+                          )
+                        }
+                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-300"
+                      >
+                        <span>
+                          <span className="block text-sm font-black uppercase tracking-[0.18em] text-amber-300">
+                            {group.title}
+                          </span>
+                          <span className="mt-1 block text-xs text-amber-100/60">
+                            {group.description}
+                          </span>
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className={
+                            isOpen
+                              ? "flex h-9 w-9 shrink-0 rotate-180 items-center justify-center rounded-full border border-amber-300/50 bg-amber-400 text-xl font-black text-slate-950 transition"
+                              : "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-300/50 bg-black/40 text-xl font-black text-amber-200 transition hover:bg-amber-400 hover:text-slate-950"
+                          }
+                        >
+                          ▾
+                        </span>
+                      </button>
+                    </h3>
+                    {isOpen ? (
+                      <div id={panelId} className="grid gap-2 border-t border-amber-400/20 px-4 py-4">
+                        {group.paths.map((path) =>
+                          path.status === "roadmap" ? (
+                            <div key={path.code} className="rounded-xl border border-dashed border-amber-400/25 bg-black/20 px-4 py-3 opacity-80">
+                              <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-500">Roadmap</div>
+                              <h4 className="mt-1 font-bold uppercase text-amber-100">{path.title}</h4>
+                              <p className="mt-1 text-xs leading-5 text-amber-100/65">{path.note}</p>
+                            </div>
+                          ) : (
+                            <Link
+                              key={path.code}
+                              href={{ pathname, query: { subject: path.code } }}
+                              aria-current={path.code === subjectCode ? "page" : undefined}
+                              className={
+                                path.code === subjectCode
+                                  ? "rounded-xl border border-amber-300 bg-amber-400 px-4 py-3 text-slate-950 shadow-lg shadow-amber-500/20 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                                  : "rounded-xl border border-amber-400/35 bg-black/40 px-4 py-3 text-amber-100 transition hover:border-amber-300 hover:bg-amber-500/15 hover:text-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                              }
+                            >
+                              <div className="text-[10px] font-black uppercase tracking-[0.18em] text-current/75">
+                                {path.status === "live" ? "Live" : "Lecturer gated"}
+                              </div>
+                              <h4 className="mt-1 font-bold uppercase">{path.title}</h4>
+                              <p className="mt-1 text-xs leading-5 opacity-80">{path.note}</p>
+                            </Link>
+                          )
+                        )}
+                      </div>
+                    ) : null}
+                  </section>
+                );
+              })}
+            </nav>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
@@ -558,33 +621,66 @@ function HomeContent() {
                   Learning path switching is disabled while this learner profile is locked.
                 </div>
               ) : (
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                  {learningPathCards.map((path) => (
-                    path.status === "roadmap" ? (
-                      <div
-                        key={path.code}
-                        className="rounded-xl border border-dashed border-amber-400/20 bg-black/20 px-3 py-3 text-xs font-bold uppercase tracking-[0.14em] text-amber-100/55"
-                      >
-                        {path.title}
-                        <span className="mt-1 block text-[10px] font-semibold tracking-[0.12em]">
-                          Roadmap
-                        </span>
-                      </div>
-                    ) : (
-                      <Link
-                        key={path.code}
-                        href={{ pathname, query: { subject: path.code } }}
-                        className={`rounded-xl border px-3 py-3 text-xs font-bold uppercase tracking-[0.14em] transition ${
-                          path.code === subjectCode
-                            ? "border-amber-500 bg-amber-400 text-slate-950"
-                            : "border-amber-400/30 bg-black/30 text-amber-100 hover:bg-amber-950/40"
+                <nav
+                  aria-label="Learning path groups"
+                  className="mt-4 grid gap-3 md:grid-cols-3"
+                >
+                  {learningPathGroups.map((group) => {
+                    const isActiveGroup = group.paths.some(
+                      (path) => path.code === subjectCode
+                    );
+
+                    return (
+                      <section
+                        key={group.code}
+                        className={`rounded-2xl border p-3 ${
+                          isActiveGroup
+                            ? "border-amber-400/60 bg-amber-950/25"
+                            : "border-amber-400/20 bg-black/20"
                         }`}
                       >
-                        {path.title}
-                      </Link>
-                    )
-                  ))}
-                </div>
+                        <div className="px-1 pb-3">
+                          <h3 className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
+                            {group.title}
+                          </h3>
+                          <p className="mt-1 text-[11px] leading-4 text-amber-100/55">
+                            {group.description}
+                          </p>
+                        </div>
+                        <div className="grid gap-2">
+                          {group.paths.map((path) =>
+                            path.status === "roadmap" ? (
+                              <div
+                                key={path.code}
+                                title={path.note}
+                                className="rounded-xl border border-dashed border-amber-400/20 bg-black/20 px-3 py-3 text-xs font-bold uppercase tracking-[0.12em] text-amber-100/55"
+                              >
+                                {path.title}
+                                <span className="mt-1 block text-[10px] font-semibold tracking-[0.12em]">
+                                  Roadmap
+                                </span>
+                              </div>
+                            ) : (
+                              <Link
+                                key={path.code}
+                                href={{ pathname, query: { subject: path.code } }}
+                                title={path.note}
+                                aria-current={path.code === subjectCode ? "page" : undefined}
+                                className={`rounded-xl border px-3 py-3 text-xs font-bold uppercase tracking-[0.12em] transition ${
+                                  path.code === subjectCode
+                                    ? "border-amber-500 bg-amber-400 text-slate-950"
+                                    : "border-amber-400/30 bg-black/30 text-amber-100 hover:bg-amber-950/40"
+                                }`}
+                              >
+                                {path.title}
+                              </Link>
+                            )
+                          )}
+                        </div>
+                      </section>
+                    );
+                  })}
+                </nav>
               )}
             </div>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">

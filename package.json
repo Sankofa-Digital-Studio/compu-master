@@ -30,6 +30,9 @@
     "test:n5-practical-curriculum": "node scripts/n5-practical-curriculum-contract.mjs",
     "test:n5-proof-task-model": "node scripts/n5-proof-task-model-contract.mjs",
     "test:n5-dashboard-pathway": "node scripts/n5-dashboard-pathway-contract.mjs",
+    "test:n5-gate-lecturer-protocol": "node scripts/n5-gate-lecturer-protocol-contract.mjs",
+    "test:n5-roster-access": "node scripts/n5-roster-access-contract.mjs",
+    "test:landing-learning-path-groups": "node scripts/landing-learning-path-groups-contract.mjs",
     "test:nated5-marking": "node scripts/nated5-marking-and-leaks.mjs --self-test",
     "test:nated6-content": "node scripts/nated6-content-contract.mjs",
     "test:nated6-marking": "node scripts/nated6-marking-and-leaks.mjs --self-test",
@@ -69,5 +72,3 @@
     "typescript": "^5"
   }
 }
-
-

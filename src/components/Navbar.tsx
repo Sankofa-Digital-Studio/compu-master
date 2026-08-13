@@ -257,7 +257,8 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={closeMenu}
-                  className="rounded-full border border-white/20 px-3 py-2 text-xs font-black uppercase tracking-[0.16em] text-white hover:bg-white/10"
+                  aria-label="Close navigation menu"
+                  className="min-h-11 rounded-full border border-amber-300 bg-amber-400 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-slate-950 shadow-md shadow-black/30 transition hover:scale-105 hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
                 >
                   Close
                 </button>

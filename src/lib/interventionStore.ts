@@ -158,7 +158,7 @@ const legacyDbPath = path.join(dataDir, "intervention-attempts.json");
 const uploadDir = path.join(dataDir, "script_uploads");
 const TEACHER_SESSION_TTL_SECONDS = 60 * 60 * 8;
 const STUDENT_SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
-const DEFAULT_ROSTER_META_KEY = "default_roster_seeded_v1";
+const DEFAULT_ROSTER_META_KEY = "default_roster_seeded_v2";
 const INACTIVE_IDENTITIES_META_KEY = "inactive_identities_v1";
 const DEVICE_BINDING_KEY_PREFIX = "device_profile_binding:";
 const DEVICE_MISMATCH_ATTEMPT_KEY_PREFIX = "device_profile_mismatch_attempts:";
@@ -169,7 +169,12 @@ const DEFAULT_ROSTER: Array<{
   firstName: string;
   lastName: string;
 }> = [
-  { subjectCode: "n5", allocatedNumber: "N5OTTO1", firstName: "Mr", lastName: "Otto" },
+  { subjectCode: "n5", allocatedNumber: "N5THOSO1", firstName: "Ntula Otto", lastName: "Thoso" },
+  { subjectCode: "n5", allocatedNumber: "N5MOKOTJO1", firstName: "Tokelo", lastName: "Mokotjo" },
+  { subjectCode: "n5", allocatedNumber: "N5LESENYEHO1", firstName: "Relebohile", lastName: "Lesenyeho" },
+  { subjectCode: "n5", allocatedNumber: "N5NKALUSE1", firstName: "Lebohang", lastName: "Nkaluse" },
+  { subjectCode: "n5", allocatedNumber: "N5KGWARE1", firstName: "Reabetswe", lastName: "Kgware" },
+  { subjectCode: "n5", allocatedNumber: "N5HLELISI1", firstName: "Refilwe", lastName: "Hlelisi" },
   { subjectCode: "n6", allocatedNumber: "N6OTTO1", firstName: "Mr", lastName: "Otto" },
   { subjectCode: "cat", allocatedNumber: "CATOTTO1", firstName: "Mr", lastName: "Otto" },
 ];
@@ -622,6 +627,19 @@ function ensureDefaultRosterSeeded() {
   db.exec("BEGIN IMMEDIATE TRANSACTION");
 
   try {
+    const n5RosterCodes = DEFAULT_ROSTER
+      .filter((student) => student.subjectCode === "n5")
+      .map((student) => buildStudentCode("n5", student.allocatedNumber));
+    const n5Placeholders = n5RosterCodes.map(() => "?").join(", ");
+    if (n5RosterCodes.length) {
+      db.prepare(
+        `DELETE FROM identities WHERE subject_code = ? AND student_code NOT IN (${n5Placeholders})`
+      ).run("n5", ...n5RosterCodes);
+      db.prepare(
+        `DELETE FROM student_sessions WHERE subject_code = ? AND student_code NOT IN (${n5Placeholders})`
+      ).run("n5", ...n5RosterCodes);
+    }
+
     for (const student of DEFAULT_ROSTER) {
       const subjectCode = resolveSubjectCode(student.subjectCode, null);
       const allocatedNumber = normalizeAllocatedNumber(student.allocatedNumber);
