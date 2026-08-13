@@ -937,7 +937,7 @@ function DashboardPageContent() {
   }, [activeAssessment.code, attempt?.submittedAt, progressionDecision.status, subjectCode]);
 
   return (
-    <div className="mx-auto mt-6 max-w-6xl p-4 sm:p-8">
+    <div className="sankofa-dashboard mx-auto mt-6 max-w-6xl rounded-[2rem] p-4 sm:p-8">
       {!studentCode ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <h2 className="mb-3 text-2xl font-bold text-slate-900 dark:text-white">

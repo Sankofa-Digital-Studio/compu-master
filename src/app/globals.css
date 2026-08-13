@@ -91,6 +91,23 @@ html.dark body :is(.bg-white, .bg-slate-50, [class*="bg-white/"], [class*="bg-sl
   color: var(--surface-dark-text);
 }
 
+.sankofa-dashboard :is(.bg-amber-50, .bg-amber-100, .bg-amber-200, .bg-emerald-50, .bg-emerald-100, .bg-blue-50, .bg-green-100, .bg-red-50) {
+  background-color: rgba(18, 12, 6, 0.96) !important;
+  border-color: rgba(246, 195, 95, 0.32) !important;
+}
+
+.sankofa-dashboard :is(.text-slate-950, .text-slate-900, .text-amber-900, .text-emerald-950, .text-blue-900, .text-red-900) {
+  color: var(--surface-dark-text) !important;
+}
+
+.sankofa-dashboard :is(.text-slate-800, .text-slate-700, .text-slate-600, .text-amber-800, .text-emerald-800, .text-blue-700, .text-green-800) {
+  color: var(--surface-dark-text-muted) !important;
+}
+
+.sankofa-dashboard .bg-blue-50,
+.sankofa-dashboard .bg-emerald-50 {
+  background-image: linear-gradient(145deg, rgba(10, 8, 5, 0.98), rgba(20, 14, 7, 0.92)) !important;
+}
 .sankofa-route-hero {
   border-color: rgba(246, 195, 95, 0.32) !important;
   background: linear-gradient(145deg, rgba(10, 8, 5, 0.98), rgba(35, 23, 9, 0.94)) !important;

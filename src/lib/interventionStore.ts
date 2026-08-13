@@ -163,6 +163,25 @@ const INACTIVE_IDENTITIES_META_KEY = "inactive_identities_v1";
 const DEVICE_BINDING_KEY_PREFIX = "device_profile_binding:";
 const DEVICE_MISMATCH_ATTEMPT_KEY_PREFIX = "device_profile_mismatch_attempts:";
 const DEVICE_REVOKED_KEY_PREFIX = "device_profile_revoked:";
+const STUDENT_PASSPHRASE_META_PREFIX = "student_passphrase:";
+const PASSPHRASE_EXEMPT_STUDENT_CODES = new Set(["N5-N5THOSO1", "N5-N5MOKOTJO1"]);
+
+function buildPassphraseMetaKey(subjectCode: SubjectCode, studentCode: string) {
+  return `${STUDENT_PASSPHRASE_META_PREFIX}${resolveSubjectCode(subjectCode, null)}::${normalizeStudentCode(studentCode)}`;
+}
+
+function hashPassphrase(value: string) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function validateStudentPassphrase(value: string) {
+  const passphrase = value.trim();
+  return passphrase.length >= 12 && /[A-Za-z]/.test(passphrase) && /\d/.test(passphrase) && /[^A-Za-z0-9\s]/.test(passphrase);
+}
+
+function isPassphraseExempt(subjectCode: SubjectCode, studentCode: string) {
+  return PASSPHRASE_EXEMPT_STUDENT_CODES.has(`${resolveSubjectCode(subjectCode, null).toUpperCase()}-${normalizeStudentCode(studentCode)}`);
+}
 const DEFAULT_ROSTER: Array<{
   subjectCode: SubjectCode;
   allocatedNumber: string;
@@ -1373,6 +1392,40 @@ export async function getStudentIdentity(
   };
 }
 
+export function getStudentPassphraseStatus(subjectCode: SubjectCode, studentCode: string) {
+  if (isPassphraseExempt(subjectCode, studentCode)) return { required: false, configured: true, changes: 0 };
+  const raw = getMetadataValue(buildPassphraseMetaKey(subjectCode, studentCode));
+  if (!raw) return { required: true, configured: false, changes: 0 };
+  try {
+    const parsed = JSON.parse(raw) as { hash?: string; changes?: number };
+    return { required: true, configured: Boolean(parsed.hash), changes: Number(parsed.changes) || 0 };
+  } catch {
+    return { required: true, configured: false, changes: 0 };
+  }
+}
+
+export async function setStudentPassphrase(input: {
+  subjectCode: SubjectCode;
+  studentCode: string;
+  currentAccessCode: string;
+  passphrase: string;
+}) {
+  await ensureLegacyMigration();
+  const identity = await getStudentIdentity(input.studentCode, input.subjectCode);
+  if (!identity) throw new Error("student_identity_not_found");
+  if (!validateStudentPassphrase(input.passphrase)) throw new Error("passphrase_policy_failed");
+  const status = getStudentPassphraseStatus(identity.subjectCode, identity.studentCode);
+  if (status.changes >= 3) throw new Error("passphrase_change_limit_reached");
+  const supplied = input.currentAccessCode.trim();
+  const validCurrent = status.configured
+    ? hashPassphrase(supplied) === JSON.parse(getMetadataValue(buildPassphraseMetaKey(identity.subjectCode, identity.studentCode))!).hash
+    : normalizeAllocatedNumber(supplied) === identity.allocatedNumber;
+  if (!validCurrent) throw new Error("invalid_access_code");
+  setMetadataValue(buildPassphraseMetaKey(identity.subjectCode, identity.studentCode), JSON.stringify({ hash: hashPassphrase(input.passphrase.trim()), changes: status.changes + 1 }));
+  getDb().prepare("DELETE FROM student_sessions WHERE student_code = ? AND subject_code = ?").run(identity.studentCode, identity.subjectCode);
+  await saveInterventionEvent({ eventName: "student_passphrase_changed", actor: "student", studentCode: identity.studentCode, subjectCode: identity.subjectCode, metadata: { changes: status.changes + 1, sessionsRevoked: true } });
+  return identity;
+}
 export async function claimStudentIdentity(payload: {
   subjectCode: SubjectCode;
   allocatedNumber: string;
@@ -1389,7 +1442,8 @@ export async function claimStudentIdentity(payload: {
 
   const subjectCode = resolveSubjectCode(payload.subjectCode, null);
   const allocatedNumber = normalizeAllocatedNumber(payload.allocatedNumber);
-  const accessCode = normalizeAllocatedNumber(payload.accessCode ?? "");
+  const suppliedAccessCode = (payload.accessCode ?? "").trim();
+  const accessCode = normalizeAllocatedNumber(suppliedAccessCode);
   const existingByAllocatedNumber = getIdentityRowByAllocatedNumber(
     subjectCode,
     allocatedNumber
@@ -1453,7 +1507,11 @@ export async function claimStudentIdentity(payload: {
         throw new Error("access_code_required");
       }
 
-      if (accessCode !== existing.allocatedNumber) {
+      const passphraseStatus = getStudentPassphraseStatus(existing.subjectCode, existing.studentCode);
+      const validAccessCode = passphraseStatus.configured
+        ? hashPassphrase(suppliedAccessCode) === JSON.parse(getMetadataValue(buildPassphraseMetaKey(existing.subjectCode, existing.studentCode))!).hash
+        : accessCode === existing.allocatedNumber;
+      if (!validAccessCode) {
         throw new Error("invalid_access_code");
       }
     }
@@ -1493,7 +1551,7 @@ export async function claimStudentIdentity(payload: {
       }
     }
 
-    return { identity, storageMode: "file" as const };
+    return { identity, storageMode: "file" as const, requiresPassphraseChange: getStudentPassphraseStatus(identity.subjectCode, identity.studentCode).required && !getStudentPassphraseStatus(identity.subjectCode, identity.studentCode).configured };
   }
 
   const firstName = normalizePersonName(payload.firstName ?? "");

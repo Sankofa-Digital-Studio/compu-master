@@ -13,6 +13,7 @@ const required = [
   "Cancel and change",
   "Confirm and open Student Access",
   "Review selections and open Student Access",
+  "{readinessMapComplete ? (",
   'className="mt-6 border-t border-amber-400/20 pt-5"',
 ];
 const failures = required

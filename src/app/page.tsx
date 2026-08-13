@@ -676,13 +676,15 @@ function HomeContent() {
                 </>
               ) : (
                 <>
-                  <button
-                    type="button"
-                    onClick={openStudentAccessAfterReadiness}
-                    className="w-full rounded-2xl bg-amber-500 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-950 transition hover:bg-amber-400 sm:w-auto"
-                  >
-                    Open Student Access
-                  </button>
+                  {readinessMapComplete ? (
+                    <button
+                      type="button"
+                      onClick={openStudentAccessAfterReadiness}
+                      className="w-full rounded-2xl bg-amber-500 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-950 transition hover:bg-amber-400 sm:w-auto"
+                    >
+                      Open Student Access
+                    </button>
+                  ) : null}
                   {subjectCode === "n5" ? (
                     <Link
                       href="/n5-gates"

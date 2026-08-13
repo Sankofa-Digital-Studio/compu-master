@@ -2,6 +2,8 @@ import { NextRequest } from "next/server";
 import {
   bulkClaimStudentIdentities,
   claimStudentIdentity,
+  getStudentPassphraseStatus,
+  setStudentPassphrase,
   createStudentSession,
   getStorageMode,
   listActiveStudentIdentities,
@@ -89,6 +91,8 @@ export async function POST(request: NextRequest) {
     verificationLastName?: string;
     verificationAllocatedNumber?: string;
     lecturerOverride?: boolean;
+    action?: "set_passphrase";
+    passphrase?: string;
     overrideReason?: string;
     students?: Array<{
       subjectCode: string;
@@ -103,6 +107,19 @@ export async function POST(request: NextRequest) {
   );
 
   try {
+    if (payload.action === "set_passphrase") {
+      const subjectCode = resolveSubjectCode(payload.subjectCode, null);
+      const identity = await setStudentPassphrase({
+        subjectCode,
+        studentCode: payload.studentCode ?? "",
+        currentAccessCode: payload.accessCode ?? "",
+        passphrase: payload.passphrase ?? "",
+      });
+      const response = jsonOk({ identity, passphraseChanged: true }, request, meta);
+      const studentSession = await createStudentSession(identity, payload.deviceId);
+      response.cookies.set(STUDENT_ACCESS_COOKIE, studentSession.token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 14 });
+      return response;
+    }
     if (payload.students?.length) {
       if (!teacherAccess) {
         return jsonError(request, meta, 401, "teacher_access_required");
@@ -151,6 +168,10 @@ export async function POST(request: NextRequest) {
       })
     ) {
       return jsonError(request, meta, 403, "pilot_cohort_restricted");
+    }
+
+    if (claimed.requiresPassphraseChange) {
+      return jsonOk({ ...claimed, passphraseRequired: true }, request, meta);
     }
 
     const response = jsonOk(claimed, request, meta);
@@ -222,7 +243,7 @@ export async function POST(request: NextRequest) {
     }
 
     const status =
-      code === "verification_required" || code === "registration_fields_required"
+      code === "verification_required" || code === "registration_fields_required" || code === "passphrase_policy_failed" || code === "passphrase_change_limit_reached"
         ? 400
         : code === "access_code_required" || code === "invalid_access_code"
           ? 403

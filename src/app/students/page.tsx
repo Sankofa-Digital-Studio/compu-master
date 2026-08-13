@@ -43,6 +43,7 @@ async function fetchStudents(subjectCode?: SubjectCode) {
   return (await response.json()) as {
     identities: StudentIdentity[];
     storageMode?: StorageMode;
+    passphraseRequired?: boolean;
   };
 }
 
@@ -69,11 +70,13 @@ async function claimStudent(payload: {
     identity?: StudentIdentity;
     storageMode?: StorageMode;
     remainingAttempts?: number;
+    passphraseRequired?: boolean;
   };
 
   if (!response.ok || !data.identity) {
     const err = new Error(data.error ?? "Failed to claim student") as Error & {
       remainingAttempts?: number;
+    passphraseRequired?: boolean;
     };
     if (typeof data.remainingAttempts === "number") {
       err.remainingAttempts = data.remainingAttempts;
@@ -84,6 +87,7 @@ async function claimStudent(payload: {
   return {
     identity: data.identity,
     storageMode: data.storageMode,
+    passphraseRequired: data.passphraseRequired,
   };
 }
 
@@ -142,6 +146,10 @@ function StudentAccessContent() {
     selectedAllocatedNumber
   );
   const [claiming, setClaiming] = useState(false);
+  const [passphraseSetup, setPassphraseSetup] = useState(false);
+  const [newPassphrase, setNewPassphrase] = useState("");
+  const [confirmPassphrase, setConfirmPassphrase] = useState("");
+  const [showPassphrase, setShowPassphrase] = useState(false);
   const [clearingLock, setClearingLock] = useState(false);
   const [continuingLock, setContinuingLock] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
@@ -340,6 +348,12 @@ function StudentAccessContent() {
         verificationLastName,
         verificationAllocatedNumber: verificationAllocatedNumber || accessCode,
       });
+      if (claimed.passphraseRequired) {
+        setPassphraseSetup(true);
+        setToastTone("warning");
+        setToastMessage("Create your private passphrase before Student Access can open.");
+        return;
+      }
       lockIdentity(claimed.identity);
       setToastTone("success");
       setToastMessage("Student access confirmed. Opening your learning space...");
@@ -396,6 +410,26 @@ function StudentAccessContent() {
     }
   };
 
+  const handlePassphraseSetup = async () => {
+    if (!selectedIdentity || newPassphrase !== confirmPassphrase) {
+      setError("Your passphrases do not match.");
+      return;
+    }
+    setClaiming(true);
+    try {
+      const response = await fetch("/api/intervention/students", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "set_passphrase", subjectCode: selectedIdentity.subjectCode, studentCode: selectedIdentity.studentCode, accessCode, passphrase: newPassphrase, deviceId: readOrCreateDeviceId() }) });
+      if (!response.ok) throw new Error((await response.json() as { error?: string }).error ?? "passphrase_setup_failed");
+      lockIdentity(selectedIdentity);
+      setPassphraseSetup(false);
+      setToastTone("success");
+      setToastMessage("Private passphrase saved. All other sessions were signed out.");
+      redirectAfterStudentLock(selectedIdentity);
+    } catch (error) {
+      setToastTone("failure");
+      setToastMessage("Your private passphrase could not be saved.");
+      setError(error instanceof Error && error.message === "passphrase_policy_failed" ? "Use 12 or more characters with letters, numbers, and a symbol." : "Passphrase setup failed. Please try again.");
+    } finally { setClaiming(false); }
+  };
   return (
     <div id="top" className="sankofa-route-page mx-auto mt-8 max-w-6xl rounded-[2rem] p-4 sm:p-8">
       <div className="sankofa-route-hero mb-8 rounded-3xl border p-6 sm:p-8">
@@ -745,6 +779,25 @@ function StudentAccessContent() {
           ) : null}
         </section>
       </div>
+      {passphraseSetup ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-labelledby="passphrase-title">
+          <div className="sankofa-route-hero w-full max-w-lg rounded-3xl border p-6 shadow-2xl">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">Required first-use step</p>
+            <h2 id="passphrase-title" className="mt-2 text-2xl font-black text-amber-50">Create your private passphrase</h2>
+            <p className="mt-3 text-sm leading-6 text-amber-100/75">Your lecturer code worked once. Create a case-sensitive passphrase with at least 12 characters, letters, numbers, and a symbol. It will sign out all other devices.</p>
+            <div className="mt-5 space-y-3">
+              <label className="block text-sm font-bold text-amber-100">New passphrase
+                <input type={showPassphrase ? "text" : "password"} value={newPassphrase} onChange={(event) => setNewPassphrase(event.target.value)} className="mt-2 w-full rounded-xl border border-amber-400/40 bg-black/35 px-4 py-3 text-amber-50" autoComplete="new-password" />
+              </label>
+              <label className="block text-sm font-bold text-amber-100">Confirm passphrase
+                <input type={showPassphrase ? "text" : "password"} value={confirmPassphrase} onChange={(event) => setConfirmPassphrase(event.target.value)} className="mt-2 w-full rounded-xl border border-amber-400/40 bg-black/35 px-4 py-3 text-amber-50" autoComplete="new-password" />
+              </label>
+              <label className="flex items-center gap-2 text-sm text-amber-100/80"><input type="checkbox" checked={showPassphrase} onChange={(event) => setShowPassphrase(event.target.checked)} /> Show passphrase</label>
+              <button type="button" onClick={() => void handlePassphraseSetup()} disabled={claiming || !newPassphrase || !confirmPassphrase} className="relative w-full overflow-hidden rounded-xl bg-amber-500 px-5 py-3 font-black text-slate-950 disabled:opacity-50">{claiming ? "Saving securely..." : "Save passphrase and continue"}{claiming ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 animate-pulse bg-amber-100" /> : null}</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       <a
         href="#top"
         className="fixed bottom-4 right-4 rounded-full bg-slate-950 px-4 py-3 text-xs font-black uppercase tracking-[0.14em] text-white shadow-lg hover:bg-slate-800"
