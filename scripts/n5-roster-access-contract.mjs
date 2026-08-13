@@ -13,11 +13,18 @@ const expectedN5 = [
   ["N5KGWARE1", "Reabetswe", "Kgware"],
   ["N5HLELISI1", "Refilwe", "Hlelisi"],
 ];
+const expectedCat = ["CATTSHEPANG1", "Tshepang", "Learner"];
 const failures = [];
 for (const [code, firstName, lastName] of expectedN5) {
   for (const token of [code, firstName, lastName]) {
     if (!store.includes(token)) failures.push(`Missing N5 roster token: ${token}`);
   }
+}
+for (const token of expectedCat) {
+  if (!store.includes(token)) failures.push("Missing CAT learner roster token: " + token);
+}
+if (!store.includes('{ subjectCode: "cat", allocatedNumber: "CATTSHEPANG1", firstName: "Tshepang", lastName: "Learner" }')) {
+  failures.push("Default CAT roster must include Tshepang Learner with CATTSHEPANG1.");
 }
 const n5RosterEntries = store.match(/\{ subjectCode: "n5", allocatedNumber: "[^"]+", firstName: "[^"]+", lastName: "[^"]+" \}/g) ?? [];
 if (n5RosterEntries.length !== expectedN5.length) {
@@ -26,7 +33,7 @@ if (n5RosterEntries.length !== expectedN5.length) {
 if (store.includes("N5OTTO1")) {
   failures.push("Old N5OTTO1 access code must not remain in the default N5 roster.");
 }
-if (!store.includes('DEFAULT_ROSTER_META_KEY = "default_roster_seeded_v2"')) {
+if (!store.includes('DEFAULT_ROSTER_META_KEY = "default_roster_seeded_v3"')) {
   failures.push("Default roster seed key must be bumped so existing stores refresh.");
 }
 if (!store.includes("DELETE FROM identities") || !store.includes("DELETE FROM student_sessions") || !store.includes("n5RosterCodes")) {

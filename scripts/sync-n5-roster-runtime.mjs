@@ -34,7 +34,7 @@ try {
       updated_at = excluded.updated_at
   `);
   for (const row of roster) upsert.run(...row, now);
-  db.prepare("INSERT OR REPLACE INTO metadata (meta_key, meta_value) VALUES (?, ?)").run("default_roster_seeded_v2", String(now));
+  db.prepare("INSERT OR REPLACE INTO metadata (meta_key, meta_value) VALUES (?, ?)").run("default_roster_seeded_v3", String(now));
   db.exec("COMMIT");
 } catch (error) {
   db.exec("ROLLBACK");
