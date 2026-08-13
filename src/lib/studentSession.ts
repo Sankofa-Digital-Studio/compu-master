@@ -105,6 +105,14 @@ export function writeStoredSubjectCode(subjectCode: SubjectCode) {
   window.localStorage.setItem(SUBJECT_CODE_KEY, subjectCode);
   emitStudentSessionChange();
 }
+export function clearStoredSubjectCode() {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.localStorage.removeItem(SUBJECT_CODE_KEY);
+  emitStudentSessionChange();
+}
 
 export function readStoredStudentName() {
   if (typeof window === "undefined") {

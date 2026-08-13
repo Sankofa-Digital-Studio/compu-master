@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "re
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   buildStudentAccessHref,
+  clearStoredSubjectCode,
   ensureStudentServerSession,
   readStoredStudentCode,
   readStoredStudentName,
@@ -621,66 +622,30 @@ function HomeContent() {
                   Learning path switching is disabled while this learner profile is locked.
                 </div>
               ) : (
-                <nav
-                  aria-label="Learning path groups"
-                  className="mt-4 grid gap-3 md:grid-cols-3"
-                >
-                  {learningPathGroups.map((group) => {
-                    const isActiveGroup = group.paths.some(
-                      (path) => path.code === subjectCode
-                    );
-
-                    return (
-                      <section
-                        key={group.code}
-                        className={`rounded-2xl border p-3 ${
-                          isActiveGroup
-                            ? "border-amber-400/60 bg-amber-950/25"
-                            : "border-amber-400/20 bg-black/20"
-                        }`}
-                      >
-                        <div className="px-1 pb-3">
-                          <h3 className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
-                            {group.title}
-                          </h3>
-                          <p className="mt-1 text-[11px] leading-4 text-amber-100/55">
-                            {group.description}
-                          </p>
-                        </div>
-                        <div className="grid gap-2">
-                          {group.paths.map((path) =>
-                            path.status === "roadmap" ? (
-                              <div
-                                key={path.code}
-                                title={path.note}
-                                className="rounded-xl border border-dashed border-amber-400/20 bg-black/20 px-3 py-3 text-xs font-bold uppercase tracking-[0.12em] text-amber-100/55"
-                              >
-                                {path.title}
-                                <span className="mt-1 block text-[10px] font-semibold tracking-[0.12em]">
-                                  Roadmap
-                                </span>
-                              </div>
-                            ) : (
-                              <Link
-                                key={path.code}
-                                href={{ pathname, query: { subject: path.code } }}
-                                title={path.note}
-                                aria-current={path.code === subjectCode ? "page" : undefined}
-                                className={`rounded-xl border px-3 py-3 text-xs font-bold uppercase tracking-[0.12em] transition ${
-                                  path.code === subjectCode
-                                    ? "border-amber-500 bg-amber-400 text-slate-950"
-                                    : "border-amber-400/30 bg-black/30 text-amber-100 hover:bg-amber-950/40"
-                                }`}
-                              >
-                                {path.title}
-                              </Link>
-                            )
-                          )}
-                        </div>
-                      </section>
-                    );
-                  })}
-                </nav>
+                <div className="mt-4 rounded-2xl border border-amber-300/50 bg-amber-950/20 p-4">
+                  <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-300">
+                    Selected path
+                  </div>
+                  <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <div className="font-bold uppercase text-amber-50">{blueprint.title}</div>
+                      <p className="mt-1 text-xs leading-5 text-amber-100/70">
+                        This is the only active learning path for this session.
+                      </p>
+                    </div>
+                    <Link
+                      href={pathname}
+                      onClick={() => {
+                        clearStoredSubjectCode();
+                        setSelectedSubjectCode(null);
+                        setOpenLearningPathGroup(null);
+                      }}
+                      className="rounded-xl border border-amber-300/60 bg-black/35 px-4 py-3 text-center text-xs font-black uppercase tracking-[0.14em] text-amber-100 transition hover:border-amber-200 hover:bg-amber-500/15 hover:text-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                    >
+                      Change learning path
+                    </Link>
+                  </div>
+                </div>
               )}
             </div>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">

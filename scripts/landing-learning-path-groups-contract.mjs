@@ -19,6 +19,8 @@ for (const token of [
   'aria-label="Learning path groups"',
   'code: "information-processing-n6"',
   'aria-current={path.code === subjectCode ? "page" : undefined}',
+  'clearStoredSubjectCode();',
+  'Change learning path',
 ]) {
   if (!landingPage.includes(token)) failures.push(`Missing grouped behavior: ${token}`);
 }
