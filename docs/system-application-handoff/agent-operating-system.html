@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Education Intervention Agent Operating System</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17202a;
+        --muted: #536271;
+        --line: #d9e2ea;
+        --panel: #f6f8fb;
+        --accent: #176b5f;
+        --accent-2: #9a4d12;
+        --bg: #ffffff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        line-height: 1.55;
+      }
+      header {
+        background: #10231f;
+        color: #fff;
+        padding: 32px 18px;
+      }
+      .wrap {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.18;
+        letter-spacing: 0;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(2rem, 7vw, 4rem);
+      }
+      h2 {
+        margin: 34px 0 12px;
+        font-size: clamp(1.45rem, 4vw, 2.2rem);
+        color: #12352f;
+      }
+      h3 {
+        margin: 24px 0 10px;
+        font-size: 1.2rem;
+      }
+      p {
+        margin: 0 0 14px;
+      }
+      .intro {
+        max-width: 780px;
+        color: #dce9e5;
+        font-size: 1.05rem;
+      }
+      main {
+        padding: 28px 0 48px;
+      }
+      .toc,
+      .callout {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+        margin: 18px 0;
+      }
+      .callout strong {
+        color: var(--accent);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px;
+        background: #fff;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0 22px;
+        font-size: 0.95rem;
+      }
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: #eaf2f0;
+      }
+      code,
+      pre {
+        font-family: Consolas, "Courier New", monospace;
+      }
+      pre {
+        overflow-x: auto;
+        background: #101820;
+        color: #f2f5f7;
+        padding: 14px;
+        border-radius: 8px;
+      }
+      .pill {
+        display: inline-block;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 9px;
+        margin: 3px 4px 3px 0;
+        background: #fff;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      a {
+        color: var(--accent);
+      }
+      @media (max-width: 760px) {
+        .wrap {
+          width: min(100% - 24px, 1120px);
+        }
+        header {
+          padding: 24px 12px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        table {
+          display: block;
+          overflow-x: auto;
+          white-space: nowrap;
+        }
+        th,
+        td {
+          white-space: normal;
+          min-width: 180px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <h1>Education Intervention Agent Operating System</h1>
+        <p class="intro">
+          A handoff guide for using ChatGPT and Codex to create new education intervention systems from the proven
+          computer-master-class architecture.
+        </p>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="toc">
+        <strong>Target streams:</strong>
+        <span class="pill">Entrepreneurship and Business Management N6</span>
+        <span class="pill">Financial Accounting N4</span>
+        <span class="pill">NSC Mathematics Grade 12 with IEB where required</span>
+      </section>
+
+      <section>
+        <h2>Operating Principle</h2>
+        <p>
+          Do not start from a blank repo and do not blindly clone all computer-practice-specific content. Extract a
+          clean education intervention template, then build one subject pack at a time.
+        </p>
+        <ol>
+          <li>Confirm current repo state and source folders.</li>
+          <li>Use ChatGPT for low-cost draft artifacts when content-heavy work is needed.</li>
+          <li>Review source alignment before Codex integration.</li>
+          <li>Generate learner, lecturer, manifest, marking, and critic-loop artifacts.</li>
+          <li>Wire artifacts into live catalogs, routes, admin controls, and recovery logic.</li>
+          <li>Run focused contracts, then lint, typecheck, build, and deploy only when verified.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Architecture To Preserve</h2>
+        <table>
+          <thead>
+            <tr><th>Layer</th><th>Required Pattern</th><th>Reason</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Student access</td><td>Locked learner identity and subject scope</td><td>Protects profile isolation</td></tr>
+            <tr><td>Lecturer/admin</td><td>Lecturer-only release, roster, audit, and upload controls</td><td>Keeps progression evidence-led</td></tr>
+            <tr><td>Progression</td><td>Gate-based flow with readiness bands</td><td>Prevents random browsing replacing learning</td></tr>
+            <tr><td>Source manifest</td><td>Every artifact maps to source files or assumptions</td><td>Keeps content auditable</td></tr>
+            <tr><td>CBT framing</td><td>Short next actions, named leaks, evidence-based correction</td><td>Reduces avoidance and panic</td></tr>
+            <tr><td>Marking</td><td>Leak identifiers and recovery paths</td><td>Turns marks into targeted learning</td></tr>
+            <tr><td>Examiner thinking</td><td>Explicit mark-worthy answer training</td><td>Teaches how marks are earned</td></tr>
+            <tr><td>Services</td><td>Vercel plus Supabase-ready persistence</td><td>Supports deployment and scalable data</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Agent Notification Protocol</h2>
+        <div class="callout">
+          <p><strong>Rule:</strong> notify the user before using ChatGPT, Codex sub-agents, worker agents, reviewer agents, document agents, or any other agent.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Field</th><th>Required Content</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Who to use</td><td>ChatGPT, Codex, worker agent, reviewer agent, document agent, or another named tool</td></tr>
+            <tr><td>Why needed</td><td>Artifact drafting, code integration, visual QA, DOCX generation, marking logic, deployment, or review</td></tr>
+            <tr><td>Context</td><td>Subject, source files, repo paths, branch or commit, outputs, constraints, and acceptance criteria</td></tr>
+            <tr><td>Expected return</td><td>File list, summary, verification evidence, unresolved risks, and next action</td></tr>
+            <tr><td>Reasoning level</td><td>Low, medium, high, or xhigh, with reason</td></tr>
+            <tr><td>Credit-saving purpose</td><td>How the delegation avoids unnecessary Codex work</td></tr>
+          </tbody>
+        </table>
+        <pre><code>Agent required: &lt;ChatGPT | Codex | worker agent | reviewer agent | document agent&gt;
+Reason: &lt;why the agent is needed&gt;
+Context to provide:
+- Subject:
+- Source files or repo paths:
+- Target outputs:
+- Constraints:
+- Acceptance criteria:
+Expected return:
+- Files created or changed:
+- Summary:
+- Verification evidence:
+- Risks or missing inputs:
+Reasoning level: &lt;low | medium | high | xhigh&gt; because &lt;reason&gt;
+Credit-saving purpose: &lt;how this reduces Codex cost or avoids rework&gt;</code></pre>
+      </section>
+
+      <section>
+        <h2>Subject Pack Requirements</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Entrepreneurship and Business Management N6</h3>
+            <p>Case studies, decision quality, consequence language, command-word interpretation, and mark-worthy business justification.</p>
+          </div>
+          <div class="card">
+            <h3>Financial Accounting N4</h3>
+            <p>Layouts, ledgers, working notes, calculation trails, process accuracy, format marks, and step-by-step marking.</p>
+          </div>
+          <div class="card">
+            <h3>NSC Mathematics Grade 12</h3>
+            <p>CAPS and IEB-aware progression where required, method marks, accuracy marks, communication marks, and misconception diagnosis.</p>
+          </div>
+        </div>
+        <p>
+          Every student stream must progress through ELIM 15, ELIM 18, Level 4, and Level 5. IEB is only for NSC
+          Mathematics Grade 12 unless explicitly expanded.
+        </p>
+      </section>
+
+      <section>
+        <h2>Examiner Thinking And Mark-Worthy Answers</h2>
+        <p>
+          Every subject must teach how marks are allocated, how command words work, what weak answers look like,
+          what mark-worthy answers look like, how to convert rough knowledge into examiner language, and why the
+          improved answer earns marks.
+        </p>
+        <p>
+          Marking scripts must detect answer-framing failures, weak method communication, missing justification,
+          poor layout, incomplete examiner language, calculation gaps, command-word mismatch, and unsupported claims.
+        </p>
+      </section>
+
+      <section>
+        <h2>Quality Assurance</h2>
+        <pre><code>node scripts/agent-uptime-check.mjs --help
+node scripts/create-subject-project.mjs --help
+npm run lint
+npx tsc --noEmit
+npm run build</code></pre>
+        <p>
+          Deploy only after local verification and a confirmed Vercel preview or production URL. On Windows, use
+          <code>NODE_OPTIONS=--use-system-ca</code> when Vercel certificate validation fails.
+        </p>
+      </section>
+
+      <section>
+        <h2>Mistakes To Avoid</h2>
+        <table>
+          <thead>
+            <tr><th>Mistake</th><th>Impact</th><th>Correct Path</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Starting from blank</td><td>Rebuilds solved problems</td><td>Use a template from proven patterns</td></tr>
+            <tr><td>Copying computer-practice assumptions</td><td>Pollutes new subjects</td><td>Separate shared engine from content</td></tr>
+            <tr><td>Making only reference pages</td><td>Students cannot use content in the live flow</td><td>Wire catalogs, routes, admin, marking, and recovery</td></tr>
+            <tr><td>Skipping manifests</td><td>Artifacts become unauditable</td><td>Require source alignment and assumptions</td></tr>
+            <tr><td>Using agents silently</td><td>User loses control of cost and context</td><td>Notify with the handoff block first</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>

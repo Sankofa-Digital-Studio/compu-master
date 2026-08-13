@@ -67,12 +67,22 @@ def main() -> None:
             ],
         )
     )
+    failures.extend(
+        check_pack(
+            "CAT",
+            ROOT / "src" / "data" / "catGateSnippets.json",
+            [
+                ROOT / "docs" / "CAT_Lecturer_Gate_Pack.docx",
+                ROOT / "public" / "cat" / "CAT_Lecturer_Gate_Pack.docx",
+            ],
+        )
+    )
     if failures:
         print("Source-led DOCX contract failed:")
         for failure in failures:
             print(f"- {failure}")
         raise SystemExit(1)
-    print("Source-led DOCX contract passed for Nated_5 and Nated_6 lecturer packs.")
+    print("Source-led DOCX contract passed for Nated_5, Nated_6, and CAT lecturer packs.")
 
 
 if __name__ == "__main__":

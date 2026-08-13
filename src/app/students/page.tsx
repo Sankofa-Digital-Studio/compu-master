@@ -26,9 +26,7 @@ import {
 } from "@/lib/studentSession";
 
 type StorageMode = "file" | "memory";
-const studentSubjectCatalog = getSubjectCatalog().filter(
-  (subject) => subject.code === "n5" || subject.code === "n6"
-);
+const studentSubjectCatalog = getSubjectCatalog();
 
 async function fetchStudents(subjectCode?: SubjectCode) {
   const url = subjectCode
@@ -127,7 +125,6 @@ function StudentAccessContent() {
       : readStoredSubjectCode() === "n6"
         ? "n6"
         : "n5";
-  const isCatLockedRequest = resolvedRequestedSubject === "cat";
   const selectedAllocatedNumber = searchParams.get("allocatedNumber") ?? "";
   const hasSelectedLearningPath = Boolean(searchParams.get("subject"));
 
@@ -399,7 +396,7 @@ function StudentAccessContent() {
           <div className="rounded-2xl border border-amber-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-sm dark:border-amber-900/30 dark:bg-zinc-950 dark:text-slate-100">
             Active path:{" "}
             <span className="font-black">
-              {isCatLockedRequest ? "CAT Grade 12" : selectedSubjectMeta?.title ?? "Subject learning path"}
+              {selectedSubjectMeta?.title ?? "Subject learning path"}
             </span>
           </div>
           <Link
@@ -502,11 +499,6 @@ function StudentAccessContent() {
           </div>
         ) : null}
 
-        {isCatLockedRequest ? (
-          <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
-            CAT student access is temporarily locked. Please ask the lecturer to assign an active learning path before continuing.
-          </div>
-        ) : null}
       </div>
 
       {storageMode === "memory" ? (

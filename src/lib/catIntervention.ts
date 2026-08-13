@@ -1,4 +1,8 @@
 import type { InterventionAssessment } from "@/lib/n5Intervention";
+import type { InterventionQuestion } from "@/lib/n5Intervention";
+import { getAssessmentEvidencePlan, getAssessmentResourcePlan } from "@/lib/contentRegistry";
+import { catGates, type CatGate } from "@/lib/catGateLibrary";
+import type { LeakCode, RubricCategoryCode } from "@/lib/interventionAttempt";
 
 export const catApplicationDescriptors = [
   {
@@ -45,7 +49,145 @@ export const catApplicationDescriptors = [
   },
 ];
 
+const validCatLeakCodes = new Set<LeakCode>([
+  "SCREENSHOT_EVIDENCE",
+  "INSTRUCTION_CONTROL",
+  "THEORY_EXPLANATION",
+  "TIME_DISCIPLINE",
+  "INTEGRATION_CONTROL",
+]);
+
+function asCatLeakCode(value: string): LeakCode {
+  return validCatLeakCodes.has(value as LeakCode) ? (value as LeakCode) : "INSTRUCTION_CONTROL";
+}
+
+function distributeMarks(questionCount: number, index: number) {
+  const base = Math.floor(100 / questionCount);
+  const remainder = 100 - base * questionCount;
+  return base + (index < remainder ? 1 : 0);
+}
+
+function buildCatQuestionBank(gate: CatGate): InterventionQuestion[] {
+  const gateLeak = asCatLeakCode(gate.leakCode);
+  const questions: InterventionQuestion[] = [
+    {
+      id: `${gate.id}-sim-q1`,
+      prompt: `Which guided CAT simulator decision best fits ${gate.learnerTitle}?`,
+      options: [
+        gate.learnerTask,
+        "Skip evidence and wait for the lecturer to infer the method.",
+        "Use a memorised answer without matching the scenario.",
+        "Open the next application before the proof is complete.",
+      ],
+      correctIndex: 0,
+      leak: gateLeak,
+      rationale: gate.lecturerAssessment,
+      rubricCategory: "INSTRUCTION_CONTROL",
+      marks: 1,
+    },
+    {
+      id: `${gate.id}-evidence-q1`,
+      prompt: "Which evidence item belongs in this CAT source-led gate?",
+      options: [
+        gate.evidence[0] ?? "source evidence",
+        "attendance only",
+        "unverified final answer",
+        "unrelated Nated progression note",
+      ],
+      correctIndex: 0,
+      leak: gateLeak,
+      rationale: `CAT evidence must be lecturer-markable: ${gate.evidence.join(", ")}.`,
+      rubricCategory: "VERIFICATION_DISCIPLINE" as RubricCategoryCode,
+      marks: 1,
+    },
+    {
+      id: `${gate.id}-progression-q1`,
+      prompt: "Which progression rule is CAT-specific in this first wave?",
+      options: [
+        "Foundation repair, Guided CAT drill, NSC exam proof, then IED integration task.",
+        "ELIM 15, ELIM 18, Level 4/5 only.",
+        "Open every application task at the same time.",
+        "Theory is ignored until the final paper.",
+      ],
+      correctIndex: 0,
+      leak: "TIME_DISCIPLINE",
+      rationale:
+        "CAT may use IED because it is an NSC stream with integration across practical and theory demands.",
+      rubricCategory: "TIME_CONTROL" as RubricCategoryCode,
+      marks: 1,
+    },
+    {
+      id: `${gate.id}-ied-q1`,
+      prompt: "What must the IED integration task prove?",
+      options: [
+        "The learner can connect this gate to a later Word, Excel, Access, HTML, or theory decision.",
+        "The learner can repeat a definition without evidence.",
+        "The learner can bypass lecturer release.",
+        "The learner can use N5 rules as a CAT substitute.",
+      ],
+      correctIndex: 0,
+      leak: "INTEGRATION_CONTROL",
+      rationale:
+        "IED is reserved for NSC-style CAT integration where the learner must connect a decision across applications or theory.",
+      rubricCategory: "MANIPULATION" as RubricCategoryCode,
+      marks: 1,
+    },
+  ];
+
+  return questions.map((question, index) => ({
+    ...question,
+    marks: distributeMarks(questions.length, index),
+  }));
+}
+
+function buildCatGateAssessments(gates: CatGate[]): InterventionAssessment[] {
+  return gates.map((gate, index) => ({
+    id: gate.id,
+    code: gate.gateLabel,
+    title: gate.learnerTitle,
+    description: gate.learnerTask,
+    durationMinutes: gate.id.includes("theory") ? 60 : 45,
+    readingWindowMinutes: 10,
+    target: gate.integrationFocus,
+    rubricFocus: [
+      "Accuracy",
+      "Instruction Control",
+      "Verification Discipline",
+      "IED integration task",
+    ],
+    status: index === 0 ? "available" : "locked",
+    totalMarks: 100,
+    mode: gate.id.includes("theory") ? "theory" : "hybrid",
+    applicationLabel: "CAT_SOURCE_LED",
+    examScopeLabel: gate.paper,
+    examLens:
+      "CAT source-led first wave keeps evidence discipline and theory explanation separate from N5/N6 while reusing the intervention engine.",
+    descriptors: [
+      gate.integrationFocus,
+      gate.lecturerAssessment,
+      `Leak identifier: ${gate.leakCode}`,
+      "Guided CAT simulator first; Office and Access upload workflows come later.",
+    ],
+    progressionSteps: gate.progression,
+    studyGuideReference: [
+      "CAT_NSC repo-local source pack",
+      "CAT Lecturer Gate Pack",
+      ...gate.primarySources.map((source) => source.label),
+    ],
+    masteryRole: "application_gate",
+    requiresCompletionOf: index > 0 ? [gates[index - 1].id] : undefined,
+    evidenceRequired: gate.evidence,
+    nextAction:
+      gate.progression[3] ??
+      "Complete the IED integration task after the guided CAT drill and NSC exam proof.",
+    ...getAssessmentResourcePlan(gate.id),
+    extractedEvidenceIds: getAssessmentEvidencePlan(gate.id),
+    questions: buildCatQuestionBank(gate),
+  }));
+}
+
 export const catAssessments: InterventionAssessment[] = [
+  ...buildCatGateAssessments(catGates),
   {
     id: "cat-gate-word",
     code: "CAT G01",

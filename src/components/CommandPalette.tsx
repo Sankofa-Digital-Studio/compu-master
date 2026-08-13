@@ -28,6 +28,10 @@ export default function CommandPalette({
             { label: "Home", href: "/" },
             { label: "My Marks", href: `/dashboard?subject=${subjectCode}#dashboard-marks-priority` },
             { label: "Active Gate", href: `/exam?subject=${subjectCode}` },
+            {
+              label: subjectCode === "cat" ? "CAT Gates" : subjectCode === "n6" ? "N6 Gates" : "N5 Gates",
+              href: subjectCode === "cat" ? "/cat-gates" : subjectCode === "n6" ? "/n6-gates" : "/n5-gates",
+            },
             { label: "Recovery", href: `/practice?subject=${subjectCode}` },
             { label: "Support (assigned)", href: `/practice/support?subject=${subjectCode}&mode=support` },
             { label: "Resources (reading)", href: `/practice/support?subject=${subjectCode}&mode=resources` },

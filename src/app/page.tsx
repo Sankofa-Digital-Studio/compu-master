@@ -173,7 +173,7 @@ const learningPathGroups: Array<{
     title: "NSC",
     description: "National Senior Certificate learning paths",
     paths: [
-      { code: "cat", title: "CAT Grade 12", note: "CAT route mapping is visible; student access remains lecturer-controlled.", status: "locked" },
+      { code: "cat", title: "CAT Grade 12", note: "Source-led C01/C06 guided CAT gates with lecturer-controlled release.", status: "live" },
     ],
   },
 ];
