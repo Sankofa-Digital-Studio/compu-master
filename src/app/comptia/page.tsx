@@ -3,6 +3,8 @@ import ComptiaModuleOneMission from "@/components/ComptiaModuleOneMission";
 import ComptiaModuleTwoMission from "@/components/ComptiaModuleTwoMission";
 import ComptiaModuleThreeMission from "@/components/ComptiaModuleThreeMission";
 import ComptiaModuleFiveMission from "@/components/ComptiaModuleFiveMission";
+import ComptiaModuleSixMission from "@/components/ComptiaModuleSixMission";
+import ComptiaProgressAccordion from "@/components/ComptiaProgressAccordion";
 
 const moduleReadiness = [
   ["Module 1", "IT specialist role and troubleshooting methodology", "Onboarding ready"],
@@ -10,7 +12,7 @@ const moduleReadiness = [
   ["Module 3", "Internal components and hardware troubleshooting logic", "Onboarding ready"],
   ["Module 4", "Source pack present; structured learning artefacts incomplete", "Lecturer review"],
   ["Module 5", "Access points and infrastructure-mode reasoning", "Onboarding ready"],
-  ["Module 6", "Internet connectivity", "Review in progress"],
+  ["Module 6", "Internet connection types and modem reasoning", "Onboarding ready"],
   ["Modules 7–9", "Resources are incomplete", "Not released"],
 ] as const;
 
@@ -27,6 +29,8 @@ export default function ComptiaOnboardingPage() {
       <div id="module-two"><ComptiaModuleTwoMission /></div>
       <ComptiaModuleThreeMission />
       <ComptiaModuleFiveMission />
+      <ComptiaModuleSixMission />
+      <ComptiaProgressAccordion missions={[{ code: "M01", title: "Think like a technician", status: "Ready" }, { code: "M02", title: "Network classification", status: "Ready" }, { code: "M03", title: "Hardware reasoning", status: "Ready" }, { code: "M05", title: "Access points", status: "Ready" }, { code: "M06.1.1", title: "Internet connections", status: "Ready" }]} />
       <section id="module-map" className="mx-auto mt-8 max-w-5xl rounded-[2rem] border border-amber-400/25 bg-black/35 p-6 sm:p-8"><h2 className="text-2xl font-black text-amber-50">Resource readiness map</h2><p className="mt-2 text-sm leading-6 text-amber-100/70">Only reviewed material is released into learner activities.</p><div className="mt-6 grid gap-3 sm:grid-cols-2">{moduleReadiness.map(([module, topic, status]) => <article key={module} className="rounded-2xl border border-amber-400/20 bg-black/25 p-5"><div className="text-xs font-black uppercase tracking-[0.16em] text-amber-300">{module}</div><h3 className="mt-2 font-bold text-amber-50">{topic}</h3><p className={`mt-3 inline-flex rounded-full px-3 py-1 text-xs font-black uppercase tracking-[0.14em] ${status === "Onboarding ready" ? "bg-emerald-400/15 text-emerald-200" : status === "Not released" ? "bg-red-400/15 text-red-200" : "bg-amber-400/15 text-amber-200"}`}>{status}</p></article>)}</div></section>
     </main>
   );

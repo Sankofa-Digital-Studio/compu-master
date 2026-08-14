@@ -1,0 +1,1 @@
+# CompTIA Module 4 source-audit status`n`nStatus: held for source review. No learner content, assessment, release CTA, or readiness claim is permitted until the lecturer script, learner guide, memorandum, and resource boundary are available and audited.`n

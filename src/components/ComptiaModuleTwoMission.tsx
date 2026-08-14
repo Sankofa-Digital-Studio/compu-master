@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { comptiaModuleTwoPublic } from "@/lib/comptiaModuleTwoContent";
+import { markComptiaMissionComplete } from "@/components/ComptiaProgressAccordion";
 
 type Feedback = { correct: boolean; eliminatedClosestDistractor: boolean; clue: string; recovery: string; leak: string; integrityTag: string; integrityNotice: string };
 
@@ -28,6 +29,7 @@ export default function ComptiaModuleTwoMission() {
       const payload = await response.json() as Feedback & { error?: string };
       if (!response.ok) throw new Error(payload.error ?? "Unable to check this reasoning.");
       setFeedback(payload);
+      if (payload.correct && payload.eliminatedClosestDistractor) markComptiaMissionComplete("M02");
       setStatus("idle");
     } catch {
       setStatus("failure");
@@ -61,3 +63,4 @@ export default function ComptiaModuleTwoMission() {
     </section>
   );
 }
+
