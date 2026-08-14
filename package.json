@@ -36,6 +36,8 @@
     "test:readiness-review-flow": "node scripts/readiness-review-flow-contract.mjs",
     "test:dashboard-phase1": "node scripts/dashboard-phase1-contract.mjs",
     "test:comptia-module1": "node scripts/comptia-module1-onboarding-contract.mjs",
+    "test:comptia-module2": "node scripts/comptia-module2-onboarding-contract.mjs",
+    "test:comptia-module3": "node scripts/comptia-module3-onboarding-contract.mjs",
     "test:nated5-marking": "node scripts/nated5-marking-and-leaks.mjs --self-test",
     "test:nated6-content": "node scripts/nated6-content-contract.mjs",
     "test:nated6-marking": "node scripts/nated6-marking-and-leaks.mjs --self-test",
