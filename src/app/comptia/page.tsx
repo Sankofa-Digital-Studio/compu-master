@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ComptiaModuleOneMission from "@/components/ComptiaModuleOneMission";
 
 const moduleReadiness = [
   ["Module 1", "IT specialist role and troubleshooting methodology", "Onboarding ready"],
@@ -28,6 +29,8 @@ export default function ComptiaOnboardingPage() {
           </div>
         </div>
       </section>
+
+      <ComptiaModuleOneMission />
 
       <section id="module-map" className="mx-auto mt-8 max-w-5xl rounded-[2rem] border border-amber-400/25 bg-black/35 p-6 sm:p-8">
         <h2 className="text-2xl font-black text-amber-50">Resource readiness map</h2>
