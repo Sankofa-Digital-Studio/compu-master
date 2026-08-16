@@ -7,6 +7,7 @@ const dashboard = read("src/app/dashboard/page.tsx");
 const students = read("src/app/students/page.tsx");
 const loader = read("src/components/SankofaLoader.tsx");
 const accordion = read("src/components/ExpandableSection.tsx");
+const studentsRoute = read("src/app/api/intervention/students/route.ts");
 const failures = [];
 
 const taskListIndex = dashboard.indexOf('id="dashboard-tasks"');
@@ -30,6 +31,21 @@ if (!accordion.includes('open={open}')) {
   failures.push("accordion: rendered open state must follow its interactive state.");
 }
 
+if (!students.includes('setOpenProfileCluster(null);') || !students.includes('onOpenItemChange={setOpenProfileCluster}')) {
+  failures.push("students: selecting a profile must close all profile accordions.");
+}
+if (!students.includes('Search first or last name') || !students.includes('Last name') || !students.includes('First name') || !students.includes('A–Z')) {
+  failures.push("students: profile discovery must offer search and explicit first/last-name A-Z or Z-A sorting.");
+}
+if (!students.includes('window.setTimeout(() => setToastMessage(""), 2000)')) {
+  failures.push("students: access notifications must auto-close after two seconds.");
+}
+if (!students.includes('selectedProfileUsesPassphrase') || !students.includes('autoComplete={selectedProfileUsesPassphrase ? "current-password" : "one-time-code"}')) {
+  failures.push("students: configured profiles must request the saved passphrase rather than a lecturer code.");
+}
+if (!studentsRoute.includes('passphraseConfigured: getStudentPassphraseStatus') || !studentsRoute.includes('map(withPassphraseStatus)')) {
+  failures.push("student API: profile credential status must be supplied without exposing any credential value.");
+}
 if (failures.length) {
   console.error("Learner experience regression contract failed:");
   failures.forEach((failure) => console.error(`- ${failure}`));

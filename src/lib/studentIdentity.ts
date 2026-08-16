@@ -9,6 +9,7 @@ export type StudentIdentity = {
   isActive?: boolean;
   activeDeviceId?: string;
   lastVerifiedAt?: number;
+  passphraseConfigured?: boolean;
   updatedAt: number;
 };
 

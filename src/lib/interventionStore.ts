@@ -1393,7 +1393,7 @@ export async function getStudentIdentity(
 }
 
 export function getStudentPassphraseStatus(subjectCode: SubjectCode, studentCode: string) {
-  if (isPassphraseExempt(subjectCode, studentCode)) return { required: false, configured: true, changes: 0 };
+  if (isPassphraseExempt(subjectCode, studentCode)) return { required: false, configured: false, changes: 0 };
   const raw = getMetadataValue(buildPassphraseMetaKey(subjectCode, studentCode));
   if (!raw) return { required: true, configured: false, changes: 0 };
   try {

@@ -30,7 +30,7 @@ assertSource(
   "Public student roster must redact access code and device recovery metadata."
 );
 assertSource(
-  /teacherAccess\s*\?\s*identities\s*:\s*identities\.map\(redactStudentAccessCode\)/.test(
+  /\(teacherAccess\s*\?\s*identities\s*:\s*identities\.map\(redactStudentAccessCode\)\)\.map\(withPassphraseStatus\)/.test(
     studentsRoute
   ),
   "Only teacher-authenticated roster reads may include access codes."
@@ -40,10 +40,10 @@ assertSource(
   "Existing student claims must reject missing access codes."
 );
 assertSource(
-  /if \(accessCode !== existing\.allocatedNumber\)[\s\S]*throw new Error\("invalid_access_code"\)/.test(
+  /const passphraseStatus = getStudentPassphraseStatus[\s\S]*const validAccessCode = passphraseStatus\.configured[\s\S]*hashPassphrase\(suppliedAccessCode\)[\s\S]*accessCode === existing\.allocatedNumber[\s\S]*if \(!validAccessCode\)[\s\S]*throw new Error\("invalid_access_code"\)/.test(
     store
   ),
-  "Existing student claims must reject another learner's access code."
+  "Existing student claims must require the saved passphrase when configured and otherwise reject another learner's lecturer code."
 );
 assertSource(
   /code === "access_code_required" \|\| code === "invalid_access_code"[\s\S]*\?\s*403/.test(
@@ -99,13 +99,13 @@ assertSource(
   "Lecturer override must require a reason and write requested/completed audit events."
 );
 assertSource(
-  /if \(accessCode !== existing\.allocatedNumber\)[\s\S]*throw new Error\("invalid_access_code"\)/.test(
+  /accessCode === existing\.allocatedNumber[\s\S]*if \(!validAccessCode\)[\s\S]*throw new Error\("invalid_access_code"\)/.test(
     store
   ) &&
     /writeIdentityRow\(\{[\s\S]*\.\.\.existing[\s\S]*allocatedNumber:\s*nextAllocatedNumber/.test(
       store
     ),
-  "Rotating a profile code must make the old code fail because claims compare against the updated identity record."
+  "Rotating a profile code must make the old code fail for profiles still using lecturer-code access."
 );
 assertSource(
   /attempt_integrity_blocked/.test(attemptRoute) &&

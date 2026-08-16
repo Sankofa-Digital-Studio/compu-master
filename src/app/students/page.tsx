@@ -28,6 +28,8 @@ import {
 
 type StorageMode = "file" | "memory";
 type ToastTone = "success" | "warning" | "failure";
+type ProfileSortField = "lastName" | "firstName";
+type ProfileSortDirection = "asc" | "desc";
 const studentSubjectCatalog = getSubjectCatalog();
 
 async function fetchStudents(subjectCode?: SubjectCode) {
@@ -114,8 +116,15 @@ const profileClusterRanges = [
   { label: "U-Z", start: "U", end: "Z" },
 ];
 
-function getProfileCluster(identity: StudentIdentity) {
-  const letter = (identity.lastName || identity.firstName || "").trim().charAt(0).toUpperCase();
+function getProfileCluster(
+  identity: StudentIdentity,
+  sortField: ProfileSortField = "lastName"
+) {
+  const primaryName =
+    sortField === "lastName"
+      ? identity.lastName || identity.firstName
+      : identity.firstName || identity.lastName;
+  const letter = primaryName.trim().charAt(0).toUpperCase();
   const range = profileClusterRanges.find((item) => letter >= item.start && letter <= item.end);
   return range?.label ?? "Other";
 }
@@ -156,22 +165,29 @@ function StudentAccessContent() {
   const [toastMessage, setToastMessage] = useState("");
   const [toastTone, setToastTone] = useState<ToastTone>("success");
   const [openProfileCluster, setOpenProfileCluster] = useState<string | null>(null);
+  const [profileQuery, setProfileQuery] = useState("");
+  const [profileSortField, setProfileSortField] = useState<ProfileSortField>(
+    "lastName"
+  );
+  const [profileSortDirection, setProfileSortDirection] = useState<ProfileSortDirection>(
+    "asc"
+  );
   const [profileReportStatus, setProfileReportStatus] = useState<
     "idle" | "sending" | "sent" | "failed"
   >("idle");
-  const alertRef = useRef<HTMLDivElement | null>(null);
   const accessCodeRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
   }, [subjectCode]);
-
   useEffect(() => {
-    if (!error || !alertRef.current) {
+    if (!toastMessage) {
       return;
     }
-    alertRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [error]);
+    const timer = window.setTimeout(() => setToastMessage(""), 2000);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
+
 
   useEffect(() => {
     let cancelled = false;
@@ -218,27 +234,40 @@ function StudentAccessContent() {
   }, [refreshNonce, selectedAllocatedNumber, subjectCode]);
 
   const profileClusters = useMemo(() => {
+    const normalizedQuery = profileQuery.trim().toLocaleLowerCase();
     const students = identities
       .filter((item) => item.subjectCode === subjectCode)
-      .sort((left, right) =>
-        `${left.lastName} ${left.firstName}`.localeCompare(`${right.lastName} ${right.firstName}`)
-      );
+      .filter((identity) =>
+        !normalizedQuery ||
+        `${identity.firstName} ${identity.lastName}`
+          .toLocaleLowerCase()
+          .includes(normalizedQuery)
+      )
+      .sort((left, right) => {
+        const primary = left[profileSortField].localeCompare(right[profileSortField]);
+        const secondary = `${left.lastName} ${left.firstName}`.localeCompare(
+          `${right.lastName} ${right.firstName}`
+        );
+        const result = primary || secondary;
+        return profileSortDirection === "asc" ? result : -result;
+      });
     const groups = new Map<string, StudentIdentity[]>();
     [...profileClusterRanges.map((item) => item.label), "Other"].forEach((label) =>
       groups.set(label, [])
     );
     students.forEach((identity) => {
-      groups.get(getProfileCluster(identity))?.push(identity);
+      groups.get(getProfileCluster(identity, profileSortField))?.push(identity);
     });
     return Array.from(groups.entries())
       .map(([label, studentsInCluster]) => ({ label, students: studentsInCluster }))
       .filter((group) => group.students.length > 0);
-  }, [identities, subjectCode]);
+  }, [identities, profileQuery, profileSortDirection, profileSortField, subjectCode]);
   const selectedSubjectMeta = useMemo(
     () => studentSubjectCatalog.find((subject) => subject.code === subjectCode) ?? null,
     [subjectCode]
   );
 
+  const selectedProfileUsesPassphrase = Boolean(selectedIdentity?.passphraseConfigured);
   const lockedStudentCode = readStoredStudentCode();
   const lockedStudentName = readStoredStudentName();
   const lockedAllocatedNumber = readStoredAllocatedNumber();
@@ -370,8 +399,8 @@ function StudentAccessContent() {
           ? (claimError as Error & { remainingAttempts?: number }).remainingAttempts
           : null;
 
-      setToastTone("warning");
-      setToastMessage("Student access could not be confirmed. Review the warning below.");
+      setToastTone("failure");
+      setToastMessage("Student access could not be confirmed. Review the selected profile card.");
 
       if (message === "device_profile_mismatch") {
         const warning = `This device is locked to another student profile. Switching profiles is not allowed. ${
@@ -400,7 +429,9 @@ function StudentAccessContent() {
           : message === "access_code_required"
             ? "Enter the learner access code provided by the lecturer."
           : message === "invalid_access_code"
-            ? "Access code does not match this learner profile."
+            ? selectedIdentity.passphraseConfigured
+              ? "Private passphrase does not match this learner profile."
+              : "Access code does not match this learner profile."
             : message === "rate_limited"
               ? "Too many attempts. Wait a minute and try again."
               : "Could not verify this student."
@@ -583,18 +614,17 @@ function StudentAccessContent() {
         ]}
       />
 
-      {error ? (
-        <div
-          ref={alertRef}
-          role="alert"
-          aria-live="assertive"
-          className="mb-6 rounded-2xl border border-red-300 bg-red-50 px-5 py-4 text-sm font-semibold text-red-900 shadow-sm dark:border-red-800 dark:bg-red-950/20 dark:text-red-200"
-        >
+      {error && !selectedIdentity ? (
+        <div role="alert" aria-live="assertive" className="mb-6 rounded-2xl border border-red-300 bg-red-50 px-5 py-4 text-sm font-semibold text-red-900 shadow-sm dark:border-red-800 dark:bg-red-950/20 dark:text-red-200">
           {error}
         </div>
       ) : null}
       {toastMessage ? (
-        <div className={`mb-6 rounded-2xl border px-5 py-4 text-sm font-semibold shadow-sm ${toastTone === "success" ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-200" : toastTone === "warning" ? "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-200" : "border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/20 dark:text-red-200"}` }>
+        <div
+          role={toastTone === "failure" ? "alert" : "status"}
+          aria-live="polite"
+          className={`fixed left-1/2 top-24 z-[160] w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border px-5 py-4 text-sm font-semibold shadow-2xl ${toastTone === "success" ? "border-emerald-400/60 bg-[#06281e] text-emerald-100" : toastTone === "warning" ? "border-amber-400/60 bg-[#201608] text-amber-100" : "border-red-400/60 bg-[#2a0d0d] text-red-100"}`}
+        >
           {toastMessage}
         </div>
       ) : null}
@@ -606,12 +636,29 @@ function StudentAccessContent() {
             Choose your profile
           </h2>
           <div className="space-y-3">
+            <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
+              <label className="text-xs font-bold uppercase tracking-[0.12em] text-slate-600 dark:text-slate-300">
+                Search profiles
+                <input
+                  value={profileQuery}
+                  onChange={(event) => setProfileQuery(event.target.value)}
+                  placeholder="Search first or last name"
+                  className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium normal-case tracking-normal text-slate-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                />
+              </label>
+              <div className="flex flex-wrap items-center gap-2" aria-label="Profile sort order">
+                <span className="mr-1 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Sort</span>
+                <button type="button" onClick={() => setProfileSortField("lastName")} className={`rounded-lg px-3 py-2 text-xs font-bold ${profileSortField === "lastName" ? "bg-amber-500 text-slate-950" : "border border-slate-300 text-slate-700 dark:border-zinc-700 dark:text-slate-200"}`}>Last name</button>
+                <button type="button" onClick={() => setProfileSortField("firstName")} className={`rounded-lg px-3 py-2 text-xs font-bold ${profileSortField === "firstName" ? "bg-amber-500 text-slate-950" : "border border-slate-300 text-slate-700 dark:border-zinc-700 dark:text-slate-200"}`}>First name</button>
+                <button type="button" onClick={() => setProfileSortDirection((current) => current === "asc" ? "desc" : "asc")} className="rounded-lg border border-amber-400/60 px-3 py-2 text-xs font-black text-amber-800 dark:text-amber-200">{profileSortDirection === "asc" ? "A–Z" : "Z–A"}</button>
+              </div>
+            </div>
             <SingleOpenAccordion
               openItemId={openProfileCluster}
               onOpenItemChange={setOpenProfileCluster}
               items={profileClusters.map((cluster) => ({
                 id: cluster.label,
-                label: <>{cluster.label} Profiles ({cluster.students.length})</>,
+                label: <>{profileSortField === "lastName" ? "Surname" : "First name"} {cluster.label} Profiles ({cluster.students.length})</>,
                 content: (
                   <>
                     {cluster.students.map((identity) => (
@@ -622,7 +669,10 @@ function StudentAccessContent() {
                           setSelectedIdentity(identity);
                           setAccessCode("");
                           setVerificationAllocatedNumber("");
+                          setError("");
                           setOpenProfileCluster(null);
+                          setToastTone("success");
+                          setToastMessage(`${formatStudentName(identity)} selected. Enter the requested credential.`);
                         }}
                         className={`w-full rounded-[1.25rem] border bg-white px-5 py-5 text-left transition-colors dark:bg-zinc-900 ${
                           selectedIdentity?.studentCode === identity.studentCode
@@ -639,7 +689,7 @@ function StudentAccessContent() {
                               Learner access
                             </div>
                             <div className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-                              Private code required
+                              {identity.passphraseConfigured ? "Private passphrase required" : "Lecturer access code required"}
                             </div>
                           </div>
                           {selectedIdentity?.studentCode === identity.studentCode ? (
@@ -673,7 +723,7 @@ function StudentAccessContent() {
                     {formatStudentName(selectedIdentity)}
                   </div>
                   <div className="text-sm text-slate-500">
-                    {selectedIdentity.subjectCode.toUpperCase()} / Access code required
+                    {selectedIdentity.subjectCode.toUpperCase()} / {selectedProfileUsesPassphrase ? "Private passphrase required" : "Lecturer code required"}
                   </div>
                 </div>
                 <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
@@ -684,22 +734,34 @@ function StudentAccessContent() {
                   onClick={scrollToAccessCode}
                   className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/60 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900 transition hover:bg-amber-100 dark:bg-amber-950/20 dark:text-amber-200 dark:hover:bg-amber-950/40"
                 >
-                  Enter lecturer code
+                  {selectedProfileUsesPassphrase ? "Enter saved passphrase" : "Enter lecturer access code"}
                   <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-5 w-5 animate-bounce">
                     <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </button>
-                <label className="mb-4 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-                  Learner access code
+                <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  {selectedProfileUsesPassphrase ? "Private passphrase" : "Lecturer access code"}
                   <input
+                    type={selectedProfileUsesPassphrase && !showPassphrase ? "password" : "text"}
                     value={accessCode}
                     onChange={(e) => setAccessCode(e.target.value)}
-                    placeholder="Enter code from lecturer"
+                    placeholder={selectedProfileUsesPassphrase ? "Enter your saved passphrase" : "Enter code from lecturer"}
                     ref={accessCodeRef}
-                    autoComplete="one-time-code"
-                    className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono tracking-[0.12em] dark:border-zinc-700 dark:bg-zinc-900"
+                    autoComplete={selectedProfileUsesPassphrase ? "current-password" : "one-time-code"}
+                    className={`mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900 ${selectedProfileUsesPassphrase ? "tracking-normal" : "font-mono tracking-[0.12em]"}`}
                   />
                 </label>
+                {selectedProfileUsesPassphrase ? (
+                  <label className="mb-4 flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    <input type="checkbox" checked={showPassphrase} onChange={(event) => setShowPassphrase(event.target.checked)} />
+                    Show passphrase
+                  </label>
+                ) : null}
+                {error ? (
+                  <div role="alert" className="mb-4 rounded-xl border border-red-400/60 bg-[#2a0d0d] px-4 py-3 text-sm font-semibold text-red-100">
+                    {error}
+                  </div>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => void handleClaimExisting()}

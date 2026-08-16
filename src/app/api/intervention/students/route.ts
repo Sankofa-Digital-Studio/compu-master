@@ -30,6 +30,15 @@ function redactStudentAccessCode(identity: StudentIdentity): StudentIdentity {
   };
 }
 
+function withPassphraseStatus(identity: StudentIdentity): StudentIdentity {
+  return {
+    ...identity,
+    passphraseConfigured: getStudentPassphraseStatus(
+      identity.subjectCode,
+      identity.studentCode
+    ).configured,
+  };
+}
 export async function GET(request: NextRequest) {
   const meta = getApiMeta(request);
   const subjectCodeParam = request.nextUrl.searchParams.get("subjectCode");
@@ -53,9 +62,9 @@ export async function GET(request: NextRequest) {
 
   return jsonOk(
     {
-      identities: teacherAccess
+      identities: (teacherAccess
         ? identities
-        : identities.map(redactStudentAccessCode),
+        : identities.map(redactStudentAccessCode)).map(withPassphraseStatus),
       storageMode,
     },
     request,

@@ -43,8 +43,8 @@ const studentsPage = fs.readFileSync(path.join(root, "src/app/students/page.tsx"
 if (!/const profileClusterRanges = \[[\s\S]*A-D[\s\S]*E-H[\s\S]*I-L[\s\S]*M-P[\s\S]*Q-T[\s\S]*U-Z/.test(studentsPage)) {
   failures.push("src/app/students/page.tsx: learner profiles must be grouped by surname range accordions.");
 }
-if (!/\(identity\.lastName \|\| identity\.firstName \|\| ""\)\.trim\(\)\.charAt\(0\)\.toUpperCase\(\)/.test(studentsPage)) {
-  failures.push("src/app/students/page.tsx: profile accordion grouping must use surname before first name.");
+if (!/type ProfileSortField = "lastName" \| "firstName";/.test(studentsPage) || !/getProfileCluster\(identity, profileSortField\)/.test(studentsPage)) {
+  failures.push("src/app/students/page.tsx: profile accordion grouping must support explicit first-name or last-name sorting.");
 }
 if (/href=\{requestedNextPath\}/.test(studentsPage)) {
   failures.push("src/app/students/page.tsx: continue actions must restore or create a learner session before navigation.");
