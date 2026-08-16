@@ -35,6 +35,7 @@
     "test:landing-learning-path-groups": "node scripts/landing-learning-path-groups-contract.mjs",
     "test:readiness-review-flow": "node scripts/readiness-review-flow-contract.mjs",
     "test:dashboard-phase1": "node scripts/dashboard-phase1-contract.mjs",
+    "test:learner-experience": "node scripts/learner-experience-regression-contract.mjs",
     "test:comptia-module1": "node scripts/comptia-module1-onboarding-contract.mjs",
     "test:comptia-module2": "node scripts/comptia-module2-onboarding-contract.mjs",
     "test:comptia-module3": "node scripts/comptia-module3-onboarding-contract.mjs",
