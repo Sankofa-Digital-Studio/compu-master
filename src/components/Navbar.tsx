@@ -200,7 +200,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="relative z-[120] isolate border-b border-amber-500/20 bg-[#060402]/92 text-amber-50 shadow-lg shadow-black/30 backdrop-blur">
+    <nav data-primary-navigation className="relative z-[120] isolate border-b border-amber-500/20 bg-[#060402]/92 text-amber-50 shadow-lg shadow-black/30 backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex min-h-16 items-center justify-between gap-4 py-3">
           <div className="min-w-0 flex-1">

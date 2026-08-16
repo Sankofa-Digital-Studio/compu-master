@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import ExpandableSection from "@/components/ExpandableSection";
 import LearningJourney from "@/components/LearningJourney";
+import SankofaLoader from "@/components/SankofaLoader";
 import MobilePriorityPanel from "@/components/MobilePriorityPanel";
 import StudentHelpFab from "@/components/StudentHelpFab";
 import SubjectSwitcher from "@/components/SubjectSwitcher";
@@ -427,11 +428,15 @@ function DashboardPageContent() {
     useState<ReadinessAccessRoute | null>(null);
   const [isOffline, setIsOffline] = useState(false);
   const [retryQueued, setRetryQueued] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const trackedDashboardEventKey = useRef("");
 
   useEffect(() => {
     writeStoredSubjectCode(subjectCode);
   }, [subjectCode]);
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   useEffect(() => {
     if (!studentCode) {
@@ -741,6 +746,27 @@ function DashboardPageContent() {
   );
   const studentName = readStoredStudentName();
   const allocatedNumber = readStoredAllocatedNumber();
+  const dashboardTasks = courseworkSummary?.tasks.length
+    ? courseworkSummary.tasks.slice(0, 4).map((task) => ({
+        code: task.code,
+        title: task.shortTitle || task.title,
+        detail: task.rawMark === null ? `Out of ${task.rawTotal} · awaiting mark` : `${task.rawMark} / ${task.rawTotal} · ${task.convertedMark.toFixed(1)}% weighted`,
+        completed: task.status === "completed",
+      }))
+    : [
+        {
+          code: "active-gate",
+          title: activeAssessment.title,
+          detail: attempt?.submittedAt ? "Gate submitted · review your result" : "Ready now · complete the released gate",
+          completed: Boolean(attempt?.submittedAt),
+        },
+        {
+          code: "recovery",
+          title: "Recovery and proof",
+          detail: topLeaks.length ? `${topLeaks.length} priority leak${topLeaks.length === 1 ? "" : "s"} to address` : "Complete the gate to reveal your tailored recovery task",
+          completed: Boolean(attempt?.submittedAt && topLeaks.length === 0),
+        },
+      ];
   const mobileLeakChips = topLeaks.length
     ? topLeaks.map(
         ([leak]) =>
@@ -944,6 +970,13 @@ function DashboardPageContent() {
     ];
   }, [activeAssessment.code, attempt?.submittedAt, progressionDecision.status, subjectCode]);
 
+  if (!hydrated) {
+    return (
+      <div className="mx-auto mt-12 w-full max-w-md px-4">
+        <SankofaLoader compact label="Opening your dashboard" />
+      </div>
+    );
+  }
   return (
     <div className="sankofa-dashboard mx-auto mt-6 max-w-6xl rounded-[2rem] p-4 sm:p-8">
       {!studentCode ? (
@@ -1014,6 +1047,7 @@ function DashboardPageContent() {
             </ExpandableSection>
           ) : null}
           <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs font-bold uppercase tracking-[0.1em] text-slate-700 shadow-sm sm:grid-cols-5 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
+            <a href="#dashboard-tasks" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">My Tasks</a>
             <a href="#dashboard-home" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Home</a>
             <a href="#dashboard-marks" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">My Marks</a>
             <a href="#dashboard-gate" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Active Gate</a>
@@ -1024,6 +1058,11 @@ function DashboardPageContent() {
               <a href="#dashboard-resources-menu" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Resources</a>
             ) : null}
           </div>
+          <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/20">
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">Locked learner profile</p>
+            <h1 className="mt-2 text-2xl font-black text-slate-900 dark:text-white">Welcome back, {studentName || "learner"}.</h1>
+            <p className="mt-2 text-sm text-slate-700 dark:text-slate-200">Your profile is securely locked on this device. Start with your next task, then continue the released gate.</p>
+          </section>
           <div
             id="dashboard-home"
             className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm dark:border-emerald-900/40 dark:bg-emerald-950/20"
@@ -1077,6 +1116,31 @@ function DashboardPageContent() {
             </div>
           </div>
 
+          <section id="dashboard-tasks" className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/20">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">Focus queue</p>
+                <h2 className="mt-2 text-xl font-black text-slate-900 dark:text-white">Your task list</h2>
+                <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">Complete the next unfinished item before moving to a new activity.</p>
+              </div>
+              <Link href={{ pathname: "/exam", query: { subject: subjectCode } }} className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-100 dark:hover:bg-amber-900/30">
+                Open current task
+              </Link>
+            </div>
+            <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+              {dashboardTasks.map((task) => (
+                <li key={task.code} className="rounded-xl border border-amber-200 bg-white p-4 dark:border-amber-900/40 dark:bg-zinc-950">
+                  <div className="flex items-start gap-3">
+                    <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-black ${task.completed ? "bg-emerald-600 text-white" : "bg-amber-500 text-slate-950"}`} aria-hidden="true">{task.completed ? "✓" : "→"}</span>
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-slate-900 dark:text-white">{task.title}</h3>
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{task.detail}</p>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
           <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
             {studentName || studentCode} • {allocatedNumber || "No access number"} •{" "}
             {integrityHold ? "Integrity Review Hold" : `${readiness}% ${readinessLabel}`}
@@ -2250,9 +2314,8 @@ function DashboardPageContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="mx-auto mt-12 max-w-4xl p-6 text-slate-500">Loading dashboard...</div>}>
+    <Suspense fallback={<div className="mx-auto mt-12 w-full max-w-md p-6"><SankofaLoader compact label="Opening your dashboard" /></div>}>
       <DashboardPageContent />
     </Suspense>
   );
 }
-

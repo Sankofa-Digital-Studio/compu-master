@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SankofaLoader from "@/components/SankofaLoader";
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -325,6 +326,13 @@ function HomeContent() {
     return () => window.clearTimeout(timer);
   }, [lockedStudentCode]);
 
+  useEffect(() => {
+    document.documentElement.dataset.sankofaLoader = streamBootstrapLoading ? "true" : "false";
+    return () => {
+      delete document.documentElement.dataset.sankofaLoader;
+    };
+  }, [streamBootstrapLoading]);
+
   const readinessCards = useMemo(
     () =>
       (blueprint?.sections ?? []).map((section) => {
@@ -429,21 +437,12 @@ function HomeContent() {
   if (streamBootstrapLoading) {
     return (
       <div className="sankofa-hero-bg flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
-        <div className="sankofa-panel w-full max-w-md rounded-3xl p-8 text-center">
-          <div className="text-xs font-bold uppercase tracking-[0.24em] text-amber-300">
-            Opening your Sankofa learning space
-          </div>
-          <div className="mt-3 text-lg font-semibold text-amber-50">
-            Preparing your personalised learning space...
-          </div>
-          <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-amber-950/60">
-            <div className="h-full w-1/2 animate-pulse rounded-full bg-amber-500" />
-          </div>
+        <div className="sankofa-panel w-full max-w-md rounded-3xl p-8">
+          <SankofaLoader />
         </div>
       </div>
     );
   }
-
   if (!selectedSubjectCode) {
     return (
       <div className="sankofa-hero-bg flex flex-1 flex-col px-4 py-10 sm:px-6 lg:px-8">
