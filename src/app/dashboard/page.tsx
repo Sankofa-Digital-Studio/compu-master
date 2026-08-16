@@ -997,67 +997,7 @@ function DashboardPageContent() {
         </div>
       ) : (
         <>
-          {n5CurriculumFocus && n5CurriculumTotals ? (
-            <ExpandableSection title="N5 curriculum pathway" description="Class context and extension detail. Open this after you know your current mission.">
-              <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-900/40 dark:bg-amber-950/20">
-              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-300">
-                    Sankofa N5 Practical Curriculum Pathway
-                  </div>
-                  <h2 className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">
-                    Curriculum Pathway: class teaches, LMS traces and remediates
-                  </h2>
-                  <p className="mt-2 max-w-3xl text-sm text-slate-700 dark:text-slate-300">
-                    {n5PracticalCurriculum.examWindow.label}. Exact Computer Practice N5 date remains a verification milestone; planning uses the official Oct/Nov window until DHET confirms the subject timetable.
-                  </p>
-                </div>
-                <div className="rounded-xl border border-amber-200 bg-white px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900/50 dark:bg-zinc-950 dark:text-amber-100">
-                  {n5CurriculumTotals.weekCount} weeks · {n5CurriculumTotals.classCount} classes · {n5PracticalCurriculum.classModel.minutesPerClass} min each
-                </div>
-              </div>
-              <div className="mt-5 grid gap-3 md:grid-cols-3">
-                <div className="rounded-xl bg-white p-4 dark:bg-zinc-950">
-                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Current class focus</div>
-                  <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
-                    Week {n5CurriculumFocus.week}, Class {n5CurriculumFocus.classNo}: {n5CurriculumFocus.title}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{n5CurriculumFocus.classFocus}</p>
-                </div>
-                <div className="rounded-xl bg-white p-4 dark:bg-zinc-950">
-                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Reasoning and proof</div>
-                  <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">{n5CurriculumFocus.reasoningRequirement}</p>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Proof task: {n5CurriculumFocus.proofTask}</p>
-                </div>
-                <div className="rounded-xl bg-white p-4 dark:bg-zinc-950">
-                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">LMS extension and remediation</div>
-                  <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">{n5CurriculumFocus.lmsExtensionTask}</p>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{n5CurriculumFocus.remediationRule}</p>
-                </div>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {["Paper Formula Proof", "Paper Inspection", "Correction Theory", "PBQ Practical", "Timed Execution", "Evidence Upload"].map((label) => (
-                  <span key={label} className="rounded-full border border-amber-200 bg-white px-3 py-1 text-xs font-bold text-amber-800 dark:border-amber-800 dark:bg-zinc-950 dark:text-amber-200">
-                    {label}
-                  </span>
-                ))}
-              </div>
-              <p className="mt-4 text-xs font-semibold text-slate-600 dark:text-slate-400">Skill-transfer target: {n5CurriculumFocus.n6TransferLink}</p>
-              </section>
-            </ExpandableSection>
-          ) : null}
-          <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs font-bold uppercase tracking-[0.1em] text-slate-700 shadow-sm sm:grid-cols-5 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
-            <a href="#dashboard-tasks" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">My Tasks</a>
-            <a href="#dashboard-home" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Home</a>
-            <a href="#dashboard-marks" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">My Marks</a>
-            <a href="#dashboard-gate" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Active Gate</a>
-            {showRecoveryEntry ? (
-              <a href="#dashboard-recovery-entry" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Recovery</a>
-            ) : null}
-            {showStudentResources ? (
-              <a href="#dashboard-resources-menu" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Resources</a>
-            ) : null}
-          </div>
+
           <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm dark:border-amber-900/40 dark:bg-amber-950/20">
             <p className="text-xs font-black uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">Locked learner profile</p>
             <h1 className="mt-2 text-2xl font-black text-slate-900 dark:text-white">Welcome back, {studentName || "learner"}.</h1>
@@ -1145,6 +1085,65 @@ function DashboardPageContent() {
             {studentName || studentCode} • {allocatedNumber || "No access number"} •{" "}
             {integrityHold ? "Integrity Review Hold" : `${readiness}% ${readinessLabel}`}
           </div>
+          <section className="mb-6">
+            <p className="mb-2 text-xs font-black uppercase tracking-[0.16em] text-slate-500">More learning tools</p>          <nav aria-label="Secondary learning tools" className="mb-6 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs font-bold uppercase tracking-[0.1em] text-slate-700 shadow-sm sm:grid-cols-4 dark:border-zinc-800 dark:bg-zinc-900 dark:text-slate-200">
+            <a href="#dashboard-marks" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">My Marks</a>
+            {showRecoveryEntry ? (
+              <a href="#dashboard-recovery-entry" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Recovery</a>
+            ) : null}
+            {showStudentResources ? (
+              <a href="#dashboard-resources-menu" className="rounded-md border border-slate-200 px-3 py-2 text-center dark:border-zinc-700">Resources</a>
+            ) : null}
+          </nav>          </section>
+          {n5CurriculumFocus && n5CurriculumTotals ? (
+            <ExpandableSection title="N5 curriculum pathway" description="Class context and extension detail. Open this after you know your current mission.">
+              <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6 dark:border-amber-900/40 dark:bg-amber-950/20">
+              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-300">
+                    Sankofa N5 Practical Curriculum Pathway
+                  </div>
+                  <h2 className="mt-2 text-2xl font-bold text-slate-950 dark:text-white">
+                    Curriculum Pathway: class teaches, LMS traces and remediates
+                  </h2>
+                  <p className="mt-2 max-w-3xl text-sm text-slate-700 dark:text-slate-300">
+                    {n5PracticalCurriculum.examWindow.label}. Exact Computer Practice N5 date remains a verification milestone; planning uses the official Oct/Nov window until DHET confirms the subject timetable.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-amber-200 bg-white px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-900/50 dark:bg-zinc-950 dark:text-amber-100">
+                  {n5CurriculumTotals.weekCount} weeks · {n5CurriculumTotals.classCount} classes · {n5PracticalCurriculum.classModel.minutesPerClass} min each
+                </div>
+              </div>
+              <div className="mt-5 grid gap-3 md:grid-cols-3">
+                <div className="rounded-xl bg-white p-4 dark:bg-zinc-950">
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Current class focus</div>
+                  <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
+                    Week {n5CurriculumFocus.week}, Class {n5CurriculumFocus.classNo}: {n5CurriculumFocus.title}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{n5CurriculumFocus.classFocus}</p>
+                </div>
+                <div className="rounded-xl bg-white p-4 dark:bg-zinc-950">
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Reasoning and proof</div>
+                  <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">{n5CurriculumFocus.reasoningRequirement}</p>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Proof task: {n5CurriculumFocus.proofTask}</p>
+                </div>
+                <div className="rounded-xl bg-white p-4 dark:bg-zinc-950">
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">LMS extension and remediation</div>
+                  <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">{n5CurriculumFocus.lmsExtensionTask}</p>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{n5CurriculumFocus.remediationRule}</p>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {["Paper Formula Proof", "Paper Inspection", "Correction Theory", "PBQ Practical", "Timed Execution", "Evidence Upload"].map((label) => (
+                  <span key={label} className="rounded-full border border-amber-200 bg-white px-3 py-1 text-xs font-bold text-amber-800 dark:border-amber-800 dark:bg-zinc-950 dark:text-amber-200">
+                    {label}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-4 text-xs font-semibold text-slate-600 dark:text-slate-400">Skill-transfer target: {n5CurriculumFocus.n6TransferLink}</p>
+              </section>
+            </ExpandableSection>
+          ) : null}
           {integrityHold ? (
             <div className="mb-6 rounded-xl border border-red-300 bg-red-50 px-4 py-4 text-sm text-red-900 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-200">
               <div className="text-xs font-black uppercase tracking-[0.16em]">

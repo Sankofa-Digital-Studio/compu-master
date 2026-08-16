@@ -18,7 +18,7 @@ export default function ExpandableSection({
   return (
     <details
       className="group rounded-[1.5rem] border border-slate-200 bg-white px-5 py-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
-      open={defaultOpen}
+      open={open}
       onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}
     >
       <summary className="cursor-pointer list-none">
