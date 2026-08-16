@@ -240,7 +240,7 @@ export default function Navbar() {
               className={`fixed right-0 top-0 z-[140] h-dvh w-[min(26rem,calc(100vw-1rem))] overflow-y-auto border-l p-4 shadow-2xl transition-all duration-200 ease-out ${
                 isLecturerArea
                   ? "border-amber-500/30 bg-[#080501]/95 shadow-black/60 backdrop-blur"
-                  : "border-slate-200 bg-white shadow-slate-200/60 dark:border-zinc-800 dark:bg-zinc-900"
+                  : "border-amber-500/25 bg-[#080501]/95 shadow-black/60 backdrop-blur"
               } ${
                 isOpen
                   ? "pointer-events-auto translate-x-0 opacity-100"
@@ -279,7 +279,7 @@ export default function Navbar() {
                           ? "border-amber-500/30 bg-black/20 text-amber-100 hover:bg-amber-950/40"
                           : isActivePath(item.href)
                             ? "border-amber-400 bg-amber-50 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100"
-                            : "border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-zinc-800 dark:text-slate-200 dark:hover:bg-zinc-950"
+                            : "border-amber-500/25 bg-black/20 text-amber-100 hover:bg-amber-950/40"
                       }`}
                     >
                       {item.label}
@@ -293,16 +293,16 @@ export default function Navbar() {
                 </div>
 
                 {!isLecturerArea ? (
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 dark:border-zinc-800 dark:bg-zinc-950">
-                    <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-400">
+                  <div className="rounded-2xl border border-amber-500/25 bg-black/25 px-4 py-4">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-amber-200/60">
                       Student Profile
                     </div>
                     {hasProfile ? (
                       <>
-                        <div className="mt-3 text-base font-semibold text-slate-900 dark:text-white">
+                        <div className="mt-3 text-base font-semibold text-amber-50">
                           {studentName}
                         </div>
-                        <div className="mt-1 text-sm text-slate-500">
+                        <div className="mt-1 text-sm text-amber-100/65">
                           Access number: {allocatedNumber || "Not set"}
                         </div>
                         <div className="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
@@ -310,7 +310,7 @@ export default function Navbar() {
                         </div>
                       </>
                     ) : (
-                      <p className="mt-3 text-sm text-slate-500">
+                      <p className="mt-3 text-sm text-amber-100/65">
                         No student profile is locked on this device yet. Open student access to continue.
                       </p>
                     )}
@@ -331,7 +331,7 @@ export default function Navbar() {
                   </button>
                 ) : null}
                 {hasProfile ? (
-                  <p id="logout-student-hint" className="text-[10px] text-slate-500">
+                  <p id="logout-student-hint" className="text-[10px] text-amber-100/65">
                     This clears local lock and server student session for this device.
                   </p>
                 ) : null}
@@ -372,7 +372,7 @@ export default function Navbar() {
                     >
                       {clearingLecturer ? "Logging out lecturer..." : "Log Out Lecturer"}
                     </button>
-                    <p id="logout-lecturer-hint" className="text-[10px] text-slate-500">
+                    <p id="logout-lecturer-hint" className="text-[10px] text-amber-100/65">
                       Ends lecturer-access session on this browser.
                     </p>
                   </>

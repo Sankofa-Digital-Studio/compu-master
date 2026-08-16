@@ -431,10 +431,10 @@ function HomeContent() {
       <div className="sankofa-hero-bg flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
         <div className="sankofa-panel w-full max-w-md rounded-3xl p-8 text-center">
           <div className="text-xs font-bold uppercase tracking-[0.24em] text-amber-300">
-            Loading Learning Path Access
+            Opening your Sankofa learning space
           </div>
           <div className="mt-3 text-lg font-semibold text-amber-50">
-            Preparing your learner view...
+            Preparing your personalised learning space...
           </div>
           <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-amber-950/60">
             <div className="h-full w-1/2 animate-pulse rounded-full bg-amber-500" />
@@ -715,7 +715,7 @@ function HomeContent() {
             </div>
           </section>
 
-          <aside className="sankofa-panel rounded-[2rem] p-8 text-left">
+          <aside className={lockedStudentCode ? "hidden" : "sankofa-panel rounded-[2rem] p-8 text-left"}>
             <div className="mb-3 text-sm font-semibold uppercase tracking-[0.22em] text-amber-300">
               Readiness Route
             </div>
@@ -742,7 +742,7 @@ function HomeContent() {
           </aside>
         </div>
 
-        <div id="readiness-map" className="mt-8 scroll-mt-8">
+        <div id="readiness-map" className={lockedStudentCode ? "hidden" : "mt-8 scroll-mt-8"}>
           <div className="sankofa-panel rounded-[2rem] p-6">
             <div>
               <div className="text-xs font-black uppercase tracking-[0.2em] text-amber-700">

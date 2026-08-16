@@ -37,7 +37,7 @@ export default function RootLayout({
           {children}
         </main>
         <footer className="border-t border-amber-900/30 bg-[#060402] py-6 text-center text-sm text-amber-100/60">
-          <p>Copyright 2026 Sankofa Digital Edu_Labs. Computer Mastery System for CAT, N5, and N6.</p>
+          <p>Sankofa Digital Studios · Edu-Labs</p>
         </footer>
       </body>
     </html>
