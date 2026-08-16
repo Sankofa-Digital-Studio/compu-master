@@ -464,7 +464,7 @@ function StudentAccessContent() {
           </Link>
         </div>
 
-        <div className="mt-4 rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-sm font-medium text-slate-700">
+        <div className="mt-4 rounded-2xl border border-amber-500/45 bg-[#201608] px-4 py-3 text-sm font-semibold text-amber-100 shadow-sm">
           {isStreamFixedByLock ? (
             <>
               Current device path: <span className="font-black uppercase">{lockedSubjectCode}</span>.
