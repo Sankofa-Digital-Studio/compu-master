@@ -1,19 +1,39 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 
 type SankofaLoaderProps = {
   label?: string;
   detail?: string;
+  details?: readonly string[];
+  rotationMs?: number;
   compact?: boolean;
 };
 
 export default function SankofaLoader({
   label = "Opening your Sankofa learning space",
   detail = "Preparing your personalised learning space…",
+  details,
+  rotationMs = 1200,
   compact = false,
 }: SankofaLoaderProps) {
   const fillId = useId();
+  const [detailIndex, setDetailIndex] = useState(0);
+
+  useEffect(() => {
+    if (!details || details.length < 2) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setDetailIndex((current) => (current + 1) % details.length);
+    }, rotationMs);
+
+    return () => window.clearInterval(timer);
+  }, [details, rotationMs]);
+
+  const activeDetail = details?.[detailIndex % details.length] ?? detail;
+  const showDetail = !compact || Boolean(details?.length);
 
   return (
     <div
@@ -42,7 +62,7 @@ export default function SankofaLoader({
       </svg>
       <div className="sankofa-loader__copy">
         <p className="sankofa-loader__label">{label}</p>
-        {!compact ? <p className="sankofa-loader__detail">{detail}</p> : null}
+        {showDetail ? <p className="sankofa-loader__detail">{activeDetail}</p> : null}
       </div>
       <div className="sankofa-loader__track" aria-hidden="true">
         <div className="sankofa-loader__bar" />

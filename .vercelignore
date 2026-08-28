@@ -7,6 +7,7 @@ theory_and_guides/Nated/Nated_5/Text_Book/Topic_5/
 tmp/
 .codex-docx-render/
 output/backups/
+docs/sankofa-digital-website-shell/
 *.log
 *.tmp
 desktop.ini

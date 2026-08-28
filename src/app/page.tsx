@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import SankofaLoader from "@/components/SankofaLoader";
-import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  announceConfirmationSuccess,
+  waitForConfirmationToast,
+} from "@/components/AsyncFeedback";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   buildStudentAccessHref,
@@ -138,6 +142,21 @@ const streamBlueprints: Record<
 };
 
 const confidenceLabels: ConfidenceBand[] = ["low", "unstable", "working", "strong"];
+const primaryLoaderMessages = [
+  "Sankofa: recover the lesson, then carry it forward.",
+  "Discipline first. Marks follow structure.",
+  "No guessing today—show the evidence.",
+  "Slow is smooth; smooth becomes accurate.",
+  "Correct the weak step, not the whole learner.",
+  "Your next mark is hidden inside the correction.",
+  "Do the small step properly; the bigger task will follow.",
+  "You are not starting again. You are strengthening the route.",
+  "Proof before confidence. Practice before pressure.",
+  "Mr Otto: name the step, show the method, finish with evidence.",
+  "Mr Otto: if you can explain the why, you can control the how.",
+  "Fetch strength from the past and move forward with control.",
+] as const;
+
 type LearningPathCard = {
   code: LearningPathCode;
   title: string;
@@ -260,10 +279,41 @@ function readConfidenceStore(subjectCode: SubjectCode) {
   }
 }
 
+function readReadinessMapSaved(subjectCode: SubjectCode) {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  return Boolean(
+    window.localStorage.getItem(`readiness-map-summary-${subjectCode}`) ??
+      window.localStorage.getItem(`readiness-access-route-${subjectCode}`)
+  );
+}
+
+function saveReadinessMapSummary(
+  subjectCode: SubjectCode,
+  selections: Record<string, ConfidenceBand>
+) {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.localStorage.setItem(
+    `readiness-map-summary-${subjectCode}`,
+    JSON.stringify({
+      subjectCode,
+      selections,
+      savedAt: Date.now(),
+    })
+  );
+}
+
 function HomeContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const requestedSubjectCode = parseSubjectSelection(searchParams.get("subject"));
+  const requestedSubjectCode =
+    parseSubjectSelection(searchParams.get("subject")) ??
+    (searchParams.has("subject-n5") ? "n5" : null);
   const [selectedSubjectCode, setSelectedSubjectCode] = useState<SubjectCode | null>(() => {
     const storedSubjectCode = readStoredSubjectCodeOptional();
     const sanitizedStoredSubjectCode =
@@ -276,6 +326,7 @@ function HomeContent() {
   const activeSubjectCode = selectedSubjectCode ?? "n5";
   const blueprint = streamBlueprints[activeSubjectCode];
   const [confidenceMap, setConfidenceMap] = useState<Record<string, ConfidenceBand>>({});
+  const [readinessMapSaved, setReadinessMapSaved] = useState(false);
   const lockedStudentCode = useSyncExternalStore(
     subscribeToStudentSession,
     readStoredStudentCode,
@@ -312,9 +363,11 @@ function HomeContent() {
   useEffect(() => {
     if (!selectedSubjectCode) {
       setConfidenceMap({});
+      setReadinessMapSaved(false);
       return;
     }
     setConfidenceMap(readConfidenceStore(selectedSubjectCode));
+    setReadinessMapSaved(readReadinessMapSaved(selectedSubjectCode));
   }, [selectedSubjectCode]);
 
   useEffect(() => {
@@ -326,7 +379,7 @@ function HomeContent() {
     return () => window.clearTimeout(timer);
   }, [lockedStudentCode]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.sankofaLoader = streamBootstrapLoading ? "true" : "false";
     return () => {
       delete document.documentElement.dataset.sankofaLoader;
@@ -348,7 +401,11 @@ function HomeContent() {
   const readinessMapComplete = readinessCards.every(({ confidence }) => Boolean(confidence));
   const readinessAccessRoute = getReadinessAccessRoute(confidenceMap);
 
-  function updateConfidence(sectionId: string, value: ConfidenceBand) {
+  function updateConfidence(
+    sectionId: string,
+    value: ConfidenceBand,
+    sectionIndex: number
+  ) {
     if (!selectedSubjectCode) {
       return;
     }
@@ -362,8 +419,24 @@ function HomeContent() {
       }
       return next;
     });
-  }
 
+    const nextSection = readinessCards[sectionIndex + 1]?.section;
+    const focusSectionId = nextSection?.id ?? sectionId;
+    setOpenReadinessSection(nextSection?.id ?? null);
+
+    window.requestAnimationFrame(() => {
+      const nextTrigger = document.getElementById(
+        `readiness-trigger-${focusSectionId}`
+      );
+      nextTrigger?.focus({ preventScroll: true });
+      nextTrigger?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "center",
+      });
+    });
+  }
   async function openWithSessionPreflight(target: "dashboard" | "practice") {
     const fallbackSubject = subjectCode ?? lockedSubjectCode ?? "n5";
     const targetPath = `/${target}?subject=${encodeURIComponent(fallbackSubject)}`;
@@ -425,9 +498,13 @@ function HomeContent() {
     setShowReadinessReview(true);
   }
 
-  function confirmReadinessAndOpenStudentAccess() {
+  async function confirmReadinessAndOpenStudentAccess() {
     const fallbackSubject = subjectCode ?? lockedSubjectCode ?? "n5";
     writeReadinessAccessRoute(fallbackSubject, readinessAccessRoute);
+    saveReadinessMapSummary(fallbackSubject, confidenceMap);
+    setReadinessMapSaved(true);
+    announceConfirmationSuccess("Readiness route confirmed successfully.");
+    await waitForConfirmationToast();
     window.location.href = buildStudentAccessHref(
       fallbackSubject,
       "/dashboard?subject=" + encodeURIComponent(fallbackSubject)
@@ -436,9 +513,9 @@ function HomeContent() {
 
   if (streamBootstrapLoading) {
     return (
-      <div className="sankofa-hero-bg flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
-        <div className="sankofa-panel w-full max-w-md rounded-3xl p-8">
-          <SankofaLoader />
+      <div className="sankofa-hero-bg sankofa-primary-loader fixed inset-0 z-[200] flex flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+        <div className="sankofa-panel sankofa-primary-loader__status w-[min(32rem,calc(100%_-_2rem))] rounded-3xl p-5">
+          <SankofaLoader compact details={primaryLoaderMessages} rotationMs={900} />
         </div>
       </div>
     );
@@ -733,15 +810,72 @@ function HomeContent() {
               <a
                 href="#readiness-map"
                 aria-label="Go to readiness map"
-                className="mx-auto mt-6 flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/70 text-2xl font-black text-amber-100 hover:bg-amber-950/40"
+                className="readiness-chevron mx-auto mt-6 flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/70 text-2xl font-black text-amber-100 hover:bg-amber-950/40"
               >
-                v
+                <span aria-hidden="true">⌄</span>
               </a>
             </div>
           </aside>
         </div>
 
-        <div id="readiness-map" className={lockedStudentCode ? "hidden" : "mt-8 scroll-mt-8"}>
+        {readinessMapSaved && readinessMapComplete ? (
+          <section
+            id="readiness-map"
+            aria-labelledby="readiness-summary-title"
+            className="sankofa-panel mt-8 scroll-mt-8 rounded-[2rem] p-6"
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <div className="text-xs font-black uppercase tracking-[0.2em] text-amber-300">
+                  Saved To Profile
+                </div>
+                <h2 id="readiness-summary-title" className="mt-2 text-2xl font-bold text-amber-50">
+                  Readiness Summary
+                </h2>
+              </div>
+              <p className="text-sm text-amber-100/65">
+                {activeSubjectCode.toUpperCase()} confirmed readiness bands
+              </p>
+            </div>
+
+            <div className="mt-5 grid auto-cols-[minmax(15rem,1fr)] grid-flow-col gap-4 overflow-x-auto pb-2">
+              {readinessCards.map(({ section, confidence, plan }, index) => (
+                <article
+                  key={section.id}
+                  className="min-w-0 rounded-2xl border border-amber-400/30 bg-black/30 p-5"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-300/40 bg-amber-500 text-sm font-black text-slate-950">
+                      {section.paperLabel === "Paper 1"
+                        ? "P1"
+                        : section.paperLabel === "Paper 2"
+                          ? "P2"
+                          : index + 1}
+                    </div>
+                    <span className="rounded-full border border-emerald-400/40 bg-emerald-950/50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-emerald-100">
+                      {confidence}
+                    </span>
+                  </div>
+                  <div className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
+                    {section.paperLabel}
+                  </div>
+                  <h3 className="mt-2 min-h-12 text-base font-bold leading-6 text-amber-50">
+                    {section.title}
+                  </h3>
+                  <div className="mt-4 border-t border-amber-400/20 pt-4">
+                    <div className="text-3xl font-black text-white">{plan?.threshold}</div>
+                    <div className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-amber-100/60">
+                      Selected band percentage
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {!readinessMapSaved && !lockedStudentCode ? (
+          <div id="readiness-map" className="mt-8 scroll-mt-8">
           <div className="sankofa-panel rounded-[2rem] p-6">
             <div>
               <div className="text-xs font-black uppercase tracking-[0.2em] text-amber-700">
@@ -755,7 +889,7 @@ function HomeContent() {
               proof; foundation routes receive the support needed before pressure increases.
             </p>
             <div className="mt-6 space-y-4">
-              {readinessCards.map(({ section, confidence, plan }) => {
+              {readinessCards.map(({ section, confidence, plan }, sectionIndex) => {
                 const isOpen = openReadinessSection === section.id;
                 const panelId = "readiness-panel-" + section.id;
 
@@ -770,6 +904,7 @@ function HomeContent() {
                   >
                     <h3>
                       <button
+                        id={`readiness-trigger-${section.id}`}
                         type="button"
                         aria-expanded={isOpen}
                         aria-controls={panelId}
@@ -814,7 +949,7 @@ function HomeContent() {
                             <button
                               key={option}
                               type="button"
-                              onClick={() => updateConfidence(section.id, option)}
+                              onClick={() => updateConfidence(section.id, option, sectionIndex)}
                               className={
                                 option === confidence
                                   ? "rounded-xl bg-amber-500 px-3 py-3 text-xs font-bold uppercase tracking-[0.18em] text-slate-950 transition"
@@ -862,7 +997,8 @@ function HomeContent() {
               </p>
             </div>
           </div>
-        </div>
+          </div>
+        ) : null}
 
         <div className="mt-8 grid grid-cols-1 gap-4 text-left md:grid-cols-2 xl:grid-cols-4">
           <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
@@ -935,7 +1071,7 @@ function HomeContent() {
                   </dt>
                   <dd className="mt-2 flex flex-wrap items-center gap-2 text-sm text-amber-100">
                     <span className="rounded-full bg-amber-500 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-slate-950">
-                      {confidence}
+                      {confidence} · {plan?.threshold}
                     </span>
                     <span>{plan?.route}</span>
                   </dd>
@@ -952,7 +1088,7 @@ function HomeContent() {
               </button>
               <button
                 type="button"
-                onClick={confirmReadinessAndOpenStudentAccess}
+                onClick={() => void confirmReadinessAndOpenStudentAccess()}
                 className="rounded-xl bg-amber-500 px-4 py-3 text-sm font-black uppercase tracking-[0.14em] text-slate-950 transition hover:bg-amber-400"
               >
                 Confirm and open Student Access

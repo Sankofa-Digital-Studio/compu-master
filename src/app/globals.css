@@ -63,6 +63,25 @@ html.dark body :is(.bg-white, .bg-slate-50, [class*="bg-white/"], [class*="bg-sl
   background-size: cover;
 }
 
+.sankofa-hero-bg.sankofa-primary-loader {
+  background-color: #060402;
+  background-image: url("/sankofa/sankofa-tech-mobile.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.sankofa-primary-loader__status {
+  position: absolute;
+  bottom: clamp(1rem, 5vh, 3rem);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(6, 4, 2, 0.76);
+  backdrop-filter: blur(0.4rem);
+}
+.sankofa-hero-bg.sankofa-primary-loader::before {
+  background: rgba(6, 4, 2, 0.28);
+}
 .sankofa-hero-bg::before {
   content: "";
   position: absolute;
@@ -154,6 +173,10 @@ html.dark .text-slate-400 {
       linear-gradient(180deg, rgba(6, 4, 2, 0.58), rgba(6, 4, 2, 0.92) 58%, #060402),
       url("/sankofa/sankofa-tech-wide.png");
   }
+
+  .sankofa-hero-bg.sankofa-primary-loader {
+    background-image: url("/sankofa/sankofa-tech-wide.png");
+  }
 }
 
 html,
@@ -171,6 +194,32 @@ html[data-sankofa-loader="true"] [data-primary-navigation] {
   display: none;
 }
 
+.navigation-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 300;
+  height: 0.22rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+.navigation-progress--active {
+  opacity: 1;
+}
+
+.navigation-progress__bar {
+  width: 38%;
+  height: 100%;
+  border-radius: 0 9999px 9999px 0;
+  background: linear-gradient(90deg, #d97706, #f6c35f, #fff7e6);
+  box-shadow: 0 0 0.9rem rgba(246, 195, 95, 0.72);
+  animation: navigation-progress 1.05s ease-in-out infinite;
+}
+
+.readiness-chevron {
+  animation: readiness-chevron 1.45s ease-in-out infinite;
+}
 .sankofa-loader {
   display: grid;
   justify-items: center;
@@ -251,9 +300,21 @@ html[data-sankofa-loader="true"] [data-primary-navigation] {
   100% { transform: translateX(-120%); }
 }
 
+@keyframes navigation-progress {
+  0% { transform: translateX(-110%); }
+  65% { width: 58%; }
+  100% { transform: translateX(265%); }
+}
+
+@keyframes readiness-chevron {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(0.45rem); }
+}
 @media (prefers-reduced-motion: reduce) {
   .sankofa-loader__fill,
-  .sankofa-loader__bar {
+  .sankofa-loader__bar,
+  .navigation-progress__bar,
+  .readiness-chevron {
     animation: none;
   }
 

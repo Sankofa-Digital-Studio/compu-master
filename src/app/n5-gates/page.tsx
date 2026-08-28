@@ -14,10 +14,10 @@ import {
 const topicOrder = ["Topic 1", "Topic 2", "Topic 3", "Topic 4", "Topic 5"] as const;
 
 const topicStyles = {
-  "Topic 1": "border-emerald-200 bg-emerald-50 text-emerald-950",
-  "Topic 2": "border-blue-200 bg-blue-50 text-blue-950",
-  "Topic 4": "border-amber-200 bg-amber-50 text-amber-950",
-  "Topic 5": "border-rose-200 bg-rose-50 text-rose-950",
+  "Topic 1": "border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-500/50 dark:bg-emerald-950/60 dark:text-emerald-100",
+  "Topic 2": "border-blue-200 bg-blue-50 text-blue-950 dark:border-blue-500/50 dark:bg-blue-950/60 dark:text-blue-100",
+  "Topic 4": "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-500/50 dark:bg-amber-950/60 dark:text-amber-100",
+  "Topic 5": "border-rose-200 bg-rose-50 text-rose-950 dark:border-rose-500/50 dark:bg-rose-950/60 dark:text-rose-100",
 } as const;
 
 function GateCard({ gate }: { gate: Nated5Gate }) {

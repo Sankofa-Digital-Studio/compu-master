@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Navbar from "@/components/Navbar";
-import Breadcrumbs from "@/components/Breadcrumbs";
+import AsyncFeedback from "@/components/AsyncFeedback";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import "./globals.css";
 
@@ -29,10 +29,8 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <Navbar />
         </Suspense>
+        <AsyncFeedback />
         <ServiceWorkerRegistrar />
-        <Suspense fallback={null}>
-          <Breadcrumbs />
-        </Suspense>
         <main id="app-main-content" tabIndex={-1} className="flex-1 flex flex-col">
           {children}
         </main>

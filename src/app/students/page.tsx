@@ -531,11 +531,14 @@ function StudentAccessContent() {
             Profile
           </p>
           <h2 className="mt-2 text-2xl font-black text-slate-950">
-            Select your profile to continue
+            {selectedIdentity
+              ? `${formatStudentName(selectedIdentity)} selected`
+              : "Select your profile to continue"}
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">
-            Choose the learner profile assigned to you. Once confirmed, this device keeps
-            that identity for the dashboard, active gate, and recovery route.
+            {selectedIdentity
+              ? "Confirm this profile with the requested credential below. If it is not yours, use Back to profiles to choose again."
+              : "Choose the learner profile assigned to you. Once confirmed, this device keeps that identity for the dashboard, active gate, and recovery route."}
           </p>
         </div>
 
@@ -630,7 +633,8 @@ function StudentAccessContent() {
       ) : null}
       {loading ? <div className="mb-6 text-slate-500">Loading student list...</div> : null}
 
-      <div className="grid gap-8 lg:grid-cols-[1.1fr,0.9fr]">
+      <div className={`grid gap-8 ${selectedIdentity ? "" : "lg:grid-cols-[1.1fr,0.9fr]"}`}>
+        {!selectedIdentity ? (
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
             Choose your profile
@@ -674,11 +678,7 @@ function StudentAccessContent() {
                           setToastTone("success");
                           setToastMessage(`${formatStudentName(identity)} selected. Enter the requested credential.`);
                         }}
-                        className={`w-full rounded-[1.25rem] border bg-white px-5 py-5 text-left transition-colors dark:bg-zinc-900 ${
-                          selectedIdentity?.studentCode === identity.studentCode
-                            ? "border-amber-500 bg-amber-50 shadow-sm dark:border-amber-400 dark:bg-amber-950/20"
-                            : "border-slate-200 hover:bg-slate-50 dark:border-zinc-800 dark:hover:bg-zinc-950"
-                        }`}
+                        className="w-full rounded-[1.25rem] border border-slate-200 bg-white px-5 py-5 text-left transition-colors hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-950"
                       >
                         <div className="flex items-center justify-between gap-4">
                           <div>
@@ -692,11 +692,6 @@ function StudentAccessContent() {
                               {identity.passphraseConfigured ? "Private passphrase required" : "Lecturer access code required"}
                             </div>
                           </div>
-                          {selectedIdentity?.studentCode === identity.studentCode ? (
-                            <span className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-white">
-                              Selected
-                            </span>
-                          ) : null}
                         </div>
                       </button>
                     ))}
@@ -711,6 +706,7 @@ function StudentAccessContent() {
             ) : null}
           </div>
         </section>
+        ) : null}
 
         <section className="space-y-8">
           {selectedIdentity ? (
@@ -718,6 +714,21 @@ function StudentAccessContent() {
               <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
                 Continue
               </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedIdentity(null);
+                    setAccessCode("");
+                    setVerificationAllocatedNumber("");
+                    setVerificationLastName("");
+                    setError("");
+                    setPassphraseSetup(false);
+                  }}
+                  className="mb-4 inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-amber-950/20 dark:hover:text-amber-200"
+                >
+                  <span aria-hidden="true">←</span>
+                  Back to profiles
+                </button>
                 <div className="mb-4 rounded-2xl bg-slate-50 px-4 py-4 dark:bg-zinc-950">
                   <div className="font-semibold text-slate-900 dark:text-white">
                     {formatStudentName(selectedIdentity)}
