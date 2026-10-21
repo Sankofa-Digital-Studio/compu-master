@@ -5,6 +5,7 @@ import {
   buildStudentAccessHref,
   ensureStudentServerSession,
 } from "@/lib/studentSession";
+import { resolveSubjectCode } from "@/lib/interventionCatalog";
 import type { SubjectCode } from "@/lib/interventionAttempt";
 
 type UseStudentAccessRoutingParams = {
@@ -22,7 +23,7 @@ export function useStudentAccessRouting({
 
   const openWithSessionPreflight = useCallback(
     async (target: "dashboard" | "practice") => {
-      const fallbackSubject = subjectCode ?? lockedSubjectCode ?? "n5";
+      const fallbackSubject = resolveSubjectCode(subjectCode ?? lockedSubjectCode);
       const targetPath = `/${target}?subject=${encodeURIComponent(fallbackSubject)}`;
       if (!lockedStudentCode) {
         window.location.href = buildStudentAccessHref(fallbackSubject, targetPath);
@@ -46,14 +47,15 @@ export function useStudentAccessRouting({
           session?: { studentCode?: string; subjectCode?: string } | null;
         };
         const activeSession = Boolean(payload.active && payload.session?.studentCode);
-        const resolvedSubject =
-          payload.session?.subjectCode ?? lockedSubjectCode ?? fallbackSubject;
+        const resolvedSubject = resolveSubjectCode(
+          payload.session?.subjectCode ?? lockedSubjectCode ?? fallbackSubject
+        );
         if (!activeSession) {
           const restored = await ensureStudentServerSession();
           window.location.href = restored
             ? `/${target}?subject=${resolvedSubject}`
             : buildStudentAccessHref(
-                resolvedSubject as SubjectCode,
+                resolvedSubject,
                 `/${target}?subject=${resolvedSubject}`
               );
           return;
