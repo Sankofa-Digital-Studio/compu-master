@@ -2,6 +2,11 @@
 
 import Link from "next/link";
 import SankofaLoader from "@/components/SankofaLoader";
+import Modal from "@/components/Modal";
+import ChevronIcon from "@/components/ChevronIcon";
+import RulesAndConditionsPanel from "@/components/RulesAndConditionsPanel";
+import LockedLearnerBadge from "@/components/LockedLearnerBadge";
+import { useStudentAccessRouting } from "@/hooks/useStudentAccessRouting";
 import {
   announceConfirmationSuccess,
   waitForConfirmationToast,
@@ -11,7 +16,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 import {
   buildStudentAccessHref,
   clearStoredSubjectCode,
-  ensureStudentServerSession,
   readStoredStudentCode,
   readStoredStudentName,
   readStoredSubjectCodeOptional,
@@ -19,6 +23,7 @@ import {
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
 import type { SubjectCode } from "@/lib/interventionAttempt";
+import { syncReadinessMapBaseline } from "@/lib/studentEventClient";
 
 type ConfidenceBand = "low" | "unstable" | "working" | "strong";
 type LearningPathCode =
@@ -50,7 +55,7 @@ const streamBlueprints: Record<
     title: "CAT Grade 12",
     mantra: "Go back, fetch strength, then move with control.",
     urgency:
-      "This is the correction phase. CAT cannot be left to luck, half-finished practice, or uncertain interpretation. Each application must now become deliberate and independent.",
+      "This is the mastery phase. CAT rewards deliberate method and consistent execution. Each application drill builds independent practical confidence.",
     streamNote:
       "Paper 1 is practical control across Word, Excel, Access, PowerPoint, HTML, screenshots, and file handling. Paper 2 is theory and decision-making.",
     sections: [
@@ -81,7 +86,7 @@ const streamBlueprints: Record<
     title: "Computer Practice N5",
     mantra: "Discipline first. Marks follow structure.",
     urgency:
-      "This is the last intervention window before internal and external pressure closes in. Missing class submissions and inconsistent routine are already costing marks.",
+      "This intervention window secures your foundation before exam pressure mounts. Consistent daily routines convert hesitation into confident marks.",
     streamNote:
       "Paper 1 and Paper 2 stay split by topic group. Coursework matters, but entry to the external exam still depends on securing the required threshold.",
     sections: [
@@ -112,7 +117,7 @@ const streamBlueprints: Record<
     title: "Computer Practice N6",
     mantra: "Precision under pressure is the standard now.",
     urgency:
-      "By this stage the student should already be moving with independence. If the current results still show drift, hesitation, or missed submissions, the intervention has to become firmer.",
+      "N6 demands independent technical execution. Targeted practice now eliminates hesitation and establishes sustained control under timed pressure.",
     streamNote:
       "N6 demands stronger communication, theory translation, and higher practical control. The student must prove they can sustain that under timed conditions.",
     sections: [
@@ -338,8 +343,12 @@ function HomeContent() {
     () => ""
   );
   const lockedSubjectCode = readStoredSubjectCodeOptional();
-  const [streamBootstrapLoading, setStreamBootstrapLoading] = useState(true);
-  const [routeChecking, setRouteChecking] = useState(false);
+  const [streamBootstrapLoading, setStreamBootstrapLoading] = useState(false);
+  const { routeChecking, openWithSessionPreflight } = useStudentAccessRouting({
+    subjectCode,
+    lockedSubjectCode,
+    lockedStudentCode,
+  });
   const [showReadinessPrompt, setShowReadinessPrompt] = useState(false);
   const [showReadinessReview, setShowReadinessReview] = useState(false);
   const [openReadinessSection, setOpenReadinessSection] = useState<string | null>(null);
@@ -371,12 +380,7 @@ function HomeContent() {
   }, [selectedSubjectCode]);
 
   useEffect(() => {
-    if (lockedStudentCode) {
-      setStreamBootstrapLoading(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setStreamBootstrapLoading(false), 3000);
-    return () => window.clearTimeout(timer);
+    setStreamBootstrapLoading(false);
   }, [lockedStudentCode]);
 
   useLayoutEffect(() => {
@@ -421,66 +425,9 @@ function HomeContent() {
     });
 
     const nextSection = readinessCards[sectionIndex + 1]?.section;
-    const focusSectionId = nextSection?.id ?? sectionId;
     setOpenReadinessSection(nextSection?.id ?? null);
-
-    window.requestAnimationFrame(() => {
-      const nextTrigger = document.getElementById(
-        `readiness-trigger-${focusSectionId}`
-      );
-      nextTrigger?.focus({ preventScroll: true });
-      nextTrigger?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-        block: "center",
-      });
-    });
   }
-  async function openWithSessionPreflight(target: "dashboard" | "practice") {
-    const fallbackSubject = subjectCode ?? lockedSubjectCode ?? "n5";
-    const targetPath = `/${target}?subject=${encodeURIComponent(fallbackSubject)}`;
-    if (!lockedStudentCode) {
-      window.location.href = buildStudentAccessHref(fallbackSubject, targetPath);
-      return;
-    }
-    setRouteChecking(true);
-    try {
-      const response = await fetch("/api/intervention/student-session", {
-        method: "GET",
-        cache: "no-store",
-      });
-      if (!response.ok) {
-        const restored = await ensureStudentServerSession();
-        window.location.href = restored
-          ? targetPath
-          : buildStudentAccessHref(fallbackSubject, targetPath);
-        return;
-      }
-      const payload = (await response.json()) as {
-        active?: boolean;
-        session?: { studentCode?: string; subjectCode?: string } | null;
-      };
-      const activeSession = Boolean(payload.active && payload.session?.studentCode);
-      const resolvedSubject =
-        payload.session?.subjectCode ?? lockedSubjectCode ?? fallbackSubject;
-      if (!activeSession) {
-        const restored = await ensureStudentServerSession();
-        window.location.href = restored
-          ? `/${target}?subject=${resolvedSubject}`
-          : buildStudentAccessHref(resolvedSubject as SubjectCode, `/${target}?subject=${resolvedSubject}`);
-        return;
-      }
-      window.location.href = `/${target}?subject=${resolvedSubject}`;
-    } catch {
-      const restored = await ensureStudentServerSession();
-      window.location.href = restored
-        ? targetPath
-        : buildStudentAccessHref(fallbackSubject, targetPath);
-    } finally {
-      setRouteChecking(false);
-    }
-  }
+  
 
   function scrollToReadinessMap() {
     setShowReadinessPrompt(false);
@@ -503,6 +450,16 @@ function HomeContent() {
     writeReadinessAccessRoute(fallbackSubject, readinessAccessRoute);
     saveReadinessMapSummary(fallbackSubject, confidenceMap);
     setReadinessMapSaved(true);
+    if (lockedStudentCode) {
+      void syncReadinessMapBaseline(
+        fallbackSubject,
+        lockedStudentCode,
+        confidenceMap as Record<string, string>
+      );
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("readiness-map-synced-" + fallbackSubject, "true");
+      }
+    }
     announceConfirmationSuccess("Readiness route confirmed successfully.");
     await waitForConfirmationToast();
     window.location.href = buildStudentAccessHref(
@@ -536,14 +493,7 @@ function HomeContent() {
               disciplined practice. This platform does not reward guessing; it rewards evidence,
               correction, and repeatable performance under pressure.
             </p>
-            {lockedStudentCode ? (
-              <div className="mt-4 text-sm text-amber-100/70">
-                Current locked learner:{" "}
-                <span className="font-semibold text-amber-50">
-                  {lockedStudentName || lockedStudentCode}
-                </span>
-              </div>
-            ) : null}
+            <LockedLearnerBadge studentCode={lockedStudentCode} studentName={lockedStudentName} />
           </section>
 
           <section className="sankofa-panel mt-8 rounded-[2rem] p-6">
@@ -552,7 +502,7 @@ function HomeContent() {
               Choose a learning path first. Live paths open student access, resources, and
               progression controls; roadmap paths show where the platform is going next.
             </p>
-            <nav aria-label="Learning path groups" className="mt-5 grid gap-3">
+            <nav id="learning-paths-list" aria-label="Learning path groups" className="mt-5 scroll-mt-6 grid gap-3">
               {learningPathGroups.map((group) => {
                 const isOpen = openLearningPathGroup === group.code;
                 const panelId = "learning-path-panel-" + group.code;
@@ -590,11 +540,11 @@ function HomeContent() {
                           aria-hidden="true"
                           className={
                             isOpen
-                              ? "flex h-9 w-9 shrink-0 rotate-180 items-center justify-center rounded-full border border-amber-300/50 bg-amber-400 text-xl font-black text-slate-950 transition"
-                              : "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-300/50 bg-black/40 text-xl font-black text-amber-200 transition hover:bg-amber-400 hover:text-slate-950"
+                              ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-300/50 bg-amber-400 text-slate-950 transition"
+                              : "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-300/50 bg-black/40 text-amber-200 transition hover:bg-amber-400 hover:text-slate-950"
                           }
                         >
-                          ▾
+                          <ChevronIcon className="h-4 w-4" direction={isOpen ? "up" : "down"} />
                         </span>
                       </button>
                     </h3>
@@ -635,43 +585,65 @@ function HomeContent() {
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
-                onClick={() => setShowReadinessPrompt(true)}
-                className="w-full rounded-2xl bg-amber-500 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-slate-950 hover:bg-amber-400 sm:w-auto"
+                onClick={() => {
+                  setOpenLearningPathGroup((current) => current ?? "nated");
+                  document.getElementById("learning-paths-list")?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="w-full rounded-2xl bg-amber-500 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-slate-950 transition hover:bg-amber-400 sm:w-auto"
               >
-                Open Student Access
+                Explore Learning Paths ↓
               </button>
               <Link
+                href="/students"
+                className="w-full rounded-2xl border border-amber-400/50 bg-black/30 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-amber-100 transition hover:bg-amber-950/40 sm:w-auto"
+              >
+                Learner Sign In
+              </Link>
+              <Link
                 href="/guide"
-                className="w-full rounded-2xl border border-amber-400/50 bg-black/30 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-amber-100 hover:bg-amber-950/40 sm:w-auto"
+                className="w-full rounded-2xl border border-amber-400/30 bg-black/20 px-6 py-3 text-center text-sm font-bold uppercase tracking-[0.18em] text-amber-100/80 transition hover:bg-amber-950/30 sm:w-auto"
               >
                 Read Platform Guide
               </Link>
             </div>
           </section>
         </main>
-      {showReadinessPrompt ? (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-            <div className="max-w-md rounded-3xl border border-amber-400/40 bg-zinc-950 p-6 text-amber-50 shadow-2xl">
-              <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
-                Readiness route needed
-              </div>
-              <h2 className="mt-3 text-2xl font-black">Choose your learning path first</h2>
-              <p className="mt-3 text-sm leading-6 text-amber-100/75">
-                Select a live learning path, then complete the readiness map so Student
-                Access can open the right route.
-              </p>
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() => setShowReadinessPrompt(false)}
-                  className="rounded-xl border border-amber-300/40 px-4 py-3 text-sm font-bold uppercase tracking-[0.14em] text-amber-100"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : null}
+      <Modal
+        isOpen={showReadinessPrompt}
+        onClose={() => setShowReadinessPrompt(false)}
+        titleId="readiness-prompt-title"
+        maxWidthClassName="max-w-md"
+      >
+        <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
+          Readiness route needed
+        </div>
+        <h2 id="readiness-prompt-title" className="mt-3 text-2xl font-black text-amber-50">
+          Choose your learning path first
+        </h2>
+        <p className="mt-3 text-sm leading-6 text-amber-100/75">
+          Select a live learning path, then complete the readiness map so Student
+          Access can open the right route.
+        </p>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => {
+              setOpenLearningPathGroup("nated");
+              setShowReadinessPrompt(false);
+            }}
+            className="rounded-xl bg-amber-500 px-4 py-3 text-sm font-black uppercase tracking-[0.14em] text-slate-950 hover:bg-amber-400"
+          >
+            Browse NATED Paths
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowReadinessPrompt(false)}
+            className="rounded-xl border border-amber-300/40 px-4 py-3 text-sm font-bold uppercase tracking-[0.14em] text-amber-100 hover:bg-amber-500/10"
+          >
+            Close
+          </button>
+        </div>
+      </Modal>
       </div>
     );
   }
@@ -722,6 +694,9 @@ function HomeContent() {
                         clearStoredSubjectCode();
                         setSelectedSubjectCode(null);
                         setOpenLearningPathGroup(null);
+                        if (typeof window !== "undefined" && window.location.search) {
+                          window.history.replaceState(null, "", window.location.pathname);
+                        }
                       }}
                       className="rounded-xl border border-amber-300/60 bg-black/35 px-4 py-3 text-center text-xs font-black uppercase tracking-[0.14em] text-amber-100 transition hover:border-amber-200 hover:bg-amber-500/15 hover:text-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                     >
@@ -761,7 +736,15 @@ function HomeContent() {
                     >
                       Open Student Access
                     </button>
-                  ) : null}
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={scrollToReadinessMap}
+                      className="w-full rounded-2xl bg-amber-500 px-8 py-4 text-center text-base font-bold uppercase tracking-[0.18em] text-slate-950 transition hover:bg-amber-400 sm:w-auto"
+                    >
+                      Start Readiness Mapping
+                    </button>
+                  )}
                   {subjectCode === "n5" ? (
                     <Link
                       href="/n5-gates"
@@ -773,14 +756,7 @@ function HomeContent() {
                 </>
               )}
             </div>
-            {lockedStudentCode ? (
-              <div className="mt-4 text-sm text-amber-100/70">
-                Current locked learner:{" "}
-                <span className="font-semibold text-amber-50">
-                  {lockedStudentName || lockedStudentCode}
-                </span>
-              </div>
-            ) : null}
+            <LockedLearnerBadge studentCode={lockedStudentCode} studentName={lockedStudentName} />
             <div className="mt-4">
               <Link
                 href={{ pathname: "/guide", query: { subject: subjectCode } }}
@@ -810,9 +786,13 @@ function HomeContent() {
               <a
                 href="#readiness-map"
                 aria-label="Go to readiness map"
-                className="readiness-chevron mx-auto mt-6 flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/70 text-2xl font-black text-amber-100 hover:bg-amber-950/40"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToReadinessMap();
+                }}
+                className="readiness-chevron mx-auto mt-6 flex h-12 w-12 items-center justify-center rounded-full border border-amber-300/70 text-amber-200 transition hover:bg-amber-500/20 hover:text-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
               >
-                <span aria-hidden="true">⌄</span>
+                <ChevronIcon className="h-6 w-6" direction="down" />
               </a>
             </div>
           </aside>
@@ -878,7 +858,7 @@ function HomeContent() {
           <div id="readiness-map" className="mt-8 scroll-mt-8">
           <div className="sankofa-panel rounded-[2rem] p-6">
             <div>
-              <div className="text-xs font-black uppercase tracking-[0.2em] text-amber-700">
+              <div className="text-xs font-black uppercase tracking-[0.2em] text-amber-400">
                 Required First
               </div>
               <h2 className="mt-2 text-2xl font-bold text-amber-50">Readiness Map</h2>
@@ -916,7 +896,7 @@ function HomeContent() {
                         className="flex w-full items-start justify-between gap-4 px-5 py-5 text-left transition hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-300"
                       >
                         <span>
-                          <span className="block text-[11px] font-bold uppercase tracking-[0.22em] text-amber-600">
+                          <span className="block text-[11px] font-bold uppercase tracking-[0.22em] text-amber-300">
                             {section.paperLabel}
                           </span>
                           <span className="mt-2 block text-lg font-bold text-amber-50">
@@ -924,18 +904,24 @@ function HomeContent() {
                           </span>
                         </span>
                         <span className="flex shrink-0 items-center gap-2">
-                          <span className="rounded-full bg-amber-500 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950">
-                            {confidence ?? "Select band"}
+                          <span
+                            className={
+                              confidence
+                                ? "rounded-full border border-emerald-400/50 bg-emerald-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-300"
+                                : "rounded-full bg-amber-500 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-950"
+                            }
+                          >
+                            {confidence ? "✓ " + confidence : "Select band"}
                           </span>
                           <span
                             aria-hidden="true"
                             className={
                               isOpen
-                                ? "flex h-8 w-8 rotate-180 items-center justify-center rounded-full border border-amber-300/50 bg-amber-400 text-lg font-black text-slate-950 transition"
-                                : "flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/50 bg-black/40 text-lg font-black text-amber-200 transition hover:bg-amber-400 hover:text-slate-950"
+                                ? "flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/50 bg-amber-400 text-slate-950 transition"
+                                : "flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/50 bg-black/40 text-amber-200 transition hover:bg-amber-400 hover:text-slate-950"
                             }
                           >
-                            ▾
+                            <ChevronIcon className="h-4 w-4" direction={isOpen ? "up" : "down"} />
                           </span>
                         </span>
                       </button>
@@ -992,142 +978,101 @@ function HomeContent() {
               >
                 Review selections and open Student Access
               </button>
-              <p className="mt-3 text-center text-xs text-amber-100/60">
-                Review all three readiness selections before continuing.
+              <p className="mt-3 text-center text-xs text-amber-100/75">
+                {readinessMapComplete
+                  ? "All 3 readiness selections completed. Ready to confirm your route."
+                  : `Review all three readiness selections before continuing (${readinessCards.filter((item) => Boolean(item.confidence)).length} of ${readinessCards.length} completed).`}
               </p>
             </div>
           </div>
           </div>
         ) : null}
 
-        <div className="mt-8 grid grid-cols-1 gap-4 text-left md:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="mb-3 text-lg font-bold text-slate-900">Be On Time</h3>
-            <p className="text-sm leading-6 text-slate-600">
-              Late starts are not accepted. The timer starts from the official opening.
-            </p>
-          </div>
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="mb-3 text-lg font-bold text-slate-900">Timer Means Timer</h3>
-            <p className="text-sm leading-6 text-slate-600">
-              No extra time is created by leaving, refreshing, or asking afterwards.
-            </p>
-          </div>
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="mb-3 text-lg font-bold text-slate-900">Ask Early</h3>
-            <p className="text-sm leading-6 text-slate-600">
-              If something is unclear, ask immediately. No one will rescue an individual task at the end.
-            </p>
-          </div>
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="mb-3 text-lg font-bold text-slate-900">Device Discipline</h3>
-            <p className="text-sm leading-6 text-slate-600">
-              Until the internal exam, phones are for music or research only. No calls. No social media.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-10 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-2xl font-bold text-slate-900">Conditions Of Use</h2>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-[1.25rem] bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-              Gates do not open because a student is tired of waiting. They open when the previous work is complete.
-            </div>
-            <div className="rounded-[1.25rem] bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-              Notes have already been given. This system is for correction, repetition, timing, and proof.
-            </div>
-            <div className="rounded-[1.25rem] bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-              When effort is visible in the guided session, another assessment on the same concept may be released.
-            </div>
-            <div className="rounded-[1.25rem] bg-slate-50 p-4 text-sm leading-6 text-slate-700">
-              The point is not to look busy. The point is to reach the required standard before the real paper does the exposing.
-            </div>
-          </div>
-        </div>
+        <RulesAndConditionsPanel />
       </main>
-      {showReadinessReview ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 py-6"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="readiness-review-title"
-        >
-          <div className="w-full max-w-2xl rounded-3xl border border-amber-400/50 bg-zinc-950 p-6 text-amber-50 shadow-2xl">
-            <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
-              Readiness selection summary
-            </div>
-            <h2 id="readiness-review-title" className="mt-3 text-2xl font-black">
-              Confirm your learning route
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-amber-100/75">
-              Check these selections before opening Student Access. Cancel returns you to the
-              Readiness Map so you can make changes.
-            </p>
-            <dl className="mt-5 grid gap-3">
-              {readinessCards.map(({ section, confidence, plan }) => (
-                <div key={section.id} className="rounded-2xl border border-amber-400/25 bg-black/30 px-4 py-3">
-                  <dt className="text-xs font-black uppercase tracking-[0.14em] text-amber-300">
-                    {section.paperLabel} - {section.title}
-                  </dt>
-                  <dd className="mt-2 flex flex-wrap items-center gap-2 text-sm text-amber-100">
-                    <span className="rounded-full bg-amber-500 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-slate-950">
-                      {confidence} · {plan?.threshold}
-                    </span>
-                    <span>{plan?.route}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={() => setShowReadinessReview(false)}
-                className="rounded-xl border border-amber-300/50 px-4 py-3 text-sm font-bold uppercase tracking-[0.14em] text-amber-100 transition hover:bg-amber-500/15"
-              >
-                Cancel and change
-              </button>
-              <button
-                type="button"
-                onClick={() => void confirmReadinessAndOpenStudentAccess()}
-                className="rounded-xl bg-amber-500 px-4 py-3 text-sm font-black uppercase tracking-[0.14em] text-slate-950 transition hover:bg-amber-400"
-              >
-                Confirm and open Student Access
-              </button>
-            </div>
-          </div>
+      <Modal
+        isOpen={showReadinessReview}
+        onClose={() => setShowReadinessReview(false)}
+        titleId="readiness-review-title"
+        maxWidthClassName="max-w-2xl"
+      >
+        <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
+          Readiness selection summary
         </div>
-      ) : null}
-      {showReadinessPrompt ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-          <div className="max-w-md rounded-3xl border border-amber-400/40 bg-zinc-950 p-6 text-amber-50 shadow-2xl">
-            <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
-              Complete your readiness route
+        <h2 id="readiness-review-title" className="mt-3 text-2xl font-black text-amber-50">
+          Confirm your learning route
+        </h2>
+        <p className="mt-3 text-sm leading-6 text-amber-100/75">
+          Check these selections before opening Student Access. Cancel returns you to the
+          Readiness Map so you can make changes.
+        </p>
+        <dl className="mt-5 grid gap-3">
+          {readinessCards.map(({ section, confidence, plan }) => (
+            <div key={section.id} className="rounded-2xl border border-amber-400/25 bg-black/30 px-4 py-3">
+              <dt className="text-xs font-black uppercase tracking-[0.14em] text-amber-300">
+                {section.paperLabel} - {section.title}
+              </dt>
+              <dd className="mt-2 flex flex-wrap items-center gap-2 text-sm text-amber-100">
+                <span className="rounded-full bg-amber-500 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-slate-950">
+                  {confidence} · {plan?.threshold}
+                </span>
+                <span>{plan?.route}</span>
+              </dd>
             </div>
-            <h2 className="mt-3 text-2xl font-black">Finish the map before Student Access</h2>
-            <p className="mt-3 text-sm leading-6 text-amber-100/75">
-              The readiness map chooses your route. Working learners receive a mastery
-              assessment bridge toward 85%; strong learners receive topic-linked exam paper
-              proof. Complete each section so the dashboard can open with the right guidance.
-            </p>
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={scrollToReadinessMap}
-                className="rounded-xl bg-amber-500 px-4 py-3 text-sm font-black uppercase tracking-[0.14em] text-slate-950 hover:bg-amber-400"
-              >
-                Complete Readiness Map
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowReadinessPrompt(false)}
-                className="rounded-xl border border-amber-300/40 px-4 py-3 text-sm font-bold uppercase tracking-[0.14em] text-amber-100"
-              >
-                Close
-              </button>
-            </div>
-          </div>
+          ))}
+        </dl>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={() => setShowReadinessReview(false)}
+            className="rounded-xl border border-amber-300/50 px-4 py-3 text-sm font-bold uppercase tracking-[0.14em] text-amber-100 transition hover:bg-amber-500/15"
+          >
+            Cancel and change
+          </button>
+          <button
+            type="button"
+            onClick={() => void confirmReadinessAndOpenStudentAccess()}
+            className="rounded-xl bg-amber-500 px-4 py-3 text-sm font-black uppercase tracking-[0.14em] text-slate-950 transition hover:bg-amber-400"
+          >
+            Confirm and open Student Access
+          </button>
         </div>
-      ) : null}
+      </Modal>
+
+      <Modal
+        isOpen={showReadinessPrompt}
+        onClose={() => setShowReadinessPrompt(false)}
+        titleId="finish-readiness-title"
+        maxWidthClassName="max-w-md"
+      >
+        <div className="text-xs font-black uppercase tracking-[0.18em] text-amber-300">
+          Complete your readiness route
+        </div>
+        <h2 id="finish-readiness-title" className="mt-3 text-2xl font-black text-amber-50">
+          Finish the map before Student Access
+        </h2>
+        <p className="mt-3 text-sm leading-6 text-amber-100/75">
+          The readiness map chooses your route. Working learners receive a mastery
+          assessment bridge toward 85%; strong learners receive topic-linked exam paper
+          proof. Complete each section so the dashboard can open with the right guidance.
+        </p>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={scrollToReadinessMap}
+            className="rounded-xl bg-amber-500 px-4 py-3 text-sm font-black uppercase tracking-[0.14em] text-slate-950 hover:bg-amber-400"
+          >
+            Complete Readiness Map
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowReadinessPrompt(false)}
+            className="rounded-xl border border-amber-300/40 px-4 py-3 text-sm font-bold uppercase tracking-[0.14em] text-amber-100 hover:bg-amber-500/10"
+          >
+            Close
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }

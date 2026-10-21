@@ -30,7 +30,7 @@ import {
   recoverStudentAccessOrRedirect,
   writeStoredSubjectCode,
 } from "@/lib/studentSession";
-import { trackStudentEvent } from "@/lib/studentEventClient";
+import { trackStudentEvent, syncReadinessMapBaseline } from "@/lib/studentEventClient";
 import {
   buildFocusedLearningPath,
   createDefaultAcademicProfile,
@@ -444,6 +444,24 @@ function DashboardPageContent() {
       return;
     }
     setReadinessAccessRoute(readReadinessAccessRoute(subjectCode));
+
+    if (typeof window !== "undefined") {
+      const syncKey = "readiness-map-synced-" + subjectCode;
+      if (window.localStorage.getItem(syncKey) !== "true") {
+        const rawSummary = window.localStorage.getItem("readiness-map-summary-" + subjectCode);
+        if (rawSummary) {
+          try {
+            const parsed = JSON.parse(rawSummary);
+            if (parsed && parsed.selections && typeof parsed.selections === "object") {
+              void syncReadinessMapBaseline(subjectCode, studentCode, parsed.selections);
+              window.localStorage.setItem(syncKey, "true");
+            }
+          } catch {
+            // Keep baseline sync non-blocking
+          }
+        }
+      }
+    }
   }, [studentCode, subjectCode]);
 
   useEffect(() => {

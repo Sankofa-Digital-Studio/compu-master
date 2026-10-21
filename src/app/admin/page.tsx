@@ -117,6 +117,7 @@ type StudentSummary = {
 };
 
 type ConsolePanel =
+  | "overview"
   | "release"
   | "roster"
   | "attempts"
@@ -126,6 +127,7 @@ type ConsolePanel =
   | "content";
 
 const consolePanelHashes: Record<string, ConsolePanel> = {
+  "#overview": "overview",
   "#release": "release",
   "#roster": "roster",
   "#attempts": "attempts",
@@ -136,6 +138,7 @@ const consolePanelHashes: Record<string, ConsolePanel> = {
 };
 
 const consolePanelAnchorByPanel: Record<ConsolePanel, string> = {
+  overview: "overview",
   release: "release",
   roster: "roster",
   attempts: "attempts",
@@ -845,7 +848,7 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [lastLoadedAt, setLastLoadedAt] = useState<number | null>(null);
-  const [activePanel, setActivePanel] = useState<ConsolePanel>("release");
+  const [activePanel, setActivePanel] = useState<ConsolePanel>("overview");
   const [compactMode, setCompactMode] = useState(false);
   const [releaseSortBy, setReleaseSortBy] = useState<"student" | "readiness" | "risk">("student");
   const [releaseSearch, setReleaseSearch] = useState("");
@@ -1699,10 +1702,10 @@ export default function AdminPage() {
   };
 
   const panelButtonClass = (panel: ConsolePanel) =>
-    `rounded-full px-4 py-2 text-sm font-semibold ${
+    `rounded-xl px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] transition-all duration-150 inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
       activePanel === panel
-        ? "bg-slate-900 text-white"
-        : "bg-white text-slate-700 border border-slate-200 dark:bg-zinc-900 dark:text-slate-300 dark:border-zinc-700"
+        ? "bg-slate-950 text-amber-300 shadow-md border border-amber-400/40 ring-1 ring-amber-400/30 dark:bg-amber-400 dark:text-slate-950"
+        : "bg-white text-slate-600 border border-slate-200/90 hover:bg-slate-100 hover:text-slate-900 dark:bg-zinc-900 dark:text-slate-300 dark:border-zinc-800 dark:hover:bg-zinc-800"
     }`;
 
   const openConsolePanel = (panel: ConsolePanel) => {
@@ -1783,6 +1786,77 @@ export default function AdminPage() {
       completionRate,
     };
   }, [data.attempts, data.identities.length]);
+
+  const institutionalMetrics = useMemo(() => {
+    let totalLabMs = 0;
+    const submitted = data.attempts.filter((a) => Boolean(a.submittedAt));
+    for (const attempt of submitted) {
+      if (attempt.startedAt && attempt.submittedAt) {
+        const duration = Math.max(0, attempt.submittedAt - attempt.startedAt);
+        totalLabMs += Math.min(duration, 4 * 60 * 60 * 1000);
+      }
+    }
+    const totalLabHours = Math.round((totalLabMs / (1000 * 60 * 60)) * 10) / 10;
+    const avgGateMinutes =
+      submitted.length > 0
+        ? Math.round((totalLabMs / (submitted.length * 1000 * 60)) * 10) / 10
+        : 0;
+
+    const gains: number[] = [];
+    for (const student of students) {
+      const studentAttempts = data.attempts
+        .filter(
+          (a) =>
+            a.studentCode === student.studentCode &&
+            (a.subjectCode ?? "n5") === student.subjectCode &&
+            Boolean(a.submittedAt)
+        )
+        .sort((a, b) => (a.submittedAt ?? a.startedAt) - (b.submittedAt ?? b.startedAt));
+
+      if (studentAttempts.length >= 2) {
+        const first = studentAttempts[0];
+        const last = studentAttempts[studentAttempts.length - 1];
+        const firstPct =
+          first.result?.percent ??
+          (first.total ? Math.round(((first.score ?? 0) / first.total) * 100) : 0);
+        const lastPct =
+          last.result?.percent ??
+          (last.total ? Math.round(((last.score ?? 0) / last.total) * 100) : 0);
+        gains.push(lastPct - firstPct);
+      }
+    }
+
+    for (const ev of data.events) {
+      if (ev.eventName === "recovery_completed" && typeof ev.metadata?.readinessDelta === "number") {
+        gains.push(ev.metadata.readinessDelta);
+      }
+    }
+
+    const avgLearningGain =
+      gains.length > 0
+        ? Math.round((gains.reduce((sum, g) => sum + g, 0) / gains.length) * 10) / 10
+        : null;
+
+    const evaluatedLearners = students.filter((s) => s.latestAttempt?.submittedAt);
+    const defendedCount = evaluatedLearners.filter((s) => {
+      const pct = s.latestAttempt?.result?.percent ?? getAttemptPercent(s.latestAttempt) ?? 0;
+      return pct >= 40;
+    }).length;
+    const defenseRate =
+      evaluatedLearners.length > 0
+        ? Math.round((defendedCount / evaluatedLearners.length) * 100)
+        : 100;
+
+    return {
+      totalLabHours,
+      avgGateMinutes,
+      avgLearningGain,
+      defenseRate,
+      defendedCount,
+      evaluatedCount: evaluatedLearners.length,
+      resubmissionCount: gains.length,
+    };
+  }, [data.attempts, data.events, students]);
   const contentAudit = data.contentAudit;
   const sourceLedReadiness = contentAudit?.sourceLedGateReadiness ?? [];
   const readySourceLedGates = sourceLedReadiness.filter(
@@ -2175,39 +2249,295 @@ export default function AdminPage() {
         </div>
       </div>
 
+            {/* Silicon Valley Top Command Navigation Bar */}
+      <nav
+        role="tablist"
+        aria-label="Lecturer console panels"
+        className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3 shadow-sm backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90"
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activePanel === "overview"}
+            className={panelButtonClass("overview")}
+            onClick={() => openConsolePanel("overview")}
+          >
+            <span>Overview</span>
+            {filteredTriageQueue.length > 0 ? (
+              <span className="ml-1 rounded-full bg-red-500/20 px-2 py-0.5 text-[10px] font-black text-red-500">
+                {filteredTriageQueue.length}
+              </span>
+            ) : null}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activePanel === "release"}
+            className={panelButtonClass("release")}
+            onClick={() => openConsolePanel("release")}
+          >
+            <span>Release Control</span>
+            <span className="ml-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-black text-amber-500">
+              {kpis.activeReleases}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activePanel === "roster"}
+            className={panelButtonClass("roster")}
+            onClick={() => openConsolePanel("roster")}
+          >
+            <span>Roster Review</span>
+            <span className="ml-1 rounded-full bg-slate-500/20 px-2 py-0.5 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+              {kpis.students}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activePanel === "attempts"}
+            className={panelButtonClass("attempts")}
+            onClick={() => openConsolePanel("attempts")}
+          >
+            <span>Attempt Inspection</span>
+            <span className="ml-1 rounded-full bg-blue-500/20 px-2 py-0.5 text-[10px] font-bold text-blue-500">
+              {kpis.attempts}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activePanel === "leaks"}
+            className={panelButtonClass("leaks")}
+            onClick={() => openConsolePanel("leaks")}
+          >
+            <span>Leak Analysis</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activePanel === "support"}
+            className={panelButtonClass("support")}
+            onClick={() => openConsolePanel("support")}
+          >
+            <span>Resource Release</span>
+            <span className="ml-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-500">
+              {kpis.supportAssignments}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activePanel === "uploads"}
+            className={panelButtonClass("uploads")}
+            onClick={() => openConsolePanel("uploads")}
+          >
+            <span>Lecturer Uploads</span>
+            <span className="ml-1 rounded-full bg-violet-500/20 px-2 py-0.5 text-[10px] font-bold text-violet-500">
+              {data.uploads.length}
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activePanel === "content"}
+            className={panelButtonClass("content")}
+            onClick={() => openConsolePanel("content")}
+          >
+            <span>Content Traceability</span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCompactMode((current) => !current)}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800"
+          >
+            {compactMode ? "Compact: On" : "Compact: Off"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void loadAdminData()}
+            disabled={refreshing}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-800 disabled:opacity-50"
+          >
+            {refreshing ? "Syncing..." : "Refresh"}
+          </button>
+        </div>
+      </nav>
+
+
+      {error ? (
+        <div role="alert" aria-live="assertive" className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+          <div>{error}</div>
+          {error.includes("Lecturer PIN") ? (
+            <a
+              href="/teacher-access?next=/admin"
+              className="mt-3 inline-flex rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold hover:bg-red-100 dark:border-red-800 dark:hover:bg-red-900/30"
+            >
+              Open Lecturer Access
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+      {loading ? (
+        <div role="status" aria-live="polite" className="mt-6">
+          <div className="animate-pulse space-y-3">
+            <div className="h-6 w-64 rounded bg-slate-200 dark:bg-zinc-800" />
+            <div className="h-20 w-full rounded bg-slate-200 dark:bg-zinc-800" />
+            <div className="h-20 w-full rounded bg-slate-200 dark:bg-zinc-800" />
+          </div>
+        </div>
+      ) : null}
+      {refreshing && !loading ? (
+        <div role="status" aria-live="polite" className="mt-2 text-xs font-medium text-slate-500">Refreshing console data...</div>
+      ) : null}
+      {lastLoadedAt ? (
+        <div className="mt-1 text-xs text-slate-500">
+          Console snapshot: {new Date(lastLoadedAt).toLocaleTimeString()}
+        </div>
+      ) : null}
+      {data.storageMode === "memory" ? (
+        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
+          Durable backend persistence is not active. Console data is running in memory fallback mode.
+        </div>
+      ) : null}
+
+      <div id="console-panel-stage" className="min-h-[52rem] scroll-mt-28">
+      {activePanel === "overview" ? (
+        <section className="mt-6 space-y-6">
+          {/* Institutional Value & Efficacy Briefing */}
+      <div className="mt-6 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-950/40 via-black/40 to-amber-950/20 p-6 shadow-md backdrop-blur-sm dark:border-amber-400/25">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <span className="text-[11px] font-black uppercase tracking-[0.2em] text-amber-400">
+              Institutional Efficacy & ROI Briefing
+            </span>
+            <h2 className="mt-1 text-xl font-black text-white">
+              Curriculum Mastery & Practice Justification
+            </h2>
+          </div>
+          <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-emerald-400/30 bg-emerald-950/60 px-3 py-1 text-xs font-bold text-emerald-300">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            Accreditation Defense Active
+          </span>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border border-amber-400/20 bg-black/40 p-4">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300/80">
+              Learning Gain Uplift
+            </div>
+            <div className="mt-2 text-2xl font-black text-white">
+              {institutionalMetrics.avgLearningGain !== null
+                ? `+${institutionalMetrics.avgLearningGain}%`
+                : "Baseline Mode"}
+            </div>
+            <p className="mt-1 text-xs text-slate-300">
+              {institutionalMetrics.resubmissionCount > 0
+                ? `Across ${institutionalMetrics.resubmissionCount} recovery cycles`
+                : "Initial gate benchmarks active"}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-amber-400/20 bg-black/40 p-4">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300/80">
+              Guided Lab Hours
+            </div>
+            <div className="mt-2 text-2xl font-black text-white">
+              {institutionalMetrics.totalLabHours} hrs
+            </div>
+            <p className="mt-1 text-xs text-slate-300">
+              {institutionalMetrics.avgGateMinutes} min avg time-on-task
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-amber-400/20 bg-black/40 p-4">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300/80">
+              ICASS Defense Rate
+            </div>
+            <div className="mt-2 text-2xl font-black text-white">
+              {institutionalMetrics.defenseRate}%
+            </div>
+            <p className="mt-1 text-xs text-slate-300">
+              {institutionalMetrics.defendedCount} of {institutionalMetrics.evaluatedCount} learners &ge; 40%
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-amber-400/20 bg-black/40 p-4">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300/80">
+              Gestalt Alignment
+            </div>
+            <div className="mt-2 text-2xl font-black text-emerald-400">
+              5 Pillars
+            </div>
+            <p className="mt-1 text-xs text-slate-300">
+              CAT &bull; NATED &bull; NCV/QCTO
+            </p>
+          </div>
+        </div>
+      </div>
+
       <div className="mt-6 grid gap-4 md:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
-            Students
+        <button
+          type="button"
+          onClick={() => openConsolePanel("roster")}
+          className="group rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-amber-400 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+            <span>Students</span>
+            <span className="text-[10px] text-amber-600 opacity-60 group-hover:opacity-100 transition">&rarr; Roster</span>
           </div>
           <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
             {kpis.students}
           </div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
-            Attempts
+          <p className="mt-1 text-xs text-slate-500">Rostered learners across active streams</p>
+        </button>
+        <button
+          type="button"
+          onClick={() => openConsolePanel("attempts")}
+          className="group rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-amber-400 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+            <span>Attempts</span>
+            <span className="text-[10px] text-amber-600 opacity-60 group-hover:opacity-100 transition">&rarr; Inspect</span>
           </div>
           <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
             {kpis.attempts}
           </div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
-            Active Releases
+          <p className="mt-1 text-xs text-slate-500">Submitted gates & practical attempts</p>
+        </button>
+        <button
+          type="button"
+          onClick={() => openConsolePanel("release")}
+          className="group rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-amber-400 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+            <span>Active Releases</span>
+            <span className="text-[10px] text-amber-600 opacity-60 group-hover:opacity-100 transition">&rarr; Control</span>
           </div>
           <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
             {kpis.activeReleases}
           </div>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <div className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
-            Support Assignments
+          <p className="mt-1 text-xs text-slate-500">Student-specific assessment releases</p>
+        </button>
+        <button
+          type="button"
+          onClick={() => openConsolePanel("support")}
+          className="group rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-amber-400 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+        >
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-amber-600">
+            <span>Support Assignments</span>
+            <span className="text-[10px] text-amber-600 opacity-60 group-hover:opacity-100 transition">&rarr; Support</span>
           </div>
           <div className="mt-2 text-3xl font-black text-slate-900 dark:text-white">
             {kpis.supportAssignments}
           </div>
-        </div>
+          <p className="mt-1 text-xs text-slate-500">Active remedial study prescriptions</p>
+        </button>
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-3">
@@ -2504,82 +2834,9 @@ export default function AdminPage() {
           </details>
         </div>
       </div>
-
-      <details className="mt-6 rounded-xl border border-slate-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900">
-        <summary className="cursor-pointer text-xs font-bold uppercase tracking-[0.14em] text-slate-700 dark:text-slate-200">
-          Console panels
-        </summary>
-        <div className="mt-3">
-          <button
-            type="button"
-            onClick={() => setCompactMode((current) => !current)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-slate-300 dark:hover:bg-zinc-950"
-          >
-            {compactMode ? "Compact Mode: On" : "Compact Mode: Off"}
-          </button>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-3" role="tablist" aria-label="Lecturer console panels">
-          <button type="button" role="tab" aria-selected={activePanel === "release"} className={panelButtonClass("release")} onClick={() => openConsolePanel("release")}>
-            Release Control
-          </button>
-          <button type="button" role="tab" aria-selected={activePanel === "roster"} className={panelButtonClass("roster")} onClick={() => openConsolePanel("roster")}>
-            Roster Review
-          </button>
-          <button type="button" role="tab" aria-selected={activePanel === "attempts"} className={panelButtonClass("attempts")} onClick={() => openConsolePanel("attempts")}>
-            Attempt Inspection
-          </button>
-          <button type="button" role="tab" aria-selected={activePanel === "leaks"} className={panelButtonClass("leaks")} onClick={() => openConsolePanel("leaks")}>
-            Leak Analysis
-          </button>
-          <button type="button" role="tab" aria-selected={activePanel === "support"} className={panelButtonClass("support")} onClick={() => openConsolePanel("support")}>
-            Resource Release
-          </button>
-          <button type="button" role="tab" aria-selected={activePanel === "uploads"} className={panelButtonClass("uploads")} onClick={() => openConsolePanel("uploads")}>
-            Lecturer Uploads
-          </button>
-          <button type="button" role="tab" aria-selected={activePanel === "content"} className={panelButtonClass("content")} onClick={() => openConsolePanel("content")}>
-            Content Traceability
-          </button>
-        </div>
-      </details>
-
-      {error ? (
-        <div role="alert" aria-live="assertive" className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
-          <div>{error}</div>
-          {error.includes("Lecturer PIN") ? (
-            <a
-              href="/teacher-access?next=/admin"
-              className="mt-3 inline-flex rounded-lg border border-red-300 px-3 py-2 text-sm font-semibold hover:bg-red-100 dark:border-red-800 dark:hover:bg-red-900/30"
-            >
-              Open Lecturer Access
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-      {loading ? (
-        <div role="status" aria-live="polite" className="mt-6">
-          <div className="animate-pulse space-y-3">
-            <div className="h-6 w-64 rounded bg-slate-200 dark:bg-zinc-800" />
-            <div className="h-20 w-full rounded bg-slate-200 dark:bg-zinc-800" />
-            <div className="h-20 w-full rounded bg-slate-200 dark:bg-zinc-800" />
-          </div>
-        </div>
-      ) : null}
-      {refreshing && !loading ? (
-        <div role="status" aria-live="polite" className="mt-2 text-xs font-medium text-slate-500">Refreshing console data...</div>
-      ) : null}
-      {lastLoadedAt ? (
-        <div className="mt-1 text-xs text-slate-500">
-          Console snapshot: {new Date(lastLoadedAt).toLocaleTimeString()}
-        </div>
-      ) : null}
-      {data.storageMode === "memory" ? (
-        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
-          Durable backend persistence is not active. Console data is running in memory fallback mode.
-        </div>
+        </section>
       ) : null}
 
-      <div id="console-panel-stage" className="min-h-[52rem] scroll-mt-28">
       {activePanel === "release" ? (
         <section className={`mt-6 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-900 ${compactMode ? "text-xs" : ""}`}>
           {releaseMessage ? (

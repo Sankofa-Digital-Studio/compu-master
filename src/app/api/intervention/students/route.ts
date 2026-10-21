@@ -103,6 +103,7 @@ export async function POST(request: NextRequest) {
     action?: "set_passphrase";
     passphrase?: string;
     overrideReason?: string;
+    readinessBaseline?: Record<string, string | number | boolean>;
     students?: Array<{
       subjectCode: string;
       allocatedNumber: string;
@@ -203,6 +204,19 @@ export async function POST(request: NextRequest) {
         deviceId: payload.deviceId ?? "",
       },
     });
+
+    if (payload.readinessBaseline && typeof payload.readinessBaseline === "object") {
+      await saveInterventionEvent({
+        eventName: "readiness_map_baseline_recorded",
+        actor: "student",
+        studentCode: claimed.identity.studentCode,
+        subjectCode: claimed.identity.subjectCode,
+        metadata: {
+          ...payload.readinessBaseline,
+          recordedAt: Date.now(),
+        },
+      });
+    }
 
     if (payload.lecturerOverride && teacherAccess) {
       await saveInterventionEvent({

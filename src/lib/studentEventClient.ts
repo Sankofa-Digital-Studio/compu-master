@@ -1,7 +1,8 @@
 import type { SubjectCode } from "@/lib/interventionAttempt";
 
-type StudentEventPayload = {
+export type StudentEventPayload = {
   eventName: string;
+  studentCode?: string;
   subjectCode?: SubjectCode;
   assessmentId?: string;
   metadata?: Record<string, string | number | boolean>;
@@ -80,9 +81,29 @@ export async function trackStudentEvent(payload: StudentEventPayload) {
   }
 }
 
+export async function syncReadinessMapBaseline(
+  subjectCode: string,
+  studentCode: string,
+  selections: Record<string, string>
+): Promise<boolean> {
+  try {
+    await trackStudentEvent({
+      eventName: "readiness_map_baseline_recorded",
+      studentCode,
+      subjectCode: subjectCode as SubjectCode,
+      metadata: {
+        ...selections,
+        recordedAt: Date.now(),
+      },
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 if (typeof window !== "undefined") {
   window.addEventListener("online", () => {
     void flushPendingStudentEvents();
   });
 }
-

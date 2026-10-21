@@ -103,6 +103,24 @@ html.dark body :is(.bg-white, .bg-slate-50, [class*="bg-white/"], [class*="bg-sl
   background: rgba(12, 9, 5, 0.82);
 }
 
+.sankofa-card--glass {
+  border: 1px solid rgba(246, 195, 95, 0.22);
+  background: rgba(12, 9, 5, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.sankofa-card--interactive {
+  border: 1px solid rgba(246, 195, 95, 0.25);
+  background: rgba(12, 9, 5, 0.75);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sankofa-card--interactive:hover {
+  border-color: rgba(246, 195, 95, 0.5);
+  background: rgba(20, 14, 7, 0.9);
+}
+
 .sankofa-route-page {
   background:
     radial-gradient(circle at top, rgba(246, 195, 95, 0.14), transparent 34rem),
