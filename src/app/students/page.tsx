@@ -465,46 +465,39 @@ function StudentAccessContent() {
     <div id="top" className="sankofa-route-page mx-auto mt-8 max-w-6xl rounded-[2rem] p-4 sm:p-8">
       <div className="sankofa-route-hero mb-8 rounded-3xl border p-6 sm:p-8">
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-amber-700">
-          Welcome
+          Student Access
         </p>
-        <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950">
+        <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 dark:text-white">
           {isStreamFixedByLock
             ? "Your learning path is already locked"
             : hasSelectedLearningPath
               ? "Your learning path is selected"
               : "Start by selecting your learning path"}
         </h1>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-slate-700">
+        <p className="mt-3 max-w-3xl text-base leading-7 text-slate-700 dark:text-slate-300">
           {isStreamFixedByLock
             ? "This device is linked to one learner profile and one learning path. Continue with the profile already assigned here."
             : "Choose your profile for this learning path. The dashboard will open with the route selected on the readiness map."}
         </p>
 
-        <div className="mt-5 grid gap-3 lg:grid-cols-[1fr,auto] lg:items-center">
-          <div className="rounded-2xl border border-amber-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-sm dark:border-amber-900/30 dark:bg-zinc-950 dark:text-slate-100">
-            Active path:{" "}
-            <span className="font-black">
+        <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-amber-500/45 bg-[#201608] p-4 text-sm font-semibold text-amber-100 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            Active learning path:{" "}
+            <span className="font-black text-amber-300">
               {selectedSubjectMeta?.title ?? "Subject learning path"}
             </span>
+            {isStreamFixedByLock ? (
+              <span className="ml-2 font-normal text-amber-200/70">
+                (Current device path: <strong className="uppercase">{lockedSubjectCode}</strong>)
+              </span>
+            ) : null}
           </div>
           <Link
             href="/"
-            className="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-center text-sm font-black uppercase tracking-[0.12em] text-slate-800 hover:bg-slate-50"
+            className="rounded-xl border border-amber-400/40 bg-black/40 px-4 py-2 text-center text-xs font-black uppercase tracking-[0.14em] text-amber-200 transition hover:border-amber-300 hover:bg-amber-500/20 hover:text-white"
           >
             Return Home
           </Link>
-        </div>
-
-        <div className="mt-4 rounded-2xl border border-amber-500/45 bg-[#201608] px-4 py-3 text-sm font-semibold text-amber-100 shadow-sm">
-          {isStreamFixedByLock ? (
-            <>
-              Current device path: <span className="font-black uppercase">{lockedSubjectCode}</span>.
-            </>
-          ) : hasSelectedLearningPath ? (
-            "Selected the wrong learning path? Return Home to choose a different path."
-          ) : (
-            "Select a path below, then choose the learner profile assigned by the lecturer."
-          )}
         </div>
 
         {!isStreamFixedByLock && !hasSelectedLearningPath ? (
@@ -526,22 +519,6 @@ function StudentAccessContent() {
           </div>
         ) : null}
 
-        <div className="mt-8 border-t border-amber-200/80 pt-6">
-          <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-700">
-            Profile
-          </p>
-          <h2 className="mt-2 text-2xl font-black text-slate-950">
-            {selectedIdentity
-              ? `${formatStudentName(selectedIdentity)} selected`
-              : "Select your profile to continue"}
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">
-            {selectedIdentity
-              ? "Confirm this profile with the requested credential below. If it is not yours, use Back to profiles to choose again."
-              : "Choose the learner profile assigned to you. Once confirmed, this device keeps that identity for the dashboard, active gate, and recovery route."}
-          </p>
-        </div>
-
         {lockedStudentCode ? (
           <div className="mt-6 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-900 dark:border-green-800 dark:bg-green-950/20 dark:text-green-200">
             <div>
@@ -551,7 +528,7 @@ function StudentAccessContent() {
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={handleContinueCurrentLock}
+                onClick={() => void handleContinueCurrentLock()}
                 disabled={continuingLock || clearingLock}
                 className="relative overflow-hidden rounded-lg bg-green-700 px-3 py-2 text-xs font-bold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
@@ -596,7 +573,6 @@ function StudentAccessContent() {
             </p>
           </div>
         ) : null}
-
       </div>
 
       {storageMode === "memory" ? (
@@ -622,98 +598,99 @@ function StudentAccessContent() {
           {error}
         </div>
       ) : null}
+
       {toastMessage ? (
         <div
           role={toastTone === "failure" ? "alert" : "status"}
           aria-live="polite"
-          className={`fixed left-1/2 top-24 z-[160] w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border px-5 py-4 text-sm font-semibold shadow-2xl ${toastTone === "success" ? "border-emerald-400/60 bg-[#06281e] text-emerald-100" : toastTone === "warning" ? "border-amber-400/60 bg-[#201608] text-amber-100" : "border-red-400/60 bg-[#2a0d0d] text-red-100"}`}
+          className={`fixed bottom-6 right-6 z-[160] w-[min(26rem,calc(100vw-2rem))] rounded-2xl border px-5 py-4 text-sm font-semibold shadow-2xl transition-all duration-300 ease-out ${toastTone === "success" ? "border-emerald-400/60 bg-[#06281e] text-emerald-100" : toastTone === "warning" ? "border-amber-400/60 bg-[#201608] text-amber-100" : "border-red-400/60 bg-[#2a0d0d] text-red-100"}`}
         >
           {toastMessage}
         </div>
       ) : null}
+
       {loading ? <div className="mb-6 text-slate-500">Loading student list...</div> : null}
 
-      <div className={`grid gap-8 ${selectedIdentity ? "" : "lg:grid-cols-[1.1fr,0.9fr]"}`}>
+      <div className={`grid gap-8 ${selectedIdentity ? "max-w-2xl mx-auto" : "lg:grid-cols-[1.1fr,0.9fr]"}`}>
         {!selectedIdentity ? (
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-          <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-            Choose your profile
-          </h2>
-          <div className="space-y-3">
-            <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
-              <label className="text-xs font-bold uppercase tracking-[0.12em] text-slate-600 dark:text-slate-300">
-                Search profiles
-                <input
-                  value={profileQuery}
-                  onChange={(event) => setProfileQuery(event.target.value)}
-                  placeholder="Search first or last name"
-                  className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium normal-case tracking-normal text-slate-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
-                />
-              </label>
-              <div className="flex flex-wrap items-center gap-2" aria-label="Profile sort order">
-                <span className="mr-1 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Sort</span>
-                <button type="button" onClick={() => setProfileSortField("lastName")} className={`rounded-lg px-3 py-2 text-xs font-bold ${profileSortField === "lastName" ? "bg-amber-500 text-slate-950" : "border border-slate-300 text-slate-700 dark:border-zinc-700 dark:text-slate-200"}`}>Last name</button>
-                <button type="button" onClick={() => setProfileSortField("firstName")} className={`rounded-lg px-3 py-2 text-xs font-bold ${profileSortField === "firstName" ? "bg-amber-500 text-slate-950" : "border border-slate-300 text-slate-700 dark:border-zinc-700 dark:text-slate-200"}`}>First name</button>
-                <button type="button" onClick={() => setProfileSortDirection((current) => current === "asc" ? "desc" : "asc")} className="rounded-lg border border-amber-400/60 px-3 py-2 text-xs font-black text-amber-800 dark:text-amber-200">{profileSortDirection === "asc" ? "A–Z" : "Z–A"}</button>
+          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+            <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
+              Choose your profile
+            </h2>
+            <div className="space-y-3">
+              <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-zinc-800 dark:bg-zinc-950">
+                <label className="text-xs font-bold uppercase tracking-[0.12em] text-slate-600 dark:text-slate-300">
+                  Search profiles
+                  <input
+                    value={profileQuery}
+                    onChange={(event) => setProfileQuery(event.target.value)}
+                    placeholder="Search first or last name"
+                    className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium normal-case tracking-normal text-slate-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                  />
+                </label>
+                <div className="flex flex-wrap items-center gap-2" aria-label="Profile sort order">
+                  <span className="mr-1 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">Sort</span>
+                  <button type="button" onClick={() => setProfileSortField("lastName")} className={`rounded-lg px-3 py-2 text-xs font-bold ${profileSortField === "lastName" ? "bg-amber-500 text-slate-950" : "border border-slate-300 text-slate-700 dark:border-zinc-700 dark:text-slate-200"}`}>Last name</button>
+                  <button type="button" onClick={() => setProfileSortField("firstName")} className={`rounded-lg px-3 py-2 text-xs font-bold ${profileSortField === "firstName" ? "bg-amber-500 text-slate-950" : "border border-slate-300 text-slate-700 dark:border-zinc-700 dark:text-slate-200"}`}>First name</button>
+                  <button type="button" onClick={() => setProfileSortDirection((current) => current === "asc" ? "desc" : "asc")} className="rounded-lg border border-amber-400/60 px-3 py-2 text-xs font-black text-amber-800 dark:text-amber-200">{profileSortDirection === "asc" ? "A–Z" : "Z–A"}</button>
+                </div>
               </div>
-            </div>
-            <SingleOpenAccordion
-              openItemId={openProfileCluster}
-              onOpenItemChange={setOpenProfileCluster}
-              items={profileClusters.map((cluster) => ({
-                id: cluster.label,
-                label: <>{profileSortField === "lastName" ? "Surname" : "First name"} {cluster.label} Profiles ({cluster.students.length})</>,
-                content: (
-                  <>
-                    {cluster.students.map((identity) => (
-                      <button
-                        key={`${identity.subjectCode}-${identity.studentCode}`}
-                        type="button"
-                        onClick={() => {
-                          setSelectedIdentity(identity);
-                          setAccessCode("");
-                          setVerificationAllocatedNumber("");
-                          setError("");
-                          setOpenProfileCluster(null);
-                          setToastTone("success");
-                          setToastMessage(`${formatStudentName(identity)} selected. Enter the requested credential.`);
-                        }}
-                        className="w-full rounded-[1.25rem] border border-slate-200 bg-white px-5 py-5 text-left transition-colors hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-950"
-                      >
-                        <div className="flex items-center justify-between gap-4">
-                          <div>
-                            <div className="text-lg font-semibold text-slate-900 dark:text-white">
-                              {formatStudentName(identity)}
+              <SingleOpenAccordion
+                openItemId={openProfileCluster}
+                onOpenItemChange={setOpenProfileCluster}
+                items={profileClusters.map((cluster) => ({
+                  id: cluster.label,
+                  label: <>{profileSortField === "lastName" ? "Surname" : "First name"} {cluster.label} Profiles ({cluster.students.length})</>,
+                  content: (
+                    <>
+                      {cluster.students.map((identity) => (
+                        <button
+                          key={`${identity.subjectCode}-${identity.studentCode}`}
+                          type="button"
+                          onClick={() => {
+                            setSelectedIdentity(identity);
+                            setAccessCode("");
+                            setVerificationAllocatedNumber("");
+                            setError("");
+                            setOpenProfileCluster(null);
+                          }}
+                          className="w-full rounded-[1.25rem] border border-slate-200 bg-white px-5 py-5 text-left transition-colors hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-950"
+                        >
+                          <div className="flex items-center justify-between gap-4">
+                            <div>
+                              <div className="text-lg font-semibold text-slate-900 dark:text-white">
+                                {formatStudentName(identity)}
+                              </div>
+                              <div className="mt-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                                Learner access
+                              </div>
+                              <div className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                                {identity.passphraseConfigured ? "Private passphrase required" : "Lecturer access code required"}
+                              </div>
                             </div>
-                            <div className="mt-2 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
-                              Learner access
-                            </div>
-                            <div className="mt-1 text-sm text-slate-700 dark:text-slate-300">
-                              {identity.passphraseConfigured ? "Private passphrase required" : "Lecturer access code required"}
-                            </div>
+                            <span className="rounded-xl bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300">
+                              Select →
+                            </span>
                           </div>
-                        </div>
-                      </button>
-                    ))}
-                  </>
-                ),
-              }))}
-            />
-            {!profileClusters.length ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-sm text-slate-500 dark:border-zinc-700">
-                No saved students for this subject yet. Use the missing-profile report so the lecturer can add the roster entry.
-              </div>
-            ) : null}
-          </div>
-        </section>
+                        </button>
+                      ))}
+                    </>
+                  ),
+                }))}
+              />
+              {!profileClusters.length ? (
+                <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-sm text-slate-500 dark:border-zinc-700">
+                  No saved students for this subject yet. Use the missing-profile report so the lecturer can add the roster entry.
+                </div>
+              ) : null}
+            </div>
+          </section>
         ) : null}
 
-        <section className="space-y-8">
+        <section className="space-y-6">
           {selectedIdentity ? (
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-              <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-                Continue
-              </h2>
+            <div className="rounded-3xl border border-amber-500/30 bg-white p-6 sm:p-8 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => {
@@ -724,34 +701,30 @@ function StudentAccessContent() {
                     setError("");
                     setPassphraseSetup(false);
                   }}
-                  className="mb-4 inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-amber-950/20 dark:hover:text-amber-200"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-700 transition hover:border-amber-400 hover:bg-amber-50 dark:border-zinc-700 dark:text-slate-200 dark:hover:bg-amber-950/20"
                 >
-                  <span aria-hidden="true">←</span>
-                  Back to profiles
+                  <span aria-hidden="true">←</span> Back to profiles
                 </button>
-                <div className="mb-4 rounded-2xl bg-slate-50 px-4 py-4 dark:bg-zinc-950">
-                  <div className="font-semibold text-slate-900 dark:text-white">
-                    {formatStudentName(selectedIdentity)}
-                  </div>
-                  <div className="text-sm text-slate-500">
-                    {selectedIdentity.subjectCode.toUpperCase()} / {selectedProfileUsesPassphrase ? "Private passphrase required" : "Lecturer code required"}
-                  </div>
+                <span className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                  Authenticate Profile
+                </span>
+              </div>
+
+              <div className="mt-5 rounded-2xl bg-amber-50/50 p-5 dark:bg-amber-950/10 border border-amber-500/20">
+                <div className="text-xs font-bold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-400">
+                  Selected Learner
                 </div>
-                <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
-                  This profile will be used on this device for dashboard, active gate, and recovery drills.
-                </p>
-                <button
-                  type="button"
-                  onClick={scrollToAccessCode}
-                  className="mb-4 flex w-full items-center justify-center gap-2 rounded-xl border border-amber-400/60 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900 transition hover:bg-amber-100 dark:bg-amber-950/20 dark:text-amber-200 dark:hover:bg-amber-950/40"
-                >
-                  {selectedProfileUsesPassphrase ? "Enter saved passphrase" : "Enter lecturer access code"}
-                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-5 w-5 animate-bounce">
-                    <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-                <label className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200">
-                  {selectedProfileUsesPassphrase ? "Private passphrase" : "Lecturer access code"}
+                <div className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+                  {formatStudentName(selectedIdentity)}
+                </div>
+                <div className="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  {selectedIdentity.subjectCode.toUpperCase()} • {selectedProfileUsesPassphrase ? "Private Passphrase Security Active" : "First-time Lecturer Access Code"}
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <label className="block text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {selectedProfileUsesPassphrase ? "Enter your saved passphrase" : "Enter code from lecturer"}
                   <input
                     type={selectedProfileUsesPassphrase && !showPassphrase ? "password" : "text"}
                     value={accessCode}
@@ -759,87 +732,98 @@ function StudentAccessContent() {
                     placeholder={selectedProfileUsesPassphrase ? "Enter your saved passphrase" : "Enter code from lecturer"}
                     ref={accessCodeRef}
                     autoComplete={selectedProfileUsesPassphrase ? "current-password" : "one-time-code"}
-                    className={`mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900 ${selectedProfileUsesPassphrase ? "tracking-normal" : "font-mono tracking-[0.12em]"}`}
+                    className={`mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white ${selectedProfileUsesPassphrase ? "tracking-normal" : "font-mono tracking-[0.14em]"}`}
                   />
                 </label>
                 {selectedProfileUsesPassphrase ? (
-                  <label className="mb-4 flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
                     <input type="checkbox" checked={showPassphrase} onChange={(event) => setShowPassphrase(event.target.checked)} />
                     Show passphrase
                   </label>
                 ) : null}
+
                 {error ? (
-                  <div role="alert" className="mb-4 rounded-xl border border-red-400/60 bg-[#2a0d0d] px-4 py-3 text-sm font-semibold text-red-100">
+                  <div role="alert" className="mt-4 rounded-xl border border-red-400/60 bg-[#2a0d0d] px-4 py-3 text-sm font-semibold text-red-100">
                     {error}
                   </div>
                 ) : null}
+
                 <button
                   type="button"
                   onClick={() => void handleClaimExisting()}
                   disabled={claiming || !accessCode.trim()}
-                  className="relative mt-4 w-full overflow-hidden rounded-xl bg-amber-600 px-5 py-3 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+                  className="relative mt-6 w-full overflow-hidden rounded-xl bg-amber-500 px-6 py-4 text-center text-sm font-black uppercase tracking-[0.16em] text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50 shadow-lg shadow-amber-500/20"
                 >
-                  {claiming ? "Opening student access..." : "Open Student Access"}
-                  {claiming ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 animate-pulse bg-amber-200" /> : null}
+                  {claiming ? "Confirming profile access..." : "Confirm learner profile"}
+                  {claiming ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-1.5 animate-pulse bg-amber-900"
+                    />
+                  ) : null}
                 </button>
-                <details className="mt-4 rounded-2xl border border-slate-200 px-4 py-4 dark:border-zinc-800">
-                  <summary className="cursor-pointer list-none text-sm font-semibold text-slate-700 dark:text-slate-200">
-                    Used another device?
-                  </summary>
-                  <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">
-                    Only use this if the app asks for verification after selecting the profile.
-                  </p>
-                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                    <input
-                      value={verificationLastName}
-                      onChange={(e) => setVerificationLastName(e.target.value)}
-                      placeholder="Surname for verification"
-                      className="rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-                    />
-                    <input
-                      value={verificationAllocatedNumber}
-                      onChange={(e) => setVerificationAllocatedNumber(e.target.value)}
-                      placeholder="Access code"
-                      className="rounded-xl border border-slate-300 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900"
-                    />
-                  </div>
-                </details>
+              </div>
+
+              <details className="mt-6 rounded-2xl border border-slate-200 p-4 dark:border-zinc-800">
+                <summary className="cursor-pointer list-none text-xs font-bold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-400">
+                  Used another device? (Secondary Verification)
+                </summary>
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                  Only needed if the security engine flags this device as requiring secondary confirmation.
+                </p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <input
+                    value={verificationLastName}
+                    onChange={(e) => setVerificationLastName(e.target.value)}
+                    placeholder="Surname for verification"
+                    className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                  />
+                  <input
+                    value={verificationAllocatedNumber}
+                    onChange={(e) => setVerificationAllocatedNumber(e.target.value)}
+                    placeholder="Access code"
+                    className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+                  />
+                </div>
+              </details>
             </div>
           ) : null}
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 className="mb-4 text-xl font-bold text-slate-900 dark:text-white">
-              Profile Not Listed?
-            </h2>
-            <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
-              Students can only continue with lecturer-created profiles. If your correct name is missing, send a profile issue so the lecturer can add the learner record.
-            </p>
-            <button
-              type="button"
-              onClick={() => void handleMissingProfileReport()}
-              disabled={profileReportStatus === "sending" || profileReportStatus === "sent"}
-              className="relative w-full overflow-hidden rounded-xl bg-slate-950 px-5 py-3 text-center text-sm font-black uppercase tracking-[0.14em] text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {profileReportStatus === "sending"
-                ? "Sending profile issue..."
-                : profileReportStatus === "sent"
-                  ? "Profile issue sent"
-                  : "Report missing profile"}
-              {profileReportStatus === "sending" ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 animate-pulse bg-amber-300" /> : null}
-            </button>
-            {profileReportStatus === "sent" ? (
-              <p className="mt-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-                The missing-profile issue was logged for lecturer follow-up.
+          {!selectedIdentity ? (
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <h2 className="mb-2 text-lg font-bold text-slate-900 dark:text-white">
+                Profile Not Listed?
+              </h2>
+              <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
+                Students can only continue with lecturer-created profiles. If your name is missing from the roster, submit a profile issue so the lecturer can add your record.
               </p>
-            ) : null}
-            {profileReportStatus === "failed" ? (
-              <p className="mt-3 text-sm font-semibold text-red-700 dark:text-red-300">
-                Could not send the profile issue. Use Technical Support from the menu if it fails again.
-              </p>
-            ) : null}
-          </div>
+              <button
+                type="button"
+                onClick={() => void handleMissingProfileReport()}
+                disabled={profileReportStatus === "sending" || profileReportStatus === "sent"}
+                className="relative w-full overflow-hidden rounded-xl bg-slate-950 px-5 py-3 text-center text-xs font-black uppercase tracking-[0.14em] text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {profileReportStatus === "sending"
+                  ? "Sending profile issue..."
+                  : profileReportStatus === "sent"
+                    ? "Profile issue sent"
+                    : "Report missing profile"}
+                {profileReportStatus === "sending" ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 animate-pulse bg-amber-300" /> : null}
+              </button>
+              {profileReportStatus === "sent" ? (
+                <p className="mt-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                  The missing-profile issue was logged for lecturer follow-up.
+                </p>
+              ) : null}
+              {profileReportStatus === "failed" ? (
+                <p className="mt-3 text-xs font-semibold text-red-700 dark:text-red-300">
+                  Could not send the profile issue. Use Technical Support from the menu if it fails again.
+                </p>
+              ) : null}
+            </div>
+          ) : null}
 
-          {lockedStudentCode ? (
+          {lockedStudentCode && !selectedIdentity ? (
             <button
               type="button"
               onClick={() => void handleContinueCurrentLock()}

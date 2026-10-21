@@ -135,7 +135,7 @@ export default function Navbar() {
   ];
   const publicStudentNavigationItems = [
     { label: "Home", href: "/" },
-    { label: "Student Access", href: `/students?subject=${subjectCode}` },
+
   ];
   const subjectGateNavigationItem =
     subjectCode === "cat"
@@ -310,9 +310,18 @@ export default function Navbar() {
                         </div>
                       </>
                     ) : (
-                      <p className="mt-3 text-sm text-amber-100/65">
-                        No student profile is locked on this device yet. Open student access to continue.
-                      </p>
+                      <>
+                        <p className="mt-3 text-sm text-amber-100/65">
+                          No student profile is locked on this device yet. Open student access to continue.
+                        </p>
+                        <Link
+                          href={{ pathname: "/students", query: { subject: subjectCode } }}
+                          onClick={closeMenu}
+                          className="mt-4 block rounded-xl bg-amber-500 px-4 py-3 text-center text-sm font-bold uppercase tracking-[0.14em] text-slate-950 transition hover:bg-amber-400"
+                        >
+                          Student Access
+                        </Link>
+                      </>
                     )}
                   </div>
                 ) : null}
@@ -334,16 +343,6 @@ export default function Navbar() {
                   <p id="logout-student-hint" className="text-[10px] text-amber-100/65">
                     This clears local lock and server student session for this device.
                   </p>
-                ) : null}
-
-                {!isLecturerArea ? (
-                  <Link
-                    href={{ pathname: "/students", query: { subject: subjectCode } }}
-                    onClick={closeMenu}
-                    className="block rounded-xl bg-amber-600 px-3 py-3 text-center text-sm font-bold text-white hover:bg-amber-700"
-                  >
-                    Student Access
-                  </Link>
                 ) : null}
 
                 <Link

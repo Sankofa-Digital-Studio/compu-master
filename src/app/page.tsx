@@ -664,47 +664,41 @@ function HomeContent() {
               target-moving stage. The goal is to turn current performance into a clear,
               curated route toward stronger proof, better timing, and confident exam output.
             </p>
-            <div className="mt-6 rounded-[1.5rem] border border-amber-400/30 bg-black/45 px-5 py-5 text-sm leading-6 text-amber-100">
-              <strong className="block text-xs uppercase tracking-[0.22em] text-amber-300">
-                Current Learning Path
-              </strong>
-              <span className="mt-2 block text-lg font-bold text-amber-50">
-                {blueprint.title}
-              </span>
-              <span className="mt-2 block">{blueprint.streamNote}</span>
+            <div className="mt-6 rounded-[1.5rem] border border-amber-400/30 bg-black/45 p-6 text-sm leading-6 text-amber-100 shadow-lg">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-[0.22em] text-amber-300">
+                    Current Learning Path
+                  </span>
+                  <h2 className="mt-1 text-xl font-bold uppercase text-amber-50">
+                    {blueprint.title}
+                  </h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-amber-100/80">
+                    {blueprint.streamNote}
+                  </p>
+                </div>
+                {!lockedStudentCode ? (
+                  <Link
+                    href={pathname}
+                    onClick={() => {
+                      clearStoredSubjectCode();
+                      setSelectedSubjectCode(null);
+                      setOpenLearningPathGroup(null);
+                      if (typeof window !== "undefined" && window.location.search) {
+                        window.history.replaceState(null, "", window.location.pathname);
+                      }
+                    }}
+                    className="shrink-0 self-start rounded-xl border border-amber-300/60 bg-black/40 px-4 py-2.5 text-center text-xs font-black uppercase tracking-[0.14em] text-amber-100 transition hover:border-amber-200 hover:bg-amber-500/15 hover:text-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                  >
+                    Change learning path
+                  </Link>
+                ) : null}
+              </div>
               {lockedStudentCode ? (
-                <div className="mt-4 rounded-xl border border-amber-400/40 bg-black/40 px-3 py-3 text-xs font-semibold text-amber-100">
+                <div className="mt-4 rounded-xl border border-amber-400/40 bg-black/40 px-4 py-3 text-xs font-semibold text-amber-100">
                   Learning path switching is disabled while this learner profile is locked.
                 </div>
-              ) : (
-                <div className="mt-4 rounded-2xl border border-amber-300/50 bg-amber-950/20 p-4">
-                  <div className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-300">
-                    Selected path
-                  </div>
-                  <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <div className="font-bold uppercase text-amber-50">{blueprint.title}</div>
-                      <p className="mt-1 text-xs leading-5 text-amber-100/70">
-                        This is the only active learning path for this session.
-                      </p>
-                    </div>
-                    <Link
-                      href={pathname}
-                      onClick={() => {
-                        clearStoredSubjectCode();
-                        setSelectedSubjectCode(null);
-                        setOpenLearningPathGroup(null);
-                        if (typeof window !== "undefined" && window.location.search) {
-                          window.history.replaceState(null, "", window.location.pathname);
-                        }
-                      }}
-                      className="rounded-xl border border-amber-300/60 bg-black/35 px-4 py-3 text-center text-xs font-black uppercase tracking-[0.14em] text-amber-100 transition hover:border-amber-200 hover:bg-amber-500/15 hover:text-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-                    >
-                      Change learning path
-                    </Link>
-                  </div>
-                </div>
-              )}
+              ) : null}
             </div>
             <div className="mt-8 flex flex-col gap-4 sm:flex-row">
               {lockedStudentCode ? (
