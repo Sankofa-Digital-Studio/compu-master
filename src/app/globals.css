@@ -308,7 +308,7 @@ html[data-sankofa-loader="true"] [data-primary-navigation] {
 
 @keyframes sankofa-mark-fill {
   0% { transform: translateY(0); }
-  50% { transform: translateY(-300px); }
+  50% { transform: translateY(-340px); }
   100% { transform: translateY(0); }
 }
 

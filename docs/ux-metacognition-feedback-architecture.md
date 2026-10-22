@@ -101,3 +101,25 @@ We establish strict rules for when to use each feedback primitive based on user 
 - **After**:
   - **Stage 1 (Browsing)**: Roster accordions with search, surname ranges (`A-D`, `E-H`, etc.), and the "Profile Not Listed?" inquiry card.
   - **Stage 2 (Selected)**: The roster and "Profile Not Listed?" card vanish. Focus narrows to a single centered card containing the selected student's credentials, passphrase input, and primary confirmation CTA with a "← Back to profiles" escape hatch.
+
+
+---
+
+## 4. Primary Loader Symbol Redesign (Critic Loop & Elimination)
+
+### 4.1 Problem
+The legacy loader displayed an unidentifiable geometric cutout (a dark box with an arbitrary tab cutting into a rising orange rectangle) that failed to communicate the brand identity, pedagogical purpose, or educational excellence of Sankofa Digital Edu_Labs.
+
+### 4.2 Brainstormed Candidates
+1. **Option 1: The Literal Sankofa Bird Silhouette**
+   - *Design*: Traditional Adinkra bird looking backward with an egg on its back.
+   - *Critic / Devil's Advocate*: High-frequency vector details (beak, feet, tail feathers) suffer severe aliasing and visual noise when scaled down to compact loader sizes (3.5rem / 48px). Does not support a clean vertical fill animation.
+   - *Outcome*: **Eliminated**.
+2. **Option 2: The Dual-Arc Circuit Infinity Loop**
+   - *Design*: Abstract computing data loop with circuit traces and bus nodes.
+   - *Critic / Devil's Advocate*: Overly generic; strips the platform of its distinct African cultural soul and namesake heritage ("Sankofa"). Looks like an interchangeable cloud or telecom icon.
+   - *Outcome*: **Eliminated**.
+3. **Option 3 (Selected Winner): The Modern Sankofa Mastery Crest**
+   - *Design*: Symmetrical Adinkra Sankofa heart-wings curling upward and inward, crowned by an illuminated mastery diamond and radiant core.
+   - *Critic / Devil's Advocate*: Balances heritage and technical discipline. Scales with crisp contrast from 32px to 512px. Allows a dynamic liquid-gold fill to illuminate the crest from base to crown as learning spaces boot.
+   - *Outcome*: **Selected & Deployed**.

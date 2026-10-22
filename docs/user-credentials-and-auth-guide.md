@@ -74,3 +74,4 @@ All student records are seeded into the `identities` table in `data/intervention
 
 - **Redaction**: Public student roster endpoints (`/api/intervention/students`) redact all access codes, device IDs, and verification hashes from unauthenticated requests.
 - **Device Locking**: A device locked to one learner identity rejects attempts to switch to another learner profile without explicit logout.
+
