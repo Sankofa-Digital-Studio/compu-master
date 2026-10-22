@@ -65,7 +65,8 @@
     "content:generate:n6": "python scripts/generate-nated6-artifacts.py",
     "content:check:n5": "node scripts/nated5-content-contract.mjs",
     "content:check:n6": "node scripts/nated6-content-contract.mjs",
-    "verify:baseline": "node scripts/verify-baseline.mjs"
+    "verify:baseline": "node scripts/verify-baseline.mjs",
+    "db:clean": "node scripts/clean-student-db.mjs"
   },
   "dependencies": {
     "next": "16.2.9",
