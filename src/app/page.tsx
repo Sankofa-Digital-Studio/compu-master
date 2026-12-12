@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import SankofaLoader from "@/components/SankofaLoader";
 import Modal from "@/components/Modal";
 import ChevronIcon from "@/components/ChevronIcon";
 import RulesAndConditionsPanel from "@/components/RulesAndConditionsPanel";
@@ -11,7 +10,7 @@ import {
   announceConfirmationSuccess,
   waitForConfirmationToast,
 } from "@/components/AsyncFeedback";
-import { Suspense, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   buildStudentAccessHref,
@@ -147,20 +146,7 @@ const streamBlueprints: Record<
 };
 
 const confidenceLabels: ConfidenceBand[] = ["low", "unstable", "working", "strong"];
-const primaryLoaderMessages = [
-  "Sankofa: recover the lesson, then carry it forward.",
-  "Discipline first. Marks follow structure.",
-  "No guessing today—show the evidence.",
-  "Slow is smooth; smooth becomes accurate.",
-  "Correct the weak step, not the whole learner.",
-  "Your next mark is hidden inside the correction.",
-  "Do the small step properly; the bigger task will follow.",
-  "You are not starting again. You are strengthening the route.",
-  "Proof before confidence. Practice before pressure.",
-  "Mr Otto: name the step, show the method, finish with evidence.",
-  "Mr Otto: if you can explain the why, you can control the how.",
-  "Fetch strength from the past and move forward with control.",
-] as const;
+const readinessStorageEvent = "sankofa-readiness-storage-changed";
 
 type LearningPathCard = {
   code: LearningPathCode;
@@ -267,21 +253,25 @@ function writeReadinessAccessRoute(
   );
 }
 
-function readConfidenceStore(subjectCode: SubjectCode) {
-  if (typeof window === "undefined") {
-    return {} as Record<string, ConfidenceBand>;
-  }
-
-  const raw = window.localStorage.getItem(`subject-confidence-${subjectCode}`);
+function parseConfidenceMap(raw: string | null): Record<string, ConfidenceBand> {
   if (!raw) {
-    return {} as Record<string, ConfidenceBand>;
+    return {};
   }
 
   try {
     return JSON.parse(raw) as Record<string, ConfidenceBand>;
   } catch {
-    return {} as Record<string, ConfidenceBand>;
+    return {};
   }
+}
+
+function subscribeToReadinessStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(readinessStorageEvent, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(readinessStorageEvent, onChange);
+  };
 }
 
 function readReadinessMapSaved(subjectCode: SubjectCode) {
@@ -319,6 +309,8 @@ function HomeContent() {
   const requestedSubjectCode =
     parseSubjectSelection(searchParams.get("subject")) ??
     (searchParams.has("subject-n5") ? "n5" : null);
+  const [previousRequestedSubjectCode, setPreviousRequestedSubjectCode] =
+    useState(requestedSubjectCode);
   const [selectedSubjectCode, setSelectedSubjectCode] = useState<SubjectCode | null>(() => {
     const storedSubjectCode = readStoredSubjectCodeOptional();
     const sanitizedStoredSubjectCode =
@@ -327,11 +319,29 @@ function HomeContent() {
         : null;
     return requestedSubjectCode ?? sanitizedStoredSubjectCode;
   });
+  if (requestedSubjectCode !== previousRequestedSubjectCode) {
+    setPreviousRequestedSubjectCode(requestedSubjectCode);
+    if (requestedSubjectCode) {
+      setSelectedSubjectCode(requestedSubjectCode);
+    }
+  }
+
   const subjectCode = selectedSubjectCode ?? null;
   const activeSubjectCode = selectedSubjectCode ?? "n5";
   const blueprint = streamBlueprints[activeSubjectCode];
-  const [confidenceMap, setConfidenceMap] = useState<Record<string, ConfidenceBand>>({});
-  const [readinessMapSaved, setReadinessMapSaved] = useState(false);
+  const storedConfidenceMap = useSyncExternalStore(
+    subscribeToReadinessStorage,
+    () => selectedSubjectCode
+      ? window.localStorage.getItem(`subject-confidence-${selectedSubjectCode}`)
+      : null,
+    () => null
+  );
+  const confidenceMap = useMemo(() => parseConfidenceMap(storedConfidenceMap), [storedConfidenceMap]);
+  const readinessMapSaved = useSyncExternalStore(
+    subscribeToReadinessStorage,
+    () => selectedSubjectCode ? readReadinessMapSaved(selectedSubjectCode) : false,
+    () => false
+  );
   const lockedStudentCode = useSyncExternalStore(
     subscribeToStudentSession,
     readStoredStudentCode,
@@ -343,7 +353,6 @@ function HomeContent() {
     () => ""
   );
   const lockedSubjectCode = readStoredSubjectCodeOptional();
-  const [streamBootstrapLoading, setStreamBootstrapLoading] = useState(false);
   const { routeChecking, openWithSessionPreflight } = useStudentAccessRouting({
     subjectCode,
     lockedSubjectCode,
@@ -357,38 +366,11 @@ function HomeContent() {
   >(null);
 
   useEffect(() => {
-    if (requestedSubjectCode) {
-      setSelectedSubjectCode(requestedSubjectCode);
-    }
-  }, [requestedSubjectCode]);
-
-  useEffect(() => {
     if (!selectedSubjectCode) {
       return;
     }
     writeStoredSubjectCode(selectedSubjectCode);
   }, [selectedSubjectCode]);
-
-  useEffect(() => {
-    if (!selectedSubjectCode) {
-      setConfidenceMap({});
-      setReadinessMapSaved(false);
-      return;
-    }
-    setConfidenceMap(readConfidenceStore(selectedSubjectCode));
-    setReadinessMapSaved(readReadinessMapSaved(selectedSubjectCode));
-  }, [selectedSubjectCode]);
-
-  useEffect(() => {
-    setStreamBootstrapLoading(false);
-  }, [lockedStudentCode]);
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset.sankofaLoader = streamBootstrapLoading ? "true" : "false";
-    return () => {
-      delete document.documentElement.dataset.sankofaLoader;
-    };
-  }, [streamBootstrapLoading]);
 
   const readinessCards = useMemo(
     () =>
@@ -413,16 +395,11 @@ function HomeContent() {
     if (!selectedSubjectCode) {
       return;
     }
-    setConfidenceMap((current) => {
-      const next = { ...current, [sectionId]: value };
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem(
-          `subject-confidence-${selectedSubjectCode}`,
-          JSON.stringify(next)
-        );
-      }
-      return next;
-    });
+    const confidenceKey = `subject-confidence-${selectedSubjectCode}`;
+    const current = parseConfidenceMap(window.localStorage.getItem(confidenceKey));
+    const next = { ...current, [sectionId]: value };
+    window.localStorage.setItem(confidenceKey, JSON.stringify(next));
+    window.dispatchEvent(new Event(readinessStorageEvent));
 
     const nextSection = readinessCards[sectionIndex + 1]?.section;
     setOpenReadinessSection(nextSection?.id ?? null);
@@ -449,7 +426,7 @@ function HomeContent() {
     const fallbackSubject = subjectCode ?? lockedSubjectCode ?? "n5";
     writeReadinessAccessRoute(fallbackSubject, readinessAccessRoute);
     saveReadinessMapSummary(fallbackSubject, confidenceMap);
-    setReadinessMapSaved(true);
+    window.dispatchEvent(new Event(readinessStorageEvent));
     if (lockedStudentCode) {
       void syncReadinessMapBaseline(
         fallbackSubject,
@@ -468,15 +445,6 @@ function HomeContent() {
     );
   }
 
-  if (streamBootstrapLoading) {
-    return (
-      <div className="sankofa-hero-bg sankofa-primary-loader fixed inset-0 z-[200] flex flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
-        <div className="sankofa-panel sankofa-primary-loader__status w-[min(32rem,calc(100%_-_2rem))] rounded-3xl p-5">
-          <SankofaLoader compact details={primaryLoaderMessages} rotationMs={900} />
-        </div>
-      </div>
-    );
-  }
   if (!selectedSubjectCode) {
     return (
       <div className="sankofa-hero-bg flex flex-1 flex-col px-4 py-10 sm:px-6 lg:px-8">
